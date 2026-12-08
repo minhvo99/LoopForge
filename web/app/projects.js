@@ -168,7 +168,7 @@ function projectCardHTML(p,ctx={}){
     :`<span class="pa-fact warn">${paIcon('alert',12)}<span>Kho lưu trữ mã không liên kết</span></span>`;
   const sop=ctx.workflowName?ctx.workflowName(p.workflowId):'';
   const avatars=people.slice(0,3).map(id=>{const u=userById(id);return `<span class="pa-av" title="${escapeHTML(u?userDisplay(u):String(id))}">${userAvatarHTML(u||id,48)}</span>`}).join('')+(people.length>3?`<span class="pa-av more">+${people.length-3}</span>`:'');
-  return `<article class="pa-card" tabindex="0" role="link" data-project-open="${escapeHTML(p.id)}" data-i18n-skip-attrs="aria-label" aria-label="${escapeHTML(lfT('打开项目 ','Open project ')+name)}">
+  return `<article class="pa-card" tabindex="0" role="link" data-project-open="${escapeHTML(p.id)}" data-i18n-skip-attrs="aria-label" aria-label="${escapeHTML(lfT('打开项目 ','Open project ','Mở dự án ')+name)}">
     <div class="pa-card-top"><span class="pa-mark" style="background:${safeColor(p.color)}">${escapeHTML(key.slice(0,2).toUpperCase())}</span><div class="pa-card-m"><h3><span data-i18n-skip title="${escapeHTML(name)}">${escapeHTML(name)}</span>${p.id===ctx.currentId?'<span class="pa-chip cur">当前</span>':''}</h3><div class="pa-card-sub" title="${escapeHTML(p.id)} · ${escapeHTML(p.key||'')}">${escapeHTML(p.id)} · ${escapeHTML(p.key||'—')}</div></div><span class="pa-go">${paIcon('arrow',16)}</span></div>
     <p class="pa-card-desc${p.description?'':' none'}">${escapeHTML(p.description||'暂无项目说明')}</p>
     <div class="pa-facts">${repoFact}${sop?`<span class="pa-fact" title="LOOP mặc định">${paIcon('flow',12)}<span>${escapeHTML(sop)}</span></span>`:''}${p.tapdWorkspaceId?`<span class="pa-fact" title="TAPD Workspace ${escapeHTML(p.tapdWorkspaceId)}">${paIcon('tapd',12)}<span>TAPD</span></span>`:''}${join.fact}</div>
@@ -772,9 +772,9 @@ function workflowStepDisplayName(workflow,node){
   const name=node?.name||node?.id||'';
   if(workflow?.id!=='welcome-workflow')return name;
   const [builtinName,englishName]=({
-    prepare:['生成验收报告','Generate acceptance report'],
-    approve:['请确认验收报告','Please confirm the acceptance report'],
-    finish:['完成验收','Finish acceptance'],
+    prepare:['Tạo báo cáo nghiệm thu','Generate acceptance report'],
+    approve:['Vui lòng xác nhận báo cáo nghiệm thu','Please confirm the acceptance report'],
+    finish:['Hoàn tất nghiệm thu','Finish acceptance'],
   })[node?.id]||[];
   return name===builtinName?lfT(name,englishName):name;
 }

@@ -67,8 +67,8 @@ test('English mode translates the empty project list states', async t => {
   assert.match(text, /Browse all projects/);
   text = englishText(app.window, await renderList(app, 'all', 'zzzz-no-match'));
   assert.doesNotMatch(text, HAN, text);
-  assert.match(text, /No matching projects/);
-  assert.match(text, /Clear filters/);
+  assert.match(text, /Không có dự án phù hợp/);
+  assert.match(text, /Xóa bộ lọc/);
 });
 
 test('English mode translates the project read-permission error', async t => {

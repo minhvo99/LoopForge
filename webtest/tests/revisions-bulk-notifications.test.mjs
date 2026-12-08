@@ -158,7 +158,7 @@ test('issue bulk delete confirms, deletes each issue, and keeps failures selecte
 
   const done = app.evaluate(`deleteSelectedIssues()`);
   await settle(2);
-  assert.match(app.document.querySelector('#issueBulkActions').textContent, /等待确认/);
+  assert.match(app.document.querySelector('#issueBulkActions').textContent, /Đang chờ xác nhận/);
   app.document.querySelector('#confirmOkBtn').click();
   await done;
   await settle(4);

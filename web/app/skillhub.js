@@ -82,7 +82,7 @@ function skillhubProjectName(id){return (state.data?.projects||[]).find(p=>p.id=
 function skillhubCardHTML(item,index){
   const st=skillhubCardState(item);
   const labels=skillhubLabelBadges(item.labels).map(([tone,label])=>skillhubBadge(tone,label)).join('');
-  const status=st.state==='installed'?skillhubBadge('success',lfT(`v đã cài đặt${st.version}`,`Installed v${st.version}`),huiIcon('check'))
+  const status=st.state==='installed'?skillhubBadge('success',lfT(`Đã cài đặt v${st.version}`,`Installed v${st.version}`),huiIcon('check'))
     :st.state==='update'?skillhubBadge('warn',lfT(`Đã có phiên bản mới v${item.version}`,`Update available v${item.version}`),skillhubLamp())
     :`<span class="asset-status">${escapeHTML(item.ownerName||item.namespace||'')}</span>`;
   const noProject=!state.projectFilter;
@@ -134,7 +134,7 @@ function skillhubFileWarnings(files){
 function skillhubIdProblem(id,{skills=state.data?.skills}={}){
   const v=String(id||'').trim();
   if(!v)return "Vui lòng điền ID kỹ năng";
-  if(!SKILLHUB_ID_PATTERN.test(v))return "Logo chỉ được chứa chữ cái, số, dấu chấm, dấu gạch dưới, dấu gạch ngang và phải bắt đầu bằng chữ cái hoặc số";
+  if(!SKILLHUB_ID_PATTERN.test(v))return "ID chỉ được chứa chữ cái, số, dấu chấm, dấu gạch dưới, dấu gạch ngang và phải bắt đầu bằng chữ cái hoặc số";
   const hit=(skills||[]).find(s=>s.id===v);
   if(hit)return lfT(`ID kỹ năng"${v}"Đã từng${catalogOwned(hit.projectId)?"Dự án này":`项目「${skillhubProjectName(hit.projectId)}」`}Đã qua sử dụng, vui lòng thay đổi.`,`Skill ID “${v}” is already used by ${catalogOwned(hit.projectId)?'this project':`project “${skillhubProjectName(hit.projectId)}”`}. Choose another ID.`);
   return '';

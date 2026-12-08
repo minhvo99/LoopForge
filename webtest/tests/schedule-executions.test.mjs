@@ -94,10 +94,10 @@ test('execution dashboard lists history with metrics, filters and copyable trace
   const fromJob = app.evaluate('window.__copied.at(-1)');
   assert.equal(fromJob.split('\n')[0], "Thông tin khắc phục sự cố thực thi tác vụ theo lịch trình");
   assert.equal(fromJob.split('\n')[1], `Trace ID: ${FAILED_TRACE}`);
-  assert.match(fromJob, /任务: Daily summary（job-ai）\n类型: AI 提示词任务\n项目: .+（project-1）/);
-  assert.match(fromJob, /状态: 失败/);
-  assert.match(fromJob, /错误: CodeBuddy key expired/);
-  assert.match(fromJob, /页面: http/);
+  assert.match(fromJob, /Nhiệm vụ: Daily summary（job-ai）\nLoại: Tác vụ AI theo lời nhắc\nDự án: .+（project-1）/);
+  assert.match(fromJob, /Trạng thái: Thất bại/);
+  assert.match(fromJob, /Lỗi: CodeBuddy key expired/);
+  assert.match(fromJob, /Trang: http/);
 
   jobList.querySelector('[data-schedule-history="job-ai"]').click();
   await settle();
@@ -112,7 +112,7 @@ test('execution dashboard lists history with metrics, filters and copyable trace
   // Opened from the job row: filtered to that job.
   let rows = panel.querySelectorAll('.sched-exec-row');
   assert.equal(rows.length, 1);
-  assert.match(rows[0].textContent, /失败.*Daily summary.*CodeBuddy key expired.*2026\/11\/16.*5 秒.*89abcdef/s);
+  assert.match(rows[0].textContent, /Thất bại.*Daily summary.*CodeBuddy key expired.*2026\/11\/16.*5 s.*89abcdef/s);
   assert.equal(app.document.querySelector('#aiScheduleExecCount').textContent, '2');
   assert.match(app.document.querySelector('#scheduleExecOverviewScope').textContent, /最近 7 天 · Daily summary/);
 
@@ -120,14 +120,14 @@ test('execution dashboard lists history with metrics, filters and copyable trace
   rows = panel.querySelectorAll('.sched-exec-row');
   assert.equal(rows.length, 2);
   const metrics = app.document.querySelector('#scheduleExecMetrics').textContent;
-  assert.match(metrics, /执行次数\s*2/);
-  assert.match(metrics, /成功率\s*50%/);
+  assert.match(metrics, /Chạy\s*2/);
+  assert.match(metrics, /Tỷ lệ thành công\s*50%/);
   assert.equal(app.document.querySelectorAll('#scheduleExecMetrics .sched-exec-metric').length, 4);
   const successCard = app.document.querySelectorAll('#scheduleExecMetrics .sched-exec-metric')[1];
-  assert.match(successCard.textContent, /成功率\s*50%\s*成功 1 次\s*失败 1 次/);
+  assert.match(successCard.textContent, /Tỷ lệ thành công\s*50%\s*成功 1 次\s*失败 1 次/);
   assert.match(successCard.querySelector('.has-failures').textContent, /失败 1 次/);
   assert.match(rows[1].textContent, /候选 3 · 启动 1 · 登录页改版/);
-  assert.match(rows[1].textContent, /1 分 30 秒/);
+  assert.match(rows[1].textContent, /1 phút 30 giây/);
 
   // Details stay collapsed until the row is expanded.
   const detail = rows[1].nextElementSibling;
@@ -136,7 +136,7 @@ test('execution dashboard lists history with metrics, filters and copyable trace
   rows[1].querySelector('[data-exec-toggle]').click();
   assert.equal(detail.hidden, false);
   assert.equal(rows[1].querySelector('[data-exec-toggle]').getAttribute('aria-expanded'), 'true');
-  assert.match(detail.textContent, /触发方式手动运行/);
+  assert.match(detail.textContent, /Kích hoạtChạy thủ công/);
   assert.match(detail.textContent, new RegExp(OK_TRACE));
 
   rows[1].querySelector('[data-open-exec-first-run]').click();
@@ -145,13 +145,13 @@ test('execution dashboard lists history with metrics, filters and copyable trace
   rows[1].querySelector('[data-copy-trace]').click();
   const fromExec = app.evaluate('window.__copied.at(-1)');
   assert.equal(fromExec.split('\n')[1], `Trace ID: ${OK_TRACE}`);
-  assert.match(fromExec, /类型: LOOP 触发/);
-  assert.match(fromExec, /触发方式: 手动运行/);
-  assert.match(fromExec, /状态: 成功/);
-  assert.match(fromExec, /耗时: 1 分 30 秒/);
-  assert.match(fromExec, /候选 \/ 启动: 3 \/ 1/);
-  assert.match(fromExec, /派发运行: run-77（登录页改版）/);
-  assert.doesNotMatch(fromExec, /错误:/);
+  assert.match(fromExec, /Loại: kích hoạt LOOP/);
+  assert.match(fromExec, /Kích hoạt: Chạy thủ công/);
+  assert.match(fromExec, /Trạng thái: Thành công/);
+  assert.match(fromExec, /Thời lượng: 1 phút 30 giây/);
+  assert.match(fromExec, /Ứng viên\/Bắt đầu: 3 \/ 1/);
+  assert.match(fromExec, /Chạy điều động: run-77（登录页改版）/);
+  assert.doesNotMatch(fromExec, /Lỗi:/);
 
   await change(app, '#scheduleExecStatus', 'failed');
   assert.match(dashboardCalls(app).at(-1).search, /status=failed/);
@@ -182,7 +182,7 @@ test('an AI execution links to the conversation it ran in', async (t) => {
   assert.equal(rows[1].querySelector('[data-open-exec-chat]'), null, 'a run that failed before opening a conversation has nothing to open');
   const none = rows[1].querySelector('.sched-exec-action.is-unavailable');
   assert.match(none.textContent, /无会话/, 'the slot says why instead of vanishing');
-  assert.match(none.title, /创建会话之前/);
+  assert.match(none.title, /kết thúc trước khi phiên được tạo/);
   for (const row of rows) {
     const slots = row.querySelector('.sched-exec-action-slots');
     assert.equal(slots.children.length, 2, 'every row has the same two action slots');
@@ -251,19 +251,19 @@ test('the overview comes from the server and the table filters and pages there',
   assert.equal(app.router.calls.some((c) => c.path === '/api/schedule-job-executions'), false, 'no bulk download of the history');
 
   const metric = (tone) => doc.querySelector(`#scheduleExecMetrics [data-tone="${tone}"]`);
-  assert.match(metric('accent').textContent, /执行次数\s*12\s*较上周 \+50%/);
-  assert.match(metric('success').textContent, /成功率\s*83%\s*成功 10 次\s*失败 2 次/);
+  assert.match(metric('accent').textContent, /Chạy\s*12\s*较上周 \+50%/);
+  assert.match(metric('success').textContent, /Tỷ lệ thành công\s*83%\s*成功 10 次\s*失败 2 次/);
   assert.equal(metric('error'), null, 'failure counts share the success-rate card');
   assert.match(metric('success').querySelector('.has-failures').textContent, /失败 2 次/);
-  assert.match(metric('info').textContent, /平均耗时\s*1 分 0 秒\s*较上周 −50%/);
+  assert.match(metric('info').textContent, /Thời gian trung bình thực hiện\s*1 phút 0 giây\s*较上周 −50%/);
   assert.equal(doc.querySelector('#scheduleExecTrend'), null, 'the overview has no trend chart');
-  assert.match(doc.querySelector('#scheduleExecFootnote').textContent, /不受保留条数限制/);
+  assert.match(doc.querySelector('#scheduleExecFootnote').textContent, /không bị giới hạn bởi số lượng mục được giữ lại/);
   assert.equal(doc.querySelector('#aiScheduleExecCount').textContent, '25');
 
   // 25 records, 10 per page.
   const rows = () => doc.querySelectorAll('#scheduleExecList .sched-exec-row');
   assert.equal(rows().length, 10);
-  assert.match(doc.querySelector('#scheduleExecTotal').textContent, /共 25 条/);
+  assert.match(doc.querySelector('#scheduleExecTotal').textContent, /Tổng cộng 25/);
   const pager = doc.querySelector('#scheduleExecPager');
   assert.match(pager.textContent, /共 3 页/);
   pager.querySelector('[data-exec-page="3"]').click();
@@ -296,7 +296,7 @@ test('the overview comes from the server and the table filters and pages there',
   await change(app, '#scheduleExecRange', '7d');
   assert.equal(last().get('since'), new Date(now - 7 * 24 * HOUR).toISOString());
   assert.equal(rows().length, 12);
-  assert.match(metric('accent').textContent, /执行次数\s*12/, 'the overview ignores the time range');
+  assert.match(metric('accent').textContent, /Chạy\s*12/, 'the overview ignores the time range');
   reset.click();
   await settle();
   assert.equal(doc.querySelector('#scheduleExecRange').value, '');
@@ -313,13 +313,13 @@ test('the overview comes from the server and the table filters and pages there',
   await settle();
   assert.equal(last().get('jobId'), 'job-a');
   assert.equal(doc.querySelector('#scheduleExecJob').value, 'job-a');
-  assert.match(doc.querySelector('#scheduleExecTotal').textContent, /共 20 条/);
+  assert.match(doc.querySelector('#scheduleExecTotal').textContent, /Tổng cộng 20/);
   assert.equal(rows()[0].querySelector('[data-exec-only-job]'), null, 'already filtered to this job');
 
   // Clicking the row body expands its detail; the AI reply shows in full.
   rows()[0].querySelector('.sched-exec-main').click();
   assert.equal(rows()[0].nextElementSibling.hidden, false);
-  assert.match(rows()[0].nextElementSibling.textContent, /AI 回复完成 0/);
+  assert.match(rows()[0].nextElementSibling.textContent, /Trả lời AI\s*Xong 0/);
 });
 
 test('a page past the end of a shrunken list falls back to the last page', async (t) => {
@@ -353,11 +353,11 @@ test('execution dashboard reports empty, error and duration states', async (t) =
   fail = false;
   list.querySelector('[data-retry-exec]').click();
   await settle();
-  assert.match(list.textContent, /还没有执行记录/);
+  assert.match(list.textContent, /Chưa có bản ghi thực thi nào/);
   assert.equal(app.document.querySelector('#aiScheduleExecCount').hidden, true);
   assert.equal(app.evaluate(`scheduleExecDurationLabel(400)`), "<1 giây");
-  assert.equal(app.evaluate(`scheduleExecDurationLabel(42000)`), '42 秒');
-  assert.equal(app.evaluate(`scheduleExecDurationLabel(7380000)`), '2 小时 3 分');
+  assert.equal(app.evaluate(`scheduleExecDurationLabel(42000)`), '42 s');
+  assert.equal(app.evaluate(`scheduleExecDurationLabel(7380000)`), '2 giờ 3 phút');
   assert.equal(app.evaluate(`scheduleExecTriggerLabel('manual_run')`), "Chạy thủ công");
 });
 
@@ -366,21 +366,21 @@ test('token metrics use server windows and execution rows expose per-run usage',
   t.after(app.close);
   const overview = { current: { total: 200, finished: 200, success: 190, failed: 10, metered: 100, tokens: { total: 150000 }, avgTokens: 1500 } };
   const html = app.evaluate(`scheduleExecMetricsHTML(${JSON.stringify(overview)})`);
-  assert.match(html, /Token 总消耗.*150,000.*100 次已上报/s);
+  assert.match(html, /Tổng mức tiêu thụ Token.*150,000.*100 次已上报/s);
   assert.equal((html.match(/class="sched-exec-metric"/g) || []).length, 4);
-  assert.match(html, /执行次数.*成功率.*95%.*成功 190 次.*失败 10 次.*平均耗时.*Token 总消耗/s);
+  assert.match(html, /Chạy.*Tỷ lệ thành công.*95%.*成功 190 次.*失败 10 次.*Thời gian trung bình thực hiện.*Tổng mức tiêu thụ Token/s);
   assert.doesNotMatch(html, /平均 Token|失败次数/);
   const noFailures = app.evaluate(`scheduleExecMetricsHTML({current:{total:2,finished:2,success:2,failed:0}})`);
-  assert.match(noFailures, /成功率.*100%.*成功 2 次.*失败 0 次/s);
+  assert.match(noFailures, /Tỷ lệ thành công.*100%.*成功 2 次.*失败 0 次/s);
   assert.doesNotMatch(noFailures, /has-failures/);
   const e = { id: 'usage', jobKind: 'assistant', status: 'success', model: '<model>', usage: { inputTokens: 1000, outputTokens: 200, totalTokens: 1500, cacheReadTokens: 800, cacheWriteTokens: 50 } };
   assert.match(app.evaluate(`scheduleExecTokenCellHTML(${JSON.stringify(e)})`), />1,500</);
   const detail = app.evaluate(`scheduleExecDetailHTML(${JSON.stringify(e)}, 'usage-detail')`);
   assert.match(detail, /colspan="8"/);
-  assert.match(detail, /Token 总量.*1,500.*输入 Token.*1,000.*输出 Token.*200.*缓存读 Token.*800.*缓存写 Token.*50/s);
+  assert.match(detail, /Tổng số lượng Token.*1,500.*Nhập token.*1,000.*Token đầu ra.*200.*Token đọc bộ đệm.*800.*Token ghi vào bộ đệm.*50/s);
   assert.match(detail, /&lt;model&gt;/);
   assert.equal(app.evaluate(`scheduleExecUsageTotal({usage:{inputTokens:10,outputTokens:20}})`), 30);
   assert.match(app.evaluate(`scheduleExecTokenCellHTML({jobKind:'assistant',status:'success'})`), /未上报/);
   assert.match(app.evaluate(`scheduleExecTokenCellHTML({jobKind:'assistant',status:'running'})`), /待统计/);
-  assert.match(app.evaluate(`scheduleExecMetricsHTML({current:{total:10}})`), /Token 总消耗.*—/s);
+  assert.match(app.evaluate(`scheduleExecMetricsHTML({current:{total:10}})`), /Tổng mức tiêu thụ Token.*—/s);
 });

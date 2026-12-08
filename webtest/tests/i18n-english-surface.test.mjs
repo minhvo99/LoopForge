@@ -54,7 +54,7 @@ test('English shared sandbox detail translates the display name and built-in LOO
   t.after(app.close);
   app.evaluate(`
     state.data.sandboxes=[{id:'generic-docker',name:'Docker 隔离沙箱',projectId:'platform',shared:true,driver:'docker'}];
-    state.data.workflows=[{id:'welcome-workflow',name:'平台验收 · 脚本与审批',sandboxProfileId:'generic-docker'}];
+    state.data.workflows=[{id:'welcome-workflow',name:'Nghiệm thu nền tảng · Script và phê duyệt',sandboxProfileId:'generic-docker'}];
     state.sandboxScope='shared';
     switchView('sandboxes');
     state.assetQuery='Docker sandbox';
@@ -432,7 +432,7 @@ test('the generic captions are translated where they render', async (t) => {
   t.after(zh.close);
   zh.evaluate('setRepoDrawerCaptions()');
   assert.equal(zh.document.getElementById('repoDrawerBranchHead').textContent, '分支');
-  assert.equal(zh.evaluate(`botChannelLabel('feishu')`), '飞书');
+  assert.equal(zh.evaluate(`botChannelLabel('feishu')`), 'Phi Thư');
 });
 
 test('notification Bot options take the chat type and state from the data', async (t) => {
@@ -449,7 +449,7 @@ test('notification Bot options take the chat type and state from the data', asyn
   t.after(zh.close);
   // Chinese keeps the exact label the editor always rendered.
   assert.deepEqual(JSON.parse(zh.evaluate(`JSON.stringify(${bots}.map(b=>notificationBotLabel(b,true)))`)), [
-    '值班 Bot · 群聊：研发值班（停用）', 'A · 群聊：B · 单聊：Alice', '旧 Bot · 未绑定聊天（停用）',
+    '值班 Bot · 群聊：研发值班（停用）', 'A · 群聊：B · 单聊：Alice', '旧 Bot · Trò chuyện không liên kết（停用）',
   ]);
 });
 
@@ -515,7 +515,7 @@ test('English project cards and default LOOP options localize the built-in demo 
   panel.innerHTML = app.evaluate(`(() => {
     const seed = {id:'welcome', name:'LoopForge 体验项目', workflowId:'welcome-workflow'};
     const user = {id:'user-project', name:'新建项目'};
-    state.data.workflows = [{id:'welcome-workflow', name:'平台验收 · 脚本与审批'}];
+    state.data.workflows = [{id:'welcome-workflow', name:'Nghiệm thu nền tảng · Script và phê duyệt'}];
     return projectCardHTML(seed) + projectCardHTML(user) + projectDefaultSOPField(seed);
   })()`);
   const [demo, user] = panel.querySelectorAll('.pa-card');

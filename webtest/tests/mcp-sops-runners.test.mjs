@@ -36,8 +36,8 @@ test('MCP import accepts common formats, validates bad input, and saves HTTP con
   assert.equal(parsed.transport, 'http');
   assert.equal(parsed.url, 'https://mcp.example.test/api');
   assert.equal(JSON.stringify(parsed.headers), JSON.stringify({ Authorization: 'Bearer x' }));
-  assert.throws(() => app.evaluate(`mcpNormalizeImportedServer({id:'bad',transport:'stdio'})`), /缺少 command/);
-  assert.throws(() => app.evaluate(`mcpImportStringMap({A:{}},'headers')`), /必须是字符串/);
+  assert.throws(() => app.evaluate(`mcpNormalizeImportedServer({id:'bad',transport:'stdio'})`), /Thiếu lệnh/);
+  assert.throws(() => app.evaluate(`mcpImportStringMap({A:{}},'headers')`), /phải là một chuỗi/);
 
   app.router.post('/api/mcp-servers/custom', (call) => ({
     ...call.body.server, id: call.body.server.id, scope: call.body.scope, projectId: call.body.projectId,
@@ -116,11 +116,11 @@ test('generic LOOP requirements reflect credentials and installed MCPs, then clo
     openGenericTemplateModal('generic-delivery');
   `);
   const rows = app.document.querySelector('#genericTemplateRequirements').textContent;
-  assert.match(rows, /执行器 · Codex.*已配置/s);
+  assert.match(rows, /执行器 · Codex.*Đã định cấu hình/s);
   assert.doesNotMatch(rows, /CodeBuddy/);
-  assert.match(rows, /Git 访问令牌.*待核验/s);
-  assert.match(rows, /TAPD MCP.*未配置/s);
-  assert.match(rows, /工蜂 MCP.*已配置/s);
+  assert.match(rows, /Token truy cập Git.*待核验/s);
+  assert.match(rows, /TAPD MCP.*Chưa cấu hình/s);
+  assert.match(rows, /Gongfeng MCP.*Đã định cấu hình/s);
   assert.match(rows, /凭据核验身份.*owner/s);
   const sopHTML = app.evaluate(`({
     card:genericSOPCard(state.data.workflows[0]),
@@ -131,7 +131,7 @@ test('generic LOOP requirements reflect credentials and installed MCPs, then clo
   })`);
   assert.match(sopHTML.card, /平台维护/);
   assert.doesNotMatch(sopHTML.card, /CodeBuddy/);
-  assert.match(sopHTML.chips, /sop-badge tone-success[^>]*>.*Git 访问令牌/);
+  assert.match(sopHTML.chips, /sop-badge tone-success[^>]*>.*Token truy cập Git/);
   assert.match(sopHTML.chips, /sop-badge tone-warn[^>]*>.*TAPD MCP/);
   assert.equal(sopHTML.gongfeng, true);
   assert.equal(sopHTML.tapd, false);
@@ -140,7 +140,7 @@ test('generic LOOP requirements reflect credentials and installed MCPs, then clo
   assert.equal(app.evaluate(`state.mcpQuery`), 'gongfeng');
   executors = [{ name: '', configured: false }];
   await app.evaluate(`openGenericTemplateModal('generic-delivery')`);
-  assert.match(app.document.querySelector('#genericTemplateRequirements .req-row').textContent, /执行器.*未配置.*配置执行器/s);
+  assert.match(app.document.querySelector('#genericTemplateRequirements .req-row').textContent, /执行器.*Chưa cấu hình.*配置执行器/s);
   await app.evaluate(`adoptGenericTemplate()`);
   await settle(8);
   const clone = app.router.calls.find(c => c.path === '/api/workflows/generic-delivery/clone');
@@ -176,7 +176,7 @@ test('runner cards expose runtime controls and persist limits, defaults, and aut
   assert.equal(limit.value, '10');
   assert.equal(limit.hasAttribute('max'), false);
   assert.match(list.querySelector('.runner-tip').dataset.tip, /失败、暂停、待确认.*空闲 1 小时.*释放名额.*自动恢复工作区/);
-  assert.match(app.evaluate(`runnerConcurrencyLabel(state.runners[0])`), /最多同时运行 10 条/);
+  assert.match(app.evaluate(`runnerConcurrencyLabel(state.runners[0])`), /Hoạt động đồng thời tối đa 10 mục/);
   limit.value = '250';
   limit.dispatchEvent(new app.window.Event('change', { bubbles: true }));
   await settle(6);
@@ -250,7 +250,7 @@ test('runner sharing saves multiple projects and offers project defaults for eli
     ];
   `);
   await app.evaluate('refreshRunners()');
-  assert.match(app.document.querySelector('#runnerPoolStatus').textContent, /个人默认 · Laptop/);
+  assert.match(app.document.querySelector('#runnerPoolStatus').textContent, /Mặc định cá nhân · Laptop/);
   app.evaluate(`state.runners.find(r=>r.id==='mine').status='offline';renderRunnersView()`);
   assert.equal(app.document.querySelector('[data-set-project-default="mine"]').disabled, true);
   await app.evaluate('refreshRunners()');
@@ -270,7 +270,7 @@ test('runner sharing saves multiple projects and offers project defaults for eli
   await settle();
   assert.equal(projectRunnerId, desktop.id);
   assert.equal(app.evaluate('state.personalDefaultRunnerId'), mine.id);
-  assert.match(app.document.querySelector('#runnerPoolStatus').textContent, /此项目默认 · Desktop/);
+  assert.match(app.document.querySelector('#runnerPoolStatus').textContent, /Mặc định của dự án · Desktop/);
   assert.equal(app.document.querySelector('[data-set-project-default="desktop"]'), null);
 
   app.document.querySelector('[data-set-project-default="team"]').click();
@@ -384,8 +384,8 @@ test('platform runner card and auto assignment respect project and admin permiss
   assert.match(section.querySelector('h2').textContent, /平台机器/);
   assert.equal(card().classList.contains('runner-platform-card'), true);
   assert.equal(card().querySelector('.harness-icon[data-icon="server"]') !== null, true);
-  assert.match(card().textContent, /平台执行机器（云端）平台自带/);
-  assert.match(card().textContent, /运行中 2 · 已占 4 \/ 10 · 排队 1 · 云端池 3 台在线/);
+  assert.match(card().textContent, /Máy thực thi nền tảng \(đám mây\)平台自带/);
+  assert.match(card().textContent, /运行中 2 · 已占 4 \/ 10 · 排队 1 · Nhóm máy đám mây 3 máy trực tuyến/);
   assert.equal(card().querySelector('.runner-status').textContent, "Trực tuyến");
   assert.equal(card().querySelector('.runner-runtime-list, [data-runner-share], [data-remove-runner], [data-runner-check-update]'), null);
   assert.equal(list.querySelector('.runner-platform-card'), null);
@@ -398,7 +398,7 @@ test('platform runner card and auto assignment respect project and admin permiss
   await settle(8);
   const limitCall = app.router.calls.find(c => c.method === 'PUT' && c.path === '/api/runners/platform/run-limit');
   assert.deepEqual(limitCall.body, { runLimit: 0 });
-  assert.match(card().textContent, /运行中 2 · 不限/);
+  assert.match(card().textContent, /运行中 2 · Không giới hạn/);
 
   const poolStatus = app.document.querySelector('#runnerPoolStatus');
   const dispatchBar = app.document.querySelector('#runnerDispatchBar');
@@ -414,7 +414,7 @@ test('platform runner card and auto assignment respect project and admin permiss
   await settle(8);
   assert.equal(toggle.getAttribute('aria-pressed'), 'true');
   assert.equal(dispatchBar.classList.contains('is-auto'), true);
-  assert.match(poolStatus.textContent, /此项目 LOOP 自动分配 · 2 台在线机器可用/);
+  assert.match(poolStatus.textContent, /Tự động phân bổ LOOP của dự án này · 2 máy trực tuyến khả dụng/);
   toggle.click();
   await settle(8);
   assert.equal(toggle.getAttribute('aria-pressed'), 'false');
@@ -424,12 +424,12 @@ test('platform runner card and auto assignment respect project and admin permiss
   assert.equal(platformDefaultBtn().textContent, '设为项目默认');
   platformDefaultBtn().click();
   await settle(8);
-  assert.match(card().textContent, /此项目默认/);
-  assert.equal(platformDefaultBtn().textContent, '清除项目默认');
-  assert.equal(poolStatus.textContent, "Mặc định của dự án · Máy thực thi nền tảng (đám mây)");
+  assert.match(card().textContent, /Mặc định của dự án/);
+  assert.equal(platformDefaultBtn().textContent, 'Xóa máy mặc định của dự án');
+  assert.equal(poolStatus.textContent, "此项目默认 · Máy thực thi nền tảng (đám mây)");
   platformDefaultBtn().click();
   await settle(8);
-  assert.doesNotMatch(card().textContent, /此项目默认/);
+  assert.doesNotMatch(card().textContent, /Mặc định của dự án/);
   assert.equal(platformDefaultBtn().textContent, '设为项目默认');
   const preferences = app.router.calls.filter(c => c.method === 'PUT' && c.path === '/api/runners/default');
   assert.deepEqual(preferences.map(c => c.body), [{ mode: 'auto' }, { mode: '', runnerId: '' }, { mode: 'platform' }, { mode: '', runnerId: '' }]);
@@ -441,7 +441,7 @@ test('platform runner card and auto assignment respect project and admin permiss
   assert.equal(toggle.hidden, true);
   assert.equal(dispatchHint.hidden, true);
   assert.equal(card().querySelector('[data-runner-platform-default], [data-platform-run-limit]'), null);
-  assert.match(card().textContent, /不限同时运行数/);
+  assert.match(card().textContent, /Không giới hạn số lượt chạy đồng thời/);
   assert.equal(card().querySelector('.runner-status').textContent, "Ngoại tuyến");
 });
 
@@ -488,20 +488,20 @@ test('runner connect and uninstall copy buttons work over plain HTTP, HTTPS, and
   bindBtn.focus();
   bindBtn.click();
   assert.deepEqual(execCalls, [{ command: 'copy', value: expectedBind, selected: expectedBind, inBox: true }]);
-  assert.equal(bindBtn.textContent, '已复制');
+  assert.equal(bindBtn.textContent, 'Đã sao chép');
   assert.equal(bindBtn.classList.contains('copied'), true);
   assert.equal(app.document.querySelector('#runnersView textarea'), null);
   assert.equal(app.document.activeElement, bindBtn);
-  assert.match(app.document.querySelector('#toastContainer').textContent, /已复制，10 分钟内有效/);
+  assert.match(app.document.querySelector('#toastContainer').textContent, /Đã sao chép, có hiệu lực trong 10 phút/);
 
   uninstallBtn.focus();
   uninstallBtn.click();
   assert.equal(execCalls.length, 2);
   assert.equal(execCalls[1].value, expectedUninstall);
   assert.equal(execCalls[1].selected, expectedUninstall);
-  assert.equal(uninstallBtn.textContent, '已复制');
+  assert.equal(uninstallBtn.textContent, 'Đã sao chép');
   assert.equal(app.document.activeElement, uninstallBtn);
-  assert.match(app.document.querySelector('#toastContainer').textContent, /已复制卸载命令/);
+  assert.match(app.document.querySelector('#toastContainer').textContent, /Đã sao chép lệnh gỡ cài đặt/);
 
   // 2. When the browser also refuses execCommand('copy'), select the command text and prompt manual copy.
   execResult = false;
@@ -541,7 +541,7 @@ test('runner connect and uninstall copy buttons work over plain HTTP, HTTPS, and
   bindBtn.click();
   await settle(4);
   assert.deepEqual(clipboardWrites, [expectedBind]);
-  assert.equal(bindBtn.textContent, '已复制');
+  assert.equal(bindBtn.textContent, 'Đã sao chép');
   assert.equal(bindBtn.classList.contains('copied'), true);
 
   rejectClipboard = true;
@@ -553,7 +553,7 @@ test('runner connect and uninstall copy buttons work over plain HTTP, HTTPS, and
   await settle(4);
   assert.equal(execCalls.length, beforeFallback + 1);
   assert.equal(execCalls.at(-1).value, expectedUninstall);
-  assert.equal(uninstallBtn.textContent, '已复制');
+  assert.equal(uninstallBtn.textContent, 'Đã sao chép');
 });
 
 test('runner copy reports failure when the uninstall command is hidden before the clipboard fallback', async (t) => {
@@ -582,5 +582,5 @@ test('runner copy reports failure when the uninstall command is hidden before th
   await settle();
 
   assert.equal(toasts.childElementCount, toastCount + 1);
-  assert.equal(toasts.lastElementChild.querySelector('.toast-item-msg').textContent, '复制失败，请手动选择复制');
+  assert.equal(toasts.lastElementChild.querySelector('.toast-item-msg').textContent, 'Sao chép không thành công. Chọn và sao chép thủ công.');
 });

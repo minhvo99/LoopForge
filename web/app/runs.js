@@ -3336,9 +3336,9 @@ function renderRunDetail(r){
   const allowedTabs=['overview','trace','logs','workspace','eval'];
   if(previewEnabled)allowedTabs.splice(4,0,'preview');
   const runDetailTab=allowedTabs.includes(state.runDetailTab)?state.runDetailTab:'overview';
-  const runTabs=["tổng quan: tổng quan","dấu vết: dấu vết thời gian thực","nhật ký: Nhật ký công nhân","không gian làm việc: không gian làm việc"];
-  if(previewEnabled)runTabs.push("xem trước: xem trước giao diện người dùng");
-  runTabs.push("eval: đánh giá thông minh");
+  const runTabs=["overview:Tổng quan","trace:Dấu vết thời gian thực","logs:Nhật ký Worker","workspace:Không gian làm việc"];
+  if(previewEnabled)runTabs.push("preview:Xem trước giao diện");
+  runTabs.push("eval:Đánh giá thông minh");
   const nodeOutputText=nr.output?displayNodeOutput(nr.output):'';
   const nodeKBReads=nodeKnowledgeReadsForAttempt(nr);
   const nodeKBSummary=nodeKBReads.length?summarizeRunKnowledgeReads(nodeKBReads,[nodeOutputText],nodeArtifacts,{live:nr.status==='running'}):null;
@@ -4330,7 +4330,7 @@ function queuedRunCalloutHTML(r){
   let queue="Mọi dự án trên nền tảng dùng chung số lượt, mặc định là 10. Quản trị viên nền tảng có thể điều chỉnh.";
   if(ec.executionPool==='project-auto'&&!ec.executionMode)queue="Hệ thống sẽ chọn máy thực thi tương thích còn lượt khả dụng.";
   else if(r.concurrencyExempt)queue="Mọi dự án được chia sẻ trên máy này dùng chung số lượt của máy.";
-  return `<div class="approval-callout queued-run-callout"><b>排队中，获得运行名额后自动启动</b><p>${queue}失败、暂停、待确认的 LOOP 默认空闲 1 小时后归档并释放名额。排队期间可以取消运行。</p></div>`;
+  return `<div class="approval-callout queued-run-callout"><b>Đang xếp hàng, sẽ tự khởi chạy khi có suất chạy</b><p>${queue}LOOP thất bại, tạm dừng hoặc chờ xác nhận mặc định được lưu trữ và giải phóng suất sau 1 giờ nhàn rỗi. Có thể hủy lượt chạy trong lúc xếp hàng.</p></div>`;
 }
 async function deleteRun(id){
   if(!id)return;

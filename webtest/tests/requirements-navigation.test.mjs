@@ -38,7 +38,7 @@ test('requirements show loading, retry and a preserved snapshot instead of false
   failed.querySelector('[data-issue-retry]').click();
   await settle();
   assert.equal(status.hidden, true);
-  assert.match(board.querySelector('.issue-status-cell').textContent, /待规划/);
+  assert.match(board.querySelector('.issue-status-cell').textContent, /Chờ lập kế hoạch/);
   assert.ok(board.querySelector('.issue-stage-cell'));
   chooseOption(app.document.querySelector('#issueStatusFilter'), 'backlog');
   app.router.get('/api/issues', { error: 'Temporary failure' }, 503);
@@ -214,7 +214,7 @@ test('SOP search returns authorized workflows and opens the owning project', asy
   search.dispatchEvent(new app.window.Event('input', { bubbles: true }));
   const names = () => [...doc.querySelectorAll('#commandResults button[data-command-index] b')].map(node => node.textContent);
   assert.deepEqual(names().slice(0, 4), ['Delivery Flow', 'Another flow', 'Shared flow', 'Built-in flow']);
-  assert.ok(names().includes('新建 LOOP'));
+  assert.ok(names().includes('LOOP mới'));
   assert.ok(!names().includes('Hidden workflow'));
   assert.match(doc.querySelector('#commandResults').textContent, /another-flow.*Project Two/);
   chooseOption(doc.querySelector('#commandScopeFilter'), 'project');

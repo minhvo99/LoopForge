@@ -185,7 +185,7 @@ function runnerLoadHTML(runner){
     parts.push(limit>0?`${lfT('已占','Occupied')} ${Number(runner.load.occupiedRuns)||0} / ${limit}`:lfT("Không giới hạn",'Unlimited'));
     if(runner.load.queuedRuns>0)parts.push(`${lfT('排队','Queued')} ${Number(runner.load.queuedRuns)}`);
   }
-  if(runner.cloudPool)parts.push(lfT(`Nhóm máy đám mây ${Number(runner.cloudPoolOnline)||0} Đài Loan trực tuyến`,`Cloud pool: ${Number(runner.cloudPoolOnline)||0} online`));
+  if(runner.cloudPool)parts.push(lfT(`Nhóm máy đám mây ${Number(runner.cloudPoolOnline)||0} máy trực tuyến`,`Cloud pool: ${Number(runner.cloudPoolOnline)||0} online`));
   return parts.length?`<small class="runner-load">${parts.join(' · ')}</small>`:'';
 }
 function runnerStatusLabel(status,lastSeen){
@@ -294,7 +294,7 @@ function runnerCopyCommand(btn,text,message,sourceEl){
   const done=()=>{
     toast(message,'ok');
     if(!btn.classList.contains('copied'))btn.dataset.label=btn.textContent;
-    btn.textContent=lfT("Sao chép",'Copied');btn.classList.add('copied');
+    btn.textContent=lfT("Đã sao chép",'Copied');btn.classList.add('copied');
     clearTimeout(btn._copiedTimer);
     btn._copiedTimer=setTimeout(()=>{
       if(btn.dataset.label!==undefined){btn.textContent=btn.dataset.label;delete btn.dataset.label}
@@ -408,7 +408,7 @@ function renderRunnersView(){
   if(copyBtn)copyBtn.onclick=()=>{
     const pre=$('#bindCliCommand');
     const text=(pre?.textContent||'').trim();
-    runnerCopyCommand(copyBtn,text,lfT("Sao chép, có giá trị trong vòng 10 phút",'Copied; valid for 10 minutes'),pre);
+    runnerCopyCommand(copyBtn,text,lfT("Đã sao chép, có hiệu lực trong 10 phút",'Copied; valid for 10 minutes'),pre);
   };
   const uninstallInstallURL=$('#uninstallInstallURL');
   if(uninstallInstallURL)uninstallInstallURL.textContent=installerURL;
@@ -472,7 +472,7 @@ function renderRunnersView(){
       text=warn?lfT("Máy thực thi nền tảng ngoại tuyến",'Platform runner offline'):lfT("Thực thi trên nền tảng đám mây",'Runs in the platform cloud');
     }else if(pool?.configured){
       warn=!pool.online;
-      text=pool.online?lfT(`Thực thi trên đám mây · ${pool.online} Đài Loan trực tuyến`,`Cloud execution · ${pool.online} online`):lfT("Hiện tại không có máy trực tuyến nào trên đám mây. Nhiệm vụ mới sẽ mất tới 10 phút để chờ đợi.",'No cloud runner online; new tasks wait up to 10 minutes');
+      text=pool.online?lfT(`Thực thi trên đám mây · ${pool.online} máy trực tuyến`,`Cloud execution · ${pool.online} online`):lfT("Hiện tại không có máy trực tuyến nào trên đám mây. Nhiệm vụ mới sẽ mất tới 10 phút để chờ đợi.",'No cloud runner online; new tasks wait up to 10 minutes');
     }else{
       text=lfT("Thực thi trên nền tảng đám mây",'Runs in the platform cloud');
     }

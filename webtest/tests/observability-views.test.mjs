@@ -47,7 +47,7 @@ test('observability period, scope, query, user, and filtering helpers preserve t
       source:obsSourceLabel('gongfeng'),category:obsCategoryLabel('requirement-development')
     };
   })()`);
-  assert.equal(result.month, '2026年10月');
+  assert.equal(result.month, 'Tháng 10 năm 2026');
   assert.match(result.week, /10\/12–10\/18/);
   assert.equal(result.day, '10/30');
   assert.equal(result.nextMonth, '2027-01');

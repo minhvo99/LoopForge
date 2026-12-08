@@ -126,14 +126,14 @@ test('Bot account, Bot approval, OAuth completion and workspace pages load Vietn
 
 test('Vietnamese covers every rendered management page, including dialogs, dynamic text and accessible labels', async (t) => {
   const { loadApp, settle } = await import('../lib/load-app.mjs');
-  const app = await loadApp({ routes: [
+  const app = await loadApp({ lang: 'vi', routes: [
     { path: '/api/evolution/overview', body: {} },
     { path: '/api/evolution/samples', body: [] },
     { path: '/api/evolution/findings', body: [] },
   ] });
   t.after(app.close);
   // jsdom does not expose named form controls as properties like browsers do.
-  for (const name of ['approvalReviewApiBaseUrl', 'approvalReviewApiKey', 'approvalReviewApiKeyClear', 'approvalReviewApiModel', 'approvalReviewApiProtocol', 'approvalReviewMode', 'approvalReviewModel', 'instructions', 'messageDuringGeneration', 'proactiveRoles', 'proactiveSops', 'workspaceDriver']) {
+  for (const name of ['memory', 'approvalReviewApiBaseUrl', 'approvalReviewApiKey', 'approvalReviewApiKeyClear', 'approvalReviewApiModel', 'approvalReviewApiProtocol', 'approvalReviewMode', 'approvalReviewModel', 'instructions', 'messageDuringGeneration', 'proactiveRoles', 'proactiveSops', 'workspaceDriver']) {
     Object.defineProperty(app.window.HTMLFormElement.prototype, name, { configurable: true, get() { return this.elements.namedItem(name); } });
   }
   const window = await page('<html><body></body></html>');

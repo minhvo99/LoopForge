@@ -19,14 +19,14 @@ test('no-LOOP requirements go to the chat and run a LOOP only when one is picked
   assert.match(out.actions, /data-chat-issue="iss-nosop"[^>]*>去对话/);
   assert.doesNotMatch(out.actions, /data-trigger-issue/);
   assert.match(out.trigger, /data-chat-issue="iss-nosop"/);
-  assert.match(out.pane, /这条需求不走 LOOP/);
+  assert.match(out.pane, /Yêu cầu này bỏ qua LOOP/);
   assert.match(out.pane, /data-no-sop-workflow/);
 
   const $ = (s) => app.document.querySelector(s);
   await app.evaluate(`triggerIssue('iss-nosop')`);
   await settle(2);
   assert.ok(!app.router.calls.some((c) => c.path.endsWith('/dispatch')), 'triggering without a picked LOOP does not dispatch');
-  assert.match($('#toastContainer').textContent, /请先选择要运行的 LOOP/);
+  assert.match($('#toastContainer').textContent, /chọn một LOOP để chạy trước/);
 
   app.evaluate(`state.issueDetailData={issue:state.data.issues[0],run:null,requirement:null};state.issueDetailTab='sop';renderIssueDetailTab()`);
   const workflowId = $('[data-no-sop-workflow]').value;
@@ -45,7 +45,7 @@ test('no-LOOP requirements go to the chat and run a LOOP only when one is picked
   assert.equal(issue.workflowId, workflowId);
 
   app.evaluate(`switchView('issues');openIssueInChatById('missing')`);
-  assert.match($('#toastContainer').textContent, /未找到工作项/);
+  assert.match($('#toastContainer').textContent, /Không tìm thấy mục công việc/);
   app.evaluate(`state.data.issues=[noSOPIssue];openIssueInChatById('iss-nosop')`);
   assert.equal(app.evaluate(`activeViewName()`), 'collaboration');
 });

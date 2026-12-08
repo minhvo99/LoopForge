@@ -18,7 +18,7 @@ test('a workflow card opens only its waiting runs and keeps delivered artifacts 
     switchView('sops');
   `);
   const waiting = app.document.querySelector('#sopCatalog [data-sop="flow-1"] [data-sop-waiting]');
-  assert.match(waiting.textContent, /1待确认/);
+  assert.match(waiting.textContent, /1Cần xem xét lại/);
   assert.match(waiting.closest('article').textContent, /1执行中/);
   waiting.click();
   assert.equal(app.document.querySelector('#runWorkflowFilter').value, 'flow-1');
@@ -89,9 +89,9 @@ test('a running LOOP stopped at a gate or with a failed step is not counted as r
   const card = app.document.querySelector('#sopCatalog [data-sop="flow-1"]');
   // A run with a failed step is reported as such, not hidden behind a sibling gate.
   assert.match(card.querySelector('.sop-badge-label').textContent, /有节点失败/);
-  assert.doesNotMatch(card.querySelector('.sop-badge-label').textContent, /待确认/);
+  assert.doesNotMatch(card.querySelector('.sop-badge-label').textContent, /Cần xem xét lại/);
   assert.match(card.querySelector('.sop-run-kpis').textContent, /1执行中/);
-  assert.match(card.querySelector('[data-sop-waiting]').textContent, /1待确认/);
+  assert.match(card.querySelector('[data-sop-waiting]').textContent, /1Cần xem xét lại/);
   assert.match(card.querySelector('[data-sop-failing]').textContent, /3有节点失败/);
   const overview = app.document.querySelector('#sopOverview').textContent;
   assert.match(overview, /执行中1/);
@@ -106,7 +106,7 @@ test('a running LOOP stopped at a gate or with a failed step is not counted as r
   assert.match(app.document.querySelector('#runList [data-id="failed-at-gate"] .hui-badge').textContent, /待确认 · 有节点失败/);
   app.document.querySelector('[data-run-filter="waiting"]').click();
   assert.deepEqual([...app.document.querySelectorAll('#runList .run-card')].map(node=>node.dataset.id), ['gate-running']);
-  assert.match(app.document.querySelector('#runList [data-id="gate-running"] .hui-badge').textContent, /待确认/);
+  assert.match(app.document.querySelector('#runList [data-id="gate-running"] .hui-badge').textContent, /Cần xem xét lại/);
   app.document.querySelector('[data-run-filter="active"]').click();
   assert.deepEqual([...app.document.querySelectorAll('#runList .run-card')].map(node=>node.dataset.id), ['still-running']);
   app.document.querySelector('[data-run-filter="paused"]').click();
@@ -322,7 +322,7 @@ test('reopening a completed child workspace checks the owner and keeps a healthy
   workspace.click();
   await settle();
   assert.equal(frame(), null);
-  assert.match(detail.querySelector('[data-run-pane="workspace"]').textContent, /正在恢复工作区/);
+  assert.match(detail.querySelector('[data-run-pane="workspace"]').textContent, /Đang khôi phục không gian làm việc/);
   assert.equal(app.router.calls.filter((call) => call.path === restorePath).length, 1);
   info = active;
   finishRestore({ restored: true });
@@ -427,10 +427,10 @@ test('conversation workspaces stay out of LOOP run lists and counts but keep the
     const issue=state.data.issues.find(i=>i.id==='iss-conv');
     const box=document.createElement('div');box.innerHTML=issueRow(issue);
     const row=[...box.querySelectorAll('.issue-table-row > *')].map(c=>c.textContent.trim());
-    JSON.stringify({ids,total,overview,searched,live:liveRuns().map(r=>r.id),latest:latestIssueRun(issue,null)?.id||null,sop:issueSOPLabel(issue),row,palette:commandCatalog().filter(x=>x.kind==='运行').length})
+    JSON.stringify({ids,total,overview,searched,live:liveRuns().map(r=>r.id),latest:latestIssueRun(issue,null)?.id||null,sop:issueSOPLabel(issue),row,palette:commandCatalog().filter(x=>x.kind==='Lượt chạy').length})
   `));
   assert.deepEqual(out.ids, ['sop-1']);
-  assert.match(out.total, /共 1 条/);
+  assert.match(out.total, /Tổng cộng 1 mục/);
   assert.doesNotMatch(out.overview, /999/);
   assert.equal(out.searched, 0);
   assert.deepEqual(out.live, []);
@@ -464,7 +464,7 @@ test('run detail waits for an authoritative response and reacts to a failure whi
   await settle(8);
   assert.match(host.querySelector('.run-header-main .status').textContent,/节点失败，正在收尾/);
   assert.equal(host.querySelector('[data-pause-run],[data-cancel-run]'),null);
-  assert.match(host.querySelector('[data-run-node="node-2"]').textContent,/执行完成/);
+  assert.match(host.querySelector('[data-run-node="node-2"]').textContent,/Đã hoàn thành/);
   assert.ok(host.querySelector('[data-run-node="node-2"] .run-step-done'));
   app.evaluate(`applyRunPayload(${JSON.stringify({...run,revision:4,nodes:{...run.nodes,'node-2':{status:'running',attempt:2}}})})`);
   assert.match(host.querySelector('.run-header-main .status').textContent,/运行中 · 有节点失败/);
@@ -781,7 +781,7 @@ test('cancelled runs show a previously waiting approval as cancelled without cha
   const host = app.document.querySelector('#runDetail');
   const gateCard = () => host.querySelector('[data-run-node="node-1"]');
   const nodeStatus = () => host.querySelector('.node-inspector-status');
-  assert.match(gateCard().textContent, /待确认/);
+  assert.match(gateCard().textContent, /Cần xem xét lại/);
   assert.equal(nodeStatus().textContent, "Cần xem xét lại");
 
   for (const status of ['cancelled', 'canceled']) {
@@ -791,7 +791,7 @@ test('cancelled runs show a previously waiting approval as cancelled without cha
           'node-2':{status:'cancelled',attempt:1}}},{list:false});
       `);
       assert.ok(gateCard().classList.contains('cancelled'));
-      assert.match(gateCard().textContent, /已取消/);
+      assert.match(gateCard().textContent, /Đã hủy/);
       assert.equal(nodeStatus().textContent, "Đã hủy");
       assert.ok(nodeStatus().classList.contains('cancelled'));
       assert.equal(host.querySelector('.node-activity-inline').hidden, true);
@@ -803,7 +803,7 @@ test('cancelled runs show a previously waiting approval as cancelled without cha
 
       app.evaluate(`applyRunPayload({...state.activeRun,status:'waiting'},{list:false})`);
       assert.equal(nodeStatus().textContent, "Cần xem xét lại");
-      assert.match(gateCard().textContent, /待确认/);
+      assert.match(gateCard().textContent, /Cần xem xét lại/);
     });
   }
 });

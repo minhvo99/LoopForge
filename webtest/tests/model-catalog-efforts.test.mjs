@@ -78,7 +78,7 @@ test('re-probing changes automatic capabilities and keeps explicit overrides', a
   catalog.querySelector('[data-catalog-act="probe-apply"]').click();
   const modes = [...catalog.querySelectorAll('[data-catalog-effort-mode]')];
   assert.deepEqual(modes.map(mode=>mode.value), ['auto','custom','custom']);
-  assert.equal(catalog.querySelector('[data-catalog-effort-summary]').textContent, '自动 · high / xhigh');
+  assert.equal(catalog.querySelector('[data-catalog-effort-summary]').textContent, 'Tự động · high / xhigh');
   const save = row.querySelector('[data-credential-act="save"]');
   assert.equal(save.disabled, false);
   save.click();

@@ -66,8 +66,8 @@ test('the profile appearance group and each theme are translated in English', as
   const window = await englishPage('<html><body>' + segment + '</body></html>');
   t.after(() => window.close());
   const document = window.document;
-  assert.equal(document.querySelector('#uppThemeLabel').textContent, 'Appearance');
-  assert.deepEqual(Array.from(document.querySelectorAll('[data-theme-pref]'), el => el.textContent.trim()), ['Light', 'Dark', 'System default']);
+  assert.equal(document.querySelector('#uppThemeLabel').textContent, 'Giao diện');
+  assert.deepEqual(Array.from(document.querySelectorAll('[data-theme-pref]'), el => el.textContent.trim()), ['Sáng', 'Tối', 'Theo hệ thống']);
 });
 
 test('English mode translates the LOOP evaluation and writeback action', async (t) => {
@@ -80,7 +80,7 @@ test('English mode translates the LOOP evaluation and writeback action', async (
   window.document.body.append(panel);
   await new Promise(resolve => window.setTimeout(resolve, 0));
 
-  assert.equal(panel.querySelector('h3').textContent, 'LOOP run evaluation');
+  assert.equal(panel.querySelector('h3').textContent, 'Đánh giá lượt chạy LOOP');
   assert.equal(window.lfTranslate('打开 LOOP'), 'Open LOOP');
   assert.equal(window.lfTranslate('暂时无法打开回写后的 LOOP，请刷新后再试。'),
     'Could not open the updated LOOP. Refresh and try again.');

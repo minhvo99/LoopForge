@@ -65,7 +65,7 @@ test('creating a collaboration room uses the existing prompt and posts the room'
   const created = app.router.calls.filter((call) => call.method === 'POST' && call.path === '/api/rooms');
   assert.equal(created.length, 1);
   assert.deepEqual(created[0].body, { projectId: 'project-1', name: '需求值班群' });
-  assert.match(app.document.body.textContent, /已创建协作群/);
+  assert.match(app.document.body.textContent, /Phòng được tạo/);
 });
 
 test('a group-mode run detail shows the existing collaboration copy', async (t) => {

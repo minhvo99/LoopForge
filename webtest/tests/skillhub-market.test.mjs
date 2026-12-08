@@ -179,13 +179,13 @@ test('SkillHub market helpers, list, drawer, and install/update modal workflows'
   assert.match(helpers.dateMs, /^2024-/);
   assert.equal(helpers.badUrl, '');
   assert.equal(helpers.goodUrl, 'https://example.com/a');
-  assert.match(helpers.idEmpty, /请填写/);
-  assert.match(helpers.idBad, /只能包含/);
-  assert.match(helpers.idDup, /已被/);
+  assert.match(helpers.idEmpty, /Vui lòng điền ID/);
+  assert.match(helpers.idBad, /chỉ được chứa/);
+  assert.match(helpers.idDup, /Đã qua sử dụng/);
   assert.equal(helpers.idOk, '');
   assert.ok(helpers.pages.includes('…'));
   assert.equal(helpers.warnings.length, 3);
-  assert.match(helpers.warnings[0], /^huge\.bin 超过平台单文件 10MB/);
+  assert.match(helpers.warnings[0], /^huge\.bin vượt quá giới hạn 10MB/);
 
   // Configure installed skills in project-1: git-helper (older v1.0.0 -> update) and log-analyzer (v1.0.0 -> installed)
   app.evaluate(`
@@ -202,8 +202,8 @@ test('SkillHub market helpers, list, drawer, and install/update modal workflows'
 
   const grid = app.document.querySelector('#skillhubGrid');
   assert.match(grid.textContent, /Code Review Pro/);
-  assert.match(grid.textContent, /有新版本 v2.0.0/);
-  assert.match(grid.textContent, /已安装 v1.0.0/);
+  assert.match(grid.textContent, /Đã có phiên bản mới v2.0.0/);
+  assert.match(grid.textContent, /Đã cài đặt v1.0.0/);
 
   // Pager click
   const page2 = app.document.querySelector('[data-skillhub-page="2"]');
@@ -252,8 +252,8 @@ test('SkillHub market helpers, list, drawer, and install/update modal workflows'
 
   drawer.querySelector('[data-skillhub-file="big.bin"]')?.click();
   await settle(4);
-  assert.match(drawer.textContent, /超过 1MB/);
-  assert.doesNotMatch(drawer.textContent, /安装会失败/);
+  assert.match(drawer.textContent, /vượt quá 1MB/);
+  assert.doesNotMatch(drawer.textContent, /Cài đặt sẽ thất bại/);
 
   drawer.querySelector('[data-skillhub-tab="quality"]').click();
   await settle(4);

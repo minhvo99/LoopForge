@@ -48,7 +48,7 @@ test('sandbox form saves Docker limits and privilege and clears them when omitte
     renderAssets();
   `);
   let form = app.document.querySelector('#assetForm');
-  const readOnlyHelp = form.querySelector('.field-help[aria-label="容器根文件系统只读说明"]');
+  const readOnlyHelp = form.querySelector('.field-help[aria-label="Mô tả chỉ đọc hệ thống tệp gốc vùng chứa"]');
   const dockerFields = form.elements.readOnlyRootFS.closest('[data-sandbox-drivers="docker"]');
   const nativeFields = form.querySelector('[data-sandbox-drivers="native"]');
   let advanced = dockerFields.querySelector('details.sandbox-advanced');
@@ -78,15 +78,15 @@ test('sandbox form saves Docker limits and privilege and clears them when omitte
   assert.equal(form.elements.storageMiB.disabled, false);
   readOnlyHelp.click();
   const tooltip = app.document.querySelector('#huiTooltip:not([hidden])');
-  assert.match(tooltip?.textContent ?? '', /缺少的 CLI 无法在容器内自动安装；工作区 \/workspace 仍可写/);
+  assert.match(tooltip?.textContent ?? '', /CLI bị thiếu không thể được cài đặt tự động trong vùng chứa/);
   assert.equal(form.elements.readOnlyRootFS.checked, false);
   advanced.querySelector('summary').click();
   assert.equal(advanced.open, true);
   assert.equal(form.elements.privileged.checked, false);
   assert.equal(form.elements.privileged.disabled, false);
   assert.equal(form.elements.privileged.closest('[data-sandbox-drivers]'), dockerFields);
-  form.querySelector('.field-help[aria-label="特权模式说明"]').click();
-  assert.match(app.document.querySelector('#huiTooltip:not([hidden])')?.textContent ?? '', /可能控制执行机器/);
+  form.querySelector('.field-help[aria-label="Giải thích chế độ đặc quyền"]').click();
+  assert.match(app.document.querySelector('#huiTooltip:not([hidden])')?.textContent ?? '', /có thể điều khiển máy thực thi/);
   assert.equal(app.router.calls.some((c) => c.path === '/api/sandboxes' && c.method === 'PUT'), false);
 
   form.elements.id.value = 'sandbox-new';
@@ -213,9 +213,9 @@ test('agent catalog search, presets, validation, persistence, clone, and delete 
   form.elements.executorId.value = 'codebuddy';
   form.elements.executorId.dispatchEvent(new app.window.Event('change', { bubbles: true }));
   assert.equal(form.elements.name.value, "Kỹ sư phần mềm");
-  assert.match(form.elements.id.value, /^role-/);
+  assert.match(form.elements.id.value, /^ky-su-phan-mem-/);
   app.evaluate(`setAgentCreateStep(3)`);
-  assert.match(app.document.querySelector('#agentCreateReview').textContent, /研发工程师|开发实现/);
+  assert.match(app.document.querySelector('#agentCreateReview').textContent, /Kỹ sư phần mềm/);
 
   app.router.put('/api/agents', (call) => ({ status: 200, body: call.body }));
   await app.evaluate(`persistAgent($('#agentForm'))`);
@@ -223,7 +223,7 @@ test('agent catalog search, presets, validation, persistence, clone, and delete 
   assert.equal(created.body.name, "Kỹ sư phần mềm");
   assert.equal(created.body.executorId, 'codebuddy');
   assert.equal(created.body.model, 'cb-model');
-  assert.ok(app.evaluate(`state.data.agents.some(a=>a.name==='研发工程师')`));
+  assert.ok(app.evaluate(`state.data.agents.some(a=>a.name==='Kỹ sư phần mềm')`));
 
   app.router.post('/api/agents/agent-1/clone', { id: 'agent-copy', projectId: 'project-1', name: 'Developer copy' });
   await app.evaluate(`cloneAgent('agent-1')`);
@@ -287,7 +287,7 @@ test('role editor refreshes configured CLIs and preserves an unavailable saved e
   refresh(catalog([{ id: 'private/second', name: 'Second' }], false));
   await settle();
   assert.deepEqual(options(), [['', false], ['codex', true]]);
-  assert.match(executor.selectedOptions[0].text, /未配置/);
+  assert.match(executor.selectedOptions[0].text, /Chưa cấu hình/);
   assert.equal(status.hidden, false);
   assert.equal(status.textContent, "Không có trình thực thi khả dụng");
   assert.equal(app.document.querySelector('#agentModelPicker [data-model-toggle]').disabled, true);
@@ -311,7 +311,7 @@ test('role editor refreshes configured CLIs and preserves an unavailable saved e
   assert.equal(status.textContent, '运行时跟随责任人默认执行器');
   assert.equal(app.evaluate(`agentEffectiveModel($('#agentForm'))`), '');
   app.evaluate(`applyAgentPreset('developer');setAgentCreateStep(3)`);
-  assert.match(app.document.querySelector('#agentCreateReview').textContent, /跟随责任人默认执行器/);
+  assert.match(app.document.querySelector('#agentCreateReview').textContent, /Thực hiện theo mặc định của người chịu trách nhiệm/);
 });
 
 test('a new role saves the first model from the refreshed catalog', async (t) => {

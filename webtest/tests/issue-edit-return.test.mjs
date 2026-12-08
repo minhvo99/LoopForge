@@ -206,7 +206,7 @@ test('saving an edit started from the detail drawer reopens that drawer on its t
   assert.equal(app.evaluate('state.issueDetailData?.issue?.id'), 'edit-detail');
   assert.equal(app.evaluate('state.issueDetailTab'), tab, 'on the tab it came from');
   assert.equal(drawerBody.scrollTop, 160, 'the previous reading position is restored');
-  assert.equal(drawer.querySelector('#issueDetailStatus').textContent, '需求已保存');
+  assert.equal(drawer.querySelector('#issueDetailStatus').textContent, 'Đã lưu yêu cầu');
   assert.equal(stored.description, '新描述');
 
   // Cancelling the editor also goes back to the drawer.

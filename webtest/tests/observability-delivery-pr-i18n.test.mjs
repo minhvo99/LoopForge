@@ -54,7 +54,7 @@ const prCells = app => [...app.document.querySelectorAll('#obsBody tr[data-edit-
 
 test('delivery table, CSV and report write a GitHub PR as owner/repo #N and a 工蜂 MR as group/repo !N', async t => {
   const app = await deliveryPage(t);
-  assert.deepEqual(prCells(app), ['acme/shop #4 · 待合入', 'team/shop !3 · 已合入', '#7 · 待合入']);
+  assert.deepEqual(prCells(app), ['acme/shop #4 · 待合入', 'team/shop !3 · Hợp nhất', '#7 · 待合入']);
   const links = [...app.document.querySelectorAll('#obsBody tr[data-edit-issue] td:nth-child(12) a')].map(a => a.getAttribute('href'));
   assert.deepEqual(links, ['https://github.com/acme/shop/pull/4', 'https://git.example.test/team/shop/-/merge_requests/3', 'https://github.com/acme/shop/pull/7']);
   const csv = app.evaluate('obsCsvContent(obsDeliveryTableDef(true).tables)');
@@ -166,15 +166,13 @@ for (const lang of ['en', 'zh']) {
     const row = [...doc.querySelectorAll('tbody tr')].find(tr => tr.cells[1]?.textContent === TITLE);
     assert.ok(row, 'the exported report contains the original issue title');
     const headers = [...row.closest('table').querySelectorAll('th')].map(th => th.textContent);
-    assert.deepEqual(headers, en
-      ? ['ID', 'Title', 'LOOP', 'Flow', 'Owner', 'Tokens', 'Cost', 'PR', 'Delivery']
-      : ['单号', '标题', 'LOOP', '流程', '责任人', 'Tokens', '成本', 'PR', '交付']);
+    assert.deepEqual(headers, ['Mã số', 'Tiêu đề', 'LOOP', 'Dòng chảy', 'Người phụ trách', 'Tokens', 'Chi phí', 'PR', 'Bàn giao']);
     assert.equal(doc.documentElement.lang, en ? 'en' : 'zh-CN');
     assert.equal(row.cells[3].textContent, en ? 'Failed' : '失败');
     assert.equal(row.cells[6].textContent, en ? 'Unknown' : '未识别');
-    assert.equal(row.cells[8].textContent, en ? 'Not delivered' : '未交付');
+    assert.equal(row.cells[8].textContent, en ? 'Not delivered' : 'Chưa giao');
     for (const value of [TITLE, LOOP, en ? 'Failed' : '失败', en ? 'Cancelled' : '已取消',
-      en ? 'Unknown' : '未识别', en ? 'partially unrecognized' : '部分未识别']) {
+      en ? 'Unknown' : '未识别', en ? 'partially unrecognized' : 'một phần chưa nhận diện được']) {
       assert.ok(csv.includes(value), `CSV missing ${value}`);
       assert.ok(doc.body.textContent.includes(value), `report missing ${value}`);
     }

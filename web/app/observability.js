@@ -96,7 +96,7 @@ function obsPeriodRange(key,grain){
     const y=Number(key.slice(0,4)),m=Number(key.slice(5,7));
     const from=new Date(Date.UTC(y,m-1,1));
     const month=from.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',year:'numeric'});
-    return {from,to:new Date(Date.UTC(y,m,1)),label:lfT(`${y}y${m}Tháng`,month),shortLabel:lfT(`${m}Tháng`,month)};
+    return {from,to:new Date(Date.UTC(y,m,1)),label:lfT(`Tháng ${m} năm ${y}`,month),shortLabel:lfT(`Tháng ${m}`,month)};
   }
   if(grain==='week'){
     const monday=obsWeekMonday(key);
@@ -153,7 +153,7 @@ function obsTrendLabel(p){
   if(p&&p.label)return p.label;
   const d=p&&p.date||'';
   if(/^\d{4}-W\d{2}$/.test(d))return obsWeekLabel(d);
-  if(/^\d{4}-\d{2}$/.test(d))return `${Number(d.slice(5))}Tháng`;
+  if(/^\d{4}-\d{2}$/.test(d))return `Tháng ${Number(d.slice(5))}`;
   if(d.length>=10)return d.slice(5).replace('-','/');
   return d;
 }
@@ -551,7 +551,7 @@ function obsTableCard(title,sub,headers,rows,colspan,pageKey){
 function costLabel(value,known){
   const amount=Number(value||0);
   if(known===false&&amount<=0)return `<span class="muted">${lfT('未识别','Unknown')}</span>`;
-  return '¥'+(amount>0&&amount<.01?amount.toPrecision(3):amount.toFixed(2))+(known===false?lfT("(một phần không được công nhận)",' (partially unrecognized)'):'');
+  return '¥'+(amount>0&&amount<.01?amount.toPrecision(3):amount.toFixed(2))+(known===false?lfT(" (một phần chưa nhận diện được)",' (partially unrecognized)'):'');
 }
 function obsNoCostSamples(view){
   return view?.total===0&&view.costKnown&&!view.conversationWorkspaces&&!view.tokens&&!view.cost;
@@ -1130,8 +1130,8 @@ function obsActivityUsageCard(a,collaborative){
   const undated=Number(usage?.undatedReplies||0);
   const input=formatTokens(usage?.inputTokens||0),output=formatTokens(usage?.outputTokens||0);
   const foot=missing
-    ?lfT(`${missing} Không thu thập được các câu trả lời · Chỉ bao gồm phần đã ghi`,`${missing} replies missing usage · reported usage only`)
-    :lfT(`Đầu vào ${input} /đầu ra ${output}`,`Input ${input} / Output ${output}`);
+    ?lfT(`${missing} câu trả lời chưa có số liệu · chỉ tính phần đã ghi`,`${missing} replies missing usage · reported usage only`)
+    :lfT(`Đầu vào ${input} / Đầu ra ${output}`,`Input ${input} / Output ${output}`);
   return {
     label:collaborative?lfT('协作会话 Token','Collaborative session tokens'):lfT('会话 Token','Session tokens'),
     value:!usage?'—':(!reported&&missing?lfT('未采集','Not recorded'):formatTokens(usage.tokens||0)),
@@ -1192,7 +1192,7 @@ function obsUsageKpis(view){
     {label:"Tốc độ truy cập bộ đệm",value:cache.rate==null?'—':cache.rate.toFixed(0),unit:cache.rate==null?'':'%',delta:cache.rate!=null&&cache.prevRate!=null?obsDelta(cache.rate,cache.prevRate,false,'pt'):'',meter:cache.rate==null?0:cache.rate,foot:`${lfT("Đọc bộ đệm",'Cache reads')} ${formatTokens(cache.read||0)}`,tip:["Lượt truy cập bộ nhớ đệm = đọc bộ nhớ đệm ÷ (đầu vào + đọc bộ nhớ đệm). Bạn càng lên cao, bạn càng ít tốn kém."]},
   ]);
   const output=obsKpiGroup('LOOP 产出与质量',[
-    {label:lfT(`${rangeName}运行`,`${rangeName} runs`),value:String(total),delta:dl(d('runs')),spark:spark('runs'),foot:`${view.active||0} 进行中${cum(` · 累计 ${summary.totalRuns||0}`)}`,tip:[lfT('只统计 LOOP 运行，对话工作区不算运行。','Counts LOOP runs only; chat workspaces are excluded.'),['成功',String(succeeded)],['失败',String(failed)],['取消',String(view.cancelled||0)],...deltaTip]},
+    {label:lfT(`${rangeName}运行`,`${rangeName} runs`,`Lượt chạy ${rangeName}`),value:String(total),delta:dl(d('runs')),spark:spark('runs'),foot:`${view.active||0} 进行中${cum(` · 累计 ${summary.totalRuns||0}`)}`,tip:[lfT('只统计 LOOP 运行，对话工作区不算运行。','Counts LOOP runs only; chat workspaces are excluded.'),['成功',String(succeeded)],['失败',String(failed)],['取消',String(view.cancelled||0)],...deltaTip]},
     {label:lfT(`${rangeName}需求`,`${rangeName} requirements`),value:String(view.uniqueIssues||0),delta:dl(d('issues')),spark:spark('issues'),foot:`每单 ${view.runsPerIssue!=null?Number(view.runsPerIssue).toFixed(1):'—'} 次${cum(` · 累计 ${summary.uniqueIssues||0}`)}`,tip:[lfT('有 LOOP 运行的需求，按关联的 Issue / TAPD 单去重；对话改代码的需求见下方「对话改代码」。','Requirements with LOOP runs, deduplicated by Issue / TAPD ID; direct chat edits are shown under "Changed in chat" below.'),...deltaTip]},
     {label:'成功率',value:total?percent(view.successRate):'—',meter:total?view.successRate:0,foot:successFoot,tip:['成功率 = 成功 ÷（成功 + 失败），不含取消与进行中。']},
     {label:'P95 执行',value:view.p95?duration(view.p95):'—',foot:`平均 ${view.avgExec?duration(view.avgExec):'—'}${view.wait?` · 等待 ${duration(view.wait)}`:''}`,tip:[lfT('P95：95% 的执行在这个时间内完成。外部工作流按其上报的执行耗时统计。','P95: 95% of executions complete within this duration. External workflows use reported execution times.')]},
@@ -1244,7 +1244,7 @@ function obsTrendCard(){
     fallback:()=>obsTrendChart(trend,metric==='comp'?'tokens':metric),
     axisClick:idx=>{const p=list[idx];if(p&&p.date)obsSelectTrendPeriod(p.date)}
   },240);
-  return obsCard('trend',"Xu hướng",lfT(`Kéo các vấn đề từ${grainName}So sánh; bấm vào cái gì đó${grainName}để xem số liệu trong khoảng thời gian đó`,`Compare by ${unit}. Select a ${unit} to see its metrics.`),seg,`${compare}${chart}${legend}`,{expand:true,klass:'obs-trend-card'});
+  return obsCard('trend',"Xu hướng",lfT(`So sánh theo ${grainName.toLowerCase()}; chọn một ${grainName.toLowerCase()} để xem chỉ số của khoảng thời gian đó`,`Compare by ${unit}. Select a ${unit} to see its metrics.`),seg,`${compare}${chart}${legend}`,{expand:true,klass:'obs-trend-card'});
 }
 
 // ---------- Token 去向 ----------
@@ -1638,7 +1638,7 @@ function obsOwnersCard(){
   const [delivered,active,undelivered]=[lfT('已交付','Delivered'),lfT('进行中','In progress'),lfT('未交付','Not delivered')];
   return obsCard('owners',lfT('按负责人','By owner'),lfT('已交付 / 进行中 / 未交付；点一人筛选明细','Delivered / in progress / not delivered; click a person to filter the details'),'',`<div class="obs-legend"><span><i style="background:var(--c1)"></i>${delivered}</span><span><i style="background:var(--c3)"></i>${active}</span><span><i style="background:var(--c4)"></i>${undelivered}</span></div>${chart}${table}`,{expand:true});
 }
-function obsMrLabel(s){return s==='merged'?`<span class="obs-mr merged">${lfT("Hợp nhất",'Merged')}</span>`:s==='integrated'?`<span class="obs-mr integrated">${lfT("Merged into base",'Merged into baseline')}</span>`:({opened:lfT('待合入','Pending merge'),reopened:lfT('重开','Reopened'),closed:lfT('已关闭','Closed'),none:lfT('无 PR','No PR'),unknown:lfT('待查合入','Merge pending check')}[s]||s||'—')}
+function obsMrLabel(s){return s==='merged'?`<span class="obs-mr merged">${lfT("Hợp nhất",'Merged')}</span>`:s==='integrated'?`<span class="obs-mr integrated">${lfT("Đã hợp nhất vào nhánh tích hợp",'Merged into baseline')}</span>`:({opened:lfT('待合入','Pending merge'),reopened:lfT('重开','Reopened'),closed:lfT('已关闭','Closed'),none:lfT('无 PR','No PR'),unknown:lfT('待查合入','Merge pending check')}[s]||s||'—')}
 // A conversation requirement has no LOOP status: its state is its MRs'.
 function obsDirectDeliveryText(it){
   if(it.delivered)return lfT('对话直接交付','Delivered from chat');
@@ -1795,7 +1795,7 @@ ${obsScope()==='project'?obsReportTable(lfT("Thành viên",'Members'),["Thành v
 ${obsReportTable(lfT("Mức sử dụng hàng ngày của mỗi thành viên",'Daily usage by member'),["Ngày","Thành viên","Lượt chạy",'Tokens',"Đầu vào / Đầu ra","Chi phí"].map(h=>lfT(h,{日期:'Date',成员:'Member',运行:'Runs',"Đầu vào / Đầu ra":'Input / Output',成本:'Cost'}[h]||h)),userRows)}
 ${obsReportTable(lfT("Các loại yêu cầu",'Requirement sources'),["Nguồn","Chạy liên kết","LOOP thành công","Đã hoàn thành",'Tokens',"Chi phí"].map(h=>lfT(h,{来源:'Source',关联执行:'Runs',"LOOP thành công":'LOOP succeeded',完成需求:'Completed',成本:'Cost'}[h]||h)),srcRows)}
 ${obsReportTable(lfT("So sánh phiên bản LOOP",'LOOP versions'),['LOOP',"Phiên bản","Lượt chạy","Tỷ lệ thành công",'Tokens',"Chi phí"].map(h=>lfT(h,{版本:'Version',运行:'Runs',成功率:'Success rate',成本:'Cost'}[h]||h)),versionRows)}
-${obsReportTable(lfT(obsGrainCaption(),{月:'Month',周:'Week',日:'Day'}[obsGrainCaption()])+lfT("Xu hướng",' trend'),["Chu kỳ","Lượt chạy","Yêu cầu","Thành công","Thất bại",'Tokens',"Chi phí","Thời lượng chạy"].map(h=>lfT(h,{周期:'Period',运行:'Runs',需求:'Requirements',成功:'Succeeded',失败:'Failed',成本:'Cost',执行耗时:'Run time'}[h]||h)),trendRows)}
+${obsReportTable(lfT(`Xu hướng theo ${obsGrainCaption().toLowerCase()}`,`${{Tháng:'Month',Tuần:'Week',Ngày:'Day'}[obsGrainCaption()]} trend`),["Chu kỳ","Lượt chạy","Yêu cầu","Thành công","Thất bại",'Tokens',"Chi phí","Thời lượng chạy"].map(h=>lfT(h,{周期:'Period',运行:'Runs',需求:'Requirements',成功:'Succeeded',失败:'Failed',成本:'Cost',执行耗时:'Run time'}[h]||h)),trendRows)}
 ${projectRows?obsReportTable(lfT("Mức sử dụng theo dự án",'Projects'),["Dự án","Lượt chạy","Yêu cầu",'Tokens',"Chi phí"].map(h=>lfT(h,{项目:'Project',运行:'Runs',需求:'Requirements',成本:'Cost'}[h]||h)),projectRows):''}
 ${obsReportTable(lfT("Chi tiết bàn giao",'Delivery details'),["Mã số","Tiêu đề",'LOOP',"Dòng chảy","Người phụ trách",'Tokens',"Chi phí",'PR',"Bàn giao"].map(h=>lfT(h,{单号:'ID',标题:'Title',流程:'Flow',责任人:'Owner',成本:'Cost',交付:'Delivery'}[h]||h)),deliveryRows)}
 <footer>${lfT('由 LoopForge 用量分析导出。日志与 Trace 请在运行记录中查看。','Exported by LoopForge analytics. Logs and traces live in the run list.')}</footer>

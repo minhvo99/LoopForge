@@ -80,7 +80,7 @@ test('project identity, filtering, payload validation, and project form behavior
   assert.equal(payloadResult.payload.key, 'PAY');
   assert.equal(payloadResult.payload.members.length, 1);
   assert.equal(payloadResult.valid, null);
-  assert.match(payloadResult.duplicate.message, /不能重复/);
+  assert.match(payloadResult.duplicate.message, /không thể bị trùng lặp/);
   assert.equal(payloadResult.slash.field, 'id');
   assert.match(payloadResult.slash.message, /不能包含空格/);
   assert.match(payloadResult.long.message, /64/);
@@ -202,7 +202,7 @@ test('repository drawer detects Git SSH URLs and persists a default repository',
   form.elements.repoUrl.dispatchEvent(new app.window.Event('input', { bubbles: true }));
   await settle(6);
   assert.equal(app.document.querySelector('#repoDrawerSSHMissing').hidden, false);
-  assert.match(app.document.querySelector('#repoDrawerSSHMissing').textContent, /可稍后/);
+  assert.match(app.document.querySelector('#repoDrawerSSHMissing').textContent, /có thể được thêm sau/);
   assert.equal(app.document.querySelector('#repoDrawerSave').disabled, false, 'a missing key is advisory and does not block saving');
   assert.equal(app.document.querySelector('#repoDrawerDetect').hidden, false);
   assert.equal(form.elements.name.value, 'payments');

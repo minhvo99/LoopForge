@@ -238,7 +238,7 @@ test('English asset and MCP pages keep names that are dictionary keys as typed',
   assert.equal(foreign.querySelector('h3').textContent, '代码审查');
   assert.equal(foreign.querySelector('.asset-card-desc').textContent, 'No description', 'an empty description shows the translated placeholder');
   assert.match(foreign.querySelector('.asset-status').textContent, /^From 共享$/, 'a project named 共享 is not renamed to Shared');
-  assert.match(shared.querySelector('[data-asset-id="plat"] .asset-status').textContent, /^From Platform$/, 'platform-owned assets read as Platform, not the raw id');
+  assert.match(shared.querySelector('[data-asset-id="plat"] .asset-status').textContent, /^From Nền tảng$/, "platform-owned assets read as the localized Platform name, not the raw id");
 
   app.evaluate(`state.sandboxScope='project';openAssetDetail('dict-sbx')`);
   await settle(2);

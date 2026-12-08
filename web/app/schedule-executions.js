@@ -48,8 +48,8 @@ function scheduleExecDurationLabel(ms){
   if(n<1000)return lfT("<1 giây",'<1s');
   const s=Math.round(n/1000);
   if(s<60)return lfT(`${s} s`,`${s}s`);
-  if(s<3600)return lfT(`${Math.floor(s/60)} điểm ${s%60} s`,`${Math.floor(s/60)}m ${s%60}s`);
-  return lfT(`${Math.floor(s/3600)} giờ ${Math.floor(s%3600/60)} điểm`,`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`);
+  if(s<3600)return lfT(`${Math.floor(s/60)} phút ${s%60} giây`,`${Math.floor(s/60)}m ${s%60}s`);
+  return lfT(`${Math.floor(s/3600)} giờ ${Math.floor(s%3600/60)} phút`,`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`);
 }
 function scheduleExecShortTrace(trace){return String(trace||'').slice(-8)}
 function scheduleExecTokenNumber(value){const n=Number(value);return Number.isFinite(n)&&n>0?Math.floor(n):0}

@@ -127,7 +127,7 @@ test('agent drawer hides the node artifact editor without dropping existing cont
     assert.ok(find('#openBoundAgent'));
   };
   assertNoEditor();
-  assert.match(find('.fd-stats').textContent, /2\s*产物/);
+  assert.match(find('.fd-stats').textContent, /2\s*Hiện vật/);
   assert.match(find('[data-fold="gates"]').textContent, /role\/report\.md/);
   const contract = JSON.stringify(app.evaluate('state.workflow.nodes[0].artifactOutputs'));
   const name = find('[data-p="name"]');
@@ -142,7 +142,7 @@ test('agent drawer hides the node artifact editor without dropping existing cont
 
   app.evaluate(`state.workflow.nodes[0].artifactOutputs=[];renderProperties()`);
   assertNoEditor();
-  assert.match(find('.fd-stats').textContent, /1\s*产物/);
+  assert.match(find('.fd-stats').textContent, /1\s*Hiện vật/);
   assert.match(find('[data-fold="gates"]').textContent, /role\/report\.md/);
 });
 
@@ -172,9 +172,9 @@ test('agent nodes show the same executor on the canvas, drawer, and config check
       missingModel:flowDiagnostics().filter(x=>x.detail.includes('角色未选模型')).map(x=>x.title)
     };
   })()`);
-  assert.deepEqual(Array.from(result.tags, tag => tag.text), ['跟随责任人', '跟随责任人', 'CodeBuddy', 'gpt-5.5']);
+  assert.deepEqual(Array.from(result.tags, tag => tag.text), ['Đi theo người có trách nhiệm', 'Đi theo người có trách nhiệm', 'CodeBuddy', 'gpt-5.5']);
   assert.equal(result.tags.some(tag => tag.warn), false);
-  assert.deepEqual(Array.from(result.drawers), ['跟随责任人', '跟随责任人', 'CodeBuddy', 'gpt-5.5']);
+  assert.deepEqual(Array.from(result.drawers), ['Đi theo người có trách nhiệm', 'Đi theo người có trách nhiệm', 'CodeBuddy', 'gpt-5.5']);
   assert.deepEqual(Array.from(result.missingModel), []);
 });
 
@@ -192,8 +192,8 @@ test('copied LOOP roles still packaged in the source template follow the respons
   const label = () => app.evaluate(`[nodeMeta(state.workflow.nodes[0]).tags[0].text,$('#properties .fd-stats b').textContent]`);
   assert.deepEqual(Array.from(label()), ['CodeBuddy', 'CodeBuddy']);
   await app.evaluate('refreshGenericWorkflowRoles()');
-  assert.deepEqual(Array.from(label()), ['跟随责任人', '跟随责任人']);
-  assert.match(app.document.querySelector('#nodes .flow-node[data-id="retired"]').textContent, /跟随责任人/);
+  assert.deepEqual(Array.from(label()), ['Đi theo người có trách nhiệm', 'Đi theo người có trách nhiệm']);
+  assert.match(app.document.querySelector('#nodes .flow-node[data-id="retired"]').textContent, /Đi theo người có trách nhiệm/);
 });
 
 test('routing picker disables unsupported node kinds and scopes', async (t) => {
@@ -256,12 +256,12 @@ test('flow editor manages preview contracts, nodes, connections, diagnostics, an
   assert.equal(result.sinks, 2);
   assert.equal(result.cycle.ok, true);
   assert.equal(result.back.ok, false);
-  assert.match(result.back.why, /循环/);
+  assert.match(result.back.why, /vòng tròn/);
   assert.equal(result.afterRemove, result.beforeRemove - 1);
   assert.equal(result.reject, 'a');
   assert.match(result.scriptMeta.subtitle, /Shell/);
   assert.ok(result.diagnostics.some((d) => d.title === "Chạy Sandbox"));
-  assert.match(result.properties, /脚本内容|失败后/);
+  assert.match(result.properties, /Nội dung kịch bản|Gửi lại/);
   assert.equal(result.dirty, true);
 });
 

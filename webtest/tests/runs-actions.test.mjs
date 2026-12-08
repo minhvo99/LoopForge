@@ -150,7 +150,7 @@ test('run helpers merge streams and format timing, output, logs, telemetry, prev
   assert.deepEqual(result.stages, [['a'],['b','c']]);
   assert.equal(result.timing.execution, 300000);
   assert.match(result.timingTitle, /端到端/);
-  assert.deepEqual(result.trigger.map(x => x.label), ["Chạy ngay","Chạy lại thủ công",'定时触发 · night']);
+  assert.deepEqual(result.trigger.map(x => x.label), ["Chạy ngay","Chạy lại thủ công",'Đã lên lịch · night']);
   assert.deepEqual(result.tokens, ['12','13k','2.5M']);
   assert.deepEqual(result.outputs.slice(0,3), ['Final answer','Done','partial\ntext']);
   assert.match(result.outputs[3], /"x": 1/);
@@ -194,7 +194,7 @@ test('run helpers merge streams and format timing, output, logs, telemetry, prev
   Object.defineProperty(app.window, 'isSecureContext', { value: true });
   const copyArtifact = artifactModal.querySelector('[data-copy-artifact]');
   await copyArtifact.onclick();
-  assert.match(artifactModal.querySelector('.toast-item-msg').textContent, /产物内容已复制到剪贴板/);
+  assert.match(artifactModal.querySelector('.toast-item-msg').textContent, /Nội dung tạo tác được sao chép vào bảng nhớ tạm/);
   const writeText = app.window.navigator.clipboard.writeText;
   const execCommand = app.document.execCommand;
   let fallbackText;
@@ -353,7 +353,7 @@ test('run helpers merge streams and format timing, output, logs, telemetry, prev
   `);
   const child = structuredClone(app.evaluate(`window.__child`));
   assert.equal(child.focus.node.id, 'approve');
-  assert.match(child.graph.text, /子 LOOP/);
+  assert.match(child.graph.text, /LOOP phụ/);
   assert.match(child.panel, /Child Flow/);
   assert.match(child.callout, /待人工确认/);
   assert.deepEqual(child.ids, ['child-1']);

@@ -21,6 +21,7 @@ export default defineConfig({
       "/boot.js": api,
       "/i18n.js": api,
       "/i18n-en.js": api,
+      "/i18n-vi.js": api,
       "/mcp": api,
       // Workspace IDE tab embeds the platform's vscode-web workbench.
       "/vscode.html": api,

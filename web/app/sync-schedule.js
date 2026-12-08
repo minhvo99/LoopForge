@@ -170,10 +170,10 @@ function scheduleRunningCount(jobs, projectId){
 }
 function scheduleIntervalLabel(sec){
   const n=Number(sec)||0;
-  if(n>=86400&&n%86400===0)return n===86400?lfT("Hàng ngày",'Daily'):lfT(`Mọi ${n/86400} d`,`Every ${n/86400} days`);
-  if(n>=3600&&n%3600===0)return n===3600?lfT("Hàng giờ",'Hourly'):lfT(`Mọi ${n/3600} giờ`,`Every ${n/3600} hours`);
-  if(n>=60&&n%60===0)return lfT(`Mọi ${n/60} phút`,n===60?'Every minute':`Every ${n/60} minutes`);
-  return n?lfT(`Mọi ${n} s`,n===1?'Every second':`Every ${n} seconds`):'';
+  if(n>=86400&&n%86400===0)return n===86400?lfT("Hàng ngày",'Daily'):lfT(`Mỗi ${n/86400} ngày`,`Every ${n/86400} days`);
+  if(n>=3600&&n%3600===0)return n===3600?lfT("Hàng giờ",'Hourly'):lfT(`Mỗi ${n/3600} giờ`,`Every ${n/3600} hours`);
+  if(n>=60&&n%60===0)return lfT(`Mỗi ${n/60} phút`,n===60?'Every minute':`Every ${n/60} minutes`);
+  return n?lfT(`Mỗi ${n} giây`,n===1?'Every second':`Every ${n} seconds`):'';
 }
 function scheduleJobKind(job){
   return job?.skipDispatch?'assistant':'dispatch';

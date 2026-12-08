@@ -109,7 +109,7 @@ test('LOOP switcher lists, filters, switches and opens the template wizard', asy
   const q = doc.getElementById('flowSwitchQ');
   q.value = 'zz-no-such-sop';
   q.dispatchEvent(new app.window.Event('input', { bubbles: true }));
-  assert.match(doc.getElementById('flowSwitchList').textContent, /没有匹配的 LOOP/);
+  assert.match(doc.getElementById('flowSwitchList').textContent, /Không có LOOP phù hợp/);
   q.value = '';
   q.dispatchEvent(new app.window.Event('input', { bubbles: true }));
   q.dispatchEvent(new app.window.KeyboardEvent('keydown', { key: 'Enter', isComposing: true, bubbles: true, cancelable: true }));

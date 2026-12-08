@@ -140,8 +140,8 @@ function obsTrendOption(points,mode,sel,prev,opts){
     const p=points[idx];
     if(!p)return '';
     const rate=obsTrendModeValue(p,'rate'),hit=obsTrendCacheHit(p);
-    const rows=[['Token',o.fmtTokens(p.tokens)],["Chi phí",o.fmtCost(p.costCny)],["Lượt chạy",String(p.runs||0)],["Yêu cầu",String(p.issues||0)],["Tỷ lệ thành công",rate==null?'—':rate.toFixed(0)+'%'],["Tốc độ truy cập bộ đệm",hit==null?'—':hit.toFixed(0)+'%']];
-    if(mode==='comp')rows.splice(1,0,["Đầu vào",o.fmtTokens(p.inputTokens)],["Đầu ra",o.fmtTokens(p.outputTokens)],["Đọc bộ đệm",o.fmtTokens(p.cacheReadTokens)],["Ghi vào bộ nhớ đệm",o.fmtTokens(p.cacheWriteTokens)]);
+    const rows=[['Token',o.fmtTokens(p.tokens)],["Chi phí",o.fmtCost(p.costCny)],["Lượt chạy",String(p.runs||0)],["Yêu cầu",String(p.issues||0)],["Tỷ lệ thành công",rate==null?'—':rate.toFixed(0)+'%'],["Tỷ lệ trúng bộ đệm",hit==null?'—':hit.toFixed(0)+'%']];
+    if(mode==='comp')rows.splice(1,0,["Đầu vào",o.fmtTokens(p.inputTokens)],["Đầu ra",o.fmtTokens(p.outputTokens)],["Đọc bộ đệm",o.fmtTokens(p.cacheReadTokens)],["Ghi bộ đệm",o.fmtTokens(p.cacheWriteTokens)]);
     const pp=mode!=='comp'&&prevValues?prev[idx]:null;
     const pv=pp?obsTrendModeValue(pp,mode):null;
     if(pv!=null)rows.push([`Kỳ trước ${o.label(pp)}`,fmt(pv)]);
@@ -150,7 +150,7 @@ function obsTrendOption(points,mode,sel,prev,opts){
   const selArea=selIdx>=0?{silent:true,itemStyle:{color:t.text,opacity:.05},data:[[{xAxis:labels[selIdx]},{xAxis:labels[selIdx]}]]}:undefined;
   let series;
   if(mode==='comp'){
-    const parts=[["Đầu vào",'inputTokens',t.c1],["Đầu ra",'outputTokens',t.c2],["Đọc bộ đệm",'cacheReadTokens',t.c3],["Ghi vào bộ nhớ đệm",'cacheWriteTokens',t.c4]];
+    const parts=[["Đầu vào",'inputTokens',t.c1],["Đầu ra",'outputTokens',t.c2],["Đọc bộ đệm",'cacheReadTokens',t.c3],["Ghi bộ đệm",'cacheWriteTokens',t.c4]];
     series=parts.map(([name,field,color],i)=>({name,type:'line',stack:'tokens',symbol:'none',smooth:false,lineStyle:{width:0},areaStyle:{color,opacity:1},itemStyle:{color},data:points.map(p=>Number(p?.[field]||0)),animationDelay:o.reduced?0:i*90,markArea:i===0?selArea:undefined}));
   }else{
     const values=points.map(p=>obsTrendModeValue(p,mode));
@@ -183,7 +183,7 @@ function obsBreakdownOption(rows,metric,opts){
   const total=obsBreakdownTotal(rows,metric);
   const fmt=metric==='cost'?o.fmtCost:o.fmtTokens;
   return obsChartBase(o,{
-    tooltip:{...obsTooltipBase(t),trigger:'item',formatter:p=>obsTooltipRows(p.name,[[metric==='cost'?"Chi phí":'Token',fmt(p.value)],["Chia sẻ",total?(p.value*100/total).toFixed(1)+'%':'—']],"Bấm vào để xem chi tiết")},
+    tooltip:{...obsTooltipBase(t),trigger:'item',formatter:p=>obsTooltipRows(p.name,[[metric==='cost'?"Chi phí":'Token',fmt(p.value)],["Tỷ trọng",total?(p.value*100/total).toFixed(1)+'%':'—']],"Nhấp để xem chi tiết")},
     series:[{type:'pie',radius:['66%','80%'],center:['50%','50%'],avoidLabelOverlap:true,minAngle:2,padAngle:1,label:{show:false},labelLine:{show:false},itemStyle:{borderColor:t.panel,borderWidth:2},emphasis:{scale:true,scaleSize:4,label:{show:false}},
       animationType:'expansion',animationDuration:o.reduced?0:700,
       data:rows.map((r,i)=>({name:String(r.name||r.key||'—'),value:obsBreakdownValue(r,metric),itemStyle:{color:r.conversation?OBS_CONVERSATION_COLOR:pal[Math.min(i,pal.length-1)]}}))}],
@@ -266,7 +266,7 @@ function obsOwnersOption(rows,opts){
   const o=obsChartOpts(opts),t=o.theme;
   rows=Array.isArray(rows)?rows:[];
   const names=rows.map(r=>String(r.name||'—'));
-  const parts=[[obsL("đã bàn giao",'Delivered'),'delivered',t.c1],[obsL("Đang thực hiện",'In progress'),'active',t.c3],[obsL("Chưa giao",'Not delivered'),'undelivered',t.c4]];
+  const parts=[[obsL("Đã bàn giao",'Delivered'),'delivered',t.c1],[obsL("Đang thực hiện",'In progress'),'active',t.c3],[obsL("Chưa giao",'Not delivered'),'undelivered',t.c4]];
   return obsChartBase(o,{
     grid:{left:6,right:12,top:4,bottom:4,containLabel:true},
     tooltip:{...obsTooltipBase(t),trigger:'axis',axisPointer:{type:'shadow',shadowStyle:{color:t.text,opacity:.04}},formatter:params=>{const r=rows[params[0]?.dataIndex];if(!r)return '';return obsTooltipRows(r.name,[...parts.map(([label,field])=>[label,String(r[field]||0)]),[obsL("Từ đầu đến cuối",'End to end'),String(r.durationLabel||'—')],['Tokens',o.fmtTokens(r.tokens)]],'',true)}},
@@ -312,7 +312,7 @@ function obsPhaseStackOption(points,opts){
       const samples=p.samples||{};
       const missing=obsL("Chưa thu thập",'Not recorded');
       const rows=OBS_PHASES.map(([key,name])=>[name,p[key]==null?missing:fd(p[key])+(samples[key]!=null?` (${samples[key]})`:'')]);
-      rows.push([obsL("Tổng phương tiện ba giai đoạn",'Sum of mean stage durations'),fd(sums[idx])],[obsL("Thời gian thu thập (trung bình theo hạng mục)",'Recorded duration per item'),p.total==null?missing:fd(p.total)],[obsL("Mẫu vật phẩm hoàn chỉnh",'Completed items'),String(Number(p.deliveries)||0)]);
+      rows.push([obsL("Tổng trung bình ba giai đoạn",'Sum of mean stage durations'),fd(sums[idx])],[obsL("Thời gian thu thập (trung bình theo hạng mục)",'Recorded duration per item'),p.total==null?missing:fd(p.total)],[obsL("Số hạng mục hoàn thành",'Completed items'),String(Number(p.deliveries)||0)]);
       return obsTooltipRows(labels[idx],rows);
     }},
     xAxis:obsCategoryAxis(t,labels),
@@ -360,7 +360,7 @@ function obsSliceDonutOption(slices,opts){
   const total=list.reduce((n,s)=>n+s.value,0);
   const center=opts&&opts.center;
   const extra={
-    tooltip:{...obsTooltipBase(t),trigger:'item',formatter:p=>obsTooltipRows(p.name,[["Số lượng",String(p.value)],["Chia sẻ",total?(p.value*100/total).toFixed(1)+'%':'—']])},
+    tooltip:{...obsTooltipBase(t),trigger:'item',formatter:p=>obsTooltipRows(p.name,[["Số lượng",String(p.value)],["Tỷ trọng",total?(p.value*100/total).toFixed(1)+'%':'—']])},
     series:[{type:'pie',radius:['68%','82%'],center:['50%','50%'],avoidLabelOverlap:true,minAngle:2,padAngle:1,label:{show:false},labelLine:{show:false},itemStyle:{borderColor:t.panel,borderWidth:2},emphasis:{scale:true,scaleSize:4,label:{show:false}},
       animationType:'expansion',animationDuration:o.reduced?0:700,data:list.filter(s=>s.value>0)}],
   };

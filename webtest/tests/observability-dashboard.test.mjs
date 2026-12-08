@@ -50,7 +50,7 @@ test('grouped design keeps personal/project and owner filters, with all metrics 
   assert.deepEqual([...app.document.querySelectorAll('#obsBody [data-obs-card]')].map(el=>el.dataset.obsCard),['summary','vibe','human','cost']);
   assert.equal(app.document.querySelectorAll('#obsBody .obs-kpi').length,9);
   assert.equal(app.document.querySelectorAll('#obsBody .obs-kpi-foot, #obsBody .obs-info').length,0);
-  assert.match(app.document.querySelector('[data-obs-card="summary"] .obs-card-heading p').textContent,/累计/);
+  assert.match(app.document.querySelector('[data-obs-card="summary"] .obs-card-heading p').textContent,/Mọi lúc/);
   assert.ok(app.document.querySelector('[data-obs-jump="traces"]'));
   assert.equal(stat(app,'delivered'),'1');assert.equal(stat(app,'sop-success'),'100%');
   assert.equal(app.evaluate(`obsTokenRows('members').length`),1);
@@ -169,8 +169,8 @@ test('partial query failures are surfaced instead of showing zero metrics, and r
   const app=await loadApp();t.after(app.close);prepare(app);
   app.router.get(/^\/api\/analytics\?/,()=>({...snapshot(),dataErrors:['delivery read failed']}));
   await app.evaluate('refreshObs()');
-  assert.match(app.document.querySelector('#obsBody [role="alert"]').textContent,/加载失败/);
-  assert.match(app.document.querySelector('#obsLiveState').textContent,/加载失败/);
+  assert.match(app.document.querySelector('#obsBody [role="alert"]').textContent,/Không tải được số liệu thống kê/);
+  assert.match(app.document.querySelector('#obsLiveState').textContent,/Không tải được/);
   assert.equal(app.document.querySelector('#obsBody [data-obs-stat]'),null);
   assert.equal(app.document.querySelector('#exportObsReport').disabled,true);
   const empty={dashboard:{sopRuns:0,deliveredIssues:0,trend:[],humanNodes:[],humanTrend:[]},summary:{},activity:{},trend:[],activityTrend:[],runTraces:[]};
@@ -196,7 +196,7 @@ test('member daily and model token views share the selected time range without a
   card.querySelector('[data-obs-token-view="models"]').click();
   assert.equal(app.document.querySelector('[data-obs-card="cost"]'),card);
   assert.equal(app.evaluate(`obsTokenRows('models').reduce((n,r)=>n+r.tokens,0)`),1000);
-  assert.match(app.evaluate(`obsTokenRows('models')[0].name`),/未识别模型/);
+  assert.match(app.evaluate(`obsTokenRows('models')[0].name`),/Model không được công nhận/);
   app.evaluate(`state.obsTrendGrain='month';state.obsPeriodKey='2026-11';renderObservability()`);
   assert.equal(app.evaluate(`obsTokenRows('members').reduce((n,r)=>n+r.tokens,0)`),900);
   const options=app.evaluate(`(()=>{const rows=obsTokenRows('models'),option=obsTokenOption('models',rows,{theme:OBS_THEME_PRESETS.light,reduced:true});return {total:option.series[0].data.reduce((n,r)=>n+r.value,0),tooltip:option.tooltip.formatter({dataIndex:0}),animation:option.animation}})()`);
@@ -343,7 +343,7 @@ test('dashboard fallback charts retain delivery, coding, timing and model data w
   await app.evaluate('refreshObs()');await settle(3);
   const chart=key=>app.document.querySelector(`[data-obs-chart="dashboard-${key}"]`);
   assert.equal(app.document.querySelectorAll('.obs-chart.is-fallback').length,4);
-  assert.match(chart('delivery').querySelector('svg').getAttribute('aria-label'),/交付/);
+  assert.match(chart('delivery').querySelector('svg').getAttribute("aria-label"),/bàn giao/i);
   assert.equal(chart('vibe').querySelectorAll('polyline').length,2);
   assert.ok(chart('human').querySelector('rect'));
   app.document.querySelector('[data-obs-vibe-view="outcomes"]').click();

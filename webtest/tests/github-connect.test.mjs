@@ -22,7 +22,7 @@ test('GitHub connection displays a PIN, honors slow polling, and stores the conn
   assert.equal(app.router.calls.filter(call => call.path === '/api/auth/github/poll').length, 0);
   assert.equal(app.window.githubTimers.at(-1).delay, 5000);
   await app.window.githubTimers.at(-1).callback();
-  assert.match(host.textContent, /已连接 GitHub · my-github-account/);
+  assert.match(host.textContent, /Đã kết nối với GitHub · my-github-account/);
   assert.equal(app.evaluate('userById(1).gitHubCredentialConfigured'), true);
   assert.equal(host.querySelector('[data-github-start]').disabled, false);
   const call = app.router.calls.find(call => call.path === '/api/auth/github/poll');
@@ -79,7 +79,7 @@ test('GitHub device code is selected for manual copy when the browser refuses to
   copy.click();
   await settle(3);
   assert.equal(execCalls.length, 1);
-  assert.match(copy.textContent, /已选中/);
+  assert.match(copy.textContent, /Đã chọn/);
   assert.equal(app.window.getSelection().toString(), 'ABCD-EFGH');
 });
 
@@ -106,7 +106,7 @@ test('GitHub repository picker loads pages, filters names, and fills the actual 
   const host = app.document.querySelector('#github-picker-test');
   host.querySelector('[data-github-load]').click();
   await settle(5);
-  assert.match(host.textContent, /team\/private · 私有/);
+  assert.match(host.textContent, /team\/private · Riêng tư/);
   host.querySelector('[data-github-more]').click();
   await settle(5);
   const search = host.querySelector('[data-github-search]');
@@ -132,7 +132,7 @@ test('GitHub setup keeps deployment configuration out of personal authorization'
   const host = app.document.querySelector('#github-error-test');
   await app.evaluate('hydrateGitHubConnections(document)');
   await settle(5);
-  assert.doesNotMatch(host.textContent, /管理员|Client ID|configured-client/);
+  assert.doesNotMatch(host.textContent, /管理员|quản trị viên|Client ID|configured-client/);
   assert.equal(host.querySelector('[data-github-client]'), null);
   assert.equal(host.querySelector('[data-github-start]').disabled, false);
   assert.equal(host.querySelector('[data-github-start]').hidden, false);
@@ -148,7 +148,7 @@ test('GitHub settings has a single row and separates authorization from manual s
   assert.equal(app.document.querySelector('#personalSettingsContent > .personal-settings-card'),null);
   const wizard=app.document.querySelector('#credentialWizard');
   assert.equal(wizard.querySelector('input[name="secret"]'),null);
-  assert.match(wizard.textContent,/已停用/);
+  assert.match(wizard.textContent,/Ủy quyền GitHub đã bị vô hiệu hóa/);
   assert.equal(wizard.querySelector('[data-github-start]').hidden,true);
   wizard.querySelector('[data-github-method="manual"]').click();
   assert.ok(wizard.querySelector('input[name="secret"]'));

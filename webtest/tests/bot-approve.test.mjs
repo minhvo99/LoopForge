@@ -37,7 +37,7 @@ test('approval page confirms once and shows the result', async () => {
   assert.equal(p.dom.window.location.hash, '', 'draft id removed from the address bar');
   p.$('#confirm').click();
   await settle();
-  assert.match(p.text(), /已执行/);
+  assert.match(p.text(), /Đã thực hiện/);
   assert.match(p.text(), /已完成：保存需求/);
   assert.equal(p.calls.filter((c) => c.method === 'POST').length, 1);
   assert.equal(p.$('#confirm'), null);
@@ -52,14 +52,14 @@ test('approval page shows invalidation and login requirements', async () => {
   await settle();
   invalid.$('#confirm').click();
   await settle();
-  assert.match(invalid.text(), /已取消/);
+  assert.match(invalid.text(), /Đã hủy/);
   assert.match(invalid.text(), /操作已失效/);
   const guest = page({ 'GET /api/auth/current': [200, { user: null, loginUrl: '/login' }] });
   await settle();
-  assert.match(guest.text(), /请登录/);
+  assert.match(guest.text(), /Vui lòng đăng nhập/);
   const bad = page({}, '#draft=xyz');
   await settle();
-  assert.match(bad.text(), /确认链接无效/);
+  assert.match(bad.text(), /Liên kết xác nhận không hợp lệ/);
 });
 
 test('approval page lets the user pick the LOOP of a new requirement and start it', async () => {
@@ -111,6 +111,6 @@ test('approval page offers no default repository when the project has none', asy
   const p = page({ 'GET /api/auth/current': [200, { user: { id: 43 } }], [`GET /api/bot-drafts/${id}`]: [200, draft] });
   await settle();
   const repo = p.$('.sop select.repo');
-  assert.equal(repo.options[0].textContent, "Không ràng buộc về kho (dự án không có kho mặc định)");
+  assert.equal(repo.options[0].textContent, "不绑定仓库（项目未设默认仓库）");
   assert.equal(repo.value, 'repo-web', 'repository named in chat preselected');
 });

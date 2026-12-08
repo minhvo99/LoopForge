@@ -64,14 +64,14 @@ test('English chat-workspace delivery and acceptance copy is fully English', asy
   const { dom, host } = await translatedInEnglish(`${out.delivery}${out.pane}${out.accept}${stage}`);
   t.after(() => dom.window.close());
   const text = squash(host.textContent);
-  assert.match(text, /Chat delivery/);
-  assert.match(text, /Pushed directly · Awaiting acceptance/);
-  assert.match(text, /Code delivery/);
-  assert.match(text, /Repositories and branches/);
-  assert.match(text, /Acceptance/);
-  assert.match(text, /Changes were pushed straight to the shared branch/);
-  assert.match(text, /Pushed directly/);
-  assert.match(text, /Changes were pushed directly to the shared branch with no MR/);
+  assert.match(text, /Chuyển giao đối thoại/);
+  assert.match(text, /Đẩy trực tiếp · Đang chờ chấp nhận/);
+  assert.match(text, /Giao mã/);
+  assert.match(text, /Kho mã và các nhánh/);
+  assert.match(text, /Phương thức nghiệm thu/);
+  assert.match(text, /Các thay đổi đã được đẩy trực tiếp đến nhánh chia sẻ/);
+  assert.match(text, /Đẩy trực tiếp/);
+  assert.match(text, /Các thay đổi đã được đẩy trực tiếp tới nhánh chia sẻ mà không có MR/);
   // Tooltips are copy too: the repo/branch links point at the host platform.
   const attrs = [...host.querySelectorAll('[title],[aria-label],[placeholder]')]
     .flatMap((el) => ['title', 'aria-label', 'placeholder'].map((name) => el.getAttribute(name) || '')).join(' ');
@@ -85,12 +85,12 @@ test('Chinese chat-workspace delivery and acceptance copy is unchanged', async (
   const { app, out } = await conversationPanes('');
   t.after(app.close);
   const text = squash(new JSDOM(out.delivery + out.pane + out.accept).window.document.body.textContent);
-  assert.match(text, /对话交付/);
-  assert.match(text, /已直推 · 待验收/);
-  assert.match(text, /代码交付/);
-  assert.match(text, /代码仓库与分支/);
-  assert.match(text, /验收方式/);
-  assert.match(text, /改动已直推到共享分支，确认没问题后关闭需求即完成验收。/);
+  assert.match(text, /Chuyển giao đối thoại/);
+  assert.match(text, /Đẩy trực tiếp · Đang chờ chấp nhận/);
+  assert.match(text, /Giao mã/);
+  assert.match(text, /Kho mã và các nhánh/);
+  assert.match(text, /Phương thức nghiệm thu/);
+  assert.match(text, /Các thay đổi đã được đẩy trực tiếp đến nhánh chia sẻ\. Sau khi xác nhận rằng không có vấn đề gì, hãy đóng yêu cầu và quá trình chấp nhận hoàn tất\./);
 });
 
 test('English designer and run graph edge tooltips are fully English', async () => {
@@ -120,8 +120,8 @@ test('English MR outcome card translates as a whole sentence', async (t) => {
   const { dom, host } = await translatedInEnglish(bodies.merged + bodies.integrated);
   t.after(() => dom.window.close());
   const text = squash(host.textContent);
-  assert.match(text, /Linked MR merged into the default branch\. To keep changing it, retrigger to start a new LOOP run\./);
-  assert.match(text, /Linked MR merged into the integration branch, not yet the default branch\./);
+  assert.match(text, /MR liên quan đã được hợp nhất vào nhánh mặc định\. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác\./);
+  assert.match(text, /MR liên quan đã được sáp nhập vào nhánh tích hợp, nhưng chưa vào nhánh mặc định\./);
   assert.ok(!/mergedDefault|mergedIntegration/.test(text), `Glued MR outcome copy: ${text}`);
   assert.ok(!HAN.test(text), `Chinese left in the English MR outcome card: ${text.match(/.{0,30}[㐀-鿿].{0,30}/)?.[0]}`);
 });
