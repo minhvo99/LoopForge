@@ -280,7 +280,7 @@ func (r *UsersRepo) DeleteExpiredBotBindingChallenges(ctx context.Context, now t
 // ID) is revoked only when no other configuration keeps using it.
 func (r *UsersRepo) revokeBotConfigIdentities(tx *gorm.DB, bot domain.NotificationBot) error {
 	scope := bot.IdentityScope()
-	if err := cancelBotDraftsWhere(tx, "机器人已删除", "config_id = ?", bot.ID); err != nil {
+	if err := cancelBotDraftsWhere(tx, "Robot đã bị xóa", "config_id = ?", bot.ID); err != nil {
 		return err
 	}
 	if bot.ChannelKind() == domain.BotChannelWeCom {

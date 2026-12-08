@@ -22,7 +22,7 @@ function page(routes, hash = `#draft=${id})`) {
   return { dom, calls, text: () => dom.window.document.getElementById('content').textContent, $: (s) => dom.window.document.querySelector(s) };
 }
 const settle = async () => { for (let i = 0; i < 20; i++) await new Promise((r) => setTimeout(r, 0)); };
-const pending = { id, status: 'pending', botName: '研发 Bot', projectName: '项目一', operations: ['1. 保存需求：登录优化'], expiresAt: '2026-11-19T12:00:00Z' };
+const pending = { id, status: 'pending', botName: '研发 Bot', projectName: "Dự án thứ nhất", operations: ['1. 保存需求：登录优化'], expiresAt: '2026-11-19T12:00:00Z' };
 
 test('approval page confirms once and shows the result', async () => {
   let state = pending;
@@ -63,7 +63,7 @@ test('approval page shows invalidation and login requirements', async () => {
 });
 
 test('approval page lets the user pick the LOOP of a new requirement and start it', async () => {
-  const draft = { ...pending, newIssues: [{ index: 0, title: '保存需求：登录优化', workflowId: '', defaultWorkflowId: 'wf-dev', defaultWorkflowName: '研发交付' }], workflows: [{ id: 'wf-dev', name: '研发交付' }, { id: 'wf-fix', name: '缺陷修复' }, { id: 'tpl', name: '通用 · 后端交付' }] };
+  const draft = { ...pending, newIssues: [{ index: 0, title: '保存需求：登录优化', workflowId: '', defaultWorkflowId: 'wf-dev', defaultWorkflowName: '研发交付' }], workflows: [{ id: 'wf-dev', name: '研发交付' }, { id: 'wf-fix', name: "Sửa lỗi" }, { id: 'tpl', name: '通用 · 后端交付' }] };
   const p = page({
     'GET /api/auth/current': [200, { user: { id: 43 } }],
     [`GET /api/bot-drafts/${id}`]: [200, draft],
@@ -111,6 +111,6 @@ test('approval page offers no default repository when the project has none', asy
   const p = page({ 'GET /api/auth/current': [200, { user: { id: 43 } }], [`GET /api/bot-drafts/${id}`]: [200, draft] });
   await settle();
   const repo = p.$('.sop select.repo');
-  assert.equal(repo.options[0].textContent, '不绑定仓库（项目未设默认仓库）');
+  assert.equal(repo.options[0].textContent, "Không ràng buộc về kho (dự án không có kho mặc định)");
   assert.equal(repo.value, 'repo-web', 'repository named in chat preselected');
 });

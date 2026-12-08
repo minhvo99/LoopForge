@@ -77,7 +77,7 @@ func roomRunMessages(room domain.ChatRoom, dispatch domain.ChatMessage, run doma
 		case "failed":
 			msg.ID = roomProgressID(run.ID, node.ID, "failed", attempt)
 			msg.Kind = domain.ChatKindProgress
-			msg.Body = "「" + msg.NodeName + "」失败"
+			msg.Body = "「" + msg.NodeName + "\"Thất bại"
 			if e := roomTrim(nr.Error, 280); e != "" {
 				msg.Body += "：" + e
 			}
@@ -102,7 +102,7 @@ func roomRunMessages(room domain.ChatRoom, dispatch domain.ChatMessage, run doma
 		msg.Kind = domain.ChatKindProgress
 		msg.Author = "LOOP「" + wfName + "」"
 		msg.NodeStatus = run.Status
-		msg.Body = map[string]string{"succeeded": "运行完成", "failed": "运行失败", "cancelled": "运行已取消"}[run.Status]
+		msg.Body = map[string]string{"succeeded": "运行完成", "failed": "Chạy thất bại", "cancelled": "Hủy chạy"}[run.Status]
 		msg.CreatedAt = firstTime(run.UpdatedAt)
 		out = append(out, msg)
 	}

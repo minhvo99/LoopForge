@@ -93,19 +93,19 @@ function Step({ step, live, interrupted, waitingItems = [] }) {
   const stopped = dispatch ? dispatch.tone === "interrupted" : !step.finishedAt && interrupted;
   const failed = dispatch ? dispatch.tone === "failed" : step.failed;
   const waiting = pending && !stopped && !failed && waitingItems.length > 0;
-  const approvalLabel = uiText("待审批", "Awaiting approval");
+  const approvalLabel = uiText("Chờ phê duyệt", "Awaiting approval");
   const badge = waitingItems.length > 1
-    ? uiText(`待审批 ${waitingItems.length} 项`, `${waitingItems.length} awaiting approval`)
+    ? uiText(`Chờ phê duyệt ${waitingItems.length} vật phẩm`, `${waitingItems.length} awaiting approval`)
     : approvalLabel;
   // Like Codex, a command that took a while says so in its row.
   let label = face.done;
   if (waiting) label = approvalLabel;
   else if (dispatch && dispatch.tone !== "running") label = dispatch.label;
-  else if (failed) label = uiText("执行失败", "Action failed");
-  else if (stopped) label = uiText("已中断", "Interrupted");
+  else if (failed) label = uiText("Thực thi không thành công", "Action failed");
+  else if (stopped) label = uiText("Bị gián đoạn", "Interrupted");
   else if (pending) label = face.busy;
   else if (face.kind === "command" && duration >= 1)
-    label = uiText(`已在${formatElapsed(duration)}内运行`, `Ran in ${formatElapsed(duration)}`);
+    label = uiText(`Đã có rồi${formatElapsed(duration)}Vận hành nội bộ`, `Ran in ${formatElapsed(duration)}`);
   return (
     <div
       className={`execution-step ${pending && !stopped ? "is-running" : ""} ${failed ? "is-failed" : ""}`}
@@ -155,7 +155,7 @@ function Step({ step, live, interrupted, waitingItems = [] }) {
                 {badge}
               </span>
             ) : null}
-            {failed ? <AlertCircle size={13} aria-label={uiText("失败", "Failed")} /> : null}
+            {failed ? <AlertCircle size={13} aria-label={uiText("Thất bại", "Failed")} /> : null}
             <ChevronRight className="execution-item-chevron" size={13} />
           </summary>
           {expanded ? (
@@ -177,7 +177,7 @@ function Step({ step, live, interrupted, waitingItems = [] }) {
                     <div className="execution-tool-name" data-i18n-skip="">{step.tool}</div>
                   ) : null}
                   <pre className="execution-detail" data-i18n-skip={step.detail || step.text ? "" : undefined}>
-                    {step.detail || step.text || uiText("未返回更多详情", "No additional details")}
+                    {step.detail || step.text || uiText("Không có thêm chi tiết nào được trả lại", "No additional details")}
                   </pre>
                   {step.output ? (
                     <pre className="execution-detail execution-output" data-i18n-skip="">
@@ -405,7 +405,7 @@ function ActivityPages({ sessionId, index, activityRef, dispatch, loadActivity, 
       {page.loaded ? children(page.events, page.next != null) : null}
       {page.error ? (
         <p role="alert" className="execution-empty">
-          {page.error} <button type="button" onClick={() => setAttempt(n => n + 1)}>{uiText("重试", "Retry")}</button>
+          {page.error} <button type="button" onClick={() => setAttempt(n => n + 1)}>{uiText("Thử lại", "Retry")}</button>
         </p>
       ) : page.loading ? (
         <p role="status" className="execution-empty">{uiText("正在读取执行过程…", "Loading activity…")}</p>
@@ -490,9 +490,9 @@ export default function ActivityTrace({
   );
   const elapsed = seconds !== null ? ` ${formatElapsed(seconds)}` : "";
   const blocks = narration || traceBlocks(steps, { live });
-  const processLabel = uiText("执行过程", "Activity");
+  const processLabel = uiText("Tiến độ", "Activity");
   const divider = (
-    <span className="reply-divider" role="separator" aria-label={uiText("回复正文分隔线", "Reply divider")} />
+    <span className="reply-divider" role="separator" aria-label={uiText("Dấu phân cách văn bản trả lời", "Reply divider")} />
   );
   if (live) {
     const status = steps.findLast((step) => step.kind === "status");
@@ -505,9 +505,9 @@ export default function ActivityTrace({
         ? `Awaiting approval${waiting > 1 ? ` · ${waiting} actions` : ""}${elapsed ? ` · Elapsed${elapsed}` : ""}`
         : `Processing${elapsed}`
       : waiting
-      ? `待审批${waiting > 1 ? ` · ${waiting} 项` : ""}${elapsed ? ` · 已用${elapsed}` : ""}`
-      : `正在处理${elapsed}`;
-    const approvalSummary = (item) => localizedSummary(item.summary) || uiText("外部写入", "External write");
+      ? `Chờ phê duyệt${waiting > 1 ? ` · ${waiting} 项` : ""}${elapsed ? ` · 已用${elapsed}` : ""}`
+      : `Đang xử lý${elapsed}`;
+    const approvalSummary = (item) => localizedSummary(item.summary) || uiText("Ghi ra hệ thống bên ngoài", "External write");
     const waitingLine = waiting
       ? uiText(
           `待审批：${approvalSummary(approvals[0])}${waiting > 1 ? ` 等 ${waiting} 项` : ""}`,
@@ -559,7 +559,7 @@ export default function ActivityTrace({
             <span className="execution-current" data-kind="status">
               <LoaderCircle size={15} strokeWidth={1.7} aria-hidden="true" />
               <span className="execution-current-text">
-                {status ? activityFace(status, english).busy : uiText("正在处理…", "Processing…")}
+                {status ? activityFace(status, english).busy : uiText("Đang xử lý…", "Processing…")}
               </span>
             </span>
           )}
@@ -569,7 +569,7 @@ export default function ActivityTrace({
   }
   const outcomeLabel = {
     completed: uiText("回复已完成", "Reply completed"),
-    failed: uiText("回复失败", "Reply failed"),
+    failed: uiText("Trả lời không thành công", "Reply failed"),
     cancelled: uiText("回复已停止", "Reply stopped"),
     interrupted: uiText("回复未完成", "Reply unfinished"),
     unfinished: uiText("回复未完成", "Reply unfinished"),

@@ -63,7 +63,7 @@ func decodeIssueWrite(c *gin.Context, req *issueWriteRequest) ([]*multipart.File
 
 func readIssueImages(c *gin.Context, files []*multipart.FileHeader) ([]repo.IssueImage, bool) {
 	if len(files) > issueImageCountLimit {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "每条需求最多添加 8 张图片"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Mỗi yêu cầu được thêm tối đa 8 ảnh"})
 		return nil, false
 	}
 	images := make([]repo.IssueImage, 0, len(files))
@@ -93,7 +93,7 @@ func readIssueImages(c *gin.Context, files []*multipart.FileHeader) ([]repo.Issu
 		switch mediaType {
 		case "image/png", "image/jpeg", "image/webp", "image/gif":
 		default:
-			c.JSON(http.StatusBadRequest, gin.H{"error": "图片格式须为 PNG、JPEG、WebP 或 GIF"})
+			c.JSON(http.StatusBadRequest, gin.H{"error": "Ảnh phải có định dạng PNG, JPEG, WebP hoặc GIF"})
 			return nil, false
 		}
 		name := []rune(strings.TrimSpace(header.Filename))

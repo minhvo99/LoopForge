@@ -423,7 +423,7 @@ func TestBorrowedSOPWorkspaceEditsSurviveReclaimAndNodeRetry(t *testing.T) {
 			SandboxSnapshot:  dockerSnap,
 			Nodes: []domain.WorkflowNode{
 				{ID: "impl", Name: "开发", Type: "script", Script: "true", MaxAttempts: 1},
-				{ID: "test", Name: "测试", Type: "approval", MaxAttempts: 1},
+				{ID: "test", Name: "Kiểm tra", Type: "approval", MaxAttempts: 1},
 			},
 			Edges: []domain.WorkflowEdge{{ID: "impl-to-test", Source: "impl", Target: "test", When: "success"}},
 		},

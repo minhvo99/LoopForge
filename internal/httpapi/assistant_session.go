@@ -38,7 +38,7 @@ const assistantRecentMessages = 40
 func (h *assistantHandlers) listSessions(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录后使用 AI 助手"})
+		c.JSON(401, gin.H{"error": "Vui lòng đăng nhập để sử dụng trợ lý AI"})
 		return
 	}
 	messageQuery := strings.TrimSpace(c.Query("messageQuery"))
@@ -187,7 +187,7 @@ func visibleAssistantConversations(candidates []assistantConversation, userID in
 func (h *assistantHandlers) archiveSession(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	ownerID, _, err := h.conversationScope(c, c.Param("id"), "", "", user.ID)
@@ -219,7 +219,7 @@ func (h *assistantHandlers) archiveSession(c *gin.Context) {
 func (h *assistantHandlers) renameSession(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	session, found := h.repo.AssistantSessionMetadata(c.Param("id"))
@@ -258,7 +258,7 @@ func (h *assistantHandlers) renameSession(c *gin.Context) {
 	case errors.Is(err, repo.ErrAssistantSessionProjectChanged):
 		c.JSON(409, gin.H{"error": err.Error()})
 	case err != nil:
-		c.JSON(500, gin.H{"error": "保存会话名称失败"})
+		c.JSON(500, gin.H{"error": "Không thể lưu tên cuộc trò chuyện"})
 	default:
 		c.JSON(200, gin.H{"title": title, "titleEdited": true})
 	}
@@ -270,7 +270,7 @@ func (h *assistantHandlers) renameSession(c *gin.Context) {
 func (h *assistantHandlers) markSessionRead(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录后使用 AI 助手"})
+		c.JSON(401, gin.H{"error": "Vui lòng đăng nhập để sử dụng trợ lý AI"})
 		return
 	}
 	id := strings.TrimSpace(c.Param("id"))
@@ -320,7 +320,7 @@ func assistantSessionIncludesUser(item domain.AssistantSession, userID int64) bo
 func (h *assistantHandlers) session(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录后使用 AI 助手"})
+		c.JSON(401, gin.H{"error": "Vui lòng đăng nhập để sử dụng trợ lý AI"})
 		return
 	}
 	id := strings.TrimSpace(c.Param("id"))
@@ -707,7 +707,7 @@ func saveAssistantConversation(st *repo.Store, userID int64, conv assistantConve
 			}
 		}
 		if conv.Title == "" {
-			conv.Title = "新对话"
+			conv.Title = "Cuộc trò chuyện mới"
 		}
 	}
 	if runes := []rune(conv.Title); len(runes) > 36 {

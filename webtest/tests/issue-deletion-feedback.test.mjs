@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { loadApp, settle } from '../lib/load-app.mjs';
 
-const reason = '仍有未结束的运行，请先处理或停止后再删除';
+const reason = "Một đường chạy vẫn đang mở. Hoàn thành hoặc dừng nó trước khi xóa.";
 const blockedIssue = {
   id: 'delete-feedback', projectId: 'project-1', title: '国际站套餐支持升级',
   status: 'closed', closeSource: 'manual', source: 'local', priority: 'medium',
@@ -49,14 +49,14 @@ test('ordinary, forced, clarifying, and unknown deletion states are shown in the
   t.after(app.close);
   let menu = showMenu(app, { ...blockedIssue, deletionAllowed: true, deletionBlock: undefined });
   assert.equal(menu.querySelector('[data-action="delete"]').disabled, false);
-  assert.equal(menu.querySelector('[data-action="delete"]').textContent, '删除需求');
+  assert.equal(menu.querySelector('[data-action="delete"]').textContent, "Xóa yêu cầu");
   assert.equal(menu.querySelector('.issue-delete-reason'), null);
   menu = showMenu(app, { ...blockedIssue, deletionAllowed: true, clarification: { status: 'analyzing' } });
   assert.equal(menu.querySelector('[data-action="delete"]').disabled, true);
   assert.match(menu.querySelector('.issue-delete-reason').textContent, /正在澄清/);
   assert.match(menu.querySelector('[data-issue-deletion-context]').textContent, /查看澄清/);
   menu = showMenu(app, { ...blockedIssue, status: 'done', deletionAllowed: true, deletionRequiresForce: true, deletionBlock: undefined });
-  assert.equal(menu.querySelector('[data-action="delete"]').textContent, '强制删除');
+  assert.equal(menu.querySelector('[data-action="delete"]').textContent, "Buộc xóa");
   assert.equal(menu.querySelector('[data-action="delete"]').disabled, false);
   menu = showMenu(app, { ...blockedIssue, deletionAllowed: undefined, deletionBlock: undefined });
   assert.match(menu.querySelector('.issue-delete-reason').textContent, /刷新后重试/);
@@ -66,7 +66,7 @@ test('ordinary, forced, clarifying, and unknown deletion states are shown in the
 test('drawer uses fresh server restrictions and displays the task that prevents deletion', async t => {
   const app = await loadApp();
   t.after(app.close);
-  const taskReason = '仍有未结束的任务，请先处理或停止后再删除';
+  const taskReason = "Một tác vụ vẫn đang mở. Hoàn thành hoặc dừng nó trước khi xóa.";
   const issue = { ...blockedIssue, deletionBlock: { code: 'active', reason: taskReason, taskId: 'queued-task' } };
   app.router.get('/api/issues/delete-feedback', { issue, comments: [] });
   app.router.get('/api/issues/delete-feedback/requirement', {});
@@ -94,10 +94,10 @@ test('drawer uses fresh server restrictions and displays the task that prevents 
   assert.equal(app.evaluate('state.issueDetailData.issue.deletionAllowed'), true);
   const force = drawer.querySelector('[data-delete-issue]');
   assert.equal(force.disabled, false);
-  assert.equal(force.textContent, '强制删除');
+  assert.equal(force.textContent, "Buộc xóa");
   assert.equal(drawer.querySelector('.issue-delete-reason'), null);
   force.click();
-  assert.equal(app.document.querySelector('#confirmTitle').textContent, '强制删除需求');
+  assert.equal(app.document.querySelector('#confirmTitle').textContent, "Yêu cầu buộc xóa");
   assert.match(app.document.querySelector('#confirmMessage').textContent, /日志、产物和执行工作区.*无法恢复/);
   assert.doesNotMatch(app.document.querySelector('#confirmMessage').textContent, /TAPD|工蜂/);
   app.document.querySelector('#confirmCancelBtn').click();

@@ -966,11 +966,11 @@ func nodeMetricStage(nodeID string, definition domain.WorkflowNode, lane string,
 func inferLegacyMetricStage(nodeID, name, lane string) string {
 	text := strings.ToLower(strings.TrimSpace(nodeID + " " + name))
 	switch {
-	case strings.Contains(text, "澄清") || strings.Contains(text, "需求确认") || strings.Contains(text, "clarif") || strings.Contains(text, "requirement-shaping"):
+	case strings.Contains(text, "Làm rõ") || strings.Contains(text, "需求确认") || strings.Contains(text, "clarif") || strings.Contains(text, "requirement-shaping"):
 		return "clarification"
-	case strings.Contains(text, "测试") || strings.Contains(text, "验证") || strings.Contains(text, "验收") || strings.Contains(text, "test") || strings.Contains(text, "verify") || strings.Contains(text, " qa"):
+	case strings.Contains(text, "Kiểm tra") || strings.Contains(text, "Xác minh") || strings.Contains(text, "Chấp nhận") || strings.Contains(text, "test") || strings.Contains(text, "verify") || strings.Contains(text, " qa"):
 		return "testing"
-	case strings.Contains(text, "研发") || strings.Contains(text, "开发") || strings.Contains(text, "前端") || strings.Contains(text, "后端") || strings.Contains(text, "implement") || strings.Contains(text, "coding") || strings.Contains(text, "frontend") || strings.Contains(text, "backend"):
+	case strings.Contains(text, "Phát triển") || strings.Contains(text, "开发") || strings.Contains(text, "Frontend") || strings.Contains(text, "Backend") || strings.Contains(text, "implement") || strings.Contains(text, "coding") || strings.Contains(text, "frontend") || strings.Contains(text, "backend"):
 		return "development"
 	case lane == domain.SOPLaneProduct || lane == domain.SOPLaneDesign:
 		return "clarification"
@@ -1210,7 +1210,7 @@ func (r *DeliveryRepo) buildDeliveries(filter domain.AnalyticsFilter, now time.T
 		acc.item.WorkflowID = run.WorkflowID
 		acc.item.WorkflowName = run.WorkflowSnapshot.Name
 		if run.IsWorkspace() {
-			acc.item.WorkflowName = "对话改代码"
+			acc.item.WorkflowName = "Hộp thoại đổi mã"
 		}
 		if acc.item.WorkflowName == "" {
 			acc.item.WorkflowName = workflowDefs[run.WorkflowID].Name

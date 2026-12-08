@@ -2,10 +2,10 @@
 (() => {
   const root = document.documentElement;
   const browserLanguage = typeof navigator === 'object' ? navigator.language : '';
-  const valid = value => value === 'en' || value === 'zh';
-  let lang = /^zh(?:-|$)/i.test(browserLanguage || '') ? 'zh' : 'en';
+  const valid = value => ['en', 'zh', 'vi'].includes(value);
+  let lang = 'vi';
   try {
-    const cookie = (document.cookie || '').match(/(?:^|;\s*)loopforge_lang=(en|zh)(?:;|$)/)?.[1];
+    const cookie = (document.cookie || '').match(/(?:^|;\s*)loopforge_lang=(en|zh|vi)(?:;|$)/)?.[1];
     if (valid(cookie)) lang = cookie;
     const saved = localStorage.getItem('loopforge.lang');
     if (valid(saved)) lang = saved;
@@ -19,7 +19,7 @@
   window.lfLanguageCookie(lang);
   window.lfT = (zh, en) => (lang === 'en' && en !== undefined ? en : zh);
   root.dataset.lang = lang;
-  root.lang = lang === 'en' ? 'en' : 'zh-CN';
+  root.lang = lang === 'zh' ? 'zh-CN' : lang;
   try {
     if (sessionStorage.getItem('loopforge.lang.motion') === 'in') {
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) sessionStorage.removeItem('loopforge.lang.motion');

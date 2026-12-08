@@ -265,7 +265,7 @@ func newConversationCommand(content string) bool {
 			text = strings.TrimSpace(rest)
 		}
 	}
-	return text == "/new" || text == "开启新会话" || text == "新会话"
+	return text == "/new" || text == "开启新会话" || text == "Phiên mới"
 }
 func (s *Service) process(ctx context.Context, bot domain.NotificationBot, lease repo.BotLease, conn Conn, policy repo.BotSendPolicy) error {
 	ticker := time.NewTicker(300 * time.Millisecond)

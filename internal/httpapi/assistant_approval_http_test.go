@@ -513,7 +513,7 @@ func TestApprovalHTTPEgressAndRedirectProtection(t *testing.T) {
 
 		input := assistantApprovalInput{
 			ActorID: 1, ProjectID: "p1", Tool: "rules_save",
-			Messages: []assistantApprovalMessage{{Role: "user", AuthorID: 1, Content: "保存规则"}},
+			Messages: []assistantApprovalMessage{{Role: "user", AuthorID: 1, Content: "Lưu quy tắc"}},
 		}
 
 		// 1. Egress dial block must abort without spawning local CLI.
@@ -604,9 +604,9 @@ func TestApprovalHTTPEgressAndRedirectProtection(t *testing.T) {
 		reviewer := h.approvalReviewer(assistantRequest{
 			Model:     "codex:default",
 			ProjectID: "p1",
-			Messages:  []assistantMessage{{Role: "user", AuthorID: u.ID, Content: "保存规则"}},
+			Messages:  []assistantMessage{{Role: "user", AuthorID: u.ID, Content: "Lưu quy tắc"}},
 		}, u, nil)
-		res := reviewer(withApprovalActionSource(context.Background(), approvalSourceBuiltinPlatform), "rules_save", "保存规则", map[string]any{"body": map[string]any{"id": "r1"}})
+		res := reviewer(withApprovalActionSource(context.Background(), approvalSourceBuiltinPlatform), "rules_save", "Lưu quy tắc", map[string]any{"body": map[string]any{"id": "r1"}})
 		if res.allows() || res.Outcome != "unavailable" || !strings.Contains(res.Rationale, "出站策略") || cliCalls != 0 {
 			t.Fatalf("egress block in custom API must abort candidate fallback: res=%+v cliCalls=%d", res, cliCalls)
 		}
@@ -688,7 +688,7 @@ func TestApprovalHTTPEgressAndRedirectProtection(t *testing.T) {
 				}
 				input := assistantApprovalInput{
 					ActorID: 1, ProjectID: "p1", Tool: "rules_save",
-					Messages: []assistantApprovalMessage{{Role: "user", AuthorID: 1, Content: "保存规则"}},
+					Messages: []assistantApprovalMessage{{Role: "user", AuthorID: 1, Content: "Lưu quy tắc"}},
 				}
 				_, err := runAssistantApprovalReviewWithEffort(context.Background(), input, user, "codex:gpt-4.1-mini", "low")
 				var policyErr errApprovalPolicyBlocked

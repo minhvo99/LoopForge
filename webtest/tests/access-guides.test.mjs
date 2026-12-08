@@ -158,7 +158,7 @@ test('token management renders CLI-agnostic MCP prompt, standing setup card, and
   assert.match(body.textContent, /请先登录/);
   app.evaluate(`openCommandPalette()`);
   const commandSearch = app.document.querySelector('#commandSearch');
-  commandSearch.value = '项目配置';
+  commandSearch.value = "Cấu hình dự án";
   app.evaluate(`renderCommandResults()`);
   assert.match(app.document.querySelector('#commandResults').textContent, /项目配置/);
   app.evaluate(`moveCommandSelection(1);closeCommandPalette()`);

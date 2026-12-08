@@ -87,7 +87,7 @@ test('generic LOOP requirements reflect credentials and installed MCPs, then clo
   t.after(app.close);
   const generic = {
     id: 'generic-delivery', name: '通用交付', description: 'standard', generic: true, version: 2,
-    nodes: [{ id: 'mr', name: '发起 MR', type: 'agent' }, { id: 'gate', name: '验收', type: 'approval' }],
+    nodes: [{ id: 'mr', name: "Tạo MR", type: 'agent' }, { id: 'gate', name: "Chấp nhận", type: 'approval' }],
     requirements: [
       { key: 'gongfeng-git-token', nodeId: 'mr' },
       { key: 'tapd-mcp', nodeId: 'mr' },
@@ -135,7 +135,7 @@ test('generic LOOP requirements reflect credentials and installed MCPs, then clo
   assert.match(sopHTML.chips, /sop-badge tone-warn[^>]*>.*TAPD MCP/);
   assert.equal(sopHTML.gongfeng, true);
   assert.equal(sopHTML.tapd, false);
-  assert.equal(sopHTML.node, '发起 MR');
+  assert.equal(sopHTML.node, "Tạo MR");
   app.evaluate(`openGenericRequirementTarget('gongfeng-mcp')`);
   assert.equal(app.evaluate(`state.mcpQuery`), 'gongfeng');
   executors = [{ name: '', configured: false }];
@@ -281,7 +281,7 @@ test('runner sharing saves multiple projects and offers project defaults for eli
   await app.evaluate("state.projectFilter='two';refreshRunners()");
   assert.equal(app.document.querySelector('[data-set-project-default="team"]'), null);
   assert.equal(app.document.querySelector('[data-set-project-default="mine"]'), null);
-  assert.equal(app.document.querySelector('#runnerPoolStatus').textContent, '在平台云端执行');
+  assert.equal(app.document.querySelector('#runnerPoolStatus').textContent, "Thực thi trên nền tảng đám mây");
   assert.equal(app.document.querySelector('.runner-card.is-default'), null);
   assert.match(app.document.querySelector('.runner-card').textContent, /个人默认/);
 });
@@ -343,7 +343,7 @@ test('platform runner card and auto assignment respect project and admin permiss
   const app = await loadApp();
   t.after(app.close);
   const platform = {
-    name: '平台执行机器（云端）', status: 'online', runLimit: 10, canEditLimit: true,
+    name: "Máy thực thi nền tảng (đám mây)", status: 'online', runLimit: 10, canEditLimit: true,
     cloudPool: true, cloudPoolOnline: 3, load: { runningRuns: 2, occupiedRuns: 4, queuedRuns: 1 },
   };
   const shared = [
@@ -386,7 +386,7 @@ test('platform runner card and auto assignment respect project and admin permiss
   assert.equal(card().querySelector('.harness-icon[data-icon="server"]') !== null, true);
   assert.match(card().textContent, /平台执行机器（云端）平台自带/);
   assert.match(card().textContent, /运行中 2 · 已占 4 \/ 10 · 排队 1 · 云端池 3 台在线/);
-  assert.equal(card().querySelector('.runner-status').textContent, '在线');
+  assert.equal(card().querySelector('.runner-status').textContent, "Trực tuyến");
   assert.equal(card().querySelector('.runner-runtime-list, [data-runner-share], [data-remove-runner], [data-runner-check-update]'), null);
   assert.equal(list.querySelector('.runner-platform-card'), null);
   assert.equal(app.document.querySelector('#runnerCount').textContent, String(shared.length));
@@ -426,7 +426,7 @@ test('platform runner card and auto assignment respect project and admin permiss
   await settle(8);
   assert.match(card().textContent, /此项目默认/);
   assert.equal(platformDefaultBtn().textContent, '清除项目默认');
-  assert.equal(poolStatus.textContent, '此项目默认 · 平台执行机器（云端）');
+  assert.equal(poolStatus.textContent, "Mặc định của dự án · Máy thực thi nền tảng (đám mây)");
   platformDefaultBtn().click();
   await settle(8);
   assert.doesNotMatch(card().textContent, /此项目默认/);
@@ -442,7 +442,7 @@ test('platform runner card and auto assignment respect project and admin permiss
   assert.equal(dispatchHint.hidden, true);
   assert.equal(card().querySelector('[data-runner-platform-default], [data-platform-run-limit]'), null);
   assert.match(card().textContent, /不限同时运行数/);
-  assert.equal(card().querySelector('.runner-status').textContent, '离线');
+  assert.equal(card().querySelector('.runner-status').textContent, "Ngoại tuyến");
 });
 
 test('runner connect and uninstall copy buttons work over plain HTTP, HTTPS, and manual-copy fallback', async (t) => {

@@ -155,12 +155,12 @@ func TestFakeChannelDrivesServiceLifecycle(t *testing.T) {
 
 	// Rejected → reply_failed with the safe detail.
 	fake.setOutcome(func(OutboundMessage) SendResult {
-		return SendResult{Outcome: Rejected, Code: "403", SafeDetail: "平台拒绝"}
+		return SendResult{Outcome: Rejected, Code: "403", SafeDetail: "Nền tảng bị từ chối"}
 	})
 	conn.push(t, event("m2", "被拒"))
 	waitReplyMsg(t, conn)
 	eventually(t, func() bool { return status("m2") == "reply_failed" })
-	if item, _ := store.BotInteraction(repo.BotMessageID(bot.BotID, "m2")); item.LastError != "平台拒绝" {
+	if item, _ := store.BotInteraction(repo.BotMessageID(bot.BotID, "m2")); item.LastError != "Nền tảng bị từ chối" {
 		t.Fatalf("reject detail = %q", item.LastError)
 	}
 
@@ -177,7 +177,7 @@ func TestFakeChannelDrivesServiceLifecycle(t *testing.T) {
 		}
 		return SendResult{Outcome: Delivered, PlatformMessageID: "pm-1"}
 	})
-	conn.push(t, event("m3", "未知"))
+	conn.push(t, event("m3", "Không rõ"))
 	waitReplyMsg(t, conn)
 	eventually(t, func() bool { return status("m3") == "reply_unknown" })
 	select {
@@ -470,7 +470,7 @@ func TestFeishuPrivateChatLoopWithTenantConfirmation(t *testing.T) {
 	if ack := conn.push(t, event("e3", "om_3", "tenant-x", "single", "text", "越权")); ack.Accepted || ack.Ignored != "tenant_mismatch" {
 		t.Fatalf("foreign tenant = %+v", ack)
 	}
-	if ack := conn.push(t, event("e4", "om_4", "tenant-1", "group", "text", "群聊")); ack.Accepted || ack.Ignored != "group_not_mentioned" {
+	if ack := conn.push(t, event("e4", "om_4", "tenant-1", "group", "text", "Trò chuyện nhóm")); ack.Accepted || ack.Ignored != "group_not_mentioned" {
 		t.Fatalf("group = %+v", ack)
 	}
 	// A group message that @ the Bot is answered in the group, in a
@@ -568,7 +568,7 @@ func TestDingTalkPrivateChatLoop(t *testing.T) {
 	fake.setOutcome(func(OutboundMessage) SendResult {
 		return SendResult{Outcome: Unknown, Code: "transport", SafeDetail: "未返回结果"}
 	})
-	conn.push(t, event("m3", "ding-corp", "未知", later))
+	conn.push(t, event("m3", "ding-corp", "Không rõ", later))
 	waitReplyMsg(t, conn)
 	id3 := repo.BotMessageID(bot.ID, "m3")
 	eventually(t, func() bool { it, _ := store.BotInteraction(id3); return it.Status == domain.BotReplyUnknown })

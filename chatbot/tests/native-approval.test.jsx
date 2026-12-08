@@ -30,14 +30,14 @@ const gitPush = {
 
 test("the card states the tool, the redacted command and the risk of a push", () => {
   const { container } = render(<NativeApprovalPanel approvals={approvals([gitPush])} />);
-  expect(screen.getByText("待审批")).toBeInTheDocument();
+  expect(screen.getByText("Chờ phê duyệt")).toBeInTheDocument();
   expect(container.querySelector(".native-approval-summary")).toHaveTextContent("git push");
   expect(container.querySelector(".native-approval-kind")).toHaveTextContent("git push");
   expect(screen.getByText("git push origin fix")).toBeInTheDocument();
   expect(screen.getByText("Bash")).toBeInTheDocument();
   expect(screen.getByText("已等待 32 秒")).toBeInTheDocument();
   expect(
-    screen.getByText("会把本地提交推送到远端仓库，推送后无法在平台侧撤销。"),
+    screen.getByText("Đẩy commit cục bộ lên kho mã từ xa. Sau khi đẩy, không thể hoàn tác trên nền tảng."),
   ).toBeInTheDocument();
   // 时效说明不写分钟数，避免与后端的审批超时漂移。
   expect(screen.getByText(/本次审批会失效/)).toBeInTheDocument();
@@ -47,22 +47,22 @@ test("the card states the tool, the redacted command and the risk of a push", ()
   expect(card.getAttribute("data-tool")).toBe("Bash");
   // 主操作在最右，DOM 顺序即焦点顺序。
   const buttons = [...card.querySelectorAll(".native-approval-actions button")];
-  expect(buttons.map((button) => button.textContent)).toEqual(["拒绝", "批准本次操作"]);
+  expect(buttons.map((button) => button.textContent)).toEqual(["Từ chối", "Phê duyệt thao tác này"]);
 });
 
 test("a remote repository write names itself and warns that others will see it", () => {
   const { container } = render(
     <NativeApprovalPanel
       approvals={approvals([
-        { id: "a2", actorId: 1, tool: "Bash", summary: "GitHub CLI 写操作", input: { command: "gh pr create" } },
+        { id: "a2", actorId: 1, tool: "Bash", summary: "Thao tác ghi qua GitHub CLI", input: { command: "gh pr create" } },
       ])}
     />,
   );
   // 类型标签沿用后端摘要原文，命令块展示要批准的那条命令。
-  expect(container.querySelector(".native-approval-kind")).toHaveTextContent("GitHub CLI 写操作");
+  expect(container.querySelector(".native-approval-kind")).toHaveTextContent("Thao tác ghi qua GitHub CLI");
   expect(container.querySelector(".native-approval-input")).toHaveTextContent("gh pr create");
   expect(
-    screen.getByText("会创建或修改远端仓库记录（PR、Issue、评论、Release 等），对他人可见。"),
+    screen.getByText("Tạo hoặc sửa dữ liệu trên kho mã từ xa (PR, Issue, bình luận, Release…). Người khác có thể xem các thay đổi này."),
   ).toBeInTheDocument();
 });
 
@@ -154,18 +154,18 @@ test("an external MCP write keeps the arguments and flags hidden fields", () => 
       ])}
     />,
   );
-  expect(screen.getByText("外部 MCP 写入")).toBeInTheDocument();
+  expect(screen.getByText("Thao tác ghi qua MCP bên ngoài")).toBeInTheDocument();
   expect(screen.getByText("stories_update")).toBeInTheDocument();
   expect(container.querySelector("pre").textContent).toContain('"token": "[redacted]"');
-  expect(screen.getByText("包含已隐藏的敏感字段")).toBeInTheDocument();
+  expect(screen.getByText("Có các trường nhạy cảm đã được ẩn")).toBeInTheDocument();
   expect(
-    screen.getByText("会通过平台网关写入第三方系统，影响该 MCP 服务中的数据。"),
+    screen.getByText("Ghi vào hệ thống bên thứ ba qua cổng nền tảng, ảnh hưởng đến dữ liệu trong dịch vụ MCP đó."),
   ).toBeInTheDocument();
 });
 
 test("a command without hidden fields does not claim any", () => {
   render(<NativeApprovalPanel approvals={approvals([gitPush])} />);
-  expect(screen.queryByText("包含已隐藏的敏感字段")).toBeNull();
+  expect(screen.queryByText("Có các trường nhạy cảm đã được ẩn")).toBeNull();
 });
 
 test("only the card being decided is disabled, so another write can be answered", () => {
@@ -185,14 +185,14 @@ test("only the card being decided is disabled, so another write can be answered"
 });
 
 test("a failed decision is reported with the card still in place", () => {
-  render(<NativeApprovalPanel approvals={approvals([gitPush], { error: "审批失败，请重试" })} />);
-  expect(screen.getByRole("alert")).toHaveTextContent("审批失败，请重试");
+  render(<NativeApprovalPanel approvals={approvals([gitPush], { error: "Phê duyệt thất bại, vui lòng thử lại" })} />);
+  expect(screen.getByRole("alert")).toHaveTextContent("Phê duyệt thất bại, vui lòng thử lại");
   expect(screen.getByText("git push origin fix")).toBeInTheDocument();
 });
 
 test("an expired approval is reported even though its card is gone", () => {
-  render(<NativeApprovalPanel approvals={approvals([], { expired: "本轮已结束，审批已失效" })} />);
-  expect(screen.getByRole("status")).toHaveTextContent("本轮已结束，审批已失效");
+  render(<NativeApprovalPanel approvals={approvals([], { expired: "Vòng này đã kết thúc, phê duyệt đã hết hiệu lực" })} />);
+  expect(screen.getByRole("status")).toHaveTextContent("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực");
 });
 
 test("nothing is rendered while no write waits", () => {
@@ -202,18 +202,18 @@ test("nothing is rendered while no write waits", () => {
 
 test("the card wording is derived from the summary the server sent", () => {
   expect(approvalKind("git push").kind).toBe("git push");
-  expect(approvalKind("GitLab API 写请求").risk).toMatch(/远端仓库记录/);
-  expect(approvalKind("HTTP 写请求").kind).toBe("HTTP 写请求");
+  expect(approvalKind("Yêu cầu ghi qua GitLab API").risk).toMatch(/远端仓库记录/);
+  expect(approvalKind("Yêu cầu ghi HTTP").kind).toBe("Yêu cầu ghi HTTP");
   expect(approvalKind("推送镜像：app:v1").risk).toMatch(/镜像库/);
-  expect(approvalKind("集群或基础设施变更").risk).toMatch(/集群/);
+  expect(approvalKind("Thay đổi cụm hoặc hạ tầng").risk).toMatch(/集群/);
   expect(approvalKind("TAPD · stories_update")).toEqual({
-    kind: "外部 MCP 写入",
-    risk: "会通过平台网关写入第三方系统，影响该 MCP 服务中的数据。",
+    kind: "Thao tác ghi qua MCP bên ngoài",
+    risk: "Ghi vào hệ thống bên thứ ba qua cổng nền tảng, ảnh hưởng đến dữ liệu trong dịch vụ MCP đó.",
   });
   // 认不出的摘要也给一张说明清楚的卡片，绝不隐藏。
   expect(approvalKind("")).toEqual({
-    kind: "外部写入",
-    risk: "会写入本会话沙箱之外的系统。",
+    kind: "Ghi ra hệ thống bên ngoài",
+    risk: "Ghi vào hệ thống bên ngoài sandbox của cuộc trò chuyện này.",
   });
 });
 

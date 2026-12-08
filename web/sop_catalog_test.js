@@ -43,12 +43,12 @@ vm.runInContext(metricHealthSrc, ctx);
 ctx.state = {
   projectFilter: 'p1',
   data: {
-    projects: [{ id: 'p1', name: '本项目', ownerId: 1, members: [{ userId: 2, role: 'viewer' }] }, { id: 'p2', name: '平台基础设施' }],
+    projects: [{ id: 'p1', name: "Dự án này", ownerId: 1, members: [{ userId: 2, role: 'viewer' }] }, { id: 'p2', name: '平台基础设施' }],
     workflows: [
       { id: 'own', name: '研发交付', projectId: 'p1', shared: false, status: 'published', owner: 'example-owner', version: 7 },
-      { id: 'own-shared', name: '已共享', projectId: 'p1', shared: true, status: 'draft' },
+      { id: 'own-shared', name: "Chia sẻ", projectId: 'p1', shared: true, status: 'draft' },
       { id: 'foreign', name: '接口评审', projectId: 'p2', shared: true, status: 'published', owner: 'platform', version: 5 },
-      { id: 'gen', name: '通用研发交付', generic: true, version: 3, nodes: [{ type: 'agent' }, { type: 'approval' }], tags: ['研发'] },
+      { id: 'gen', name: '通用研发交付', generic: true, version: 3, nodes: [{ type: 'agent' }, { type: 'approval' }], tags: ["Phát triển"] },
       { id: 'gen2', name: '通用缺陷诊断', generic: true, version: 2, nodes: [] },
       { id: 'copy', name: '缺陷诊断', projectId: 'p1', tags: ['generic-source:gen2'] },
     ],
@@ -65,7 +65,7 @@ assert.ok(own.includes('data-open-sop="own"') && own.includes('>打开</button>'
 assert.strictEqual(count(own, 'data-sop-menu="own"'), 1, own);
 assert.ok(own.includes('aria-haspopup="menu" aria-expanded="false"'), own);
 assert.ok(!/data-(share|delete)-workflow/.test(own), 'share and delete live in the ⋯ menu');
-assert.ok(own.includes('<span class="is-bad"><b>1</b>失败</span>'), 'non-zero failures are red');
+assert.ok(own.includes("<span class=\"is-bad\"><b>1</b>Thất bại</span>"), 'non-zero failures are red');
 assert.ok(own.includes('example-owner · v7 · 最近 T'), own);
 
 // ---------- A run with a failed step adds its own counter ----------
@@ -78,7 +78,7 @@ assert.strictEqual(count(own, 'data-hover-ink-control'), 2, 'primary and ⋯ car
 
 const foreign = ctx.sopCatalogCard(wf('foreign'), new Map(), []);
 assert.strictEqual(count(foreign, 'class="sop-card-primary"'), 1, foreign);
-assert.ok(foreign.includes('data-clone-workflow="foreign"') && foreign.includes('复制到本项目'), foreign);
+assert.ok(foreign.includes('data-clone-workflow="foreign"') && foreign.includes("Sao chép vào dự án này"), foreign);
 assert.ok(!foreign.includes('data-sop-menu'), 'shared cards have no ⋯');
 assert.match(foreign, /class="sop-share-provenance"[^>]*>来自 平台基础设施 · 分享者未记录/);
 const attributed = ctx.sharedSOPCard({...wf('foreign'),sharing:{by:'Example sharer',at:'2026-12-01'}});
@@ -93,7 +93,7 @@ assert.ok(generic.includes('data-sop-menu="gen"'), generic);
 assert.ok(generic.includes('sop-badge tone-accent') && generic.includes('>通用<'), 'generic status is accent');
 assert.ok(!/data-(run|edit)-generic/.test(generic), 'run / edit live in the ⋯ menu');
 const adopted = ctx.genericSOPCard(wf('gen2'));
-assert.ok(adopted.includes('data-open-sop="copy"') && adopted.includes('查看项目副本'), adopted);
+assert.ok(adopted.includes('data-open-sop="copy"') && adopted.includes("Xem bản sao dự án"), adopted);
 assert.ok(!adopted.includes('data-adopt-generic'), adopted);
 const initialState = ctx.state;
 ctx.state = { ...initialState, authRequired: true, currentUser: { id: 2 } };
@@ -114,18 +114,18 @@ ctx.state = initialState;
 
 // ---------- ⋯ menu items ----------
 const ownMenu = ctx.sopCardMenuHTML(wf('own'));
-assert.ok(ownMenu.includes('data-share-workflow="own"') && ownMenu.includes('共享给其他项目'), ownMenu);
+assert.ok(ownMenu.includes('data-share-workflow="own"') && ownMenu.includes("Chia sẻ với các dự án khác"), ownMenu);
 assert.ok(ownMenu.includes('class="issue-popover-item danger" data-sop-action="delete" data-delete-workflow="own"'), ownMenu);
 assert.strictEqual(count(ownMenu, 'role="menuitem"'), 4, ownMenu);
 assert.ok(ownMenu.includes('data-archive-workflow="own"') && ownMenu.includes('data-workflow-dependencies="own"'));
-assert.ok(ctx.sopCardMenuHTML(wf('own-shared')).includes('取消共享'));
+assert.ok(ctx.sopCardMenuHTML(wf('own-shared')).includes("Hủy chia sẻ"));
 ctx.admin = false;
 let genMenu = ctx.sopCardMenuHTML(wf('gen'));
-assert.ok(genMenu.includes('data-run-generic="gen"') && genMenu.includes('直接运行'), genMenu);
+assert.ok(genMenu.includes('data-run-generic="gen"') && genMenu.includes("Chạy ngay"), genMenu);
 assert.ok(!genMenu.includes('data-edit-generic'), 'only platform admins edit generic templates');
 ctx.admin = true;
 genMenu = ctx.sopCardMenuHTML(wf('gen'));
-assert.ok(genMenu.includes('data-edit-generic="gen"') && genMenu.includes('编辑模板'), genMenu);
+assert.ok(genMenu.includes('data-edit-generic="gen"') && genMenu.includes("Chỉnh sửa mẫu"), genMenu);
 
 // ---------- Badge tones ----------
 const tone = (m, live = 0) => ctx.sopHealthTone(ctx.metricHealth(m, live)).tone;

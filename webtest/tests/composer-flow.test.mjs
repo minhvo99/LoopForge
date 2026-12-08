@@ -81,8 +81,8 @@ test('the composer gates on the description and creates an undispatched issue wi
   assert.equal($('#reqCreateChat').disabled, true);
   assert.equal($('#reqCreate').title, '请填写标题或描述');
   assert.match($('#reqRepoChipLabel').textContent, /仓库 atlas-web/);
-  assert.ok(!$('#reqRepository').textContent.includes('已全部选择'));
-  assert.equal($('#reqTargetTAPDHint').textContent, '未配置');
+  assert.ok(!$('#reqRepository').textContent.includes("Tất cả đã chọn"));
+  assert.equal($('#reqTargetTAPDHint').textContent, "Chưa cấu hình");
   assert.equal($('[data-req-target="tapd"]').disabled, true);
 
   $('#reqRepoChipToggle').click();

@@ -8,14 +8,14 @@ const agentCLIFields = EXECUTORS.filter(({ id }) => !["codebuddy", "codex", "cla
   .map(({ id, label }) => [`agentCli.${id}`, id === "cursor" ? "Cursor CLI" : label]);
 
 export const CREDENTIALS = {
-  executors: "执行器",
+  executors: "Trình thực thi",
   ...Object.fromEntries(agentCLIFields.map(([field, name]) => [field, `${name} API Key`])),
   codeBuddyApiKey: "CodeBuddy API Key",
   codexApiKey: "Codex API Key",
   claudeCodeApiKey: "Claude Code API Key",
   gitToken: "GitHub Git Token",
-  gitSshKey: "Git SSH 密钥",
-  gitHttpCredentials: "Git 访问令牌",
+  gitSshKey: "Khóa SSH Git",
+  gitHttpCredentials: "Token truy cập Git",
 };
 
 export function credentialFieldForEngine(engine) {
@@ -33,13 +33,13 @@ export function credentialFieldForEngine(engine) {
 export const CODEBUDDY_ENVIRONMENTS = [
   {
     value: "",
-    label: "国际站",
+    label: "Quốc tế",
     site: "codebuddy.ai",
     keyUrl: "https://www.codebuddy.ai/profile/keys",
   },
   {
     value: "internal",
-    label: "国内站",
+    label: "Trung Quốc",
     site: "copilot.tencent.com",
     keyUrl: "https://copilot.tencent.com/profile/",
   },
@@ -57,10 +57,10 @@ const CODEBUDDY_ENVIRONMENT_ALIASES = new Map([
   ["public", ""],
   ["intl", ""],
   ["international", ""],
-  ["国际站", ""],
+  ["Quốc tế", ""],
   ["china", "internal"],
   ["cn", "internal"],
-  ["国内站", "internal"],
+  ["Trung Quốc", "internal"],
 ]);
 
 // codeBuddyEnvironment returns null for a value the CLI would not recognize.
@@ -98,8 +98,8 @@ export function codeBuddyKeyWarning(key) {
   const text = String(key || "").trim();
   if (!text || text.startsWith("ck_")) return "";
   return /^sk-/i.test(text)
-    ? "这像是 DeepSeek、OpenAI 等第三方模型的 Key，CodeBuddy 会拒绝；第三方 Key 请在个人配置中改填到 Claude Code 或 Codex 凭证并设置 Base URL"
-    : "CodeBuddy API Key 通常以 ck_ 开头，请确认复制的是 CodeBuddy 的 Key";
+    ? "Đây giống như Key của các mô hình bên thứ ba như DeepSeek, OpenAI, v.v., CodeBuddy sẽ từ chối nó; đối với Khóa của bên thứ ba, vui lòng điền Mã Claude hoặc chứng chỉ Codex trong cấu hình cá nhân và đặt URL cơ sở"
+    : "Khóa API CodeBuddy thường bắt đầu bằng ck_; đảm bảo bạn đã sao chép khóa CodeBuddy";
 }
 
 // Where and how to get each credential. Keep in sync with
@@ -107,47 +107,47 @@ export function codeBuddyKeyWarning(key) {
 export const CREDENTIAL_GUIDES = {
   gitSshKey: {
     steps: [
-      "把专用公钥添加到代码托管账号，并按需授予仓库写权限",
-      "到「个人配置 → Git SSH 密钥」为该主机添加无口令私钥，同一主机的仓库自动共用；请平台管理员在「平台管理 → Git 主机信任」登记主机公钥",
-      "回到这里重试",
+      "Thêm khóa chung chuyên dụng vào tài khoản lưu trữ mã và cấp quyền ghi vào kho nếu cần",
+      "Đi tới \"Cài đặt cá nhân → Khóa SSH Git\" để thêm khóa riêng không cần mật khẩu vào máy chủ và các kho trên cùng một máy chủ sẽ tự động chia sẻ nó; vui lòng quản trị viên nền tảng đăng ký khóa chung của máy chủ trong \"Quản lý nền tảng → Git Host Trust\"",
+      "Hãy quay lại đây và thử lại",
     ],
   },
   gitHttpCredentials: {
     steps: [
-      "在代码托管平台创建仓库级、最小权限的个人访问令牌",
-      "到「个人配置 → Git 访问令牌」为该 HTTPS 主机添加令牌，并开启「提供给工作区」",
-      "回到这里重试",
+      "Tạo token truy cập cá nhân có đặc quyền tối thiểu ở cấp kho trên nền tảng lưu trữ mã",
+      "Đi tới \"Cài đặt cá nhân → Token truy cập Git\" để thêm token cho máy chủ HTTPS và bật \"Cung cấp cho không gian làm việc\"",
+      "Hãy quay lại đây và thử lại",
     ],
   },
   gitToken: {
     url: "/#/settings",
-    link: "连接 GitHub",
+    link: "Kết nối với GitHub",
     steps: [
-      "到「个人配置」点击「连接 GitHub」，复制设备码后前往 GitHub 授权",
-      "添加仓库时点击「选择我的 GitHub 仓库」，选择仓库与主分支",
-      "管理员尚未配置 GitHub 授权时，也可以手动填写有 Contents 和 Pull requests 读写权限的 PAT",
-      "回到这里点「重试节点」",
+      "Vào \"Cài đặt cá nhân\", nhấp vào \"Kết nối GitHub\", sao chép mã thiết bị và vào GitHub để ủy quyền",
+      "Khi thêm kho, nhấp vào \"Chọn kho GitHub của tôi\" và chọn kho và nhánh chính.",
+      "Khi quản trị viên chưa định cấu hình ủy quyền GitHub, bạn cũng có thể điền PAT theo cách thủ công với quyền đọc và ghi cho Nội dung và yêu cầu Kéo.",
+      "Quay lại đây và nhấp vào \"Thử lại nút\"",
     ],
   },
   codeBuddyApiKey: {
     url: CODEBUDDY_ENVIRONMENTS[0].keyUrl,
-    link: "打开 CodeBuddy 创建 Key",
+    link: "Mở CodeBuddy để tạo Key",
     steps: [
       "在 CodeBuddy 账号所在站点创建 API Key 并复制",
-      "到「个人配置 → CodeBuddy API Key」选择同一网络环境，粘贴 Key 并保存；DeepSeek 等第三方模型的 Key 不能用在这里",
-      "回到这里点「重试节点」",
+      "Đi tới \"Cài đặt cá nhân → Khóa API CodeBuddy\", chọn cùng môi trường mạng, dán Khóa và lưu nó; Không thể sử dụng khóa từ các mô hình của bên thứ ba như DeepSeek ở đây",
+      "Quay lại đây và nhấp vào \"Thử lại nút\"",
     ],
   },
   codexApiKey: {
     steps: [
-      "到「个人配置 → Codex API Key」填写 Key（及 Base URL）并保存，或把执行机器的认证方式切回本机登录",
-      "回到这里点「重试节点」",
+      "Đi tới \"Cài đặt cá nhân → Khóa API Codex\" để điền Khóa (và URL cơ sở) và lưu hoặc chuyển phương thức xác thực của máy thực thi trở lại đăng nhập cục bộ.",
+      "Quay lại đây và nhấp vào \"Thử lại nút\"",
     ],
   },
   claudeCodeApiKey: {
     steps: [
-      "到「个人配置 → Claude Code API Key」填写 Key（及 Base URL）并保存，或把执行机器的认证方式切回本机登录",
-      "回到这里点「重试节点」",
+      "Đi tới \"Cài đặt cá nhân → Khóa API mã Claude\" để điền Khóa (và URL cơ sở) và lưu nó hoặc chuyển phương thức xác thực của máy thực thi trở lại đăng nhập cục bộ.",
+      "Quay lại đây và nhấp vào \"Thử lại nút\"",
     ],
   },
 };
@@ -171,7 +171,7 @@ export function credentialGuide(field, owner) {
   if (owner?.codeBuddyBaseUrl) {
     return { steps: [uiText("在个人配置核对 CodeBuddy 自定义网关的 Base URL、密钥和模型权限", "Check the custom CodeBuddy gateway Base URL, API key, and model permissions in Personal settings"), uiText("使用「测试连接」验证网关，再返回重试", "Use “Test connection” to verify the gateway, then return and retry")] };
   }
-  return { ...guide, url: env.keyUrl, link: uiText(`打开 CodeBuddy ${env.label}创建 Key`, `Open CodeBuddy ${env.label} to create a key`) };
+  return { ...guide, url: env.keyUrl, link: uiText(`Mở CodeBuddy ${env.label}Tạo khóa`, `Open CodeBuddy ${env.label} to create a key`) };
 }
 
 export function credentialFieldConfigured(user, field) {

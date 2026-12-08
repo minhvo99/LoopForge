@@ -18,7 +18,7 @@ import (
 type botAPIProvider struct{ sent int }
 
 func (f *botAPIProvider) Sessions(context.Context, string, string) ([]domain.BotChat, error) {
-	return []domain.BotChat{{ID: "group", Name: "研发群", Type: "group"}, {ID: "single", Name: "张三", Type: "single"}}, nil
+	return []domain.BotChat{{ID: "group", Name: "研发群", Type: "group"}, {ID: "single", Name: "Jane Doe", Type: "single"}}, nil
 }
 func (f *botAPIProvider) Send(context.Context, string, string, string, string) error {
 	f.sent++
@@ -108,7 +108,7 @@ func TestNotificationBotAPIAuthBindingAndSecrets(t *testing.T) {
 		t.Fatal("member queried someone else's private chats")
 	}
 	rsp = request("owner", "GET", "/bots/"+bot.ID+"/sessions?q=研发", "")
-	if rsp.Code != 200 || strings.Contains(rsp.Body.String(), "张三") || !strings.Contains(rsp.Body.String(), "group") {
+	if rsp.Code != 200 || strings.Contains(rsp.Body.String(), "Jane Doe") || !strings.Contains(rsp.Body.String(), "group") {
 		t.Fatalf("search: %s", rsp.Body.String())
 	}
 	body := `{"name":"Bot","botId":"wecom","enabled":true,"targetId":"forged"}`

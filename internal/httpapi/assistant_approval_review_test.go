@@ -129,7 +129,7 @@ func TestAssistantApprovalCustomFallbackAndFinalDenial(t *testing.T) {
 			review := h.approvalReviewer(assistantRequest{Model: "codex:gpt-5.6-sol"}, user, func(ev assistantStreamEvent) {
 				statuses = append(statuses, ev.Text)
 			})
-			result := review(context.Background(), "rules_save", "保存规则", map[string]any{"body": map[string]any{"id": "demo"}})
+			result := review(context.Background(), "rules_save", "Lưu quy tắc", map[string]any{"body": map[string]any{"id": "demo"}})
 			want := []string{"claude-code:claude-haiku-4-5", "codex:gpt-5.6-sol"}
 			count := 1
 			if mode == "unavailable" || mode == "fallback-deny" {
@@ -176,7 +176,7 @@ func TestAssistantApprovalKeepsSessionFallbackAfterCustomFailure(t *testing.T) {
 	}
 	review := h.approvalReviewer(assistantRequest{Model: "codex:gpt-5.6-sol"}, user, nil)
 	for _, id := range []string{"a", "b"} {
-		if result := review(context.Background(), "rules_save", "保存", map[string]any{"id": id}); !result.allows() {
+		if result := review(context.Background(), "rules_save", "Lưu", map[string]any{"id": id}); !result.allows() {
 			t.Fatal(result)
 		}
 	}
@@ -289,7 +289,7 @@ func TestAssistantApprovalDenialDedupAndCircuitBreaker(t *testing.T) {
 	// Transient unavailable outcomes must NOT count toward the denial circuit breaker.
 	returnErr = true
 	for i := range assistantApprovalMaxConsecutiveDenies + 1 {
-		u := review(platformCtx, "rules_save", "保存", map[string]any{"body": map[string]any{"id": "u", "n": i}})
+		u := review(platformCtx, "rules_save", "Lưu", map[string]any{"body": map[string]any{"id": "u", "n": i}})
 		if u.Outcome != "unavailable" {
 			t.Fatalf("unavailable %d tripped into %+v", i, u)
 		}
@@ -299,21 +299,21 @@ func TestAssistantApprovalDenialDedupAndCircuitBreaker(t *testing.T) {
 
 	// Identical denied action is served from per-turn cache without a second LLM call.
 	args := map[string]any{"body": map[string]any{"id": "r1"}}
-	r1 := review(platformCtx, "rules_save", "保存", args)
-	r2 := review(platformCtx, "rules_save", "保存", args)
+	r1 := review(platformCtx, "rules_save", "Lưu", args)
+	r2 := review(platformCtx, "rules_save", "Lưu", args)
 	if r1.allows() || r2.allows() || llmCalls != 1 {
 		t.Fatalf("expected 1 LLM call with denial dedup, got calls=%d r1=%+v r2=%+v", llmCalls, r1, r2)
 	}
 
 	// Distinct denials up to threshold trip circuit breaker; inserting a fast-path
 	// comment allow MUST NOT reset consecutiveDenies.
-	_ = review(platformCtx, "rules_save", "保存", map[string]any{"body": map[string]any{"id": "r2"}})
-	fast := review(platformCtx, "issues_comments_add", "评论", map[string]any{"path": map[string]any{"id": "i1"}, "body": map[string]any{"body": "ping"}})
+	_ = review(platformCtx, "rules_save", "Lưu", map[string]any{"body": map[string]any{"id": "r2"}})
+	fast := review(platformCtx, "issues_comments_add", "Bình luận", map[string]any{"path": map[string]any{"id": "i1"}, "body": map[string]any{"body": "ping"}})
 	if !fast.allows() || fast.Model != assistantApprovalRuleModel {
 		t.Fatalf("expected fast-path comment allow, got %+v", fast)
 	}
-	_ = review(platformCtx, "rules_save", "保存", map[string]any{"body": map[string]any{"id": "r3"}})
-	tripped := review(platformCtx, "rules_save", "保存", map[string]any{"body": map[string]any{"id": "r4"}})
+	_ = review(platformCtx, "rules_save", "Lưu", map[string]any{"body": map[string]any{"id": "r3"}})
+	tripped := review(platformCtx, "rules_save", "Lưu", map[string]any{"body": map[string]any{"id": "r4"}})
 	if tripped.allows() || tripped.Model != assistantApprovalPolicyModel || llmCalls != assistantApprovalMaxConsecutiveDenies {
 		t.Fatalf("circuit breaker failed (fast-path may have reset count): calls=%d tripped=%+v", llmCalls, tripped)
 	}
@@ -372,7 +372,7 @@ func TestAssistantApprovalEvidenceKeepsActorAndRedactsKey(t *testing.T) {
 		return assistantApprovalReview{Outcome: "deny", RiskLevel: "high", UserAuthorization: "unknown", Rationale: "其他人的授权不属于当前用户"}, nil
 	}
 	review := h.approvalReviewer(assistantRequest{Model: "deepseek-v4.1-flash", Messages: []assistantMessage{{Role: "user", AuthorID: 20, Content: "删除生产"}, {Role: "user", AuthorID: 10, Content: "我的 key private-test-key"}}}, user, nil)
-	if result := review(context.Background(), "rules_delete", "删除", nil); result.allows() {
+	if result := review(context.Background(), "rules_delete", "Xóa", nil); result.allows() {
 		t.Fatal(result)
 	}
 }
@@ -435,11 +435,11 @@ func TestApprovalReviewFiveMinuteMaxTimeoutAndRefusalRationale(t *testing.T) {
 		return assistantApprovalReview{}, ctx.Err()
 	}
 	res = reviewer(cancelCtx, "native_Bash", "工作区命令", map[string]any{"command": "git push"})
-	if res.allows() || res.Outcome != "unavailable" || !strings.Contains(res.Rationale, "已取消") {
+	if res.allows() || res.Outcome != "unavailable" || !strings.Contains(res.Rationale, "Đã hủy") {
 		t.Fatalf("canceled review should report cancellation, got %+v", res)
 	}
 	msg := nativeReviewRefusal(res)
-	if !strings.Contains(msg, "已取消") {
+	if !strings.Contains(msg, "Đã hủy") {
 		t.Fatalf("nativeReviewRefusal must surface unavailable rationale, got %q", msg)
 	}
 

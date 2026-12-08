@@ -529,7 +529,7 @@ func (d *dingtalkChannel) replyWebhook(ctx context.Context, msg OutboundMessage)
 		return SendResult{Outcome: Rejected, Code: "route_untrusted", SafeDetail: "钉钉会话回复地址无效"}
 	}
 	if !msg.Route.ExpiresAt.IsZero() && !time.Now().Add(sendTimeout).Before(msg.Route.ExpiresAt) {
-		return SendResult{Outcome: Rejected, Code: "route_expired", SafeDetail: "会话回复授权已过期"}
+		return SendResult{Outcome: Rejected, Code: "route_expired", SafeDetail: "Ủy quyền trả lời phiên đã hết hạn"}
 	}
 	status, data, err := d.postJSON(ctx, u.String(), map[string]any{"msgtype": "text", "text": map[string]string{"content": msg.Text}})
 	if err != nil {

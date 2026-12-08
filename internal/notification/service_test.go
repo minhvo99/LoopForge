@@ -45,7 +45,7 @@ func serviceFixture(t *testing.T) (*Service, *fakeProvider, domain.NotificationB
 		t.Fatal(err)
 	}
 	node := domain.WorkflowNode{ID: "n", Name: "开发", Type: "agent", Notifications: []domain.NodeNotification{{BotID: bot.ID, Events: []string{"waiting", "succeeded"}}}}
-	run := domain.Run{ID: "r", WorkflowSnapshot: domain.WorkflowDefinition{Name: "交付", Nodes: []domain.WorkflowNode{node}}, ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, Status: "waiting", Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "waiting_approval", Attempt: 1}}, Events: []domain.RunEvent{{ID: "e", NodeID: "n", Type: "gate.waiting", Timestamp: time.Now().UTC()}}}
+	run := domain.Run{ID: "r", WorkflowSnapshot: domain.WorkflowDefinition{Name: "Bàn giao", Nodes: []domain.WorkflowNode{node}}, ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, Status: "waiting", Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "waiting_approval", Attempt: 1}}, Events: []domain.RunEvent{{ID: "e", NodeID: "n", Type: "gate.waiting", Timestamp: time.Now().UTC()}}}
 	if err = store.PutRun(run); err != nil {
 		t.Fatal(err)
 	}
@@ -248,7 +248,7 @@ func TestSOPCompletionSendsOnceAfterAllNodeEvents(t *testing.T) {
 		if actual.ID != "sop-report" || model != domain.DefaultNotificationReportModel || !strings.Contains(prompt, "校验通过") {
 			t.Fatal("missing report input")
 		}
-		return domain.AINotificationContent{Title: "需求已完成", Body: "已实现功能，校验通过"}, nil
+		return domain.AINotificationContent{Title: "Yêu cầu hoàn thành", Body: "已实现功能，校验通过"}, nil
 	}
 	run.ID = "sop-report"
 	run.WorkflowSnapshot.Notifications = []domain.NotificationBinding{{BotID: bot.ID, Scope: "run", Events: []string{"succeeded"}, ContentMode: "ai"}}
@@ -456,7 +456,7 @@ func TestWeComOriginDeliveryFollowsTheSendResult(t *testing.T) {
 		got, _ := svc.Store.NotificationDelivery(item.ID)
 		return got
 	}
-	if got := process(domain.BotReplyFailed); got.Status != "pending" || !strings.Contains(got.LastError, "发送失败") {
+	if got := process(domain.BotReplyFailed); got.Status != "pending" || !strings.Contains(got.LastError, "Gửi không thành công") {
 		t.Fatalf("failed send = %+v", got)
 	}
 	if err := svc.Store.DB.Model(&domain.NotificationDelivery{}).Where("id = ?", item.ID).Update("next_attempt_at", time.Now().UTC().Add(-time.Second)).Error; err != nil {
@@ -547,7 +547,7 @@ func TestWeComNodeQuestionIsSentAsText(t *testing.T) {
 	if err := svc.Store.SaveNotificationBot(bot, ""); err != nil {
 		t.Fatal(err)
 	}
-	run.Nodes["n"].Activity = "等待人工确认"
+	run.Nodes["n"].Activity = "Đang chờ phê duyệt của con người"
 	run.Nodes["n"].GateResult = &domain.GateResult{Decision: "human", Reason: "缺登录方式", ActionRequired: "登录要不要支持邮箱？"}
 	run.Events = nil
 	if err := svc.Store.PutRun(run); err != nil {

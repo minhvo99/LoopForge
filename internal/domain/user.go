@@ -256,9 +256,9 @@ func CodeBuddyUsesEnterpriseEndpoint(environment string) bool {
 // the CLI can fall back to the international site.
 func NormalizeCodeBuddyInternetEnvironment(raw string) (value string, ok bool) {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
-	case "", "public", "intl", "international", "国际站":
+	case "", "public", "intl", "international", "Quốc tế":
 		return "", true
-	case "internal", "china", "cn", "国内站":
+	case "internal", "china", "cn", "Trung Quốc":
 		return "internal", true
 	case "ioa":
 		return "ioa", true

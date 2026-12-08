@@ -223,7 +223,7 @@ func looksLikeSource(s string) bool {
 func summarizeToolResult(name string, failed bool, content any) string {
 	label := strings.TrimSpace(name)
 	if label == "" {
-		label = "工具"
+		label = "Công cụ"
 	}
 	text := strings.TrimSpace(toolResultText(content))
 	line := firstLogLine(text)

@@ -93,7 +93,7 @@ func TestCloseAndFilterIssues(t *testing.T) {
 	if closed.DeliveryMRState != "" {
 		t.Fatalf("manual close must not forge MR state, got %s", closed.DeliveryMRState)
 	}
-	if closed.DeliveryLockedLabel() != "关闭" {
+	if closed.DeliveryLockedLabel() != "Đóng" {
 		t.Fatalf("expected delivery locked label '关闭', got %s", closed.DeliveryLockedLabel())
 	}
 	if len(closed.Operations) != 1 || closed.Operations[0].Action != "close" {

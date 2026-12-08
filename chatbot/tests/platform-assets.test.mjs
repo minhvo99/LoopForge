@@ -14,7 +14,7 @@ test("automatic platform writes become artifacts; confirmation receipts merge in
         role: "assistant",
         assets: [
           role,
-          { kind: "sop", id: "p-sop", name: "流程", status: "published" },
+          { kind: "sop", id: "p-sop", name: "Dòng chảy", status: "published" },
           { kind: "run", id: "run-1" },
         ],
         content: '{"message":"保存成功","drafts":[]}',

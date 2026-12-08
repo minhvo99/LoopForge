@@ -11,9 +11,9 @@ function platformPublicURLHTML() {
     <section class="platform-admin-main-card" id="platformPublicURLCard">
       <div class="platform-admin-head">
         <div class="platform-admin-head-meta">
-          <h2>${lfT('平台外部访问地址', 'Platform public address')}</h2>
+          <h2>${lfT("Địa chỉ truy cập bên ngoài của nền tảng", 'Platform public address')}</h2>
           <p>${lfT(
-            '用户打开平台用的地址。平台会把它写进发到站外的链接：IM 账号绑定链接、写操作确认链接，以及通知里的运行详情链接。',
+            "Địa chỉ người dùng dùng để mở nền tảng. Nền tảng dùng địa chỉ này trong các liên kết gửi ra bên ngoài: liên kết tài khoản IM, xác nhận thao tác ghi và chi tiết lượt chạy trong thông báo.",
             'The address users open this platform on. It goes into the links the platform sends elsewhere: chat account binding, write confirmation, and the run detail link in notifications.',
           )}</p>
         </div>
@@ -23,17 +23,17 @@ function platformPublicURLHTML() {
       </div>
       <form class="platform-shared-key-form" autocomplete="off">
         <label class="platform-field">
-          <span>${lfT('访问地址', 'Public address')}</span>
+          <span>${lfT("Địa chỉ truy cập", 'Public address')}</span>
           <input name="value" type="url" placeholder="https://loopforge.example.com" maxlength="512" spellcheck="false" autocapitalize="off" required>
           <small class="platform-field-hint">${lfT(
-            '只填到主机和端口，例如 https://loopforge.example.com 或 http://203.0.113.10:8090。必须是用户手机上的 IM 能打开的地址。',
+            "Chỉ nhập địa chỉ máy chủ và cổng, ví dụ https://loopforge.example.com hoặc http://203.0.113.10:8090. Ứng dụng IM trên điện thoại của người dùng phải mở được địa chỉ này.",
             'Host and port only, e.g. https://loopforge.example.com or http://203.0.113.10:8090. It must be reachable from the phone that opens the chat link.',
           )}</small>
         </label>
         <div class="platform-shared-key-actions">
-          <button type="button" class="button ghost" data-public-url-fill>${lfT('填入当前访问地址', 'Use the address I opened')}</button>
-          <button type="button" class="button ghost danger" data-public-url-clear hidden>${lfT('清除', 'Clear')}</button>
-          <button type="submit" class="button primary">${lfT('保存', 'Save')}</button>
+          <button type="button" class="button ghost" data-public-url-fill>${lfT("Điền địa chỉ truy cập hiện tại", 'Use the address I opened')}</button>
+          <button type="button" class="button ghost danger" data-public-url-clear hidden>${lfT("Rõ ràng", 'Clear')}</button>
+          <button type="submit" class="button primary">${lfT("Lưu", 'Save')}</button>
         </div>
       </form>
     </section>`;
@@ -51,22 +51,22 @@ async function loadPlatformPublicURL(host) {
   let busy = false;
 
   function sourceBadge(view) {
-    if (view.source === 'settings') return `<span class="platform-source-badge source-default">${lfT('平台设置', 'Platform setting')}</span>`;
-    if (view.source === 'env') return `<span class="platform-source-badge source-env">${lfT('环境变量', 'Environment')}</span>`;
-    return `<span class="platform-source-badge source-builtin">${lfT('未配置', 'Not configured')}</span>`;
+    if (view.source === 'settings') return `<span class="platform-source-badge source-default">${lfT("Cài đặt nền tảng", 'Platform setting')}</span>`;
+    if (view.source === 'env') return `<span class="platform-source-badge source-env">${lfT("Biến môi trường", 'Environment')}</span>`;
+    return `<span class="platform-source-badge source-builtin">${lfT("Chưa cấu hình", 'Not configured')}</span>`;
   }
 
   function render(view) {
-    const lines = [`<strong>${view.value ? escapeHTML(view.value) : lfT('未配置，IM 绑定链接和确认链接都生成不了', 'Not configured: chat binding and confirmation links cannot be built')}</strong>`, sourceBadge(view)];
+    const lines = [`<strong>${view.value ? escapeHTML(view.value) : lfT("Chưa cấu hình, không thể tạo liên kết tài khoản IM hoặc liên kết xác nhận", 'Not configured: chat binding and confirmation links cannot be built')}</strong>`, sourceBadge(view)];
     // 页面设置优先于环境变量，所以被盖掉的那个要讲清楚，不然运维会以为改了没生效。
     if (view.source === 'settings' && view.envValue && view.envValue !== view.value) {
-      lines.push(`<small>${lfT('环境变量 AGENTFLOW_PUBLIC_URL 当前是', 'AGENTFLOW_PUBLIC_URL is currently')} <code>${escapeHTML(view.envValue)}</code>${lfT('，已被这里的设置覆盖。', ', overridden by this setting.')}</small>`);
+      lines.push(`<small>${lfT("Giá trị hiện tại của biến môi trường AGENTFLOW_PUBLIC_URL là", 'AGENTFLOW_PUBLIC_URL is currently')} <code>${escapeHTML(view.envValue)}</code>${lfT(", đã bị ghi đè bởi cài đặt tại đây.", ', overridden by this setting.')}</small>`);
     }
     if (view.source === 'env') {
-      lines.push(`<small>${lfT('来自部署时的环境变量；在这里保存会覆盖它。', 'From the deployment environment; saving here overrides it.')}</small>`);
+      lines.push(`<small>${lfT("Lấy từ biến môi trường khi triển khai; lưu tại đây sẽ ghi đè giá trị đó.", 'From the deployment environment; saving here overrides it.')}</small>`);
     }
     if (view.warning) lines.push(`<small class="bot-record-error">${escapeHTML(view.warning)}</small>`);
-    if (view.updatedBy) lines.push(`<small>${lfT('最后修改', 'Last changed by')}：${escapeHTML(view.updatedBy)}${view.updatedAt ? ` · ${escapeHTML(new Date(view.updatedAt).toLocaleString())}` : ''}</small>`);
+    if (view.updatedBy) lines.push(`<small>${lfT("Sửa đổi lần cuối", 'Last changed by')}：${escapeHTML(view.updatedBy)}${view.updatedAt ? ` · ${escapeHTML(new Date(view.updatedAt).toLocaleString())}` : ''}</small>`);
     current.innerHTML = lines.join('');
     field.value = view.stored || '';
     field.placeholder = view.envValue || 'https://loopforge.example.com';
@@ -100,17 +100,17 @@ async function loadPlatformPublicURL(host) {
     if (busy || !await afConfirm({
       title: lfT('清除外部访问地址', 'Clear public address'),
       message: lfT(
-        '清除后将使用部署环境变量中的地址。如果环境变量未配置，平台将无法生成 IM 绑定和确认链接。',
+        "Sau khi xóa, địa chỉ trong biến môi trường triển khai sẽ được sử dụng. Nếu chưa cấu hình biến môi trường, nền tảng không thể tạo liên kết tài khoản IM và liên kết xác nhận.",
         'Clearing the setting uses the deployment environment address. If it is unset, the platform cannot generate chat binding or confirmation links.',
       ),
-      confirmText: lfT('清除', 'Clear'),
+      confirmText: lfT("Rõ ràng", 'Clear'),
       danger: true,
     }) || !card.isConnected || clear.hidden) return;
     return change(async () => {
       const view = await api(platformPublicURLEndpoint, {method: 'DELETE'});
       toast(view.source === 'env'
-        ? lfT('已清除，改回使用环境变量', 'Cleared. The environment address now applies')
-        : lfT('已清除，外部访问地址未配置', 'Cleared. No public address is configured'), 'ok');
+        ? lfT("Đã xóa, quay lại dùng biến môi trường", 'Cleared. The environment address now applies')
+        : lfT("Đã xóa, chưa cấu hình địa chỉ truy cập bên ngoài", 'Cleared. No public address is configured'), 'ok');
       return view;
     });
   };

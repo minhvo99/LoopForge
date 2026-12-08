@@ -26,10 +26,10 @@ assert.doesNotMatch(block, /window\.(confirm|prompt|alert)\b/, 'no native dialog
   const open = () => !!$('#confirmModal')?.classList.contains('open');
   const key = (target, k, init) => target.dispatchEvent(dom.event('keydown', { bubbles: true, key: k, ...init }));
 
-  const opener = dom.html('<button id="deleteEntry">删除</button>');
+  const opener = dom.html("<button id=\"deleteEntry\">Xóa</button>");
   opener.focus();
   assert.strictEqual($('#confirmModal'), null);
-  let pending = afConfirm({ title: '删除沉淀条目', message: '删除这条沉淀条目？', confirmText: '删除', danger: true });
+  let pending = afConfirm({ title: '删除沉淀条目', message: "Xóa mục chụp này?", confirmText: "Xóa", danger: true });
   const modal = $('#confirmModal');
   assert.ok(modal, 'the dialog is created from its template when the page has none');
   assert.ok(open());
@@ -37,8 +37,8 @@ assert.doesNotMatch(block, /window\.(confirm|prompt|alert)\b/, 'no native dialog
   assert.strictEqual(card.getAttribute('role'), 'dialog');
   assert.strictEqual(card.getAttribute('aria-modal'), 'true');
   assert.strictEqual($('#confirmTitle').textContent, '删除沉淀条目');
-  assert.strictEqual($('#confirmMessage').textContent, '删除这条沉淀条目？');
-  assert.strictEqual($('#confirmOkBtn').textContent, '删除');
+  assert.strictEqual($('#confirmMessage').textContent, "Xóa mục chụp này?");
+  assert.strictEqual($('#confirmOkBtn').textContent, "Xóa");
   assert.strictEqual($('#confirmOkBtn').className, 'button danger-btn', 'danger confirms use the red solid button');
   assert.strictEqual($('#confirmIconWrap').className, 'confirm-icon-wrap danger');
   assert.strictEqual($('#confirmIcon svg').getAttribute('data-icon'), 'trash', 'Harness icon, not an emoji');
@@ -66,7 +66,7 @@ assert.doesNotMatch(block, /window\.(confirm|prompt|alert)\b/, 'no native dialog
   modal.dispatchEvent(dom.event('click', { bubbles: true }));
   assert.strictEqual(await pending, false, 'backdrop click cancels');
   pending = afConfirm({ message: '确定？' });
-  assert.strictEqual($('#confirmTitle').textContent, '操作确认');
+  assert.strictEqual($('#confirmTitle').textContent, "Xác nhận hành động");
   assert.strictEqual($('#confirmIcon svg').getAttribute('data-icon'), 'warning');
   key(modal.querySelector('.confirm-modal-card'), 'Enter');
   assert.strictEqual(await pending, true, 'Enter confirms');
@@ -82,7 +82,7 @@ assert.doesNotMatch(block, /window\.(confirm|prompt|alert)\b/, 'no native dialog
   assert.strictEqual(await second, false);
   assert.ok(!open());
 
-  pending = afPrompt({ title: '打回到上游节点', message: '说明返工原因', label: '返工原因', multiline: true, confirmText: '打回' });
+  pending = afPrompt({ title: '打回到上游节点', message: '说明返工原因', label: '返工原因', multiline: true, confirmText: "Gửi lại" });
   const area = $('#confirmPromptMultiline');
   assert.ok(!$('#confirmPromptWrap').hidden);
   assert.ok(!area.hidden && $('#confirmPromptInput').hidden, 'multiline prompts use the textarea');
@@ -96,7 +96,7 @@ assert.doesNotMatch(block, /window\.(confirm|prompt|alert)\b/, 'no native dialog
   key(area, 'Enter', { ctrlKey: true });
   assert.strictEqual(await pending, '缺少验收用例', 'Ctrl+Enter submits the text');
 
-  pending = afPrompt({ title: '重命名', defaultValue: '旧名称' });
+  pending = afPrompt({ title: "Đổi tên", defaultValue: '旧名称' });
   const input = $('#confirmPromptInput');
   assert.ok(!input.hidden && area.hidden);
   assert.strictEqual(input.value, '旧名称');
@@ -106,9 +106,9 @@ assert.doesNotMatch(block, /window\.(confirm|prompt|alert)\b/, 'no native dialog
   $('#confirmCancelBtn').click();
   assert.strictEqual(await pending, null, 'cancelled prompts resolve null');
 
-  pending = afAlert({ type: 'err', title: '保存失败', message: '网络错误' });
+  pending = afAlert({ type: 'err', title: "Lưu không thành công", message: '网络错误' });
   assert.ok($('#confirmCancelBtn').hidden, 'alerts have a single button');
-  assert.strictEqual($('#confirmOkBtn').textContent, '我知道了');
+  assert.strictEqual($('#confirmOkBtn').textContent, "Hiểu rồi");
   assert.strictEqual($('#confirmIcon svg').getAttribute('data-icon'), 'alert');
   $('#confirmOkBtn').click();
   assert.strictEqual(await pending, undefined);

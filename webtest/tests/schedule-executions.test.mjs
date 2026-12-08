@@ -64,7 +64,7 @@ async function change(app, selector, value) {
 function executions() {
   return [
     { id: `sjx-${FAILED_TRACE}`, jobId: 'job-ai', jobName: 'Daily summary', jobKind: 'assistant', projectId: 'project-1', traceId: FAILED_TRACE, triggerOrigin: 'timer', status: 'failed', error: 'CodeBuddy key expired', startedAt: '2026-11-16T08:00:00Z', finishedAt: '2026-11-16T08:00:05Z', durationMs: 5200 },
-    { id: `sjx-${OK_TRACE}`, jobId: 'job-trigger', jobName: '触发配置', jobKind: 'trigger', projectId: 'project-1', traceId: OK_TRACE, triggerOrigin: 'manual_run', status: 'success', pulled: 3, dispatched: 1, runs: [{ issueId: 'issue-1', issueTitle: '登录页改版', runId: 'run-77' }], startedAt: '2026-11-16T07:00:00Z', finishedAt: '2026-11-16T07:01:30Z', durationMs: 90000 },
+    { id: `sjx-${OK_TRACE}`, jobId: 'job-trigger', jobName: "Cấu hình kích hoạt", jobKind: 'trigger', projectId: 'project-1', traceId: OK_TRACE, triggerOrigin: 'manual_run', status: 'success', pulled: 3, dispatched: 1, runs: [{ issueId: 'issue-1', issueTitle: '登录页改版', runId: 'run-77' }], startedAt: '2026-11-16T07:00:00Z', finishedAt: '2026-11-16T07:01:30Z', durationMs: 90000 },
   ];
 }
 
@@ -92,7 +92,7 @@ test('execution dashboard lists history with metrics, filters and copyable trace
   // Before the history loads, the notes come from the job's latest outcome.
   app.evaluate(`copyScheduleTrace('${FAILED_TRACE}')`);
   const fromJob = app.evaluate('window.__copied.at(-1)');
-  assert.equal(fromJob.split('\n')[0], '定时任务执行排障信息');
+  assert.equal(fromJob.split('\n')[0], "Thông tin khắc phục sự cố thực thi tác vụ theo lịch trình");
   assert.equal(fromJob.split('\n')[1], `Trace ID: ${FAILED_TRACE}`);
   assert.match(fromJob, /任务: Daily summary（job-ai）\n类型: AI 提示词任务\n项目: .+（project-1）/);
   assert.match(fromJob, /状态: 失败/);
@@ -230,7 +230,7 @@ test('the overview comes from the server and the table filters and pages there',
   t.after(app.close);
   const now = Date.parse('2026-11-16T12:00:00Z');
   const list = [];
-  const add = (i, jobId, status, ago, durationMs) => list.push({ id: `sjx-${i}`, jobId, jobName: jobId === 'job-a' ? '巡检' : '周报', jobKind: 'assistant', projectId: 'project-1', traceId: `trace-${String(i).padStart(4, '0')}`, triggerOrigin: 'timer', status, error: status === 'failed' ? 'key missing' : '', assistantMessage: status === 'success' ? `完成 ${i}` : '', startedAt: new Date(now - ago).toISOString(), durationMs });
+  const add = (i, jobId, status, ago, durationMs) => list.push({ id: `sjx-${i}`, jobId, jobName: jobId === 'job-a' ? '巡检' : '周报', jobKind: 'assistant', projectId: 'project-1', traceId: `trace-${String(i).padStart(4, '0')}`, triggerOrigin: 'timer', status, error: status === 'failed' ? 'key missing' : '', assistantMessage: status === 'success' ? `Xong ${i}` : '', startedAt: new Date(now - ago).toISOString(), durationMs });
   // This week: 10 ok + 2 failed, 1 minute each; last week: 4 ok + 4 failed, 2 minutes each.
   for (let i = 0; i < 12; i++) add(i, 'job-a', i < 10 ? 'success' : 'failed', (2 + i * 9) * HOUR, 60000);
   for (let i = 12; i < 20; i++) add(i, 'job-a', i < 16 ? 'success' : 'failed', (8 * 24 + (i - 12) * 6) * HOUR, 120000);
@@ -308,7 +308,7 @@ test('the overview comes from the server and the table filters and pages there',
   const first = rows()[0];
   first.querySelector('[data-schedule-menu]').click();
   const items = [...first.querySelectorAll('.schedule-row-menu [role="menuitem"]')].map(b => b.textContent.trim());
-  assert.deepEqual(items, ['复制排障信息', '只看该任务', '编辑任务']);
+  assert.deepEqual(items, ["Sao chép thông tin khắc phục sự cố", "Chỉ xem nhiệm vụ này", "Chỉnh sửa tác vụ"]);
   first.querySelector('[data-exec-only-job]').click();
   await settle();
   assert.equal(last().get('jobId'), 'job-a');
@@ -355,10 +355,10 @@ test('execution dashboard reports empty, error and duration states', async (t) =
   await settle();
   assert.match(list.textContent, /还没有执行记录/);
   assert.equal(app.document.querySelector('#aiScheduleExecCount').hidden, true);
-  assert.equal(app.evaluate(`scheduleExecDurationLabel(400)`), '<1 秒');
+  assert.equal(app.evaluate(`scheduleExecDurationLabel(400)`), "<1 giây");
   assert.equal(app.evaluate(`scheduleExecDurationLabel(42000)`), '42 秒');
   assert.equal(app.evaluate(`scheduleExecDurationLabel(7380000)`), '2 小时 3 分');
-  assert.equal(app.evaluate(`scheduleExecTriggerLabel('manual_run')`), '手动运行');
+  assert.equal(app.evaluate(`scheduleExecTriggerLabel('manual_run')`), "Chạy thủ công");
 });
 
 test('token metrics use server windows and execution rows expose per-run usage', async (t) => {

@@ -62,7 +62,7 @@ func (h *spacesHandlers) artifact(c *gin.Context) {
 	}
 	current, found := h.repo.SpaceArtifact(room.ID, c.Param("artifactId"))
 	if !found {
-		c.JSON(http.StatusNotFound, gin.H{"error": "产物不存在"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Sản phẩm không tồn tại"})
 		return
 	}
 	switch c.Request.Method {
@@ -165,7 +165,7 @@ func (h *spacesHandlers) artifactRaw(c *gin.Context) {
 		}
 	}
 	if !found {
-		c.JSON(http.StatusNotFound, gin.H{"error": "产物不存在"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Sản phẩm không tồn tại"})
 		return
 	}
 	c.Header("Cache-Control", "no-store")

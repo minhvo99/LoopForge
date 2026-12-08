@@ -7,11 +7,11 @@ import (
 
 func TestApprovalWaitReason(t *testing.T) {
 	run := Run{WorkflowSnapshot: WorkflowDefinition{
-		Name: "通用后端交付 LOOP",
+		Name: "LOOP bàn giao backend tổng quát",
 		Nodes: []WorkflowNode{
-			{ID: "impl", Name: "代码实现"}, {ID: "test", Name: "测试"},
+			{ID: "impl", Name: "Thực thi mã"}, {ID: "test", Name: "Kiểm tra"},
 			{ID: "gate", Name: "上线确认", Type: "approval", RejectTo: "impl", TaskPrompt: "检查测试报告和 MR 改动范围"},
-			{ID: "release", Name: "发布"},
+			{ID: "release", Name: "Xuất bản"},
 		},
 		Edges: []WorkflowEdge{{Source: "impl", Target: "gate"}, {Source: "test", Target: "gate"}, {Source: "gate", Target: "release"}},
 	}}
@@ -31,7 +31,7 @@ func TestApprovalWaitReason(t *testing.T) {
 	run.WorkflowSnapshot.Edges = nil
 	run.WorkflowSnapshot.Nodes[2].TaskPrompt = ""
 	run.WorkflowSnapshot.Nodes[2].RejectTo = ""
-	if got := ApprovalWaitReason(run, "gate"); !strings.Contains(got, "「测试」已完成") || !strings.Contains(got, "确认后继续「发布」") || strings.Contains(got, "确认要求") {
+	if got := ApprovalWaitReason(run, "gate"); !strings.Contains(got, "「测试」已完成") || !strings.Contains(got, "确认后继续「发布」") || strings.Contains(got, "Xác nhận yêu cầu") {
 		t.Fatalf("list-order fallback: %s", got)
 	}
 	if ApprovalWaitReason(run, "missing") != "" {

@@ -260,7 +260,7 @@ test('flow editor manages preview contracts, nodes, connections, diagnostics, an
   assert.equal(result.afterRemove, result.beforeRemove - 1);
   assert.equal(result.reject, 'a');
   assert.match(result.scriptMeta.subtitle, /Shell/);
-  assert.ok(result.diagnostics.some((d) => d.title === '运行沙箱'));
+  assert.ok(result.diagnostics.some((d) => d.title === "Chạy Sandbox"));
   assert.match(result.properties, /脚本内容|失败后/);
   assert.equal(result.dirty, true);
 });
@@ -371,7 +371,7 @@ test('flow preview properties persist the CLI, model and SPA fallback', async (t
   assert.equal(savedModel.disabled, true);
   const status = app.document.querySelector('#previewNodeExecutorStatus');
   assert.equal(status.hidden, false);
-  assert.equal(status.textContent, '无可用执行器');
+  assert.equal(status.textContent, "Không có trình thực thi khả dụng");
 
   savedExecutor.value = '';
   savedExecutor.dispatchEvent(new app.window.Event('change'));
@@ -379,7 +379,7 @@ test('flow preview properties persist the CLI, model and SPA fallback', async (t
   await app.evaluate('loadExecutorModelCatalogs()');
   const inherited = app.document.querySelector('#previewNodeExecutor');
   assert.equal(inherited.disabled, true);
-  assert.equal(inherited.selectedOptions[0].text, '无可用执行器');
+  assert.equal(inherited.selectedOptions[0].text, "Không có trình thực thi khả dụng");
   assert.equal(app.evaluate('state.workflow.preview.executorId'), '');
 });
 
@@ -440,8 +440,8 @@ test('switching workflows explicitly offers to discard edits or continue editing
   const app=await loadApp();t.after(app.close);
   app.evaluate(`state.data.workflows.push({id:'another-flow',name:'Another',nodes:[],edges:[]});state.workflowDirty=true`);
   const pending=app.evaluate(`switchFlowWorkflow('another-flow')`);
-  assert.equal(app.document.querySelector('#confirmOkBtn').textContent,'放弃修改并切换');
-  assert.equal(app.document.querySelector('#confirmCancelBtn').textContent,'继续编辑');
+  assert.equal(app.document.querySelector('#confirmOkBtn').textContent,"Từ bỏ sửa đổi và chuyển đổi");
+  assert.equal(app.document.querySelector('#confirmCancelBtn').textContent,"Tiếp tục chỉnh sửa");
   app.document.querySelector('#confirmCancelBtn').click();
   assert.equal(await pending,false);
 });

@@ -80,7 +80,7 @@ func (h *scheduleHandlers) scheduleJobs(c *gin.Context) {
 			return
 		}
 		if !job.SkipDispatch && strings.TrimSpace(job.Name) == "" {
-			job.Name = locale.Request(c.Request).Text("触发配置", "LOOP trigger")
+			job.Name = locale.Request(c.Request).Text("Cấu hình kích hoạt", "LOOP trigger")
 		}
 		if strings.TrimSpace(job.Name) == "" {
 			c.JSON(400, map[string]string{"error": "name is required"})

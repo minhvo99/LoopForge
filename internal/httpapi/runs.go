@@ -125,7 +125,7 @@ func (h *runsHandlers) runs(c *gin.Context) {
 		if c.Query("responsible") == "me" {
 			user, ok := h.requestUser(r, true)
 			if !ok {
-				c.JSON(401, gin.H{"error": "请先登录"})
+				c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 				return
 			}
 			filter.UserID = fmt.Sprint(user.ID)

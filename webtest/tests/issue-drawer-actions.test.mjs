@@ -69,7 +69,7 @@ test('drawer clarification, activity, delivery, and operation helpers render mea
   assert.match(result.artifacts, /Report/);
   assert.match(result.delivery, /feature\/chart/);
   assert.match(result.acceptance, /门禁失败/);
-  assert.deepEqual(result.labels, ['节点失败','运行 · custom','重新打开']);
+  assert.deepEqual(result.labels, ["Bước không thành công",'运行 · custom',"Mở lại"]);
   assert.equal(result.badTime, '—');
 
   // HTML prototype deliverables render inline preview in artifactsPane & approvals.
@@ -119,7 +119,7 @@ test('acceptance gates follow the LOOP edges, so a node inserted by a LOOP updat
       unordered:nodesInExecutionOrder({nodes:wf.nodes}).map(n=>n.id),
       cyclic:nodesInExecutionOrder(cyclic).map(n=>n.id)};
   })()`));
-  assert.deepEqual(result.names, ['方案设计','测试验证','构建静态站点','人工验收','交付汇总']);
+  assert.deepEqual(result.names, ["Thiết kế giải pháp","Kiểm thử","Xây dựng trang web tĩnh","Nghiệm thu thủ công","Tổng hợp bàn giao"]);
   assert.match(result.cancelled, /status cancelled[^>]*>已取消/);
   assert.doesNotMatch(result.cancelled, /等待人工判断/);
   assert.deepEqual(result.unordered, ['design','test','accept','summary','preview']);

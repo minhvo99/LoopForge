@@ -19,12 +19,12 @@ func TestAgentNotificationsFollowRealGateAndApprovalEvents(t *testing.T) {
 	if err = s.PutProject(domain.Project{ID: "notify-p", Name: "通知项目"}); err != nil {
 		t.Fatal(err)
 	}
-	bot := domain.NotificationBot{ID: "notify-bot", ProjectID: "notify-p", Name: "通知", BotID: "temporary", Enabled: true, Target: &domain.BotChat{ID: "chat", Name: "研发群", Type: "group"}}
+	bot := domain.NotificationBot{ID: "notify-bot", ProjectID: "notify-p", Name: "Thông báo", BotID: "temporary", Enabled: true, Target: &domain.BotChat{ID: "chat", Name: "研发群", Type: "group"}}
 	if err = s.SaveNotificationBot(bot, "fake-ciphertext"); err != nil {
 		t.Fatal(err)
 	}
-	putGateTestAgent(t, s, "notify-agent", []domain.VerificationGate{{ID: "manual", Name: "人工确认", Mode: "manual", Stage: "after_execution", Required: true}})
-	wf := domain.WorkflowDefinition{ID: "notify-flow", Name: "通知流程", ProjectID: "notify-p", SandboxProfileID: "test-native", Notifications: []domain.NotificationBinding{{BotID: bot.ID, Scope: "run", Events: []string{"succeeded"}, ContentMode: "ai"}}, Nodes: []domain.WorkflowNode{{ID: "agent", Name: "实现", Type: "agent", AgentID: "notify-agent", ExecutorID: "mock", MaxAttempts: 1}}}
+	putGateTestAgent(t, s, "notify-agent", []domain.VerificationGate{{ID: "manual", Name: "Sự chấp thuận của con người", Mode: "manual", Stage: "after_execution", Required: true}})
+	wf := domain.WorkflowDefinition{ID: "notify-flow", Name: "通知流程", ProjectID: "notify-p", SandboxProfileID: "test-native", Notifications: []domain.NotificationBinding{{BotID: bot.ID, Scope: "run", Events: []string{"succeeded"}, ContentMode: "ai"}}, Nodes: []domain.WorkflowNode{{ID: "agent", Name: "Thực hiện", Type: "agent", AgentID: "notify-agent", ExecutorID: "mock", MaxAttempts: 1}}}
 	if err = s.PutWorkflow(wf); err != nil {
 		t.Fatal(err)
 	}

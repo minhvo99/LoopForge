@@ -7,13 +7,13 @@ import "./sandbox-picker.css";
 const SANDBOX_KINDS = ["docker", "native"];
 const SANDBOX_KIND_LABELS = {
   docker: "Docker",
-  native: "系统轻量隔离",
+  native: "Cách ly hệ thống nhẹ",
 };
 
 export function sandboxDriverPresentation(driver) {
   if (driver === "" || driver === "docker") return { label: SANDBOX_KIND_LABELS.docker, icon: "sandbox-container" };
   if (["native", "seatbelt", "bwrap"].includes(driver)) return { label: SANDBOX_KIND_LABELS.native, icon: "sandbox-shield" };
-  return { label: driver || "未知类型", icon: "terminal" };
+  return { label: driver || "Loại không xác định", icon: "terminal" };
 }
 
 function sandboxKind(sandbox) {
@@ -35,13 +35,13 @@ export function conversationSandboxOptions(sandboxes, project, selected = "") {
     .filter((s) => s.projectId === project?.id || s.shared)
     .sort((a, b) => SANDBOX_KINDS.indexOf(sandboxKind(a)) - SANDBOX_KINDS.indexOf(sandboxKind(b)));
   const options = [
-    { value: "", label: "由 Agent 选择" },
+    { value: "", label: "Để Agent lựa chọn" },
     ...available.map((s) => ({ value: s.id, label: sandboxDisplayName(s), kind: sandboxKind(s) })),
   ];
   if (selected && !available.some((s) => s.id === selected)) {
     options.push({
       value: selected,
-      label: uiText(`环境已不可用 · ${selected}`, `Environment unavailable · ${selected}`),
+      label: uiText(`Môi trường không còn nữa · ${selected}`, `Environment unavailable · ${selected}`),
       disabled: true,
     });
   }
@@ -64,11 +64,11 @@ export default function SandboxPicker({ chat, onCreate }) {
     return (
       <span
         className="sandbox-context sandbox-fixed"
-        title="任务会话使用任务的运行环境。"
+        title="Phiên tác vụ sử dụng môi trường thực thi của tác vụ."
       >
         <HarnessIcon name="lock" size={12} interactive={false} />
         <span data-i18n-skip={chat.workspaceSandbox?.name ? "" : undefined}>
-          {sandboxDisplayName(chat.workspaceSandbox) || "任务运行环境"}
+          {sandboxDisplayName(chat.workspaceSandbox) || "Môi trường thực thi tác vụ"}
         </span>
       </span>
     );
@@ -88,7 +88,7 @@ export default function SandboxPicker({ chat, onCreate }) {
       id: o.value,
       label: o.label,
       system: !o.value,
-      description: o.value ? SANDBOX_KIND_LABELS[o.kind] : "按 AI 助手设置里倾向的沙箱和任务需要自动选择",
+      description: o.value ? SANDBOX_KIND_LABELS[o.kind] : "Sandbox và tác vụ ưa thích trong cài đặt trợ lý AI cần được chọn tự động",
       icon: o.value ? "terminal" : "folder",
     }));
   return (
@@ -97,7 +97,7 @@ export default function SandboxPicker({ chat, onCreate }) {
         ref={trigger}
         type="button"
         className="context-pill sandbox-picker"
-        aria-label={`运行环境：${label}`}
+        aria-label={`Môi trường hoạt động:${label}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         disabled={disabled}
@@ -109,7 +109,7 @@ export default function SandboxPicker({ chat, onCreate }) {
       </button>
       <SelectMenu
         open={open}
-        label="沙箱"
+        label="Sandbox"
         value={chat.sandboxProfileId || ""}
         options={menuOptions}
         onSelect={(id) => void chat.selectSandbox(id)}
@@ -121,7 +121,7 @@ export default function SandboxPicker({ chat, onCreate }) {
             ? [
                 {
                   id: "new-sandbox",
-                  label: "新增沙箱",
+                  label: "Thêm sandbox mới",
                   icon: "plus",
                   onSelect: onCreate,
                 },

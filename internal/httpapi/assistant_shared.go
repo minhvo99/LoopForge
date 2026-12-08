@@ -67,12 +67,12 @@ func (h *assistantHandlers) conversationReadScope(c *gin.Context, id string, use
 func (h *assistantHandlers) runConversation(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	r, ok := h.repo.RunState(c.Param("id"))
 	if !ok {
-		c.JSON(404, gin.H{"error": "运行不存在"})
+		c.JSON(404, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return
 	}
 	project := r.ExecutionContext.ProjectID
@@ -94,7 +94,7 @@ func (h *assistantHandlers) runConversation(c *gin.Context) {
 	}
 	session, err := h.repo.EnsureRunAssistantSession(r.ID, project, title, user.ID, target)
 	if err != nil {
-		c.JSON(500, gin.H{"error": "读取共享会话失败"})
+		c.JSON(500, gin.H{"error": "Không thể đọc cuộc trò chuyện được chia sẻ"})
 		return
 	}
 	c.Header("Cache-Control", "no-store")
@@ -132,17 +132,17 @@ func assistantSystemPromptForRequest(req assistantRequest, mode string) string {
 // attribution are immutable; the optimistic timestamp prevents stale overwrites.
 func sharedReceiptUpdate(old, next domain.AssistantSession, userID int64, name string) error {
 	if !next.UpdatedAt.Equal(old.UpdatedAt) {
-		return fmt.Errorf("共享会话已更新，请重新打开")
+		return fmt.Errorf("Cuộc trò chuyện được chia sẻ đã cập nhật. Vui lòng mở lại")
 	}
 	if len(next.Messages) < len(old.Messages) {
-		return fmt.Errorf("不能删除共享会话消息")
+		return fmt.Errorf("Không được xóa tin nhắn trong cuộc trò chuyện được chia sẻ")
 	}
 	for i, m := range old.Messages {
 		n := next.Messages[i]
 		if m.Role == "assistant" && n.Content != m.Content {
 			var a, b map[string]any
 			if json.Unmarshal([]byte(m.Content), &a) != nil || json.Unmarshal([]byte(n.Content), &b) != nil {
-				return fmt.Errorf("不能改写共享会话回复")
+				return fmt.Errorf("Không được sửa câu trả lời trong cuộc trò chuyện được chia sẻ")
 			}
 			scrub := func(v map[string]any) {
 				ds, _ := v["drafts"].([]any)
@@ -159,14 +159,14 @@ func sharedReceiptUpdate(old, next domain.AssistantSession, userID int64, name s
 			aa, _ := json.Marshal(a)
 			bb, _ := json.Marshal(b)
 			if !bytes.Equal(aa, bb) {
-				return fmt.Errorf("只能记录草稿执行回执")
+				return fmt.Errorf("Chỉ được ghi nhận kết quả thực thi bản nháp")
 			}
 			n.Content = m.Content
 		}
 		aa, _ := json.Marshal(m)
 		bb, _ := json.Marshal(n)
 		if !bytes.Equal(aa, bb) {
-			return fmt.Errorf("不能改写共享会话消息")
+			return fmt.Errorf("Không được sửa tin nhắn trong cuộc trò chuyện được chia sẻ")
 		}
 	}
 	for i := len(old.Messages); i < len(next.Messages); i++ {

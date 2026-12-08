@@ -23,7 +23,7 @@ func (h *assistantHandlers) preferences(c *gin.Context) {
 	lang := locale.Request(c.Request)
 	user, ok := h.requestUser(c.Request, true)
 	if !ok || user.ID <= 0 {
-		c.JSON(401, gin.H{"error": lang.Text("请先登录", "Sign in first.")})
+		c.JSON(401, gin.H{"error": lang.Text("Đăng nhập trước", "Sign in first.")})
 		return
 	}
 	if c.Request.Method == "GET" {
@@ -83,7 +83,7 @@ func (h *assistantHandlers) preferences(c *gin.Context) {
 	keep := repo.AssistantPreferencesKeep{Skills: request.Skills == nil, MemoryEnabled: request.MemoryEnabled == nil, Memory: request.Memory == nil}
 	saved, err := h.repo.SaveAssistantPreferences(user.ID, normalized, keep)
 	if err != nil {
-		c.JSON(500, gin.H{"error": lang.Text("保存设置失败，请重试", "Could not save settings. Try again.")})
+		c.JSON(500, gin.H{"error": lang.Text("Không thể lưu cài đặt. Hãy thử lại.", "Could not save settings. Try again.")})
 		return
 	}
 	c.JSON(200, saved.Sanitized())
@@ -117,7 +117,7 @@ func (h *assistantHandlers) bindableSkills(c *gin.Context) {
 	lang := locale.Request(c.Request)
 	user, ok := h.requestUser(c.Request, true)
 	if !ok || user.ID <= 0 {
-		c.JSON(401, gin.H{"error": lang.Text("请先登录", "Sign in first.")})
+		c.JSON(401, gin.H{"error": lang.Text("Đăng nhập trước", "Sign in first.")})
 		return
 	}
 	projectNames := map[string]string{}
@@ -164,7 +164,7 @@ func (h *assistantHandlers) probeApprovalReviewModels(c *gin.Context) {
 	lang := locale.Request(c.Request)
 	user, ok := h.requestUser(c.Request, true)
 	if !ok || user.ID <= 0 {
-		c.JSON(http.StatusUnauthorized, cliModelProbeResult{Error: lang.Text("请先登录", "Sign in first.")})
+		c.JSON(http.StatusUnauthorized, cliModelProbeResult{Error: lang.Text("Đăng nhập trước", "Sign in first.")})
 		return
 	}
 	var req struct {
@@ -205,12 +205,12 @@ func (h *assistantHandlers) probeApprovalReviewModels(c *gin.Context) {
 		if approvalReviewSameOrigin(existingAPI.Protocol, existingAPI.BaseURL, protocol, baseURL) {
 			apiKey = strings.TrimSpace(existingAPI.APIKey)
 		} else {
-			c.JSON(http.StatusOK, cliModelProbeResult{Error: lang.Text("API 地址已跨源变更，请重新填写自定义审查 API Key", "API origin changed. Re-enter the custom review API key.")})
+			c.JSON(http.StatusOK, cliModelProbeResult{Error: lang.Text("Địa chỉ API đã được thay đổi giữa các nguồn, vui lòng nạp lại Khóa API đánh giá tùy chỉnh", "API origin changed. Re-enter the custom review API key.")})
 			return
 		}
 	}
 	if apiKey == "" {
-		c.JSON(http.StatusOK, cliModelProbeResult{Error: lang.Text("请先填写自定义审查 API Key", "Enter the custom review API key first.")})
+		c.JSON(http.StatusOK, cliModelProbeResult{Error: lang.Text("Vui lòng điền Khóa API đánh giá tùy chỉnh trước", "Enter the custom review API key first.")})
 		return
 	}
 	ctx, cancel := context.WithTimeout(c.Request.Context(), 10*time.Second)
@@ -221,7 +221,7 @@ func (h *assistantHandlers) probeApprovalReviewModels(c *gin.Context) {
 		return
 	}
 	if len(models) == 0 {
-		c.JSON(http.StatusOK, cliModelProbeResult{Error: lang.Text("服务没有返回可用模型，可以手动填写模型 ID", "The provider returned no models. You can enter a model ID manually.")})
+		c.JSON(http.StatusOK, cliModelProbeResult{Error: lang.Text("Dịch vụ không trả về mẫu có sẵn. Bạn có thể điền ID mẫu theo cách thủ công.", "The provider returned no models. You can enter a model ID manually.")})
 		return
 	}
 	c.JSON(http.StatusOK, cliModelProbeResult{Models: cliModelsOf(models), Source: "remote"})
@@ -302,7 +302,7 @@ func normalizeAndValidateAssistantPreferences(body, existing domain.AssistantPre
 		}
 		out.ApprovalReviewModel = reviewModel
 	} else if modeExplicit && mode == domain.ApprovalReviewModeCLI {
-		return out, fmt.Errorf("%s", lang.Text("请选择或填写自定义审查模型 ID", "Select or enter a custom review model ID."))
+		return out, fmt.Errorf("%s", lang.Text("Vui lòng chọn hoặc điền ID mô hình đánh giá tùy chỉnh", "Select or enter a custom review model ID."))
 	} else {
 		out.ApprovalReviewModel = existing.ApprovalReviewModel
 	}
@@ -340,7 +340,7 @@ func normalizeAndValidateAssistantPreferences(body, existing domain.AssistantPre
 			return out, err
 		}
 		if originChangedWithoutKey {
-			return out, fmt.Errorf("%s", lang.Text("API 地址已跨源变更，请重新填写自定义审查 API Key", "API origin changed. Re-enter the custom review API key."))
+			return out, fmt.Errorf("%s", lang.Text("Địa chỉ API đã được thay đổi giữa các nguồn, vui lòng nạp lại Khóa API đánh giá tùy chỉnh", "API origin changed. Re-enter the custom review API key."))
 		}
 		if err := validateApprovalReviewAPIKey(out.ApprovalReviewAPI, lang); err != nil {
 			return out, err
@@ -372,7 +372,7 @@ func validateApprovalReviewAPIShape(cfg *domain.ApprovalReviewAPIConfig, languag
 		}
 	}
 	if cfg.Model == "" {
-		return fmt.Errorf("%s", lang.Text("请填写自定义审查模型 ID", "Enter the custom review model ID."))
+		return fmt.Errorf("%s", lang.Text("Vui lòng điền ID mô hình đánh giá tùy chỉnh", "Enter the custom review model ID."))
 	}
 	if len(cfg.Model) > 160 || !assistantValidEngineModel(cfg.Model) {
 		return fmt.Errorf("%s", lang.Text("自定义审查模型 ID 格式不正确", "Invalid custom review model ID."))
@@ -386,7 +386,7 @@ func validateApprovalReviewAPIKey(cfg *domain.ApprovalReviewAPIConfig, languages
 		lang = languages[0]
 	}
 	if cfg == nil || cfg.APIKey == "" {
-		return fmt.Errorf("%s", lang.Text("请填写自定义审查 API Key", "Enter the custom review API key."))
+		return fmt.Errorf("%s", lang.Text("Vui lòng điền API Key đánh giá tùy chỉnh", "Enter the custom review API key."))
 	}
 	if len(cfg.APIKey) > 512 || strings.ContainsAny(cfg.APIKey, "\r\n") {
 		return fmt.Errorf("%s", lang.Text("自定义审查 API Key 格式不正确", "Invalid custom review API key format."))

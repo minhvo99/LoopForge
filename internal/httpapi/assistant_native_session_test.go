@@ -479,7 +479,7 @@ func TestSharedNativeSessionReportsCacheReadFailure(t *testing.T) {
 	if err := os.MkdirAll(filepath.Join(root, "session.json"), 0700); err != nil {
 		t.Fatal(err)
 	}
-	messages := append(session.Messages, assistantMessage{Role: "user", Content: "继续"})
+	messages := append(session.Messages, assistantMessage{Role: "user", Content: "cho"})
 	body, _ := json.Marshal(assistantRequest{ProjectID: session.ProjectID, RunID: session.RunID, SessionID: session.ID, Messages: messages})
 	c, w := workbenchContext(a, "POST", "/api/assistant/chat", bytes.NewBuffer(body))
 	h.chat(c)
@@ -496,7 +496,7 @@ func TestSharedDirectChatExcludesOtherHandlersAndBackgroundGenerations(t *testin
 		close(entered)
 		select {
 		case <-release:
-			return "完成", nil
+			return "Xong", nil
 		case <-ctx.Done():
 			return "", ctx.Err()
 		}
@@ -558,7 +558,7 @@ func sharedNativeMySQLFixture(t *testing.T, keys []string) (*assistantHandlers, 
 	if err := st.PutRun(domain.Run{ID: prefix, ExecutionContext: domain.TelemetryContext{ProjectID: prefix}, Status: "succeeded", Nodes: map[string]*domain.NodeRun{}}); err != nil {
 		t.Fatal(err)
 	}
-	session, err := st.EnsureRunAssistantSession(prefix, prefix, "共享", a.ID)
+	session, err := st.EnsureRunAssistantSession(prefix, prefix, "Chia sẻ", a.ID)
 	if err != nil {
 		t.Fatal(err)
 	}

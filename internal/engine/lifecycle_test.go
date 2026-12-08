@@ -479,7 +479,7 @@ func TestRetryFromChosenNodeInStoppedRun(t *testing.T) {
 			if err := s.PutRun(run); err != nil {
 				t.Fatal(err)
 			}
-			err := e.Retry(run.ID, "first", "补充说明", "请重新检查约束")
+			err := e.Retry(run.ID, "first", "Thêm chi tiết", "请重新检查约束")
 			if (err != nil) != tc.wantError {
 				t.Fatalf("retry error = %v, wantError = %t", err, tc.wantError)
 			}
@@ -579,7 +579,7 @@ func TestResumePausedAfterLastStepWithoutInterruptedNode(t *testing.T) {
 	gated.ID = "run-gate-paused"
 	gated.Status = "waiting"
 	gated.PauseRequested = true
-	gated.Nodes = map[string]*domain.NodeRun{"close": {NodeID: "close", Status: "waiting_approval", Activity: "等待人工确认"}}
+	gated.Nodes = map[string]*domain.NodeRun{"close": {NodeID: "close", Status: "waiting_approval", Activity: "Đang chờ phê duyệt của con người"}}
 	if err := s.PutRun(gated); err != nil {
 		t.Fatal(err)
 	}

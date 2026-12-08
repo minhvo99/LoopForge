@@ -23,23 +23,23 @@ func ApprovalWaitReason(run Run, nodeID string) string {
 	node := wf.Nodes[index]
 	upstream, downstream := approvalNeighbors(run, index)
 	var b strings.Builder
-	b.WriteString(approvalSOPLabel(wf.Name) + "在这一步设置了人工门禁")
+	b.WriteString(approvalSOPLabel(wf.Name) + "Thiết lập kiểm soát truy cập thủ công ở bước này")
 	if len(upstream) > 0 {
-		b.WriteString("：" + strings.Join(upstream, "、") + "已完成，需要有权限的成员检查结果后确认")
+		b.WriteString("：" + strings.Join(upstream, "、") + "Đã hoàn thành, yêu cầu thành viên có thẩm quyền kiểm tra kết quả và xác nhận")
 	} else {
-		b.WriteString("，需要有权限的成员确认")
+		b.WriteString(", yêu cầu xác nhận từ thành viên có thẩm quyền")
 	}
 	if len(downstream) > 0 {
-		b.WriteString("，确认后继续" + strings.Join(downstream, "、"))
+		b.WriteString(", tiếp tục sau khi xác nhận" + strings.Join(downstream, "、"))
 	} else {
-		b.WriteString("，确认后运行结束")
+		b.WriteString(", thao tác kết thúc sau khi xác nhận")
 	}
 	if node.RejectTo != "" {
-		b.WriteString("；不通过可打回到" + approvalNodeLabel(wf, node.RejectTo) + "重做")
+		b.WriteString("; Nếu không đạt có thể quay lại" + approvalNodeLabel(wf, node.RejectTo) + "Làm lại")
 	}
 	b.WriteString("。")
 	if instructions := strings.TrimSpace(node.TaskPrompt); instructions != "" {
-		b.WriteString("确认要求：" + instructions)
+		b.WriteString("Yêu cầu xác nhận:" + instructions)
 	}
 	return b.String()
 }
@@ -91,5 +91,5 @@ func approvalSOPLabel(name string) string {
 	if name = strings.TrimSpace(name); name != "" {
 		return "LOOP「" + name + "」"
 	}
-	return "该 LOOP"
+	return "LOOP"
 }

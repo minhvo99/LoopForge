@@ -280,7 +280,7 @@ func (s *dockerSandbox) ensureBrowser(ctx context.Context, runID string, sink Ev
 		logs, _ := exec.Command("docker", "logs", "--tail", "20", name).CombinedOutput()
 		return domain.MCPServerDefinition{}, fmt.Errorf("%w: %s", err, tailOutput(logs))
 	}
-	return domain.MCPServerDefinition{ID: BrowserMCPServerID, Name: "Agent 浏览器", Transport: "http", URL: fmt.Sprintf("http://127.0.0.1:%d/mcp", browserMCPPort)}, nil
+	return domain.MCPServerDefinition{ID: BrowserMCPServerID, Name: "Trình duyệt Agent", Transport: "http", URL: fmt.Sprintf("http://127.0.0.1:%d/mcp", browserMCPPort)}, nil
 }
 
 func waitDockerBrowserReady(ctx context.Context, name string) error {
@@ -389,7 +389,7 @@ func ensureHostBrowser(ctx context.Context, workspace, runID string) (domain.MCP
 		command, args = bin, nil
 	}
 	args = append(args, "--cdp-endpoint", fmt.Sprintf("http://127.0.0.1:%d", b.port), "--shared-browser-context", "--output-dir", filepath.Join(workspace, ".agentflow", "browser"))
-	return domain.MCPServerDefinition{ID: BrowserMCPServerID, Name: "Agent 浏览器", Transport: "stdio", Command: command, Args: args}, nil
+	return domain.MCPServerDefinition{ID: BrowserMCPServerID, Name: "Trình duyệt Agent", Transport: "stdio", Command: command, Args: args}, nil
 }
 
 func waitDevToolsActivePort(ctx context.Context, profile string, exited <-chan struct{}) (int, string, error) {

@@ -16,11 +16,11 @@ func TestAssistantRunProblemsReportWorkspacePreparationFailures(t *testing.T) {
 
 	cloneFailed := workspace(
 		ev("workspace.clone.started", "正在克隆仓库 web"),
-		ev("workspace.clone.progress", "克隆仓库 web：Receiving objects: 27%"),
+		ev("workspace.clone.progress", "Sao chép kho web：Receiving objects: 27%"),
 		ev("workspace.clone.failed", "克隆仓库 web 失败（耗时 5m0s）：克隆仓库 web 已 5m0s 没有任何输出，判定卡住并停止"),
 	)
 	got := assistantRunProblems(cloneFailed, "", 300)
-	if len(got) != 1 || got[0].Kind != "failed" || got[0].NodeName != "克隆仓库" || got[0].Reason != cloneFailed.Events[2].Message {
+	if len(got) != 1 || got[0].Kind != "failed" || got[0].NodeName != "Sao chép kho" || got[0].Reason != cloneFailed.Events[2].Message {
 		t.Fatalf("clone failure = %+v", got)
 	}
 
@@ -42,7 +42,7 @@ func TestAssistantRunProblemsReportWorkspacePreparationFailures(t *testing.T) {
 		ev("workspace.preparation.record_failed", "不是失败阶段"),
 	)
 	got = assistantRunProblems(both, "", 300)
-	if len(got) != 2 || got[0].NodeName != "克隆仓库" || got[1].NodeName != "构建沙箱镜像" {
+	if len(got) != 2 || got[0].NodeName != "Sao chép kho" || got[1].NodeName != "Dựng ảnh sandbox" {
 		t.Fatalf("stage failures = %+v", got)
 	}
 

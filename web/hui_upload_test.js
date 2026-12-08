@@ -16,7 +16,7 @@ const { createDOM } = require('./hui_fake_dom');
   assert.ok(HuiUpload.accepts('image/*', file('a.png', 'image/png')));
   assert.ok(!HuiUpload.accepts('image/*,.md', file('a.txt', 'text/plain')));
 
-  const form = dom.html(`<form><label>导入 MCP 配置<input type="file" id="mcpImport" accept=".json"></label><button type="reset">重置</button></form>`);
+  const form = dom.html(`<form><label>导入 MCP 配置<input type="file" id="mcpImport" accept=".json"></label><button type="reset">Đặt lại</button></form>`);
   const hiddenPick = dom.html(`<div><input type="file" id="skillZipPick" style="display:none"><input type="file" hidden id="attach"></div>`);
   hiddenPick.querySelector('#skillZipPick').style.display = 'none';
   const native = dom.html(`<div data-native><input type="file" id="raw"></div>`);
@@ -33,7 +33,7 @@ const { createDOM } = require('./hui_fake_dom');
 
   const pick = zone.querySelector('.hui-upload-pick');
   assert.strictEqual(pick.type, 'button');
-  assert.strictEqual(pick.textContent, '选择文件');
+  assert.strictEqual(pick.textContent, "Chọn tập tin");
   assert.strictEqual(pick.getAttribute('aria-label'), '导入 MCP 配置：选择文件');
   assert.strictEqual(zone.querySelector('.hui-upload-hint').textContent, '支持 .json，单个文件');
   assert.ok(zone.querySelector('.hui-upload-files').hidden);
@@ -59,7 +59,7 @@ const { createDOM } = require('./hui_fake_dom');
   assert.ok(drop([file('a.json'), file('b.json')]).defaultPrevented);
   assert.ok(!zone.classList.contains('is-dragover'));
   assert.strictEqual(changes, 0, 'a single-file input rejects several dropped files');
-  assert.strictEqual(error.textContent, '只能选择一个文件');
+  assert.strictEqual(error.textContent, "Chỉ có thể chọn một tệp");
   assert.ok(!error.hidden);
   assert.strictEqual(error.getAttribute('role'), 'alert');
 
@@ -94,10 +94,10 @@ const { createDOM } = require('./hui_fake_dom');
 
   const folder = dom.html(`<div><input type="file" webkitdirectory multiple></div>`);
   await dom.settle();
-  assert.strictEqual(folder.querySelector('.hui-upload-pick').textContent, '选择文件夹');
+  assert.strictEqual(folder.querySelector('.hui-upload-pick').textContent, "Chọn thư mục");
   const folderApi = HuiUpload.enhance(folder.querySelector('input'));
   assert.strictEqual(folderApi.take([file('a.md')]), false, 'folders cannot be dropped');
-  assert.strictEqual(folder.querySelector('.hui-upload-error').textContent, '文件夹请点击「选择文件夹」上传');
+  assert.strictEqual(folder.querySelector('.hui-upload-error').textContent, "Vui lòng nhấp vào \"Chọn thư mục\" để tải thư mục lên.");
 
   input.setAttribute('disabled', '');
   await dom.settle();

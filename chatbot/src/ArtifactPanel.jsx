@@ -89,7 +89,7 @@ function DefinitionPreview({ artifact }) {
         {error}
       </p>
     );
-  if (!data) return <p className="muted">正在读取…</p>;
+  if (!data) return <p className="muted">Đang tải…</p>;
   const target = definitionTarget(artifact);
   if (target)
     return (
@@ -111,16 +111,16 @@ function DefinitionPreview({ artifact }) {
     <section className="definition-preview">
       <div className="definition-summary">
         <span className="artifact-type-label">
-          {artifact.kind === "sop" ? "LOOP" : "角色"}
+          {artifact.kind === "sop" ? "LOOP" : "Vai trò"}
         </span>
         <h2 data-i18n-skip="">{data.name || artifact.name}</h2>
         <p data-i18n-skip="">{data.description}</p>
         <small>
           {artifact.draft && !artifact.draft.saved
-            ? "待确认"
+            ? "Cần xem xét lại"
             : data.status === "published"
-              ? "已发布"
-              : "已保存"}
+              ? "Đã phát hành"
+              : "Đã lưu"}
         </small>
       </div>
       {artifact.kind === "sop" ? (
@@ -132,14 +132,14 @@ function DefinitionPreview({ artifact }) {
                 <strong data-i18n-skip="">{node.name || node.id}</strong>
                 <small>
                   {node.type === "approval"
-                    ? "人工确认"
+                    ? "Sự chấp thuận của con người"
                     : node.type === "script"
-                      ? "脚本"
-                      : "角色执行"}
+                      ? "Kịch bản"
+                      : "Thực thi vai trò"}
                 </small>
                 {node.type === "approval" && node.taskPrompt ? (
                   <details>
-                    <summary>确认要求</summary>
+                    <summary>Xác nhận yêu cầu</summary>
                     <RichContent message={node.taskPrompt} />
                   </details>
                 ) : null}
@@ -149,12 +149,12 @@ function DefinitionPreview({ artifact }) {
         </ol>
       ) : (
         <>
-          <h3>工作说明</h3>
+          <h3>Mô tả công việc</h3>
           <RichContent
-            message={data.prompt || data.description || "暂无说明"}
+            message={data.prompt || data.description || "Không có mô tả"}
           />
           {data.model ? (
-            <small className="muted">模型 · {data.model}</small>
+            <small className="muted">Mô hình · {data.model}</small>
           ) : null}
         </>
       )}
@@ -171,7 +171,7 @@ function OperationPreview({ artifact, runs }) {
     <section className="operation-preview">
       {run ? (
         <p>
-          <span data-i18n-skip={run.workflowSnapshot?.name ? "" : undefined}>{run.workflowSnapshot?.name || "LOOP 运行"}</span>
+          <span data-i18n-skip={run.workflowSnapshot?.name ? "" : undefined}>{run.workflowSnapshot?.name || "LOOP đang chạy"}</span>
           {node ? <> · <span data-i18n-skip="">{node.name || node.id}</span></> : null}
         </p>
       ) : null}
@@ -324,22 +324,22 @@ export default function ArtifactPanel({
       ...displayTerms(group, artifact.draft?.tool && actionName(artifact.draft.tool)),
     );
   const visibleItems = items.filter((artifact) =>
-    matchesArtifact(artifact, "文件"),
+    matchesArtifact(artifact, "Tập tin"),
   );
   const visibleDefinitions = definitions.filter((artifact) =>
-    matchesArtifact(artifact, "LOOP 与角色"),
+    matchesArtifact(artifact, "LOOP và vai trò"),
   );
   const visibleOperations = operations.filter((artifact) =>
-    matchesArtifact(artifact, "待确认操作"),
+    matchesArtifact(artifact, "Hoạt động đang chờ xác nhận"),
   );
   const visibleMergeRequests = mergeRequests.filter((artifact) =>
-    matches(artifact.name, artifact.source, artifact.url, ...displayTerms("合并请求")),
+    matches(artifact.name, artifact.source, artifact.url, ...displayTerms("Yêu cầu hợp nhất")),
   );
   const visibleRuns = runs.filter((run) =>
     matches(
       run.id,
       run.workflowSnapshot?.name,
-      ...displayTerms(runStatus[run.status] || run.status, "LOOP 运行"),
+      ...displayTerms(runStatus[run.status] || run.status, "LOOP đang chạy"),
       ...(run.workflowSnapshot?.nodes || []).flatMap((item) => [
         item.id,
         item.name,
@@ -355,8 +355,8 @@ export default function ArtifactPanel({
       ...Object.values(agent.models || {}),
       agent.model,
       subagentStatus(agent, live).label,
-      "子 Agent",
-      uiText("子 Agent", "Subagents"),
+      "Agent phụ",
+      uiText("Agent phụ", "Subagents"),
       ...agent.dispatches.map((step) => step.detail),
     ),
   );
@@ -397,7 +397,7 @@ export default function ArtifactPanel({
           <strong data-i18n-skip="">{artifact.name}</strong>
           <small>
             {target
-              ? `${artifact.kind === "sop" ? "LOOP" : "角色"} · ${artifact.asset?.status === "published" ? "已发布" : "已保存"}`
+              ? `${artifact.kind === "sop" ? "LOOP" : "Vai trò"} · ${artifact.asset?.status === "published" ? "Đã phát hành" : "Đã lưu"}`
               : artifact.source}
             {artifact.size
               ? ` · ${artifact.size < 1024 ? `${artifact.size} B` : `${Math.ceil(artifact.size / 1024)} KB`}`
@@ -421,7 +421,7 @@ export default function ArtifactPanel({
           aria-valuemin={0}
           aria-valuemax={layout.maxWidth}
           aria-valuenow={layout.width}
-          aria-label="调整产物侧栏宽度"
+          aria-label="Điều chỉnh độ rộng thanh bên của sản phẩm"
           tabIndex={open ? 0 : -1}
           aria-hidden={!open || undefined}
           inert={!open}
@@ -440,7 +440,7 @@ export default function ArtifactPanel({
         id="conversation-artifacts"
         role={layout.compact ? "dialog" : "complementary"}
         aria-modal={layout.compact && open ? "true" : undefined}
-        aria-label={view === "changes" ? "会话改动" : browsing ? "Agent 浏览器" : coding ? "工作区 IDE" : "会话产物"}
+        aria-label={view === "changes" ? "Thay đổi phiên" : browsing ? "Trình duyệt Agent" : coding ? "IDE không gian làm việc" : "Sản phẩm phiên"}
         aria-hidden={!open || undefined}
         inert={!open}
         data-compact={layout.compact || undefined}
@@ -448,7 +448,7 @@ export default function ArtifactPanel({
         data-resizing={layout.dragging || undefined}
       >
         <header className="artifact-panel-header">
-          <div className="artifact-panel-tabs" role="tablist" aria-label="侧栏内容">
+          <div className="artifact-panel-tabs" role="tablist" aria-label="Nội dung thanh bên">
             <button
               type="button"
               role="tab"
@@ -457,7 +457,7 @@ export default function ArtifactPanel({
               onClick={() => onViewChange("artifacts")}
             >
               <HarnessIcon name="artifact" size={14} />
-              <span>产物</span>
+              <span>Hiện vật</span>
               <small>{count}</small>
             </button>
             <button
@@ -469,12 +469,12 @@ export default function ArtifactPanel({
               disabled={!workspaceRunId}
               title={
                 workspaceRunId
-                  ? uiText("查看本次会话写入工作区的改动", "View changes written to the workspace in this conversation")
-                  : uiText("本次会话还没有工作区", "This conversation does not have a workspace yet")
+                  ? uiText("Xem các thay đổi được ghi vào không gian làm việc trong phiên này", "View changes written to the workspace in this conversation")
+                  : uiText("Chưa có không gian làm việc cho phiên này", "This conversation does not have a workspace yet")
               }
             >
               <HarnessIcon name="edit" size={14} />
-              <span>改动</span>
+              <span>Thay đổi</span>
               <small>{workspaceChanges?.files?.length || 0}</small>
             </button>
             <button
@@ -486,8 +486,8 @@ export default function ArtifactPanel({
               disabled={!workspaceRunId}
               title={
                 workspaceRunId
-                  ? uiText("实时查看并操作 Agent 正在用的浏览器", "Watch and interact with the agent’s live browser")
-                  : uiText("本次会话还没有工作区", "This conversation does not have a workspace yet")
+                  ? uiText("Xem và vận hành trình duyệt mà Agent đang sử dụng theo thời gian thực", "Watch and interact with the agent’s live browser")
+                  : uiText("Chưa có không gian làm việc cho phiên này", "This conversation does not have a workspace yet")
               }
             >
               <HarnessIcon name="stage-browser" size={14} />
@@ -502,8 +502,8 @@ export default function ArtifactPanel({
               disabled={!workspaceRunId}
               title={
                 workspaceRunId
-                  ? uiText("在 VS Code 里浏览、编辑本次会话的工作区", "Browse and edit this conversation’s workspace in VS Code")
-                  : uiText("本次会话还没有工作区", "This conversation does not have a workspace yet")
+                  ? uiText("Duyệt và chỉnh sửa không gian làm việc của phiên này trong VS Code", "Browse and edit this conversation’s workspace in VS Code")
+                  : uiText("Chưa có không gian làm việc cho phiên này", "This conversation does not have a workspace yet")
               }
             >
               <HarnessIcon name="stage-ide" size={14} />
@@ -515,14 +515,14 @@ export default function ArtifactPanel({
               <button
                 type="button"
                 className="artifact-panel-back-to-chat"
-                aria-label="返回聊天"
+                aria-label="Quay lại trò chuyện"
                 onClick={onClose}
               >
                 <HarnessIcon name="arrow-left" size={16} />
-                <span>返回聊天</span>
+                <span>Quay lại trò chuyện</span>
               </button>
             ) : (
-              <IconButton label="关闭产物侧栏" onClick={onClose}>
+              <IconButton label="Đóng thanh bên sản phẩm" onClick={onClose}>
                 <X size={16} />
               </IconButton>
             )}
@@ -536,7 +536,7 @@ export default function ArtifactPanel({
               onClick={() => (nodeId ? setNodeId(null) : setSelected(null))}
             >
               <ChevronLeft size={14} />
-              <span>{nodeId ? "返回流程节点" : "返回产物列表"}</span>
+              <span>{nodeId ? "Quay lại nút xử lý" : "Quay lại danh sách sản phẩm"}</span>
             </button>
             {prepareWorkflowDraft && selected?.kind === "attachment" && isWorkflowDocument(selected.name) ? (
               <button type="button" className="artifact-preview-back"
@@ -572,8 +572,8 @@ export default function ArtifactPanel({
               <input
                 ref={searchInput}
                 type="search"
-                aria-label="搜索产物"
-                placeholder="搜索产物"
+                aria-label="Tìm kiếm sản phẩm"
+                placeholder="Tìm kiếm sản phẩm"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 onKeyDown={(event) => {
@@ -586,7 +586,7 @@ export default function ArtifactPanel({
               />
               {search ? (
                 <IconButton
-                  label="清空产物搜索"
+                  label="Xóa tìm kiếm sản phẩm"
                   onClick={() => {
                     setSearch("");
                     searchInput.current?.focus();
@@ -620,7 +620,7 @@ export default function ArtifactPanel({
             ) : (
               <div className="agent-browser-empty" role="status">
                 <HarnessIcon name="stage-ide" size={28} />
-                <p>本次会话还没有工作区。让助手打开工作区后，可以在这里用 VS Code 浏览和编辑它的代码。</p>
+                <p>Chưa có không gian làm việc cho phiên này. Sau khi yêu cầu trợ lý mở không gian làm việc, bạn có thể duyệt và chỉnh sửa mã của nó tại đây bằng cách sử dụng VS Code.</p>
               </div>
             )}
           </div>
@@ -646,7 +646,7 @@ export default function ArtifactPanel({
             ) : (
               <div className="agent-browser-empty" role="status">
                 <HarnessIcon name="stage-browser" size={28} />
-                <p>本次会话还没有工作区。让助手打开工作区或网页后，可以在这里实时查看和操作它用的浏览器。</p>
+                <p>Chưa có không gian làm việc cho phiên này. Sau khi yêu cầu trợ lý mở không gian làm việc hoặc trang web, trình duyệt mà trợ lý sử dụng có thể được xem và vận hành trong thời gian thực tại đây.</p>
               </div>
             )}
           </div>
@@ -674,7 +674,7 @@ export default function ArtifactPanel({
           ) : selected?.kind === "subagent" ? (
             <div className="artifact-panel-empty" role="status">
               <HarnessIcon name="user" size={28} />
-              <p>这个子 Agent 的记录已不在当前对话里。</p>
+              <p>Bản ghi của Agent con này không còn trong cuộc trò chuyện hiện tại.</p>
             </div>
           ) : selected ? (
             <div className="artifact-panel-preview">
@@ -723,25 +723,25 @@ export default function ArtifactPanel({
             <>
               {visibleMergeRequests.length ? (
                 <section className="artifact-section">
-                  <h3>合并请求</h3>
+                  <h3>Yêu cầu hợp nhất</h3>
                   {visibleMergeRequests.map(row)}
                 </section>
               ) : null}
               {visibleItems.length ? (
                 <section className="artifact-section">
-                  <h3>文件</h3>
+                  <h3>Tập tin</h3>
                   {visibleItems.map(row)}
                 </section>
               ) : null}
               {visibleDefinitions.length ? (
                 <section className="artifact-section">
-                  <h3>LOOP 与角色</h3>
+                  <h3>LOOP và vai trò</h3>
                   {visibleDefinitions.map(row)}
                 </section>
               ) : null}
               {visibleRuns.length ? (
                 <section className="artifact-section">
-                  <h3>LOOP 运行</h3>
+                  <h3>LOOP đang chạy</h3>
                   {visibleRuns.map((run) => (
                     <button
                       type="button"
@@ -752,7 +752,7 @@ export default function ArtifactPanel({
                           kind: "run",
                           id: run.id,
                           runId: run.id,
-                          name: run.workflowSnapshot?.name || "LOOP 运行",
+                          name: run.workflowSnapshot?.name || "LOOP đang chạy",
                         })
                       }
                     >
@@ -761,7 +761,7 @@ export default function ArtifactPanel({
                       </span>
                       <span className="artifact-file-copy">
                         <strong data-i18n-skip={run.workflowSnapshot?.name ? "" : undefined}>
-                          {run.workflowSnapshot?.name || "LOOP 运行"}
+                          {run.workflowSnapshot?.name || "LOOP đang chạy"}
                         </strong>
                         <small>
                           <i
@@ -773,7 +773,7 @@ export default function ArtifactPanel({
                               (item) => item.status === "succeeded",
                             ).length
                           }
-                          /{run.workflowSnapshot?.nodes?.length || 0} 节点
+                          /{run.workflowSnapshot?.nodes?.length || 0} Bước
                         </small>
                       </span>
                       <ChevronRight className="artifact-row-action" size={13} />
@@ -783,7 +783,7 @@ export default function ArtifactPanel({
               ) : null}
               {visibleSubagents.length ? (
                 <section className="artifact-section">
-                  <h3>{uiText("子 Agent", "Subagents")}</h3>
+                  <h3>{uiText("Agent phụ", "Subagents")}</h3>
                   {visibleSubagents.map((agent) => {
                     const status = subagentStatus(agent, live);
                     const count = agent.dispatches.length;
@@ -814,8 +814,8 @@ export default function ArtifactPanel({
                           <small>
                             <i className={`artifact-run-dot status-${{ done: "succeeded", running: "running", failed: "failed" }[status.tone] || "canceled"}`} />
                             {status.label}
-                            {agent.model ? <span data-i18n-skip="">{uiText(` · 模型 ${agent.model}`, ` · Model ${agent.model}`)}</span> : null}
-                            {count > 1 ? uiText(` · 派发 ${count} 次`, ` · ${count} dispatches`) : ""}
+                            {agent.model ? <span data-i18n-skip="">{uiText(` · Mô hình ${agent.model}`, ` · Model ${agent.model}`)}</span> : null}
+                            {count > 1 ? uiText(` · Giao việc ${count} lần`, ` · ${count} dispatches`) : ""}
                             {agent.dispatches.at(-1)?.detail
                               ? ` · ${agent.dispatches.at(-1).detail}`
                               : ""}
@@ -829,14 +829,14 @@ export default function ArtifactPanel({
               ) : null}
               {visibleOperations.length ? (
                 <section className="artifact-section">
-                  <h3>待确认操作</h3>
+                  <h3>Hoạt động đang chờ xác nhận</h3>
                   {visibleOperations.map(row)}
                 </section>
               ) : null}
               {!matchCount ? (
                 <div className="artifact-panel-empty" role="status">
                   <HarnessIcon name="artifact" size={28} />
-                  <p>{query ? uiText("没有匹配的产物。", "No matching artifacts.") : uiText("此会话还没有产物。", "No artifacts yet.")}</p>
+                  <p>{query ? uiText("Không có sản phẩm phù hợp.", "No matching artifacts.") : uiText("Chưa có sản phẩm nào cho buổi này.", "No artifacts yet.")}</p>
                   {!query ? <p>{uiText("会话生成的文档、图片、代码文件和 LOOP 节点交付物会出现在这里。", "Documents, images, code files, and LOOP deliverables from this conversation will appear here.")}</p> : null}
                 </div>
               ) : null}

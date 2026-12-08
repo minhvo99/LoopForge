@@ -188,7 +188,7 @@ func toolCompletionMessage(msg string) bool {
 	if !ok || !looksLikeToolName(name) {
 		return false
 	}
-	return rest == "完成" || strings.HasPrefix(rest, "完成:") || strings.HasPrefix(rest, "完成：") || rest == "结果" || strings.HasPrefix(rest, "结果")
+	return rest == "Xong" || strings.HasPrefix(rest, "完成:") || strings.HasPrefix(rest, "完成：") || rest == "Kết quả" || strings.HasPrefix(rest, "Kết quả")
 }
 
 func looksLikeToolName(name string) bool {

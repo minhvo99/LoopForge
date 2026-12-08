@@ -138,14 +138,14 @@ func TestWorkbenchPlainAnswerDoesNotRetrySubmit(t *testing.T) {
 func TestWorkbenchReferencesAreScopedAndRolesBecomeSubagents(t *testing.T) {
 	h, u := workbenchFixture(t)
 	h.repo.PutAgent(domain.AgentDefinition{ID: "dev", Name: "开发", ProjectID: "workbench", Prompt: "分析设计"})
-	h.repo.PutAgent(domain.AgentDefinition{ID: "qa", Name: "测试", ProjectID: "workbench", Prompt: "补测试"})
+	h.repo.PutAgent(domain.AgentDefinition{ID: "qa", Name: "Kiểm tra", ProjectID: "workbench", Prompt: "Thêm bài kiểm tra"})
 	h.repo.PutProject(domain.Project{ID: "private", Name: "Private", OwnerID: 999})
 	h.repo.PutIssue(domain.Issue{ID: "foreign", Title: "Private", ProjectID: "private"})
 	c, _ := workbenchContext(u, "POST", "/", bytes.NewBuffer(nil))
 	req := assistantRequest{ProjectID: "workbench", ApprovalMode: "auto", Messages: []assistantMessage{
 		{Role: "user", Content: "先测", References: []domain.AssistantReference{{Type: "agent", ID: "qa"}}},
 		{Role: "assistant", Content: "好"},
-		{Role: "user", Content: "分析", References: []domain.AssistantReference{{Type: "agent", ID: "dev", Name: "伪造名称"}, {Type: "agent", ID: "qa"}}},
+		{Role: "user", Content: "Phân tích", References: []domain.AssistantReference{{Type: "agent", ID: "dev", Name: "伪造名称"}, {Type: "agent", ID: "qa"}}},
 	}}
 	if err := h.prepareWorkbenchContext(c, &req, u); err != nil {
 		t.Fatal(err)

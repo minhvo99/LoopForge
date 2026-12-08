@@ -71,7 +71,7 @@ func (h issuesHandlers) importTAPD(c *gin.Context) {
 	}
 	ids := tapdImportRepositoryIDs(req.RepositoryID, req.RepositoryIDs)
 	if len(ids) == 0 {
-		c.JSON(http.StatusBadRequest, map[string]string{"error": "请至少选择一个代码仓库"})
+		c.JSON(http.StatusBadRequest, map[string]string{"error": "Chọn ít nhất một kho lưu trữ"})
 		return
 	}
 	probe := domain.Issue{ProjectID: req.ProjectID, RepositoryIDs: ids, RepositoryID: ids[0], RepositoryBranches: req.RepositoryBranches}
@@ -361,7 +361,7 @@ func (h issuesHandlers) issues(c *gin.Context) {
 				}
 				stored, _ := h.repo.Issue(created.ID)
 				if stored.ID != "" {
-					h.recordIssueOperation(c, &stored, "create", "创建需求")
+					h.recordIssueOperation(c, &stored, "create", "Yêu cầu được tạo")
 					if err := h.repo.PutIssue(stored); err != nil {
 						respond(c, err)
 						return
@@ -385,7 +385,7 @@ func (h issuesHandlers) issues(c *gin.Context) {
 			v.ID = fmt.Sprintf("issue-%d", time.Now().UnixNano())
 		}
 		if !found {
-			h.recordIssueOperation(c, &v, "create", "创建需求")
+			h.recordIssueOperation(c, &v, "create", "Yêu cầu được tạo")
 		} else if detail, changes := issueChangeDetail(existing, v); len(changes) != 0 {
 			h.recordIssueOperation(c, &v, "update", detail, changes...)
 		}
@@ -625,24 +625,24 @@ func (h issuesHandlers) appendStoredOperation(c *gin.Context, issueID, action, d
 func issueStatusName(status string) string {
 	switch status {
 	case "backlog":
-		return "待规划"
+		return "Chờ lập kế hoạch"
 	case "todo":
-		return "待处理"
+		return "Việc cần làm"
 	case "in_progress":
-		return "进行中"
+		return "Đang thực hiện"
 	case "in_review":
-		return "评审中"
+		return "Đang đánh giá"
 	case "done":
-		return "已完成"
+		return "Đã hoàn thành"
 	case "closed":
-		return "已关闭"
+		return "Đã đóng"
 	case "blocked":
-		return "已阻塞"
+		return "Bị chặn"
 	case "cancelled":
-		return "已取消"
+		return "Đã hủy"
 	default:
 		if strings.TrimSpace(status) == "" {
-			return "未设置"
+			return "Chưa đặt"
 		}
 		return status
 	}
@@ -656,40 +656,40 @@ func issueChangeDetail(before, after domain.Issue) (string, []domain.IssueFieldC
 			return
 		}
 		changes = append(changes, issueFieldChange(label, from, to))
-		if label == "描述" {
+		if label == "Mô tả" || label == "说明" {
 			from, to = issueDescriptionChanges(from, to)
 		}
 		if from == "" {
-			from = "未设置"
+			from = "Chưa đặt"
 		}
 		if to == "" {
-			to = "清除"
+			to = "Rõ ràng"
 		}
 		parts = append(parts, fmt.Sprintf("%s %s → %s", label, clipRunText(from, 240), clipRunText(to, 240)))
 	}
 	assignee := func(issue domain.Issue) string {
 		if issue.AssigneeUserID > 0 {
-			return "用户 " + strconv.FormatInt(issue.AssigneeUserID, 10)
+			return "Người dùng " + strconv.FormatInt(issue.AssigneeUserID, 10)
 		}
 		return issue.AssigneeID
 	}
 	branch := func(name string) string {
 		if name == "" {
-			return "自动新建"
+			return "Tự động tạo mới"
 		}
 		return name
 	}
 	if before.Status != after.Status && after.Status != "" {
-		change("状态", issueStatusName(before.Status), issueStatusName(after.Status))
+		change("Trạng thái", issueStatusName(before.Status), issueStatusName(after.Status))
 	}
-	change("标题", strings.TrimSpace(before.Title), strings.TrimSpace(after.Title))
-	change("描述", strings.TrimSpace(before.Description), strings.TrimSpace(after.Description))
-	change("责任人", assignee(before), assignee(after))
-	change("关联 LOOP", before.WorkflowID, after.WorkflowID)
+	change("Tiêu đề", strings.TrimSpace(before.Title), strings.TrimSpace(after.Title))
+	change("Mô tả", strings.TrimSpace(before.Description), strings.TrimSpace(after.Description))
+	change("Người phụ trách", assignee(before), assignee(after))
+	change("LOOP được liên kết", before.WorkflowID, after.WorkflowID)
 	change("统计关联 TAPD ID", before.TapdID, after.TapdID)
 	change("继续开发分支", branch(before.BaseBranch), branch(after.BaseBranch))
 	if !slices.Equal(before.RepositoryIDs, after.RepositoryIDs) || before.RepositoryID != after.RepositoryID {
-		change("代码仓库", strings.Join(issueAuditRepositoryIDs(before), "、"), strings.Join(issueAuditRepositoryIDs(after), "、"))
+		change("Kho mã nguồn", strings.Join(issueAuditRepositoryIDs(before), "、"), strings.Join(issueAuditRepositoryIDs(after), "、"))
 	}
 	if !maps.Equal(before.RepositoryBranches, after.RepositoryBranches) {
 		branches := make(map[string]string)
@@ -705,9 +705,9 @@ func issueChangeDetail(before, after domain.Issue) (string, []domain.IssueFieldC
 		}
 		return id
 	}
-	change("执行机器", runner(before.ExecutionRunnerID), runner(after.ExecutionRunnerID))
-	change("优先级", before.Priority, after.Priority)
-	change("项目", before.ProjectID, after.ProjectID)
+	change("Máy thực thi", runner(before.ExecutionRunnerID), runner(after.ExecutionRunnerID))
+	change("Ưu tiên", before.Priority, after.Priority)
+	change("Dự án", before.ProjectID, after.ProjectID)
 	change("父需求", before.ParentID, after.ParentID)
 	change("前置需求", strings.Join(before.DependsOn, "、"), strings.Join(after.DependsOn, "、"))
 	if before.AutoDispatch != after.AutoDispatch {
@@ -833,11 +833,11 @@ func splitClarificationDescription(description string) (body, summary string) {
 
 func clarificationComment(issue domain.Issue, summary string) string {
 	lang := locale.Language(issue.Clarification.Language)
-	source := lang.Text("工作项", "work item")
+	source := lang.Text("Hạng mục công trình", "work item")
 	if issue.Source == "gongfeng" {
-		source = lang.Text("工蜂 Issue", "Gongfeng issue")
+		source = lang.Text("Vấn đề về Gongfeng", "Gongfeng issue")
 	} else if issue.Source == "tapd" {
-		source = lang.Text("TAPD 需求", "TAPD requirement")
+		source = lang.Text("Yêu cầu TAPD", "TAPD requirement")
 	}
 	return fmt.Sprintf(lang.Text("%s\n\n%s\n\n---\n来源：%s `%s`，由 LoopForge 基于当前描述和用户回答生成。",
 		"%s\n\n%s\n\n---\nLoopForge generated this conclusion for %s `%s` from the current description and answers."), lang.Text(clarificationHeading, englishClarificationHeading), strings.TrimSpace(summary), source, issue.ID)

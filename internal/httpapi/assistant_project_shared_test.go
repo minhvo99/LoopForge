@@ -95,7 +95,7 @@ func TestProjectConversationsAreSharedWithMembers(t *testing.T) {
 	}
 
 	// Members manage the same conversation, regardless of who created it.
-	saved.Title = "改名"
+	saved.Title = "Đổi tên"
 	raw, _ := json.Marshal(saved)
 	c, w = workbenchContext(b, "PUT", "/", bytes.NewBuffer(raw))
 	c.Params = gin.Params{{Key: "id", Value: project.ID}}
@@ -104,7 +104,7 @@ func TestProjectConversationsAreSharedWithMembers(t *testing.T) {
 		t.Fatalf("member rename failed: %d %s", w.Code, w.Body.String())
 	}
 	renamed, _ := h.repo.AssistantSession(a.ID, project.ID)
-	if renamed.Title != "改名" || len(renamed.Messages) != 4 {
+	if renamed.Title != "Đổi tên" || len(renamed.Messages) != 4 {
 		t.Fatalf("rename lost data: %+v", renamed)
 	}
 	truncated := renamed
@@ -186,7 +186,7 @@ func TestProjectConversationsAreReadOnlyForNonMembers(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := time.Now().UTC()
-	session := domain.AssistantSession{ID: "chat-readonly", ProjectID: "workbench", Title: "只读", Messages: []domain.AssistantMessage{{Role: "user", Content: "问题", AuthorID: a.ID, CreatedAt: now}, {Role: "assistant", Content: `{"message":"回答","drafts":[]}`, Attachments: []domain.AssistantAttachment{inside}, CreatedAt: now}}}
+	session := domain.AssistantSession{ID: "chat-readonly", ProjectID: "workbench", Title: "Chỉ đọc", Messages: []domain.AssistantMessage{{Role: "user", Content: "问题", AuthorID: a.ID, CreatedAt: now}, {Role: "assistant", Content: `{"message":"回答","drafts":[]}`, Attachments: []domain.AssistantAttachment{inside}, CreatedAt: now}}}
 	if err := h.repo.PutAssistantSession(a.ID, session); err != nil {
 		t.Fatal(err)
 	}
@@ -233,7 +233,7 @@ func TestProjectConversationsAreReadOnlyForNonMembers(t *testing.T) {
 
 	// Generation progress is readable; stopping it is not.
 	pending := stored
-	pending.Messages = append(append([]domain.AssistantMessage{}, stored.Messages...), domain.AssistantMessage{Role: "user", Content: "继续", AuthorID: a.ID})
+	pending.Messages = append(append([]domain.AssistantMessage{}, stored.Messages...), domain.AssistantMessage{Role: "user", Content: "cho", AuthorID: a.ID})
 	if err := h.repo.BeginAssistantGeneration(domain.AssistantGeneration{ID: "gen-readonly", SessionID: session.ID, UserID: a.ID, ActorID: a.ID, ProjectID: "workbench", Status: "running", StartedAt: now}, pending); err != nil {
 		t.Fatal(err)
 	}
@@ -254,7 +254,7 @@ func TestProjectConversationsAreReadOnlyForNonMembers(t *testing.T) {
 		t.Fatalf("viewer continued conversation: %d %s", w.Code, w.Body.String())
 	}
 	renamed := stored
-	renamed.Title = "改名"
+	renamed.Title = "Đổi tên"
 	if w := call(out, "PUT", h.session, renamed, ""); w.Code != 403 {
 		t.Fatalf("viewer renamed: %d", w.Code)
 	}

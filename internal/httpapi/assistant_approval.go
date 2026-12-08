@@ -310,7 +310,7 @@ func (h *assistantHandlers) assistantDraftWarnings(d assistantDraft) []string {
 		}
 		out := []string{}
 		if agent.Shared {
-			out = append(out, "共享状态的角色不能删除，请先取消共享")
+			out = append(out, "Không thể xóa vai trò được chia sẻ. Trước tiên hãy hủy chia sẻ nó")
 		}
 		if names := h.repo.WorkflowNamesUsingAgent(agent); len(names) > 0 {
 			out = append(out, fmt.Sprintf("角色仍被 %d 个流程引用（%s），请先解除引用", len(names), strings.Join(names, "、")))
@@ -321,13 +321,13 @@ func (h *assistantHandlers) assistantDraftWarnings(d assistantDraft) []string {
 		if !ok {
 			return []string{fmt.Sprintf("规则 %s 不存在，执行将失败", id)}
 		}
-		return sharedAssetWarnings("规则", rule.Shared, h.agentNamesReferencing("rule", id), "角色")
+		return sharedAssetWarnings("Quy tắc", rule.Shared, h.agentNamesReferencing("rule", id), "Vai trò")
 	case "skills_delete":
 		skill, ok := h.repo.Skill(id)
 		if !ok {
 			return []string{fmt.Sprintf("技能 %s 不存在，执行将失败", id)}
 		}
-		return sharedAssetWarnings("技能", skill.Shared, h.agentNamesReferencing("skill", id), "角色")
+		return sharedAssetWarnings("Kỹ năng", skill.Shared, h.agentNamesReferencing("skill", id), "Vai trò")
 	case "sandboxes_delete":
 		if strings.EqualFold(id, "local") || strings.EqualFold(id, repo.GenericDockerSandboxID) {
 			return []string{fmt.Sprintf("内置沙箱 %s 不能删除", id)}
@@ -336,7 +336,7 @@ func (h *assistantHandlers) assistantDraftWarnings(d assistantDraft) []string {
 		if !ok {
 			return []string{fmt.Sprintf("沙箱 %s 不存在，执行将失败", id)}
 		}
-		return sharedAssetWarnings("沙箱", item.Shared, h.workflowNamesReferencingSandbox(id), "流程")
+		return sharedAssetWarnings("Sandbox", item.Shared, h.workflowNamesReferencingSandbox(id), "Dòng chảy")
 	case "workflows_delete":
 		return h.workflowDeleteWarnings(id)
 	default:

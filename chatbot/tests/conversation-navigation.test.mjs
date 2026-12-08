@@ -15,7 +15,7 @@ test("saved clone opens the new workflow, while unconfirmed drafts never link to
     draft: {
       tool: "workflows_clone",
       path: { id: "source" },
-      body: { id: "copy", projectId: "项目" },
+      body: { id: "copy", projectId: "Dự án" },
       saved: true,
       savedResult: { id: "copy" },
     },
@@ -76,23 +76,23 @@ test("only the matching approved node resolves a historical approval draft", () 
     false,
   );
   assert.equal(artifact.draft.resolved, undefined);
-  assert.equal(actionName("runs_approve"), "批准节点");
+  assert.equal(actionName("runs_approve"), "Nút phê duyệt");
 });
 test("files stay at their own publication position and same-named node outputs never cross", () => {
   const files = [
     { id: "one", nodeId: "a", name: "result", attempt: 1 },
     { id: "two", nodeId: "b", name: "result", attempt: 1 },
   ];
-  const node = { nodeId: "a", output: "完成" };
+  const node = { nodeId: "a", output: "Xong" };
   const events = [
-    { sequence: 1, category: "output", message: "完成" },
+    { sequence: 1, category: "output", message: "Xong" },
     {
       sequence: 2,
       category: "artifact",
       name: "artifact.published",
       attributes: { artifactId: "one" },
     },
-    { sequence: 3, category: "tool", message: "验证后继续" },
+    { sequence: 3, category: "tool", message: "Tiếp tục sau khi kiểm tra" },
   ];
   const items = nodeConversationItems(events, files, node);
   assert.deepEqual(
@@ -128,14 +128,14 @@ test("tool start/finish coalesce, mirrored hooks disappear and legacy files rema
       category: "tool",
       source: { adapter: "anthropic-stream-v1" },
       tool: { name: "Read", callId: "one" },
-      message: "Read 完成",
+      message: "Đã hoàn thành Read",
       phase: "finish",
     },
   ];
   const items = nodeConversationItems(
     events,
     [{ id: "legacy", nodeId: "a", name: "result" }],
-    { nodeId: "a", output: "完成" },
+    { nodeId: "a", output: "Xong" },
   );
   assert.deepEqual(
     items.map((x) => x.type),
@@ -143,7 +143,7 @@ test("tool start/finish coalesce, mirrored hooks disappear and legacy files rema
   );
   assert.equal(items[0].event.phase, "finish");
   assert.equal(items[0].event.request, "Read /tmp/report.md");
-  assert.equal(items[0].event.message, "Read 完成");
+  assert.equal(items[0].event.message, "Đã hoàn thành Read");
 });
 
 test("internal resume prompts render as acknowledgements only with a matching saved receipt", async () => {
@@ -220,18 +220,18 @@ test("proposal receipts saved before the LOOP rename keep their short form", asy
   const dispatch = {
     tool: "issues_dispatch",
     path: { id: "i1" },
-    proposal: { reason: "整件需求走 SOP", timing: "start" },
+    proposal: { reason: "Thực hiện toàn bộ yêu cầu bằng SOP", timing: "start" },
   };
-  const declined = { role: "user", content: "不走 SOP，这件事由你直接完成。" };
+  const declined = { role: "user", content: "Không có SOP, việc này do bạn trực tiếp thực hiện." };
   assert.equal(
     confirmationCaption(declined, reply({ ...dispatch, decision: "declined" })),
-    "不走 LOOP，让 AI 助手自己做",
+    "Đừng làm theo LOOP, hãy để trợ lý AI tự làm",
   );
   assert.equal(confirmationCaption(declined, reply(dispatch)), "");
   const expired = {
     role: "user",
     trigger: "proposal_timeout",
-    content: "SOP 建议超时未确认，这件事由你直接完成。",
+    content: "Đã hết thời gian đề xuất SOP và chưa được xác nhận, vấn đề này do bạn trực tiếp hoàn thành.",
   };
   const timedOut = reply({ ...dispatch, decision: "expired" });
   assert.equal(confirmationCaption(expired, timedOut), "");
@@ -246,9 +246,9 @@ test("proposal receipts saved before the LOOP rename keep their short form", asy
 test("a project created from another project's chat links to the new project", () => {
   const draft = {
     tool: "projects_save",
-    body: { id: "okr-system", name: "OKR系统" },
+    body: { id: "okr-system", name: "Hệ thống OKR" },
     saved: true,
-    savedResult: { id: "okr-system", name: "OKR系统" },
+    savedResult: { id: "okr-system", name: "Hệ thống OKR" },
   };
   assert.deepEqual(projectEntryTarget(draft, "skillhub"), {
     href: "/?projectId=okr-system#/collaboration",

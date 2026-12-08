@@ -170,7 +170,7 @@ func TestPreparationFailureOutputRedactsCredentialsBeforeTruncation(t *testing.T
 	if !strings.Contains(redacted, "exit status 1") || !strings.Contains(redacted, "[redacted]") {
 		t.Fatalf("redaction removed useful diagnostic text: %s", redacted)
 	}
-	bounded := preparationFailureDetail(strings.Repeat("错误", 1000) + "\n" + redacted)
+	bounded := preparationFailureDetail(strings.Repeat("Lỗi", 1000) + "\n" + redacted)
 	if len(bounded) > 2<<10 || !utf8.ValidString(bounded) || !strings.HasSuffix(bounded, "exit status 1") {
 		t.Fatalf("invalid bounded UTF-8 diagnostic: %q", bounded)
 	}
@@ -253,7 +253,7 @@ func TestPreparationMissingSameEnvironmentReceiptBlocksWithoutReplaying(t *testi
 	}
 	for i := 0; i < 2; i++ {
 		state, err := EnsureWorkspacePreparation(ctx, sb, wf, nil, nil)
-		if err == nil || !state.ReplayBlocked || !strings.Contains(err.Error(), "执行记录") {
+		if err == nil || !state.ReplayBlocked || !strings.Contains(err.Error(), "Lịch sử thực thi") {
 			t.Fatal(state, err)
 		}
 	}

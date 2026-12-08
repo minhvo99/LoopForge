@@ -31,7 +31,7 @@ func (h *notificationHandlers) access(c *gin.Context, projectID string, write bo
 		if !authRequired() {
 			return true
 		}
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return false
 	}
 	if h.isPlatformAdmin(c.Request) || project.OwnerID == user.ID {
@@ -508,7 +508,7 @@ func (h *notificationHandlers) test(c *gin.Context) {
 		return
 	}
 	if bot.Target == nil {
-		c.JSON(400, gin.H{"error": "请先选择并保存接收会话"})
+		c.JSON(400, gin.H{"error": "Vui lòng chọn và lưu phiên nhận trước"})
 		return
 	}
 	if bot.ChannelKind() != domain.BotChannelWeCom {
@@ -627,7 +627,7 @@ func (h *notificationHandlers) retry(c *gin.Context) {
 		if item.ID == c.Param("deliveryId") {
 			bot, err := h.repo.NotificationBot(item.BotID)
 			if err != nil {
-				c.JSON(404, gin.H{"error": "机器人已删除"})
+				c.JSON(404, gin.H{"error": "Robot đã bị xóa"})
 				return
 			}
 			if !h.managed(c, bot) {
@@ -675,7 +675,7 @@ func (h *notificationHandlers) preview(c *gin.Context) {
 	values := map[string]string{"project": project.Name, "workflow": lang.Text("需求交付流程", "Requirement delivery"), "node": lang.Text("实现功能", "Implement feature"), "status": lang.Text("节点已完成", "Node completed"), "issue.title": lang.Text("登录校验优化", "Improve sign-in validation"), "issue.id": lang.Text("示例需求", "example-1"), "task.name": lang.Text("每日进度汇总", "Daily progress summary"), "input": lang.Text("优化登录校验并完成验证", "Improve and verify sign-in validation"), "error": lang.Text("示例错误（仅失败时可用）", "Example failure detail")}
 	if req.Binding.Scope == "run" {
 		values["status"] = lang.Text("LOOP 已完成", "LOOP completed")
-		values["node"] = lang.Text("全部节点", "All nodes")
+		values["node"] = lang.Text("Tất cả các nút", "All nodes")
 	}
 	if req.SourceType == "schedule_job" || req.SourceType == "assistant_task" {
 		values["status"] = lang.Text("任务已完成", "Task completed")

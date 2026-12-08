@@ -25,7 +25,7 @@ func TestObservationActivity(t *testing.T) {
 		{"process started provider model", domain.TelemetryEvent{Category: "process", Name: "process.started", Provider: "codex", Model: "gpt"}, "codex · gpt 已启动", true},
 		{"process started model only", domain.TelemetryEvent{Category: "process", Name: "process.started", Model: "gpt"}, "执行器 · gpt 已启动", true},
 		{"process other", domain.TelemetryEvent{Category: "process", Name: "process.stdout", Message: "line"}, "line", true},
-		{"default message", domain.TelemetryEvent{Category: "verification", Name: "verify.done", Message: "验证通过"}, "验证通过", true},
+		{"default message", domain.TelemetryEvent{Category: "verification", Name: "verify.done", Message: "Đã xác minh"}, "Đã xác minh", true},
 		{"default falls back to name", domain.TelemetryEvent{Category: "custom", Name: "custom.event"}, "custom.event", true},
 	}
 	for _, tc := range cases {

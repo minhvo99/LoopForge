@@ -9,7 +9,7 @@
   const doc = typeof document !== 'undefined' ? document : null;
   const supported = !!(doc && typeof doc.createElement === 'function' && typeof MutationObserver === 'function');
   const instances = new WeakMap();
-  const WEEKDAYS_ZH = ['一', '二', '三', '四', '五', '六', '日'];
+  const WEEKDAYS_ZH = ["một", "hai", "ba", "bốn", "năm", "Sáu", "Ngày"];
   const WEEKDAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const t = (zh, en) => (typeof window.lfT === 'function' ? window.lfT(zh, en) : zh);
@@ -101,14 +101,14 @@
     const panel = el('div', 'hui-date-panel');
     panel.id = id + 'Panel';
     panel.setAttribute('role', 'dialog');
-    panel.setAttribute('aria-label', t('选择日期', 'Pick a date'));
+    panel.setAttribute('aria-label', t("Chọn ngày", 'Pick a date'));
     panel.inert = true;
     const head = el('div', 'hui-date-head');
-    const prev = button('hui-date-nav', null, t('上个月', 'Previous month'));
+    const prev = button('hui-date-nav', null, t("Tháng trước", 'Previous month'));
     prev.appendChild(icon('chevron-left'));
     const title = el('b', 'hui-date-title');
     title.setAttribute('aria-live', 'polite');
-    const next = button('hui-date-nav', null, t('下个月', 'Next month'));
+    const next = button('hui-date-nav', null, t("Tháng sau", 'Next month'));
     next.appendChild(icon('chevron-right'));
     head.appendChild(prev);
     head.appendChild(title);
@@ -116,8 +116,8 @@
     const grid = el('div', 'hui-date-grid');
     grid.setAttribute('role', 'grid');
     const foot = el('div', 'hui-date-foot');
-    const clear = button('hui-date-action', t('清除', 'Clear'));
-    const todayButton = button('hui-date-action', t('今天', 'Today'));
+    const clear = button('hui-date-action', t("Rõ ràng", 'Clear'));
+    const todayButton = button('hui-date-action', t("Hôm nay", 'Today'));
     foot.appendChild(clear);
     foot.appendChild(todayButton);
     panel.appendChild(head);
@@ -157,11 +157,11 @@
     function label() {
       const own = input.getAttribute('aria-label');
       if (own) return own;
-      return ownText(input.labels?.[0]) || t('选择日期', 'Pick a date');
+      return ownText(input.labels?.[0]) || t("Chọn ngày", 'Pick a date');
     }
     function sync() {
       const current = read();
-      value.textContent = current || t('选择日期', 'Pick a date');
+      value.textContent = current || t("Chọn ngày", 'Pick a date');
       value.classList.toggle('is-placeholder', !current);
       trigger.disabled = !!input.disabled || !!input.readOnly;
       trigger.hidden = !!input.hidden || input.style?.display === 'none';
@@ -174,12 +174,12 @@
       const now = today();
       const y = view.getFullYear();
       const m = view.getMonth();
-      panel.setAttribute('aria-label', t('选择日期', 'Pick a date'));
-      prev.setAttribute('aria-label', t('上个月', 'Previous month'));
-      next.setAttribute('aria-label', t('下个月', 'Next month'));
-      clear.textContent = t('清除', 'Clear');
-      todayButton.textContent = t('今天', 'Today');
-      title.textContent = isEn() ? (MONTHS_EN[m] + ' ' + y) : (y + ' 年 ' + (m + 1) + ' 月');
+      panel.setAttribute('aria-label', t("Chọn ngày", 'Pick a date'));
+      prev.setAttribute('aria-label', t("Tháng trước", 'Previous month'));
+      next.setAttribute('aria-label', t("Tháng sau", 'Next month'));
+      clear.textContent = t("Rõ ràng", 'Clear');
+      todayButton.textContent = t("Hôm nay", 'Today');
+      title.textContent = isEn() ? (MONTHS_EN[m] + ' ' + y) : (y + " y " + (m + 1) + " Tháng");
       const { min, max } = bounds();
       prev.disabled = !!min && new Date(y, m, 0) < min;
       next.disabled = !!max && new Date(y, m + 1, 1) > max;

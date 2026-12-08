@@ -33,11 +33,11 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
   const loadError = locked ? "" : chat.machineError;
   const label = !known
     ? loadError
-      ? "执行机器加载失败"
-      : "加载执行机器…"
+      ? "Không thực hiện được việc tải máy"
+      : "Đang tải máy thực thi…"
     : runnerId
       ? machine?.name || runnerId
-      : "LoopForge 云端";
+      : "Đám mây LoopForge";
   const named = known && !!runnerId;
   const online =
     known &&
@@ -82,12 +82,12 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
     ? [
         {
           id: "",
-          label: "LoopForge 云端",
+          label: "Đám mây LoopForge",
           system: true,
           icon: "server",
           description:
             chat.cloudPool?.configured && !chat.cloudPool.online
-              ? "暂无在线机器"
+              ? "Chưa có máy online"
               : "由平台分配和托管",
         },
         ...(chat.availableMachines || []).map((row) => ({
@@ -95,8 +95,8 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
           label: row.name || row.id,
           icon: "monitor",
           description: [
-            row.ownerUserId && row.ownerUserId !== chat.user?.id ? "项目共享" : "",
-            row.status === "online" ? "在线" : "离线，执行前需启动",
+            row.ownerUserId && row.ownerUserId !== chat.user?.id ? "Chia sẻ giữa các dự án" : "",
+            row.status === "online" ? "Trực tuyến" : "Ngoại tuyến, cần khởi động trước khi thực thi",
           ].filter(Boolean).join(" · "),
         })),
       ]
@@ -109,7 +109,7 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
         type="button"
         className="context-pill machine-picker"
         title={title}
-        aria-label={`执行机器：${label}`}
+        aria-label={`Máy thi công:${label}`}
         aria-haspopup="listbox"
         aria-expanded={open}
         aria-busy={chat.machineSaving || undefined}
@@ -129,7 +129,7 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
       </button>
       <SelectMenu
         open={open}
-        label="会话执行机器"
+        label="Máy thực thi phiên"
         value={chat.defaultRunnerId || ""}
         options={options}
         onSelect={(id) => void chat.selectMachine(id)}
@@ -138,15 +138,15 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
         searchable
         emptyText={
           chat.machinesReady
-            ? "没有匹配的执行机器"
+            ? "Không có máy thực thi phù hợp"
             : chat.machineError
-              ? "执行机器加载失败，请重试"
-              : "正在加载执行机器"
+              ? "Không tải được máy, vui lòng thử lại"
+              : "Đang tải máy thực thi"
         }
         actions={[
           {
             id: "refresh-machines",
-            label: chat.machineError ? "重新加载" : "刷新机器列表",
+            label: chat.machineError ? "Tải lại" : "Làm mới danh sách máy",
             icon: "refresh",
             onSelect: chat.refreshMachines,
           },
@@ -154,7 +154,7 @@ export default function ExecutionMachinePicker({ chat, onManage }) {
             ? [
                 {
                   id: "manage-machines",
-                  label: "管理执行机器",
+                  label: "Quản lý máy thực thi",
                   icon: "settings",
                   onSelect: onManage,
                 },

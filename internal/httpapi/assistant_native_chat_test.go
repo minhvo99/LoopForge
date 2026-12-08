@@ -94,7 +94,7 @@ func TestNativeChatGeneratedImagesKeepProjectScope(t *testing.T) {
 }
 func TestNativeChatLocalImageMarkdownIsRemovedAsAWhole(t *testing.T) {
 	text := stripLocalMediaPaths("画好了\n![preview](/private/generated-images/drawing.png)\n继续")
-	if strings.Contains(text, "](") || strings.Contains(text, "/private") || !strings.Contains(text, "继续") {
+	if strings.Contains(text, "](") || strings.Contains(text, "/private") || !strings.Contains(text, "cho") {
 		t.Fatalf("Broken image Markdown: %s", text)
 	}
 }

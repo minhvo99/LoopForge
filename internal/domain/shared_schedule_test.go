@@ -54,9 +54,9 @@ func TestSharedScheduleParameters(t *testing.T) {
 		}
 	}
 	long := v
-	long.Prompt = strings.Repeat("{{params.team}}", 10) + strings.Repeat("说明", 2000)
+	long.Prompt = strings.Repeat("{{params.team}}", 10) + strings.Repeat("Mô tả", 2000)
 	got, _, err := long.Render(map[string]string{"team": strings.Repeat("x", 500)})
-	want := strings.Repeat(strings.Repeat("x", 500), 10) + strings.Repeat("说明", 2000)
+	want := strings.Repeat(strings.Repeat("x", 500), 10) + strings.Repeat("Mô tả", 2000)
 	if err != nil || got != want {
 		t.Fatalf("long prompt rejected: %v len=%d", err, len(got))
 	}
@@ -64,7 +64,7 @@ func TestSharedScheduleParameters(t *testing.T) {
 
 // Prompts no longer have a length cap, but the name and blank checks remain.
 func TestSharedScheduleVersionValidatePromptLength(t *testing.T) {
-	long := SharedScheduleVersion{Name: "巡检", Prompt: strings.Repeat("提示", 5000)}
+	long := SharedScheduleVersion{Name: "巡检", Prompt: strings.Repeat("Thông báo", 5000)}
 	if err := long.Validate(); err != nil {
 		t.Fatalf("long prompt rejected: %v", err)
 	}

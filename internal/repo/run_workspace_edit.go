@@ -19,7 +19,7 @@ func workspacePaused(row runRow) bool {
 // anything — any project writer may edit while the run is HumanEditable.
 func (r *RunsRepo) AcquireWorkspaceEditor(runID string, userID int64) error {
 	if userID <= 0 {
-		return fmt.Errorf("请先登录")
+		return fmt.Errorf("Đăng nhập trước")
 	}
 	return r.DB.Transaction(func(tx *gorm.DB) error {
 		row, err := r.takeRunForUpdate(tx, runID)
@@ -50,7 +50,7 @@ func (r *RunsRepo) WithMainBotWorkspace(runID string, userID int64, fn func(doma
 }
 func (r *RunsRepo) withWorkspaceWriter(runID string, userID int64, mainBot bool, fn func(domain.Run) error) error {
 	if userID <= 0 {
-		return fmt.Errorf("请先登录")
+		return fmt.Errorf("Đăng nhập trước")
 	}
 	return r.DB.Transaction(func(tx *gorm.DB) error {
 		row, err := r.takeRunForUpdate(tx, runID)

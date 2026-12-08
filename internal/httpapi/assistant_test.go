@@ -256,7 +256,7 @@ func TestAssistantCLIHasNoWriteOrDeploymentCapabilities(t *testing.T) {
 }
 
 func TestAssistantCLIResumeUsesPersistentHome(t *testing.T) {
-	command, err := prepareAssistantCommand(assistantCommandOpts{Bin: "codebuddy", Config: "/tmp/empty-mcp.json", Prompt: "继续", SessionID: "af1", Resume: true, Model: "default"})
+	command, err := prepareAssistantCommand(assistantCommandOpts{Bin: "codebuddy", Config: "/tmp/empty-mcp.json", Prompt: "cho", SessionID: "af1", Resume: true, Model: "default"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -295,13 +295,13 @@ func TestAssistantPromptDoesNotInjectProjectCatalog(t *testing.T) {
 	st.PutAgent(domain.AgentDefinition{ID: "p-specific-role", Name: "Specific Role", ProjectID: "p", Prompt: strings.Repeat("LONG_TASK_BOOK", 4000), ExecutorID: "codebuddy"})
 	st.PutWorkflow(domain.WorkflowDefinition{
 		ID: "p-dev-review-test", Name: "开发-评审-测试流程", ProjectID: "p", Status: "draft", Revision: 1,
-		Nodes: []domain.WorkflowNode{{ID: "dev", Name: "开发实现", Type: "agent", Script: strings.Repeat("HUGE_SOP", 2000)}},
+		Nodes: []domain.WorkflowNode{{ID: "dev", Name: "Lập trình", Type: "agent", Script: strings.Repeat("HUGE_SOP", 2000)}},
 	})
-	if err := st.PutSandbox(domain.SandboxProfile{ID: "p-box", Name: "构建镜像", ProjectID: "p", Driver: "docker", Dockerfile: &domain.SandboxDockerfile{Content: "FROM debian:12"}}); err != nil {
+	if err := st.PutSandbox(domain.SandboxProfile{ID: "p-box", Name: "Dựng ảnh", ProjectID: "p", Driver: "docker", Dockerfile: &domain.SandboxDockerfile{Content: "FROM debian:12"}}); err != nil {
 		t.Fatal(err)
 	}
 	h := &assistantHandlers{deps: &deps{repo: st}}
-	prompt := h.turnPrompt(assistantRequest{ProjectID: "p", Messages: []assistantMessage{{Role: "user", Content: "测试"}}}, "", false)
+	prompt := h.turnPrompt(assistantRequest{ProjectID: "p", Messages: []assistantMessage{{Role: "user", Content: "Kiểm tra"}}}, "", false)
 	for _, leaked := range []string{"LONG_TASK_BOOK", "HUGE_SOP", "FROM debian:12", `"id":"dev"`, "你是 AgentFlow"} {
 		if strings.Contains(prompt, leaked) {
 			t.Fatalf("catalog or system prompt must not be in -p: %s", leaked)

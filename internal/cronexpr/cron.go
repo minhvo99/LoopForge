@@ -28,11 +28,11 @@ var fieldSpecs = [5]struct {
 	name     string
 	min, max int
 }{
-	{"分钟", 0, 59},
-	{"小时", 0, 23},
-	{"日", 1, 31},
-	{"月", 1, 12},
-	{"周", 0, 7},
+	{"phút", 0, 59},
+	{"giờ", 0, 23},
+	{"Ngày", 1, 31},
+	{"Tháng", 1, 12},
+	{"Tuần", 0, 7},
 }
 
 func Parse(expr string) (Schedule, error) {

@@ -260,7 +260,7 @@ func nativeShouldRetryTerminal(ctx context.Context, err error) bool {
 	}
 	msg := strings.ToLower(err.Error())
 	switch {
-	case strings.Contains(msg, "api key"), strings.Contains(msg, "凭据"), strings.Contains(msg, "未找到"), strings.Contains(msg, "unauthorized"), strings.Contains(msg, "401"):
+	case strings.Contains(msg, "api key"), strings.Contains(msg, "Thông tin xác thực"), strings.Contains(msg, "未找到"), strings.Contains(msg, "unauthorized"), strings.Contains(msg, "401"):
 		return false
 	default:
 		return true

@@ -197,7 +197,7 @@ func TestWeComConfirmDraftsInvalidatedByRevocationAndModeChange(t *testing.T) {
 	if err := s.RevokeBotUserBinding(binding.ID, 43, time.Now().UTC()); err != nil {
 		t.Fatal(err)
 	}
-	if _, out := draftCall(t, h, member, "POST", "/api/bot-drafts/"+id+"/confirm", true); out["status"] != repo.BotDraftCancelled || !strings.Contains(out["reason"].(string), "绑定") {
+	if _, out := draftCall(t, h, member, "POST", "/api/bot-drafts/"+id+"/confirm", true); out["status"] != repo.BotDraftCancelled || !strings.Contains(out["reason"].(string), "Ràng buộc") {
 		t.Fatalf("after unbind = %v", out)
 	}
 	// Leaving the confirm mode cancels pending drafts (another sender).
@@ -289,7 +289,7 @@ func TestBotDraftChoosesSOPAndStartsIt(t *testing.T) {
 	}
 	for _, wf := range []domain.WorkflowDefinition{
 		{ID: "wf-dev", Name: "研发交付", ProjectID: "p", Status: "published", Nodes: []domain.WorkflowNode{{ID: "n1", Name: "开发", Type: "agent", AgentID: "dev-agent"}}},
-		{ID: "wf-fix", Name: "缺陷修复", ProjectID: "p", Status: "published", Nodes: []domain.WorkflowNode{{ID: "n1", Name: "修复", Type: "agent", AgentID: "dev-agent"}}},
+		{ID: "wf-fix", Name: "Sửa lỗi", ProjectID: "p", Status: "published", Nodes: []domain.WorkflowNode{{ID: "n1", Name: "Sửa", Type: "agent", AgentID: "dev-agent"}}},
 		{ID: "wf-other", Name: "别的项目", ProjectID: "q", Status: "published"},
 	} {
 		if err := s.PutWorkflow(wf); err != nil {
@@ -335,7 +335,7 @@ func TestBotDraftChoosesSOPAndStartsIt(t *testing.T) {
 		t.Fatalf("issue not bound to the chosen LOOP: %v", out)
 	}
 	results := strings.Join(toStrings(out["results"]), "\n")
-	if !strings.Contains(results, "已完成：保存需求：网页确认的需求") || !strings.Contains(results, "缺陷修复") {
+	if !strings.Contains(results, "已完成：保存需求：网页确认的需求") || !strings.Contains(results, "Sửa lỗi") {
 		t.Fatalf("results = %q", results)
 	}
 	started := false
@@ -419,10 +419,10 @@ func TestFeishuDraftCardButtons(t *testing.T) {
 		t.Fatalf("repeat = %q", again)
 	}
 	second := ask()
-	if reply := click("new-wecom-user", botinteraction.DraftActionCancel, second); !strings.Contains(reply, "已取消") {
+	if reply := click("new-wecom-user", botinteraction.DraftActionCancel, second); !strings.Contains(reply, "Đã hủy") {
 		t.Fatalf("cancel = %q", reply)
 	}
-	if reply := click("new-wecom-user", botinteraction.DraftActionConfirm, second); !strings.Contains(reply, "已取消") || len(s.Issues()) != before+1 {
+	if reply := click("new-wecom-user", botinteraction.DraftActionConfirm, second); !strings.Contains(reply, "Đã hủy") || len(s.Issues()) != before+1 {
 		t.Fatalf("confirm after cancel = %q", reply)
 	}
 }
@@ -435,7 +435,7 @@ func TestBotDraftDefaultSOPOption(t *testing.T) {
 	member, _ := s.User(43)
 	for _, wf := range []domain.WorkflowDefinition{
 		{ID: "wf-dev", Name: "研发交付", ProjectID: "p", Status: "published"},
-		{ID: "wf-fix", Name: "缺陷修复", ProjectID: "p", Status: "draft"},
+		{ID: "wf-fix", Name: "Sửa lỗi", ProjectID: "p", Status: "draft"},
 	} {
 		if err := s.PutWorkflow(wf); err != nil {
 			t.Fatal(err)
@@ -528,7 +528,7 @@ func TestFeishuDraftCardUsesPickedSOP(t *testing.T) {
 	}
 	for _, wf := range []domain.WorkflowDefinition{
 		{ID: "wf-dev", Name: "研发交付", ProjectID: "p", Status: "published", Nodes: []domain.WorkflowNode{{ID: "n1", Name: "开发", Type: "agent", AgentID: "dev-agent"}}},
-		{ID: "wf-fix", Name: "缺陷修复", ProjectID: "p", Status: "published", Nodes: []domain.WorkflowNode{{ID: "n1", Name: "修复", Type: "agent", AgentID: "dev-agent"}}},
+		{ID: "wf-fix", Name: "Sửa lỗi", ProjectID: "p", Status: "published", Nodes: []domain.WorkflowNode{{ID: "n1", Name: "Sửa", Type: "agent", AgentID: "dev-agent"}}},
 	} {
 		if err := s.PutWorkflow(wf); err != nil {
 			t.Fatal(err)

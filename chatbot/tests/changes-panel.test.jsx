@@ -44,21 +44,21 @@ test("lists changed files with status and line counts", () => {
   render(<ChangesPanel changes={changes} />);
   expect(screen.getByText("approvals.js")).toBeInTheDocument();
   expect(screen.getAllByText("web/app")).toHaveLength(2);
-  expect(screen.getByText("个文件")).toBeInTheDocument();
+  expect(screen.getByText("tập tin")).toBeInTheDocument();
   expect(screen.getAllByText("+2").length).toBeGreaterThan(0);
   expect(screen.getAllByText("−1").length).toBeGreaterThan(0);
-  expect(screen.getByText("未跟踪")).toBeInTheDocument();
+  expect(screen.getByText("Chưa theo dõi")).toBeInTheDocument();
 });
 
 test("opens a file diff and returns to the list", () => {
   const changes = readyChanges();
   render(<ChangesPanel changes={changes} />);
   fireEvent.click(screen.getByText("approvals.js"));
-  expect(screen.getByText("返回改动列表")).toBeInTheDocument();
+  expect(screen.getByText("Quay lại danh sách thay đổi")).toBeInTheDocument();
   expect(screen.getByText("@@ -10,4 +10,5 @@ render()")).toBeInTheDocument();
   expect(screen.getByText("render(state, { batch: true });")).toBeInTheDocument();
   expect(screen.getByText("render(state);")).toBeInTheDocument();
-  fireEvent.click(screen.getByText("返回改动列表"));
+  fireEvent.click(screen.getByText("Quay lại danh sách thay đổi"));
   expect(screen.getByText("new.js")).toBeInTheDocument();
 });
 
@@ -79,7 +79,7 @@ test("loads untracked file content on demand", async () => {
   });
   render(<ChangesPanel changes={changes} />);
   fireEvent.click(screen.getByText("new.js"));
-  expect(await screen.findByText("该文件尚未纳入 git，下面是它的完整内容。")).toBeInTheDocument();
+  expect(await screen.findByText("File này chưa được tích hợp vào git, bên dưới là nội dung đầy đủ của nó.")).toBeInTheDocument();
   expect(changes.loadFile).toHaveBeenCalledTimes(1);
 });
 
@@ -114,8 +114,8 @@ test("shows the empty state and the workspace reason", () => {
   const { rerender } = render(
     <ChangesPanel changes={readyChanges({ files: [], additions: 0, deletions: 0 })} />,
   );
-  expect(screen.getByText("工作区没有未提交改动。")).toBeInTheDocument();
-  expect(screen.getByText("已提交或已推送的改动不计入这里。")).toBeInTheDocument();
+  expect(screen.getByText("Không gian làm việc không có thay đổi chưa commit.")).toBeInTheDocument();
+  expect(screen.getByText("Các thay đổi đã commit hoặc được đẩy không được tính ở đây.")).toBeInTheDocument();
   rerender(
     <ChangesPanel
       changes={readyChanges({
@@ -123,12 +123,12 @@ test("shows the empty state and the workspace reason", () => {
         files: [],
         additions: 0,
         deletions: 0,
-        reason: "工作区已回收；有保存的快照时可按需恢复",
+        reason: "Không gian làm việc đã được thu hồi; có thể khôi phục khi cần nếu có snapshot đã lưu",
       })}
     />,
   );
   expect(
-    screen.getByText("工作区已回收；有保存的快照时可按需恢复"),
+    screen.getByText("Không gian làm việc đã được thu hồi; có thể khôi phục khi cần nếu có snapshot đã lưu"),
   ).toBeInTheDocument();
 });
 
@@ -168,11 +168,11 @@ test("git failures surface above the empty state", () => {
         files: [],
         additions: 0,
         deletions: 0,
-        warning: "Git 状态读取失败",
+        warning: "Không thể đọc trạng thái Git",
       })}
     />,
   );
-  expect(screen.getByRole("alert")).toHaveTextContent("Git 状态读取失败");
+  expect(screen.getByRole("alert")).toHaveTextContent("Không thể đọc trạng thái Git");
 });
 
 // A reclaimed workspace is the usual state once the work is pushed, so the
@@ -183,7 +183,7 @@ test("a reclaimed workspace still points at the work branch on the code host", (
       changes={readyChanges({
         status: "unavailable",
         files: [],
-        reason: "工作区已回收；有保存的快照时可按需恢复",
+        reason: "Không gian làm việc đã được thu hồi; có thể khôi phục khi cần nếu có snapshot đã lưu",
         repositories: [
           {
             name: "agent-flow",
@@ -195,7 +195,7 @@ test("a reclaimed workspace still points at the work branch on the code host", (
       })}
     />,
   );
-  expect(screen.getByText("工作区已回收；有保存的快照时可按需恢复")).toBeInTheDocument();
+  expect(screen.getByText("Không gian làm việc đã được thu hồi; có thể khôi phục khi cần nếu có snapshot đã lưu")).toBeInTheDocument();
   expect(screen.getByRole("link", { name: /在代码仓库查看这个分支的改动/ })).toHaveAttribute(
     "href",
     "https://github.com/example/agent-flow/compare/main...feature/fix-1",

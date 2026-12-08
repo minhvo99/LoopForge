@@ -112,9 +112,9 @@ function repoBranchNamingPayload(form){
 function openRepoDrawer(repoId=''){
   const projectId=state.projectAdminDetailId;
   const project=(state.data.projects||[]).find(p=>p.id===projectId);
-  if(!project||projectId==='new')return toast('保存项目后可用','warn');
+  if(!project||projectId==='new')return toast("Có sẵn sau khi lưu dự án",'warn');
   const repo=repoId?(state.data.repositories||[]).find(r=>r.id===repoId&&r.projectId===projectId):null;
-  if(repoId&&!repo)return toast('仓库不存在或已被删除','err');
+  if(repoId&&!repo)return toast("Kho không tồn tại hoặc đã bị xóa",'err');
   const f=$('#repoDrawerForm');if(!f)return;
   const hasDefault=!projectNeedsDefaultRepository(project);
   const repoAddress=globalThis.LoopForgeGitRepositoryReference(repo);
@@ -136,7 +136,7 @@ function openRepoDrawer(repoId=''){
   f.elements.localPath.value=repo?.localPath||'';
   $('#repoDrawerAdvanced').open=!!repo?.localPath;
   $('#repoDrawerNameField').hidden=!repoDrawerState.nameTouched;
-  $('#repoDrawerTitle').textContent=repo?'编辑代码仓库':'添加代码仓库';
+  $('#repoDrawerTitle').textContent=repo?"Chỉnh sửa kho mã":"Thêm kho mã";
   $('#repoDrawerSave').disabled=false;
   setRepoDrawerSwitch(repo?project.defaultRepositoryId===repo.id:!hasDefault);
   gitSSHKeyCache=null;
@@ -185,7 +185,7 @@ async function saveRepoDrawer(e){
   const f=e.currentTarget,info=parseGongfengRepoURL(f.elements.repoUrl.value);
   if(!info){repoDrawerError(true);f.elements.repoUrl.focus();return}
   const projectId=repoDrawerState.projectId,project=(state.data.projects||[]).find(p=>p.id===projectId);
-  if(!project)return toast('请先保存项目','warn');
+  if(!project)return toast("Lưu dự án trước",'warn');
   const makeDefault=$('#repoDrawerDefault').classList.contains('on'),payload=repoDrawerPayload(f,info),editing=!!payload.id;
   if(payload.workBranchNaming.mode==='prefix'&&f.elements.workBranchPrefix.value==='custom'&&!payload.workBranchNaming.prefix){
     f.elements.workBranchCustomPrefix.focus();
@@ -209,12 +209,12 @@ async function saveRepoDrawer(e){
     let defaultError='';
     if(nextDefault!==(project.defaultRepositoryId||'')){
       try{await saveProjectDefaultRepository(project,nextDefault)}
-      catch(err){defaultError=`仓库已保存，${makeDefault?'设为默认':'取消默认'}失败：${err.message}`}
+      catch(err){defaultError=`Kho đã được cứu,${makeDefault?"Đặt làm mặc định":"Hủy mặc định"}Thất bại:${err.message}`}
     }
     closeRepoDrawer({restoreFocus:false});
     renderAll();
     refreshProjectAdminRepos(repo.id);
-    toast(defaultError||(editing?'仓库已保存':`仓库已添加${makeDefault&&!wasDefault?'，并设为默认':''}`),defaultError?'err':'ok');
+    toast(defaultError||(editing?"Đã lưu kho lưu trữ":`Đã thêm kho lưu trữ${makeDefault&&!wasDefault?", và đặt làm mặc định":''}`),defaultError?'err':'ok');
   }catch(err){toast(err.message,'err')}
   finally{repoDrawerState.saving=false;const btn=$('#repoDrawerSave');if(btn)btn.disabled=false}
 }

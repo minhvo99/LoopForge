@@ -662,7 +662,7 @@ func cloneWatch(repository domain.RepositoryContext) procwatch.Options {
 		name = repository.RepositoryID
 	}
 	return procwatch.Options{
-		Stage: "clone", Label: "克隆仓库 " + name,
+		Stage: "clone", Label: "Sao chép kho " + name,
 		Stall: procwatch.DurationEnv(gitwork.CloneStallEnv, 5*time.Minute), StallEnv: gitwork.CloneStallEnv,
 		Timeout: procwatch.DurationEnv(gitwork.CloneTimeoutEnv, 0), TimeoutEnv: gitwork.CloneTimeoutEnv,
 	}

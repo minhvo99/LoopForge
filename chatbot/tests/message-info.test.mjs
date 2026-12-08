@@ -27,11 +27,11 @@ test("new replies show model, elapsed time and token totals", () => {
   assert.deepEqual(
     info.rows.map((r) => [r.label, r.value]),
     [
-      ["时间", "2026-10-31 04:04"],
-      ["Agent", "主 Bot"],
-      ["编码工具", "CodeBuddy"],
-      ["模型", "claude-opus-4-5"],
-      ["用时", "1分钟27秒"],
+      ["Thời gian", "2026-10-31 04:04"],
+      ["Agent", "Bot chính"],
+      ["Công cụ lập trình", "CodeBuddy"],
+      ["Mô hình", "claude-opus-4-5"],
+      ["Thời gian sử dụng", "1分钟27秒"],
     ],
   );
   assert.equal(info.total, 254233);
@@ -39,10 +39,10 @@ test("new replies show model, elapsed time and token totals", () => {
   assert.deepEqual(
     info.tokens.map((p) => [p.label, p.text, p.zero]),
     [
-      ["输入", "4", false],
-      ["输出", "493", false],
-      ["缓存读", "253,736", false],
-      ["缓存写", "0", true],
+      ["Đầu vào", "4", false],
+      ["Đầu ra", "493", false],
+      ["Đọc bộ đệm", "253,736", false],
+      ["Ghi vào bộ nhớ đệm", "0", true],
     ],
   );
 });
@@ -71,9 +71,9 @@ test("short replies and malformed values stay readable", () => {
     speakerName: " ",
     usage: { inputTokens: "12", outputTokens: -3 },
   });
-  assert.equal(row(info, "elapsed").value, "不到1秒");
+  assert.equal(row(info, "elapsed").value, "dưới 1 giây");
   assert.equal(row(info, "model").value, NOT_REPORTED);
-  assert.equal(row(info, "agent").value, "主 Bot");
+  assert.equal(row(info, "agent").value, "Bot chính");
   assert.equal(info.total, 12);
   assert.equal(fullTime("not a date"), NOT_REPORTED);
   assert.equal(formatTokens(1234567), "1,234,567");
@@ -81,7 +81,7 @@ test("short replies and malformed values stay readable", () => {
     messageInfo()
       .rows.map((r) => r.value)
       .slice(1, 3),
-    ["主 Bot", NOT_REPORTED],
+    ["Bot chính", NOT_REPORTED],
   );
 });
 
@@ -111,9 +111,9 @@ test("coding tool follows each reply's CLI, with a session fallback for legacy r
 
 test("every message has a send time; legacy questions use their reply's start", () => {
   const messages = [
-    { role: "user", content: "旧问题", createdAt: "0001-01-01T00:00:00Z" },
+    { role: "user", content: "Câu hỏi cũ", createdAt: "0001-01-01T00:00:00Z" },
     { role: "assistant", startedAt: "2026-11-01T12:24:51", createdAt: "2026-11-01T12:25:36" },
-    { role: "user", content: "新问题", createdAt: "2026-11-01T12:30:00" },
+    { role: "user", content: "Câu hỏi mới", createdAt: "2026-11-01T12:30:00" },
     { role: "assistant", createdAt: "2026-11-01T12:31:00" },
     { role: "user", content: "未回复" },
   ];

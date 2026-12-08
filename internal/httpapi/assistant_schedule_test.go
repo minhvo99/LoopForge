@@ -71,7 +71,7 @@ func TestScheduledAssistantStopsAtDeadline(t *testing.T) {
 	default:
 		t.Fatal("deadline elapsed before the turn started")
 	}
-	if task.LastStatus != "error" || task.LastError != "定时任务执行超时" || task.SessionID == "" {
+	if task.LastStatus != "error" || task.LastError != "Đã hết thời gian thực hiện nhiệm vụ theo lịch trình" || task.SessionID == "" {
 		t.Fatalf("unexpected task outcome: %+v", task)
 	}
 	generation, ok := h.repo.PeekAssistantGeneration(user.ID, task.SessionID)

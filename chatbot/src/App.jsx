@@ -110,9 +110,9 @@ import {
 } from "./theme.js";
 
 const THEME_OPTIONS = [
-  { value: "light", label: "浅色" },
-  { value: "dark", label: "深色" },
-  { value: "system", label: "跟随系统" },
+  { value: "light", label: "Sáng" },
+  { value: "dark", label: "Tối" },
+  { value: "system", label: "Theo hệ thống" },
 ];
 const environmentVisibilityKey = "agentflow.native-chat.environmentVisibility.v1";
 const sessionApprovalScope = ({ id, projectId }) => `approval.session:${JSON.stringify([id, projectId || ""])}`;
@@ -262,7 +262,7 @@ function ReplyHeading({ message, steps, deferredActivity, outcome }) {
 }
 function AssistantTurn({ message, steps, deferredActivity, assets, projectId, sessionId, local, readOnly, onCLIInstall }) {
   const reply = parseReply(message);
-  const outcome = message.failure || message.unfinished === "AI 助手生成失败，请稍后重试" ? "failed"
+  const outcome = message.failure || message.unfinished === "Tạo trợ lý AI không thành công, vui lòng thử lại sau." ? "failed"
     : message.unfinished === "生成已停止" ? "cancelled"
     : message.unfinished ? "interrupted"
     : reply.stopped ? "cancelled"
@@ -331,7 +331,7 @@ function AssistantTurn({ message, steps, deferredActivity, assets, projectId, se
       ) : message.unfinished ? (
         <p className="reply-stopped">{uiText("本轮未完成 · ", "Reply unfinished · ")}{displayCLIInstallNotice(message.unfinished)}</p>
       ) : reply.stopped ? (
-        <p className="reply-stopped">已停止，以上是停止前的内容。</p>
+        <p className="reply-stopped">Đã dừng, bên trên là nội dung trước khi dừng.</p>
       ) : null}
     </>
   );
@@ -395,7 +395,7 @@ function LiveMessage({ live, generation, finished = false, local = false, readOn
         <p className="reply-stopped">
           {generation?.status === "failed" && generation?.error
             ? generation.error
-            : "已停止，以上是停止前的内容。"}
+            : "Đã dừng, bên trên là nội dung trước khi dừng."}
         </p>
       ) : null}
     </div>
@@ -422,7 +422,7 @@ function RenameSessionDialog({ session, rename, onClose }) {
     setError("");
     try {
       if (await rename(session.id, title)) onClose();
-      else setError("保存会话名称失败");
+      else setError("Không thể lưu tên cuộc trò chuyện");
     } catch (error) {
       setError(error.message);
     } finally {
@@ -432,20 +432,20 @@ function RenameSessionDialog({ session, rename, onClose }) {
 
   return (
     <Dialog
-      title="重命名会话"
+      title="Đổi tên cuộc trò chuyện"
       onClose={onClose}
       footer={
         <>
-          <button className="quiet-button" onClick={onClose}>取消</button>
+          <button className="quiet-button" onClick={onClose}>Hủy</button>
           <button className="primary-button" type="submit" form="rename-session" disabled={!title || saving}>
-            {saving ? "保存中…" : "保存"}
+            {saving ? "Đang lưu…" : "Lưu"}
           </button>
         </>
       }
     >
       <form id="rename-session" onSubmit={save} aria-busy={saving}>
         <label className="field">
-          会话名称
+          Tên cuộc trò chuyện
           <input
             value={value}
             readOnly={saving}
@@ -469,7 +469,7 @@ export default function App() {
   // One poll feeds the cards, the reply status and the tool rows alike.
   const approvals = useNativeApprovals(chat);
   const waitingApproval = Boolean(chat.busy) && approvals.count > 0;
-  const sessionTitle = sessionName(chat.session) || "新对话";
+  const sessionTitle = sessionName(chat.session) || "Cuộc trò chuyện mới";
   const canRenameSession = !chat.readOnly && !chat.session?.shared;
   const titleReveal = useTitleReveal(
     chat.session?.id,
@@ -576,7 +576,7 @@ export default function App() {
     try {
       localStorage.setItem(key, JSON.stringify(draft));
     } catch {
-      chat.setError(uiText("浏览器存储空间不足，草稿仍保留在当前页面。请移除较大的附件后重试。", "Browser storage is full. Your draft is still on this page; remove large attachments and try again."));
+      chat.setError(uiText("Trình duyệt không đủ dung lượng lưu trữ và bản nháp vẫn còn trên trang hiện tại. Vui lòng xóa tệp đính kèm lớn hơn và thử lại.", "Browser storage is full. Your draft is still on this page; remove large attachments and try again."));
     }
   }
   function clearDraftIfUnchanged(key, snapshot) {
@@ -702,7 +702,7 @@ export default function App() {
   const projectName =
     currentProject?.name ||
     (chat.projectId && (displayProjectName(chat.projectId, chat.session?.projectName) || chat.projectId)) ||
-    displayCopy("个人对话");
+    displayCopy("Trò chuyện riêng tư");
   const protectsKnowledge = chat.session?.knowledgeRestricted ||
     chat.session?.knowledgeRefs?.length || chat.knowledgeRefs?.length;
   const linkViewable = chat.projectId && !chat.session?.runId && !protectsKnowledge;
@@ -720,7 +720,7 @@ export default function App() {
   // "<cli>:" prefix it is stored with, like the listed models.
   const typedModel = chat.executor && chat.model?.startsWith(`${chat.executor}:`) ? chat.model.slice(chat.executor.length + 1) : chat.model;
   const modelLabel =
-    (hasComposerExecutor && (selectedModel?.name || typedModel)?.replace(/^Claude-/, "").replace(/^GPT-/, "")) || "模型";
+    (hasComposerExecutor && (selectedModel?.name || typedModel)?.replace(/^Claude-/, "").replace(/^GPT-/, "")) || "Mô hình";
   const hasConcreteModel = chat.models.some(({ id, disabled, unavailable }) =>
     !disabled && !unavailable && id && id !== "default" && id !== `${chat.executor}:default`);
   let modelCredentialAction;
@@ -770,7 +770,7 @@ export default function App() {
     if (project && !canChatInProject(project, chat.user)) {
       chat.setError(
         uiText(
-          `你还不是「${project.name}」的成员，不能在这个项目里对话。请项目 Owner 把你加入项目，或先用「个人对话」。`,
+          `Anh vẫn chưa"${project.name}"Thành viên của " không thể nói chuyện trong dự án này. Yêu cầu chủ dự án thêm bạn vào dự án hoặc sử dụng "Trò chuyện cá nhân" trước.`,
           `You are not a member of “${project.name}” yet. Ask the project owner to add you, or use Personal chat first.`,
         ),
       );
@@ -1210,7 +1210,7 @@ export default function App() {
       chat.setError(uiText("有文件尚未下载完成。请等待下载结束后再上传。", "Some files are still downloading. Wait for downloads to finish before uploading."));
     if (!completed.length) return;
     if (completed.length + attachments.length > maxMessageAttachments) {
-      chat.setError(uiText("每轮最多上传 8 个文件。", "You can upload up to 8 files per turn."));
+      chat.setError(uiText("Tối đa 8 tệp được tải lên mỗi vòng.", "You can upload up to 8 files per turn."));
       return;
     }
     const origin = visibleDraft.current.key;
@@ -1218,7 +1218,7 @@ export default function App() {
     const results = [];
     try {
       for (const file of completed) {
-        if (file.size > 10 * 1024 * 1024) throw Error(uiText("单个附件不能超过 10 MB", "Attachments must be 10 MB or smaller"));
+        if (file.size > 10 * 1024 * 1024) throw Error(uiText("Một tệp đính kèm không thể vượt quá 10 MB", "Attachments must be 10 MB or smaller"));
         // Show the picture as soon as it is pasted or dropped. A filename
         // chip alone leaves people unable to tell which screenshot is queued.
         const previewURL =
@@ -1228,7 +1228,7 @@ export default function App() {
         const slot = previewURL
           ? {
               id: localId("pending"),
-              name: file.name || uiText("粘贴的图片", "Pasted image"),
+              name: file.name || uiText("Đã dán ảnh", "Pasted image"),
               mimeType: file.type,
               size: file.size,
               previewURL,
@@ -1244,7 +1244,7 @@ export default function App() {
               const reader = new FileReader();
               reader.onload = () => resolve(reader.result);
               reader.onerror = () =>
-                reject(Error(uiText("文件读取失败，请重新选择。", "Failed to read file. Please choose it again.")));
+                reject(Error(uiText("Đọc file không thành công, vui lòng chọn lại.", "Failed to read file. Please choose it again.")));
               reader.readAsDataURL(file);
             });
             results.push({
@@ -1295,7 +1295,7 @@ export default function App() {
   // rides along as a reference chip, without a token in the text.
   function addElementReference(ref) {
     if (references.length >= 12) {
-      chat.setError(uiText("每轮最多引用 12 个对象。", "You can reference up to 12 items per turn."));
+      chat.setError(uiText("Tối đa 12 đối tượng được tham chiếu mỗi vòng.", "You can reference up to 12 items per turn."));
       return;
     }
     setReferences((old) => [...old, ref]);
@@ -1581,7 +1581,7 @@ export default function App() {
         title={sessionTooltip(
           {
             ...s,
-            displayTitle: sessionName(s) || displayCopy("新对话"),
+            displayTitle: sessionName(s) || displayCopy("Cuộc trò chuyện mới"),
             runStatusLabel: displayCopy(s.runStatusLabel),
           },
           {
@@ -1620,11 +1620,11 @@ export default function App() {
           key={options.label || sessionName(s) ? "named" : "default"}
           data-i18n-skip={options.label || sessionName(s) ? "" : undefined}
         >
-          {options.label || sessionName(s) || "新对话"}
+          {options.label || sessionName(s) || "Cuộc trò chuyện mới"}
         </span>
         {!options.hideScheduledTag && scheduledSession(s) ? (
-          <span className="session-project-tag session-source-tag" title="定时任务产生的会话">
-            定时
+          <span className="session-project-tag session-source-tag" title="Phiên được tạo bởi tác vụ theo lịch trình">
+            Theo lịch
           </span>
         ) : null}
         {options.projectName ? (
@@ -1636,7 +1636,7 @@ export default function App() {
           <span
             className="session-run"
             data-run-state={runState.state}
-            title={uiText(`运行状态：${runState.label}`, `Run status: ${displayCopy(runState.label)}`)}
+            title={uiText(`Trạng thái đang chạy:${runState.label}`, `Run status: ${displayCopy(runState.label)}`)}
           >
             {runState.label}
           </span>
@@ -1666,7 +1666,7 @@ export default function App() {
         >
           <button role="menuitem" onClick={() => togglePin(s.id)}>
             <HarnessIcon name="pin" size={15} />
-            {pinned.includes(s.id) ? "取消置顶" : "置顶"}
+            {pinned.includes(s.id) ? "Bỏ ghim" : "Ghim"}
           </button>
           {!s.shared && !s.readOnly ? (
             <button
@@ -1677,7 +1677,7 @@ export default function App() {
               }}
             >
               <HarnessIcon name="edit" size={15} />
-              重命名
+              Đổi tên
             </button>
           ) : null}
           {!s.shared ? (
@@ -1690,7 +1690,7 @@ export default function App() {
                 }}
               >
                 <HarnessIcon name="history" size={15} />
-                {archived ? "恢复会话" : "归档"}
+                {archived ? "Khôi phục cuộc trò chuyện" : "Lưu trữ"}
               </button>
               <button
                 role="menuitem"
@@ -1701,7 +1701,7 @@ export default function App() {
                 }}
               >
                 <HarnessIcon name="trash" size={15} />
-                删除
+                Xóa
               </button>
             </>
           ) : null}
@@ -1734,7 +1734,7 @@ export default function App() {
         <button
           className="brand-home"
           onClick={startNewChat}
-          aria-label="LoopForge 首页"
+          aria-label="Trang chủ LoopForge"
           inert={!sidebar}
           aria-hidden={!sidebar || undefined}
         >
@@ -1746,7 +1746,7 @@ export default function App() {
         <IconButton
           className="sidebar-toggle"
           data-hover-ink-control=""
-          label={sidebar ? "隐藏会话侧边栏" : "显示会话侧边栏"}
+          label={sidebar ? "Ẩn thanh danh sách trò chuyện" : "Hiện thanh danh sách trò chuyện"}
           aria-expanded={sidebar}
           aria-controls="conversation-navigation"
           onClick={() => setSidebar(!sidebar)}
@@ -1766,8 +1766,8 @@ export default function App() {
                 })}
               />
               {waitingApproval ? (
-                <span className="conversation-status-chip" title="等待你批准外部写入">
-                  待审批
+                <span className="conversation-status-chip" title="Đang chờ bạn phê duyệt thao tác ghi ra bên ngoài">
+                  Chờ phê duyệt
                 </span>
               ) : null}
               <button
@@ -1807,7 +1807,7 @@ export default function App() {
               </button>
               {canRenameSession ? (
                 <IconButton
-                  label="重命名会话"
+                  label="Đổi tên cuộc trò chuyện"
                   onClick={() =>
                     setDialog({
                       type: "rename",
@@ -1822,7 +1822,7 @@ export default function App() {
                 <span
                   className="conversation-engine"
                   title={uiText(
-                    `本对话使用 ${pinnedExecutor.label}，对话开始后不能切换 CLI；换 CLI 请新建对话`,
+                    `Cuộc trò chuyện này sử dụng ${pinnedExecutor.label}, CLI không thể chuyển đổi sau khi cuộc trò chuyện bắt đầu; vui lòng tạo một cuộc trò chuyện mới để thay đổi CLI.`,
                     `This conversation uses ${pinnedExecutor.label}. Start a new conversation to switch CLIs.`,
                   )}
                 >
@@ -1854,8 +1854,8 @@ export default function App() {
                     ref={headerProjectPicker}
                     type="button"
                     className="conversation-project"
-                    title={uiText(`当前项目：${projectName}，点击切换项目`, `Project: ${projectName} — click to switch`)}
-                    aria-label={uiText(`当前项目：${projectName}，切换项目`, `Project: ${projectName}, switch project`)}
+                    title={uiText(`Dự án hiện tại:${projectName}, bấm để chuyển đổi mục`, `Project: ${projectName} — click to switch`)}
+                    aria-label={uiText(`Dự án hiện tại:${projectName}, chuyển mục`, `Project: ${projectName}, switch project`)}
                     aria-haspopup="listbox"
                     aria-expanded={menu?.type === "header-project"}
                     onClick={() =>
@@ -1872,14 +1872,14 @@ export default function App() {
                   </button>
                   <SelectMenu
                     open={menu?.type === "header-project"}
-                    label="切换项目"
+                    label="Chuyển dự án"
                     value={chat.projectId}
                     options={projectOptions}
                     onSelect={chooseProject}
                     onClose={closeMenu}
                     anchorRef={headerProjectPicker}
                     searchable
-                    emptyText="没有匹配的项目"
+                    emptyText="Không có dự án phù hợp"
                     actions={projectActions}
                   />
                 </div>
@@ -1893,8 +1893,8 @@ export default function App() {
             <button
               type="button"
               className={`panel-toggle changes-toggle ${panel && panelView === "changes" ? "active" : ""}`}
-              title={uiText("查看本次会话的代码改动", "View code changes in this conversation")}
-              aria-label={`查看改动，共 ${workspaceChanges.files.length} 个文件`}
+              title={uiText("Xem thay đổi mã trong cuộc trò chuyện này", "View code changes in this conversation")}
+              aria-label={`Xem thay đổi, tổng cộng ${workspaceChanges.files.length} tập tin`}
               aria-expanded={panel && panelView === "changes"}
               aria-controls="conversation-artifacts"
               onClick={() => {
@@ -1907,7 +1907,7 @@ export default function App() {
               }}
             >
               <HarnessIcon name="edit" size={15} />
-              <span className="changes-toggle-label">改动</span>
+              <span className="changes-toggle-label">Thay đổi</span>
               {workspaceChanges.files.length ? (
                 <span className="changes-toggle-count">
                   {workspaceChanges.files.length > 99
@@ -1921,11 +1921,11 @@ export default function App() {
             type="button"
             className={`panel-toggle ${panel ? "active" : ""}`}
             data-hover-ink-control=""
-            aria-label="查看会话产物"
+            aria-label="Xem sản phẩm đầu ra của cuộc trò chuyện"
             aria-expanded={panel}
             aria-controls="conversation-artifacts"
             aria-describedby={!panel && artifactUnread ? "artifact-unread-description" : undefined}
-            title="查看会话产物"
+            title="Xem sản phẩm đầu ra của cuộc trò chuyện"
             onClick={() => {
               setArtifactUnread(0);
               if (panel && panelView === "artifacts") {
@@ -1956,24 +1956,24 @@ export default function App() {
         <aside
           id="conversation-navigation"
           className="conversation-sidebar"
-          aria-label="会话导航"
+          aria-label="Điều hướng cuộc trò chuyện"
           inert={!sidebar}
           aria-hidden={!sidebar || undefined}
         >
           <div className="sidebar-create-row">
-            <button className="new-chat-button" onClick={startNewChat} title="新对话 · Ctrl/⌘ ⇧ O">
+            <button className="new-chat-button" onClick={startNewChat} title="Cuộc trò chuyện mới · Ctrl/⌘ ⇧ O">
               <HarnessIcon name="edit" size={17} />
-              <span>新对话</span>
+              <span>Cuộc trò chuyện mới</span>
             </button>
             <IconButton
-              label="搜索会话"
+              label="Tìm kiếm cuộc trò chuyện"
               onClick={() => setDialog({ type: "search" })}
             >
               <HarnessIcon name="search" size={16} />
             </IconButton>
             <div className="menu-anchor">
               <IconButton
-                label="筛选会话"
+                label="Lọc cuộc trò chuyện"
                 aria-haspopup="menu"
                 aria-expanded={menu?.type === "filter"}
                 onClick={() =>
@@ -1983,7 +1983,7 @@ export default function App() {
                 <HarnessIcon name="filter" size={14} />
               </IconButton>
               {menu?.type === "filter" ? (
-                <Menu label="筛选会话" className="sidebar-filter-menu" onClose={closeMenu}>
+                <Menu label="Lọc cuộc trò chuyện" className="sidebar-filter-menu" onClose={closeMenu}>
                   <button
                     role="menuitemradio"
                     aria-checked={!archived && !mineOnly}
@@ -1993,7 +1993,7 @@ export default function App() {
                       closeMenu();
                     }}
                   >
-                    最近的会话
+                    Cuộc trò chuyện gần đây
                     {!archived && !mineOnly ? <HarnessIcon name="check" size={14} /> : null}
                   </button>
                   <button
@@ -2005,7 +2005,7 @@ export default function App() {
                       closeMenu();
                     }}
                   >
-                    已归档
+                    Đã lưu trữ
                     {archived ? <HarnessIcon name="check" size={14} /> : null}
                   </button>
                   <button
@@ -2017,7 +2017,7 @@ export default function App() {
                       closeMenu();
                     }}
                   >
-                    仅我参与的对话
+                    Chỉ trò chuyện với tôi
                     {mineOnly ? <HarnessIcon name="check" size={14} /> : null}
                   </button>
                 </Menu>
@@ -2193,9 +2193,9 @@ export default function App() {
                                 </>
                               ) : null}
                               {group.running ? (
-                                <span className="sidebar-tab-dot" data-tone="running" title="运行中" />
+                                <span className="sidebar-tab-dot" data-tone="running" title="Đang chạy" />
                               ) : group.failed ? (
-                                <span className="sidebar-tab-dot" data-tone="failed" title="执行失败" />
+                                <span className="sidebar-tab-dot" data-tone="failed" title="Thực thi không thành công" />
                               ) : group.unread > 0 ? (
                                 <span className="sidebar-tab-dot" data-tone="unread" title={unreadLabel(group.unread)} />
                               ) : null}
@@ -2247,7 +2247,7 @@ export default function App() {
                   ) : (
                     <div className="empty-session-list">
                       <p className="end-label">
-                        {chat.ready ? "还没有定时任务会话" : "正在连接…"}
+                        {chat.ready ? "还没有定时任务会话" : "Đang kết nối…"}
                       </p>
                     </div>
                   )
@@ -2281,7 +2281,7 @@ export default function App() {
                     ) : (
                       <div className="empty-session-list">
                         <p className="end-label">
-                          {chat.ready ? "还没有定时任务会话" : "正在连接…"}
+                          {chat.ready ? "还没有定时任务会话" : "Đang kết nối…"}
                         </p>
                       </div>
                     )}
@@ -2294,7 +2294,7 @@ export default function App() {
                 {!archived && sidebarSections.pinnedSessions.length ? (
                   <SidebarSection
                     className="sidebar-pinned"
-                    title="置顶"
+                    title="Ghim"
                     icon="pin"
                     count={sidebarSections.pinnedSessions.length}
                     expanded={pinnedOpen}
@@ -2382,11 +2382,11 @@ export default function App() {
                     <p className="end-label">
                       {chat.ready
                         ? archived
-                          ? "还没有归档会话"
+                          ? "Chưa có cuộc trò chuyện được lưu trữ"
                           : mineOnly
-                            ? "还没有你参与的会话"
-                            : "还没有会话"
-                        : "正在连接…"}
+                            ? "Chưa có cuộc trò chuyện bạn tham gia"
+                            : "Chưa có cuộc trò chuyện"
+                        : "Đang kết nối…"}
                     </p>
                   </div>
                 ) : null}
@@ -2442,7 +2442,7 @@ export default function App() {
                   motion={runningScheduleId === activeSessionSummary.taskId ? "busy" : "idle"}
                 />
                 {runningScheduleId === activeSessionSummary.taskId || activeScheduleJob?.lastStatus === "running"
-                  ? "执行中…"
+                  ? "Đang chạy…"
                   : "立即再跑一次"}
               </button>
               <button
@@ -2563,7 +2563,7 @@ export default function App() {
                             {!chat.readOnly ? (
                               <>
                                 <IconButton
-                                  label="编辑消息"
+                                  label="Chỉnh sửa tin nhắn"
                                   disabled={chat.busy || !!chat.session?.messagesPartial}
                                   onClick={() =>
                                     setDialog({
@@ -2577,7 +2577,7 @@ export default function App() {
                                   <HarnessIcon name="edit" size={14} />
                                 </IconButton>
                                 <IconButton
-                                  label="从此处创建分支"
+                                  label="Tạo một nhánh từ đây"
                                   disabled={chat.busy || !!chat.session?.messagesPartial}
                                   onClick={() =>
                                     setDialog({
@@ -2594,7 +2594,7 @@ export default function App() {
                             ) : null}
                             <CopyButton
                               value={message.content}
-                              label="复制消息"
+                              label="Sao chép tin nhắn"
                             />
                           </div>
                         </>
@@ -2648,7 +2648,7 @@ export default function App() {
                               chat.generation,
                               chat.live.activity,
                             )}
-                            label="复制回复"
+                            label="Sao chép câu trả lời"
                           />
                           <MessageInfo message={message} sessionExecutor={chat.session?.executor} />
                           {!chat.local && !chat.readOnly && message.generationId && !message.failure ? <GenerationDiagnostics sessionId={chat.session.id} generationId={message.generationId} compact /> : null}
@@ -2694,16 +2694,16 @@ export default function App() {
                     kind: "run",
                     id: run.id,
                     runId: run.id,
-                    name: run.workflowSnapshot?.name || "LOOP 运行",
+                    name: run.workflowSnapshot?.name || "LOOP đang chạy",
                     nodeId,
                   })
                 }
                 onAsk={(item) => {
                   setText(displayCopy(
-                    `运行 ${item.runId} 的「${item.nodeName}」节点${item.kind === "failed" ? "失败了" : "在等待人工确认"}，帮我分析具体卡在哪里、原因是什么、需要谁做什么。`,
+                    `Lượt chạy ${item.runId} của${item.nodeName}Nút${item.kind === "failed" ? "Đã thất bại" : "Đang chờ người dùng xác nhận"}, giúp tôi phân tích xem nó bị kẹt ở đâu, nguyên nhân là gì và ai cần phải làm gì.`,
                   ));
                   document
-                    .querySelector('textarea[aria-label="消息"]')
+                    .querySelector("vùng văn bản[aria-label=\"Message\"]")
                     ?.focus();
                 }}
               />
@@ -2718,7 +2718,7 @@ export default function App() {
                 <span role={cliInstalled ? "status" : "alert"}>{displayCLIInstallNotice(chat.error)}</span>
                 <CredentialAction text={chat.error} />
                 <CLIInstallAction text={chat.error} onResult={chat.adoptCLIInstall} />
-                <IconButton label="关闭提示" onClick={() => chat.setError("")}>
+                <IconButton label="Đóng thông báo" onClick={() => chat.setError("")}>
                   <HarnessIcon name="close" size={15} />
                 </IconButton>
               </div>
@@ -2744,12 +2744,12 @@ export default function App() {
             {needsExecutor ? (
               <div className="credential-notice" role="status">
                 <HarnessIcon name="terminal" size={16} aria-hidden="true" />
-                <span>添加一个执行器即可开始对话</span>
+                <span>Thêm trình thực thi để bắt đầu trò chuyện</span>
                 <button
                   type="button"
                   onClick={() => openCredentialSettings("executors")}
                 >
-                  新增执行器
+                  Thêm trình thực thi
                 </button>
               </div>
             ) : null}
@@ -2782,7 +2782,7 @@ export default function App() {
                         title={!canManageIssue && chat.busy ? "回复生成中，完成后可调整" : undefined}
                         onClick={() => void unlinkIssue()}
                       >
-                        {unlinkingIssue ? "解除中…" : "解除关联"}
+                        {unlinkingIssue ? "解除中…" : "Tách rời"}
                       </button>
                       <button
                         type="button"
@@ -2820,7 +2820,7 @@ export default function App() {
                           `需求、仓库、角色和 LOOP 随项目切换。 ${conversationVisibility}`,
                           `Requirements, repositories, roles, and LOOPs switch with the project. ${displayCopy(conversationVisibility)}`,
                         )}
-                        aria-label="选择项目"
+                        aria-label="Chọn dự án"
                         aria-haspopup="listbox"
                         aria-expanded={menu?.type === "project"}
                         onClick={() =>
@@ -2834,21 +2834,21 @@ export default function App() {
                           {chat.projectId
                             ? projectName
                             : chat.activeId
-                              ? "绑定项目"
-                              : "选择项目"}
+                              ? "Liên kết dự án"
+                              : "Chọn dự án"}
                         </span>
                         <HarnessIcon name="chevron-down" size={12} />
                       </button>
                       <SelectMenu
                         open={menu?.type === "project"}
-                        label="项目"
+                        label="Dự án"
                         value={chat.projectId}
                         options={projectOptions}
                         onSelect={chooseProject}
                         onClose={closeMenu}
                         anchorRef={projectPicker}
                         searchable
-                        emptyText="没有匹配的项目"
+                        emptyText="Không có dự án phù hợp"
                         actions={projectActions}
                       />
                     </div>
@@ -2875,7 +2875,7 @@ export default function App() {
                         <span
                           key={a.id}
                           className="composer-attachment-thumb is-uploading"
-                          title={uiText(`正在上传 ${a.name}`, `Uploading ${a.name}`)}
+                          title={uiText(`Đang tải lên ${a.name}`, `Uploading ${a.name}`)}
                         >
                           <span className="composer-attachment-preview">
                             <img src={a.previewURL} alt={a.name} />
@@ -2891,8 +2891,8 @@ export default function App() {
                             <button
                               type="button"
                               className="composer-attachment-preview"
-                              title={uiText(`${a.name} · 点击查看大图`, `${a.name} · Click to view full image`)}
-                              aria-label={uiText(`查看图片 ${a.name}`, `View image ${a.name}`)}
+                              title={uiText(`${a.name} · Nhấp để xem ảnh lớn hơn`, `${a.name} · Click to view full image`)}
+                              aria-label={uiText(`Xem hình ảnh ${a.name}`, `View image ${a.name}`)}
                               onClick={() =>
                                 setImagePreview({ src: url, name: a.name })
                               }
@@ -2902,8 +2902,8 @@ export default function App() {
                             <button
                               type="button"
                               className="composer-attachment-remove"
-                              aria-label={uiText(`移除 ${a.name}`, `Remove ${a.name}`)}
-                              title={uiText(`移除 ${a.name}`, `Remove ${a.name}`)}
+                              aria-label={uiText(`Xóa ${a.name}`, `Remove ${a.name}`)}
+                              title={uiText(`Xóa ${a.name}`, `Remove ${a.name}`)}
                               onClick={() => removeAttachment(a)}
                             >
                               <HarnessIcon name="close" size={11} />
@@ -2922,7 +2922,7 @@ export default function App() {
                               <small>{formatFileSize(a.size)}</small>
                             ) : null}
                             <button
-                              aria-label={`移除 ${a.name}`}
+                              aria-label={`Xóa ${a.name}`}
                               onClick={() => removeAttachment(a)}
                             >
                               <HarnessIcon name="close" size={13} />
@@ -2950,9 +2950,9 @@ export default function App() {
                     canManageIssue={canManageIssue}
                     onManageIssue={manageIssue}
                     textareaProps={{
-                      "aria-label": "消息",
+                      "aria-label": "Tin nhắn",
                       rows: 2,
-                      placeholder: chat.activeId ? "告诉我接下来想做点什么" : "聊聊你的想法，或交给我一件事",
+                      placeholder: chat.activeId ? "Nói cho tôi biết bạn muốn làm gì tiếp theo" : "Chia sẻ ý tưởng của bạn hoặc giao cho tôi một việc",
                       onInput: (e) => {
                         e.target.style.height = "auto";
                         e.target.style.height = Math.min(e.target.scrollHeight, 220) + "px";
@@ -2978,7 +2978,7 @@ export default function App() {
                   <footer className="composer-toolbar">
                     <div className="menu-anchor">
                       <IconButton
-                        label="添加"
+                        label="Thêm"
                         disabled={uploading}
                         aria-haspopup="menu"
                         aria-expanded={menu?.type === "add"}
@@ -2990,7 +2990,7 @@ export default function App() {
                       </IconButton>
                       {menu?.type === "add" ? (
                         <Menu
-                          label="添加到消息"
+                          label="Thêm vào tin nhắn"
                           className="above"
                           onClose={closeMenu}
                         >
@@ -3003,14 +3003,14 @@ export default function App() {
                             }}
                           >
                             <HarnessIcon name="paperclip" size={15} />
-                            上传图片或文件
+                            Tải ảnh hoặc file lên
                           </button>
                           <button role="menuitem" onClick={() => {
                             referenceInput.current?.openReferences();
                             closeMenu();
                           }}>
                             <HarnessIcon name="connector" size={15} />
-                            引用项目资产
+                            Tham chiếu tài nguyên dự án
                           </button>
                           {canPrepareWorkflowDraft ? <button role="menuitem" onClick={() => prepareWorkflowDraft()}>
                             <HarnessIcon name="workflow" size={15} />
@@ -3021,7 +3021,7 @@ export default function App() {
                             setDialog({ type: "advanced" });
                           }}>
                             <HarnessIcon name="settings" size={15} />
-                            高级设置
+                            Cài đặt nâng cao
                           </button>
                         </Menu>
                       ) : null}
@@ -3074,7 +3074,7 @@ export default function App() {
                       }}
                     />
                     <PermissionPicker
-                      label="思考强度"
+                      label="Nỗ lực suy luận"
                       disabled={composerLoading || !hasComposerExecutor}
                       options={effortOptions(selectedModel)}
                       value={chat.effort}
@@ -3091,13 +3091,13 @@ export default function App() {
                     />
                     <span className="toolbar-spacer" />
                     {uploading ? (
-                      <span className="upload-status">上传中…</span>
+                      <span className="upload-status">Đang tải lên…</span>
                     ) : null}
                     {chat.busy ? (
                       <button
                         className="send-button stop"
-                        aria-label="停止生成"
-                        title="停止并保留已经生成的内容；排队的消息会暂停发送"
+                        aria-label="Dừng tạo"
+                        title="Dừng và giữ lại nội dung đã được tạo; tin nhắn xếp hàng đợi sẽ bị tạm dừng."
                         disabled={
                           chat.submitting || chat.stopping || chat.generation?.status !== "running"
                         }
@@ -3109,8 +3109,8 @@ export default function App() {
                     {!chat.busy || text.trim() || attachments.length ? (
                       <button
                         className="send-button"
-                        aria-label={chat.busy ? "排队发送" : "发送消息"}
-                        title={chat.busy ? "当前回复结束后自动发送" : undefined}
+                        aria-label={chat.busy ? "Xếp hàng gửi" : "Gửi tin nhắn"}
+                        title={chat.busy ? "Tự động gửi sau khi trả lời hiện tại kết thúc" : undefined}
                         disabled={
                           !chat.ready ||
                           !!chat.session?.messagesPartial ||
@@ -3135,7 +3135,7 @@ export default function App() {
           </div>
         </div>
         {!chat.activeId && !chat.readOnly ? (
-          <section className="home-starters" aria-label="可以这样开始">
+          <section className="home-starters" aria-label="Bạn có thể bắt đầu như thế này">
             <div className="home-starter-grid">
               {homeStarters.map((starter, index) => (
                 <button
@@ -3221,11 +3221,11 @@ export default function App() {
         <Dialog
           title={
             {
-              search: "搜索会话",
-              delete: "删除会话",
-              edit: dialog.fork ? "创建分支" : "编辑消息",
-              settings: "设置",
-              advanced: "高级设置",
+              search: "Tìm kiếm cuộc trò chuyện",
+              delete: "Xóa cuộc trò chuyện",
+              edit: dialog.fork ? "Tạo nhánh" : "Chỉnh sửa tin nhắn",
+              settings: "Cài đặt",
+              advanced: "Cài đặt nâng cao",
             }[dialog.type]
           }
           onClose={closeDialog}
@@ -3233,7 +3233,7 @@ export default function App() {
             ["edit", "delete"].includes(dialog.type) ? (
               <>
                 <button className="quiet-button" onClick={closeDialog}>
-                  取消
+                  Hủy
                 </button>
                 <button
                   className={
@@ -3261,14 +3261,14 @@ export default function App() {
                   disabled={dialog.type !== "delete" && !dialog.value?.trim()}
                 >
                   {dialog.type === "delete"
-                    ? "删除"
+                    ? "Xóa"
                     : dialog.fork
-                      ? "创建并继续"
-                      : "保存并重新生成"}
+                      ? "Tạo và tiếp tục"
+                      : "Lưu và tạo lại"}
                 </button>
               </>
             ) : dialog.type === "advanced" ? (
-              <button className="primary-button" onClick={closeDialog}>完成</button>
+              <button className="primary-button" onClick={closeDialog}>Xong</button>
             ) : null
           }
         >
@@ -3292,7 +3292,7 @@ export default function App() {
                 {searchGroups.map((group) => (
                   <section
                     key={group.projectId}
-                    aria-label={uiText(`${group.name}的搜索结果`, `Search results in ${group.name}`)}
+                    aria-label={uiText(`${group.name}kết quả tìm kiếm`, `Search results in ${group.name}`)}
                   >
                     <div className="date-label" data-i18n-skip={group.projectId ? "" : undefined}>{group.name}</div>
                     {group.sessions.map((s) => (
@@ -3309,13 +3309,13 @@ export default function App() {
                             key={sessionName(s) ? "named" : "default"}
                             data-i18n-skip={sessionName(s) ? "" : undefined}
                           >
-                            {sessionName(s) || "新对话"}
+                            {sessionName(s) || "Cuộc trò chuyện mới"}
                           </span>
                           <small>
                             <span data-i18n-skip={s.projectId ? "" : undefined}>
                               {sessionProjectName(s.projectId, chat.projects)}
                             </span>
-                            {s.archived ? " · 已归档" : ""}
+                            {s.archived ? " · Đã lưu trữ" : ""}
                             {messageMatches.has(s.id) ? " · 消息正文匹配" : ""}
                           </small>
                         </span>
@@ -3347,31 +3347,31 @@ export default function App() {
               />
               <p className="muted">
                 {dialog.fork
-                  ? "创建独立分支，保留原会话。"
-                  : "这条消息之后的对话会重新生成，已执行的平台操作不会因此撤回。"}
+                  ? "Tạo một nhánh độc lập và giữ lại phiên gốc."
+                  : "Cuộc trò chuyện sau tin nhắn này sẽ được tạo lại và do đó, các hoạt động trên nền tảng đã thực hiện sẽ không bị hoàn tác."}
               </p>
             </>
           ) : dialog.type === "advanced" ? (
             <>
-              <p className="muted">默认自动使用项目配置的环境，无需选择。以下设置只影响你的界面。</p>
+              <p className="muted">Môi trường được cấu hình bởi dự án sẽ tự động được sử dụng theo mặc định, không cần lựa chọn. Các cài đặt sau chỉ ảnh hưởng đến giao diện của bạn.</p>
               <label className="settings-row">
-                <span>显示运行环境选择</span>
+                <span>Hiển thị lựa chọn môi trường đang chạy</span>
                 <HarnessSelect
-                  ariaLabel="高级环境选项"
+                  ariaLabel="Tùy chọn môi trường nâng cao"
                   value={showEnvironmentPicker ? "show" : "hide"}
                   onChange={(e) => changeEnvironmentVisibility(e.target.value === "show")}
-                  options={[{ value: "hide", label: "隐藏（默认）" }, { value: "show", label: "显示" }]}
+                  options={[{ value: "hide", label: "Ẩn (mặc định)" }, { value: "show", label: "Hiển thị" }]}
                 />
               </label>
-              <p className="muted">开启后，可在项目旁调整对话的运行环境。隐藏入口不会改变已选环境或已有工作区。</p>
+              <p className="muted">Khi được bật, môi trường chạy của hộp thoại có thể được điều chỉnh bên cạnh dự án. Việc ẩn cổng thông tin không làm thay đổi môi trường đã chọn hoặc không gian làm việc hiện có.</p>
             </>
           ) : dialog.type === "settings" ? (
             <>
               <label className="settings-row">
-                <span>外观</span>
+                <span>Giao diện</span>
                 <HarnessSelect
                   value={theme}
-                  ariaLabel="外观"
+                  ariaLabel="Giao diện"
                   onChange={(e) => setTheme(e.target.value)}
                   options={THEME_OPTIONS}
                 />
@@ -3380,14 +3380,14 @@ export default function App() {
                 className="settings-row"
                 onClick={() => navigate("settings")}
               >
-                <span>个人配置与模型凭据</span>
+                <span>Cài đặt cá nhân và thông tin xác thực mô hình</span>
                 <ChevronRightSmall />
               </button>
               <button
                 className="settings-row"
                 onClick={() => navigate("runners")}
               >
-                <span>执行机器</span>
+                <span>Máy thực thi</span>
                 <ChevronRightSmall />
               </button>
               <small className="muted">

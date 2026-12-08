@@ -29,7 +29,7 @@ func TestRunSessionDisplayTitleSaysWhatTheRunDoes(t *testing.T) {
 		{"long task text", repo.SidebarRunMeta{Input: strings.Repeat("改", 70)}, repo.SidebarIssue{}, strings.Repeat("改", runHeadlineRunes) + "…"},
 		{"nothing but the LOOP", backend, repo.SidebarIssue{}, "通用后端交付 · 10月22日 17:36"},
 		{"no start time", repo.SidebarRunMeta{WorkflowName: "MCP测试"}, repo.SidebarIssue{}, "MCP测试"},
-		{"no name at all", repo.SidebarRunMeta{}, repo.SidebarIssue{}, "LOOP 运行"},
+		{"no name at all", repo.SidebarRunMeta{}, repo.SidebarIssue{}, "LOOP đang chạy"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -117,8 +117,8 @@ func TestShortWorkflowNameDropsPlatformSuffix(t *testing.T) {
 
 func TestRunSessionStatusLabelStaysNeutralForWaiting(t *testing.T) {
 	for status, want := range map[string]string{
-		"running": "运行中", "waiting": "待处理", "succeeded": "已完成",
-		"failed": "运行失败", "cancelled": "已取消", "queued": "排队中", "odd": "",
+		"running": "Đang chạy", "waiting": "Việc cần làm", "succeeded": "Đã hoàn thành",
+		"failed": "Chạy thất bại", "cancelled": "Đã hủy", "queued": "Đang xếp hàng", "odd": "",
 	} {
 		if got := runSessionStatusLabel(status); got != want {
 			t.Fatalf("label(%q)=%q want %q", status, got, want)
@@ -150,18 +150,18 @@ func TestAssistantSessionListDecoratesRunSessions(t *testing.T) {
 	// task, with no LOOP name and no 待处理 chip.
 	free := domain.Run{ID: prefix + "run-free", Status: "waiting", WorkflowID: domain.FreeCollaborationWorkflowID,
 		Input:            "修一下登录页的样式",
-		WorkflowSnapshot: domain.WorkflowDefinition{ID: domain.FreeCollaborationWorkflowID, Name: "自由协作"},
+		WorkflowSnapshot: domain.WorkflowDefinition{ID: domain.FreeCollaborationWorkflowID, Name: "Hợp tác miễn phí"},
 		ExecutionContext: domain.TelemetryContext{ProjectID: prefix}}
 	putSessionListRun(t, h, free)
-	putSessionListConversation(t, h, owner.ID, domain.AssistantSession{ID: repo.RunAssistantSessionID(free.ID), RunID: free.ID, ProjectID: prefix, Shared: true, Title: "自由协作", UserID: owner.ID,
+	putSessionListConversation(t, h, owner.ID, domain.AssistantSession{ID: repo.RunAssistantSessionID(free.ID), RunID: free.ID, ProjectID: prefix, Shared: true, Title: "Hợp tác miễn phí", UserID: owner.ID,
 		Messages: []domain.AssistantMessage{{Role: "user", Content: "修一下登录页的样式"}}})
 	freeBare := domain.Run{ID: prefix + "run-free-bare", Status: "waiting", WorkflowID: domain.FreeCollaborationWorkflowID,
-		WorkflowSnapshot: domain.WorkflowDefinition{ID: domain.FreeCollaborationWorkflowID, Name: "自由协作"},
+		WorkflowSnapshot: domain.WorkflowDefinition{ID: domain.FreeCollaborationWorkflowID, Name: "Hợp tác miễn phí"},
 		ExecutionContext: domain.TelemetryContext{ProjectID: prefix}}
 	putSessionListRun(t, h, freeBare)
 	putSessionListConversation(t, h, owner.ID, domain.AssistantSession{ID: repo.RunAssistantSessionID(freeBare.ID), RunID: freeBare.ID, ProjectID: prefix, Shared: true, Title: "测试团队协作", UserID: owner.ID})
 	putSessionListRun(t, h, used)
-	putSessionListConversation(t, h, owner.ID, domain.AssistantSession{ID: repo.RunAssistantSessionID(used.ID), RunID: used.ID, ProjectID: prefix, Shared: true, Title: "自由协作", UserID: owner.ID,
+	putSessionListConversation(t, h, owner.ID, domain.AssistantSession{ID: repo.RunAssistantSessionID(used.ID), RunID: used.ID, ProjectID: prefix, Shared: true, Title: "Hợp tác miễn phí", UserID: owner.ID,
 		Messages: []domain.AssistantMessage{{Role: "assistant", Content: "已收到"}}})
 
 	// Neither a requirement nor a task text: the LOOP and its start time, read
@@ -219,7 +219,7 @@ func TestAssistantSessionListDecoratesRunSessions(t *testing.T) {
 	if !ok {
 		t.Fatal("empty run session missing from list")
 	}
-	if untouched.title != "#7 修复登录失败" || untouched.sop != "通用后端交付" || untouched.status != "waiting" || untouched.label != "待处理" {
+	if untouched.title != "#7 修复登录失败" || untouched.sop != "通用后端交付" || untouched.status != "waiting" || untouched.label != "Việc cần làm" {
 		t.Fatalf("unexpected decoration: %+v", untouched)
 	}
 	if untouched.count != 0 {

@@ -74,7 +74,7 @@ const ctx = {
     json: async () => ({
       default: 'model-b',
       models: [
-        { id: 'default', name: 'CLI 默认模型', family: 'other' },
+        { id: 'default', name: "Mô hình mặc định CLI", family: 'other' },
         { id: 'default-model', name: '旧版默认', family: 'other' },
         { id: 'codex:default', name: 'Codex 默认', engine: 'codex' },
         { id: 'model-a', name: 'Model A', family: 'claude', credits: 'x1.00' },

@@ -40,7 +40,7 @@ function runArtifact(run, artifact) {
   const path = artifact.path || artifact.name || "";
   const name = String(artifact.name || "").trim();
   const title = name && !/[\\/]/.test(name) && !/^[a-f0-9]{12,}(?:\.[a-z]+)?$/i.test(name)
-    ? name : String(path || "").split(/[\\/]/).filter(Boolean).at(-1) || uiText("节点产物", "Step artifact");
+    ? name : String(path || "").split(/[\\/]/).filter(Boolean).at(-1) || uiText("Sản phẩm nút", "Step artifact");
   const isHtml =
     /^text\/html\b/i.test(artifact.mediaType || "") ||
     /\.html?$/i.test(path);
@@ -57,7 +57,7 @@ function runArtifact(run, artifact) {
     kind,
     url: `/api/runs/${encodeURIComponent(run.id)}/artifacts/${encodeURIComponent(artifact.id)}`,
     mimeType: artifact.mediaType,
-    source: isHtml ? "HTML 原型" : "节点产物",
+    source: isHtml ? "HTML 原型" : "Sản phẩm nút",
   };
 }
 
@@ -106,7 +106,7 @@ function NodeDeliverables({ run, node, artifacts, onPreview }) {
           <strong data-i18n-skip="">{file.name}</strong>
           {details ? <small>{details}</small> : null}
         </span>
-        <span className="node-deliverable-preview">{isHtml ? "交互预览" : "预览"} <ChevronRight size={14} /></span>
+        <span className="node-deliverable-preview">{isHtml ? "交互预览" : "Xem trước"} <ChevronRight size={14} /></span>
       </button>
     );
   }
@@ -143,7 +143,7 @@ function NodeArtifact({ run, artifact, onPreview }) {
         className="node-artifact-open"
         onClick={() => onPreview(file)}
         onDoubleClick={image ? () => setZoom(true) : undefined}
-        title={image ? "单击预览，双击查看大图" : undefined}
+        title={image ? "Nhấp để xem trước, click đúp để xem hình lớn hơn" : undefined}
         data-i18n-skip-attrs="aria-label"
         aria-label={`${displayCopy("预览")} ${file.name}`}
       >
@@ -159,7 +159,7 @@ function NodeArtifact({ run, artifact, onPreview }) {
           <span>
             <strong data-i18n-skip="">{file.name}</strong>
             <small>
-              {image ? "图片" : isHtml ? "HTML 原型" : "文件"}
+              {image ? "Hình ảnh" : isHtml ? "HTML 原型" : "Tập tin"}
               {file.size
                 ? ` · ${file.size < 1024 ? `${file.size} B` : `${Math.ceil(file.size / 1024)} KB`}`
                 : ""}
@@ -335,7 +335,7 @@ function NodeConversation({ run, node, definition, onPreview }) {
       {opening || handoffs.length ? (
         <article
           className="node-message node-message-user"
-          aria-label="收到的消息"
+          aria-label="Đã nhận được tin nhắn"
         >
           {opening ? <RichContent message={opening} /> : null}
           {handoffs.map((source) => (
@@ -367,7 +367,7 @@ function NodeConversation({ run, node, definition, onPreview }) {
         ) : item.type === "reply" ? (
           <article
             className="node-message node-message-assistant node-result"
-            aria-label="节点回复"
+            aria-label="Trả lời nút"
             key={item.key}
           >
             <RichContent
@@ -404,26 +404,26 @@ function NodeConversation({ run, node, definition, onPreview }) {
           disabled={loading}
           onClick={() => void loadRef.current?.()}
         >
-          {loading ? "正在读取完整会话…" : "加载更多执行记录"}
+          {loading ? "Đọc hết bài…" : "Tải thêm bản ghi thực thi"}
         </button>
       ) : null}
       {definition?.type === "approval" && node.status !== "pending" ? (
         <article
           className="node-message node-message-assistant node-approval-reason"
-          aria-label="人工门禁说明"
+          aria-label="Hướng dẫn kiểm soát truy cập thủ công"
         >
           <strong>
             {node.status === "waiting_approval"
-              ? "为什么需要人工确认"
-              : "人工门禁"}
+              ? "Tại sao cần xác nhận thủ công"
+              : "Bước phê duyệt"}
           </strong>
           <p data-i18n-skip="">{approvalWaitReason(run, node.nodeId || definition.id)}</p>
         </article>
       ) : !items.length && !loading ? (
         <p className="muted">
           {node.status === "pending"
-            ? "节点尚未开始。"
-            : "暂无可读取的执行记录。"}
+            ? "Nút chưa được khởi động."
+            : "Hiện tại không có bản ghi thực thi nào để đọc."}
         </p>
       ) : null}
       {nodeReads.length > 0 ? (
@@ -477,20 +477,20 @@ export default function SopRunPanel({
   const artifacts = (run.artifacts || []).filter(
     (a) => !nodeId || a.nodeId === nodeId,
   );
-  const title = run.workflowSnapshot?.name || "LOOP 运行";
+  const title = run.workflowSnapshot?.name || "LOOP đang chạy";
   const Container = embedded ? "section" : "aside";
   return (
     <Container
       className={`${embedded ? "sop-run-embedded" : "side-panel"} sop-run-panel ${nodeId ? "node-conversation-view" : ""}`}
-      aria-label="LOOP 运行过程"
+      aria-label="Quá trình chạy LOOP"
     >
       {!embedded ? (
         <header className="sop-panel-header">
           <span>
             <GitBranch size={16} />
-            LOOP 运行
+            LOOP đang chạy
           </span>
-          <IconButton label="关闭运行侧边栏" onClick={onClose}>
+          <IconButton label="Đóng thanh bên đang chạy" onClick={onClose}>
             <X size={16} />
           </IconButton>
         </header>
@@ -498,7 +498,7 @@ export default function SopRunPanel({
       <div className="sop-panel-scroll">
         {runs.length > 1 ? (
           <HarnessSelect
-            ariaLabel="选择会话关联运行"
+            ariaLabel="Chọn liên kết phiên để chạy"
             value={run.id}
             onChange={(e) => setRunId(e.target.value)}
             options={runs.map((r) => ({ value: r.id, label: r.workflowSnapshot?.name || r.id, asTyped: true }))}
@@ -524,7 +524,7 @@ export default function SopRunPanel({
           <>
             <button className="back-link" onClick={() => setArtifact(null)}>
               <ChevronLeft size={14} />
-              {tab === "conversation" ? "返回会话" : "返回节点产物"}
+              {tab === "conversation" ? "Quay lại phiên làm việc" : "Trả về sản phẩm nút"}
             </button>
             <ArtifactPreview
               artifact={artifact}
@@ -537,17 +537,17 @@ export default function SopRunPanel({
             {!embedded ? (
               <button className="back-link" onClick={() => setNodeId(null)}>
                 <ChevronLeft size={14} />
-                全部流程节点
+                Tất cả các nút quy trình
               </button>
             ) : null}
-            <SlidingTabs className="node-tabs" aria-label="节点详情">
+            <SlidingTabs className="node-tabs" aria-label="Chi tiết bước">
               <button
                 role="tab"
                 aria-selected={tab === "conversation"}
                 onClick={() => setTab("conversation")}
               >
                 <MessageSquare size={14} />
-                会话过程
+                Quá trình phiên
               </button>
               <button
                 role="tab"
@@ -555,7 +555,7 @@ export default function SopRunPanel({
                 onClick={() => setTab("artifacts")}
               >
                 <FileText size={14} />
-                产物 {artifacts.length || ""}
+                Hiện vật {artifacts.length || ""}
               </button>
             </SlidingTabs>
             {tab === "conversation" ? (

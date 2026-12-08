@@ -16,10 +16,10 @@ function jsonResponse(body, status = 200) {
 }
 
 test("offers install only for a missing CLI failure", () => {
-  expect(cliInstallHint("请先在个人配置中配置自己的 CodeBuddy API Key")).toBeNull();
+  expect(cliInstallHint("Trước tiên hãy đặt khóa API CodeBuddy của riêng bạn trong cài đặt Cá nhân")).toBeNull();
   expect(
     cliInstallHint(
-      "Claude Code（claude-code）没有安装在当前服务器上。安装后即可在对话里使用。",
+      "Claude Code (claude-code) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện.",
     ),
   ).toEqual({ label: "Claude Code", engine: "claude-code" });
 });
@@ -70,11 +70,11 @@ test("acknowledges the click, follows the install and asks to send again", async
   const done = vi.fn();
   render(
     <CLIInstallAction
-      text="OpenCode（opencode）没有安装在当前服务器上。安装后即可在对话里使用。"
+      text="OpenCode (opencode) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện."
       onResult={done}
     />,
   );
-  const install = await screen.findByRole("button", { name: "安装 OpenCode" });
+  const install = await screen.findByRole("button", { name: "Cài OpenCode" });
   await userEvent.click(install);
   expect(screen.getByText("正在提交安装…")).toBeInTheDocument();
   expect(fetchMock).toHaveBeenCalledWith(
@@ -95,9 +95,9 @@ test("acknowledges the click, follows the install and asks to send again", async
   expect(await screen.findByText("正在下载和安装 OpenCode…")).toBeInTheDocument();
   expect(screen.getByText(/已用时/)).toBeInTheDocument();
   expect(screen.getByRole("progressbar")).not.toHaveAttribute("aria-valuenow");
-  expect(screen.queryByRole("button", { name: "安装 OpenCode" })).toBeNull();
-  expect(screen.getByText("安装在服务器上继续，关闭页面也不会中断。")).toBeInTheDocument();
-  await waitFor(() => expect(done).toHaveBeenCalledWith("OpenCode 已安装，请重新发送。", "opencode"),
+  expect(screen.queryByRole("button", { name: "Cài OpenCode" })).toBeNull();
+  expect(screen.getByText("Quá trình cài đặt tiếp tục trên máy chủ và sẽ không bị gián đoạn khi đóng trang.")).toBeInTheDocument();
+  await waitFor(() => expect(done).toHaveBeenCalledWith("Đã cài OpenCode, vui lòng gửi lại.", "opencode"),
     { timeout: 2500 });
   expect(fetchMock.mock.calls.filter(([, options]) => options?.method === "POST")).toHaveLength(1);
 });
@@ -126,7 +126,7 @@ test("shows that the server is being checked before offering an install", () => 
     vi.fn(() => new Promise(() => {})),
   );
   render(
-    <CLIInstallAction text="Pi（pi）没有安装在当前服务器上。安装后即可在对话里使用。" />,
+    <CLIInstallAction text="Pi (pi) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện." />,
   );
   expect(screen.getByText("正在检查安装状态…")).toBeInTheDocument();
   expect(screen.queryByRole("button")).toBeNull();
@@ -144,14 +144,14 @@ test("recovers the server result when the install request times out", async () =
   }));
   render(
     <CLIInstallAction
-      text="Cursor CLI（cursor）没有安装在当前服务器上。安装后即可在对话里使用。"
+      text="Cursor CLI (cursor) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện."
       onResult={done}
     />,
   );
-  const install = await screen.findByRole("button", { name: "安装 Cursor CLI" });
+  const install = await screen.findByRole("button", { name: "Cài Cursor CLI" });
   await waitFor(() => expect(install).toBeEnabled());
   await userEvent.click(install);
-  await waitFor(() => expect(done).toHaveBeenCalledWith("Cursor CLI 已安装，请重新发送。", "cursor"));
+  await waitFor(() => expect(done).toHaveBeenCalledWith("Đã cài Cursor CLI, vui lòng gửi lại.", "cursor"));
   expect(screen.queryByText(/504/)).toBeNull();
 });
 
@@ -159,7 +159,7 @@ test("a reload confirms a remembered install with the server", () => {
   sessionStorage.setItem("loopforge.cli-install.opencode", "installing");
   vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
   render(
-    <CLIInstallAction text="OpenCode（opencode）没有安装在当前服务器上。安装后即可在对话里使用。" />,
+    <CLIInstallAction text="OpenCode (opencode) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện." />,
   );
   expect(screen.getByText("正在确认安装状态…")).toBeInTheDocument();
   expect(screen.queryByRole("button")).toBeNull();
@@ -173,16 +173,16 @@ test("a finished install replaces the generation failure", async () => {
   );
   render(
     <CLIInstallAction
-      text="OpenCode（opencode）没有安装在当前服务器上。安装后即可在对话里使用。"
+      text="OpenCode (opencode) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện."
       onResult={done}
     />,
   );
-  await waitFor(() => expect(done).toHaveBeenCalledWith("OpenCode 已安装，请重新发送。", "opencode"));
+  await waitFor(() => expect(done).toHaveBeenCalledWith("Đã cài OpenCode, vui lòng gửi lại.", "opencode"));
 });
 
 test("shows the failed stage and lets the user retry", async () => {
   let attempts = 0;
-  const error = "安装失败：registry unreachable";
+  const error = "Cài đặt thất bại: registry unreachable";
   const done = vi.fn();
   vi.stubGlobal(
     "fetch",
@@ -199,9 +199,9 @@ test("shows the failed stage and lets the user retry", async () => {
     }),
   );
   render(
-    <CLIInstallAction text="Pi（pi）没有安装在当前服务器上。安装后即可在对话里使用。" onResult={done} />,
+    <CLIInstallAction text="Pi (pi) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện." onResult={done} />,
   );
-  const install = await screen.findByRole("button", { name: "安装 Pi" });
+  const install = await screen.findByRole("button", { name: "Cài Pi" });
   await waitFor(() => expect(install).toBeEnabled());
   await userEvent.click(install);
   expect(await screen.findByText(error, {}, { timeout: 2500 })).toBeInTheDocument();
@@ -218,7 +218,7 @@ test("a failed status request offers another check before it offers installation
   vi.stubGlobal("fetch", fetchMock);
   render(<CLIInstallAction executor={{ engine: "pi", label: "Pi" }} />);
   await userEvent.click(await screen.findByRole("button", { name: "重新检查" }));
-  expect(await screen.findByRole("button", { name: "安装 Pi" })).toBeEnabled();
+  expect(await screen.findByRole("button", { name: "Cài Pi" })).toBeEnabled();
   expect(fetchMock.mock.calls.every(([, options]) => !options?.method)).toBe(true);
 });
 
@@ -240,7 +240,7 @@ test("the install action and its notice are English in English mode", async () =
   const done = vi.fn();
   const view = render(
     <CLIInstallAction
-      text="OpenCode（opencode）没有安装在当前服务器上。安装后即可在对话里使用。"
+      text="OpenCode (opencode) chưa được cài trên máy chủ hiện tại. Sau khi cài có thể sử dụng trong trò chuyện."
       onResult={done}
     />,
   );
@@ -252,12 +252,12 @@ test("the install action and its notice are English in English mode", async () =
       startedAt: new Date(Date.now() - 8000).toISOString(),
     }, 202));
     await waitFor(() => expect(done).toHaveBeenCalledWith(
-      "OpenCode 已安装，请重新发送。", "opencode",
+      "Đã cài OpenCode, vui lòng gửi lại.", "opencode",
     ), { timeout: 2500 });
-    expect(screen.queryByRole("button", { name: "安装 OpenCode" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Cài OpenCode" })).toBeNull();
     expect(isCLIInstallNotice("OpenCode installed. Send your message again.")).toBe(true);
-    expect(isCLIInstallNotice("OpenCode 已安装，请重新发送。")).toBe(true);
-    expect(displayCLIInstallNotice("OpenCode 已安装，请重新发送。")).toBe("OpenCode is installed. Send your message again.");
+    expect(isCLIInstallNotice("Đã cài OpenCode, vui lòng gửi lại.")).toBe(true);
+    expect(displayCLIInstallNotice("Đã cài OpenCode, vui lòng gửi lại.")).toBe("OpenCode is installed. Send your message again.");
     expect(displayCLIInstallNotice("OpenCode installed. Send your message again.")).toBe("OpenCode installed. Send your message again.");
     expect(isCLIInstallNotice("Something else went wrong.")).toBe(false);
   } finally {

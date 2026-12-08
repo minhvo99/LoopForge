@@ -241,7 +241,7 @@ func observationActivity(observation domain.TelemetryEvent) (activity string, ok
 		}
 		label := observation.Provider
 		if label == "" {
-			label = "执行器"
+			label = "Trình thực thi"
 		}
 		if observation.Model != "" {
 			label += " · " + observation.Model

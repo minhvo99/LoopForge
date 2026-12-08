@@ -33,12 +33,12 @@ const browserTouchInterval = time.Minute
 func (h *browserHandlers) browser(c *gin.Context) {
 	run, ok := h.repo.RunState(c.Param("id"))
 	if !ok {
-		c.JSON(404, gin.H{"error": "运行不存在"})
+		c.JSON(404, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return
 	}
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 256<<10)

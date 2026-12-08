@@ -68,7 +68,7 @@ func cliUpdateEnvironment(binary string) []string {
 }
 
 func cliUpdateManualResult() domain.RunnerMaintenanceResult {
-	return domain.RunnerMaintenanceResult{Status: "manual", Message: "请在执行机器上使用该 CLI 原来的安装方式更新"}
+	return domain.RunnerMaintenanceResult{Status: "manual", Message: "Vui lòng sử dụng phương pháp cài đặt gốc của CLI để cập nhật trên máy thực thi."}
 }
 
 func (d *Daemon) applyNativeCLIUpdate(ctx context.Context, rt domain.RunnerRuntime) domain.RunnerMaintenanceResult {

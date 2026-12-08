@@ -122,8 +122,8 @@ test('approval list sends context and removes the approved run after refreshing'
     id: 'approval-run', projectId: 'project-1', status: 'waiting', workflowId: 'flow-approval', createdAt: '2026-10-20T10:00:00Z',
     executionContext: { responsibleUserId: 7, projectId: 'project-1' },
     workflowSnapshot: {
-      id: 'flow-approval', name: '交付 LOOP', version: 1, revision: 1,
-      nodes: [{ id: 'review', name: '验收', type: 'approval', taskPrompt: '确认结果' }], edges: [],
+      id: 'flow-approval', name: "LOOP bàn giao", version: 1, revision: 1,
+      nodes: [{ id: 'review', name: "Chấp nhận", type: 'approval', taskPrompt: '确认结果' }], edges: [],
     },
     nodes: { review: { status: 'waiting_approval' } },
   };

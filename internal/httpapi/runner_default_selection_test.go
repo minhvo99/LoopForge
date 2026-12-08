@@ -35,7 +35,7 @@ func TestRunnerDefaultRejectsOfflineAndOutdatedMachines(t *testing.T) {
 	for _, tc := range []struct {
 		name, status, version, want string
 	}{
-		{"offline", domain.RunnerStatusOffline, domain.RunnerVersionDefaultSelection, "机器离线"},
+		{"offline", domain.RunnerStatusOffline, domain.RunnerVersionDefaultSelection, "Máy ngoại tuyến"},
 		{"outdated", domain.RunnerStatusOnline, "0.1.0", "0.1.0 过低"},
 		{"unknown version", domain.RunnerStatusOnline, "", "未知 过低"},
 	} {

@@ -638,7 +638,7 @@ func TestAssistantTaskGenerationAndWriterBranches(t *testing.T) {
 	cancel()
 	task.ID = "cva-r3-cancel"
 	h.generate = func(context.Context, string, domain.User) (string, error) { return "unused", nil }
-	if err := h.executeAssistantTask(cancelCtx, user, &task); err == nil || !strings.Contains(task.LastError, "停止") {
+	if err := h.executeAssistantTask(cancelCtx, user, &task); err == nil || !strings.Contains(task.LastError, "Dừng") {
 		t.Fatalf("cancelled=%+v %v", task, err)
 	}
 	task.ID, task.LastRunAt = "cva-r3-due", time.Now().Add(-2*time.Minute)
@@ -740,13 +740,13 @@ func TestAssistantRecoveryBrowserAndBotAccess(t *testing.T) {
 	st := cvAStore(t)
 	h := &assistantHandlers{deps: &deps{repo: st}}
 	bot := domain.NotificationBot{ID: "cva-r3-bot", BotID: "bot", ProjectID: "p", Enabled: true, InteractionEnabled: true}
-	if _, err := h.botExecutionUser(bot, "sender"); err == nil || !strings.Contains(err.Error(), "停用") {
+	if _, err := h.botExecutionUser(bot, "sender"); err == nil || !strings.Contains(err.Error(), "Tắt") {
 		t.Fatalf("missing bot err=%v", err)
 	}
 	if err := st.SaveNotificationBot(bot, "secret"); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.botExecutionUser(bot, "sender"); err == nil || !strings.Contains(err.Error(), "绑定") {
+	if _, err := h.botExecutionUser(bot, "sender"); err == nil || !strings.Contains(err.Error(), "Ràng buộc") {
 		t.Fatalf("unbound err=%v", err)
 	}
 }

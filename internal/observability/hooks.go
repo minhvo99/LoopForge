@@ -165,7 +165,7 @@ func HookEvent(raw []byte) (domain.TelemetryEvent, bool) {
 		if executionPhase == "start" {
 			msg = label + " · " + name + " · 开始"
 		} else {
-			status := "成功"
+			status := "Thành công"
 			if hasExitCode && exitCode != 0 {
 				status = fmt.Sprintf("失败（exit %d）", exitCode)
 			}

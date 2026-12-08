@@ -29,8 +29,8 @@ async function main() {
     'runAwaitsConfirmation', 'runHasFailedStep', 'runLiveState', 'runMatchesFilter',
     'runDisplayStatus', 'runDisplayStatusClass', 'runControlSignature', 'runControlToast',
   ]);
-  assert.equal(statuses.runStatus('queued'), '排队中');
-  assert.equal(statuses.runStatus('canceled'), '已取消');
+  assert.equal(statuses.runStatus('queued'), "Đang xếp hàng");
+  assert.equal(statuses.runStatus('canceled'), "Đã hủy");
   assert.equal(statuses.runDisplayStatusClass({status:'queued'}), 'queued');
   assert.match(statuses.runControlToast({status:'queued'},'continued'), /排队/);
   assert.notEqual(statuses.runControlSignature({status:'queued'}), statuses.runControlSignature({status:'running'}));
@@ -121,10 +121,10 @@ async function main() {
   }
   control.api=async(path,opts)=>{calls.push([path,opts?.method||'GET']);return{id:run.id,status:'cancelled',admissionState:'unstarted'}};
   await control.runAction(run.id,'cancel',{});
-  assert.equal(control.state.activeRun.status,'cancelled');assert.equal(control.state.activeRun.admissionState,'unstarted');assert.equal(messages.at(-1),'已取消排队');
+  assert.equal(control.state.activeRun.status,'cancelled');assert.equal(control.state.activeRun.admissionState,'unstarted');assert.equal(messages.at(-1),"Hủy xếp hàng");
   control.patchCachedRun(run.id,{status:'queued'});
   control.api=async()=>({id:run.id,status:'cancelled',admissionState:'held'});
-  await control.runAction(run.id,'cancel',{});assert.equal(messages.at(-1),'运行已取消');
+  await control.runAction(run.id,'cancel',{});assert.equal(messages.at(-1),"Hủy chạy");
   // The server stops active steps asynchronously, so the run read back right after the
   // request is usually still running with cancelRequested set.
   control.patchCachedRun(run.id,{status:'running',admissionState:'held'});

@@ -126,7 +126,7 @@ func TestAssistantSSEStreamsGenerationOwnedByAnotherProcess(t *testing.T) {
 	t.Cleanup(func() { assistantPersistedPollInterval = old })
 	h, u := workbenchFixture(t)
 	g := domain.AssistantGeneration{ID: "remote-gen", SessionID: "remote-session", UserID: u.ID, ActorID: u.ID, ProjectID: "workbench", Status: "running", StartedAt: time.Now().UTC()}
-	pending := domain.AssistantSession{ID: "remote-session", ProjectID: "workbench", Messages: []domain.AssistantMessage{{Role: "user", Content: "长任务"}}}
+	pending := domain.AssistantSession{ID: "remote-session", ProjectID: "workbench", Messages: []domain.AssistantMessage{{Role: "user", Content: "Nhiệm vụ dài"}}}
 	if err := h.repo.BeginAssistantGeneration(g, pending); err != nil {
 		t.Fatal(err)
 	}
@@ -164,7 +164,7 @@ func TestAssistantSSEStreamsGenerationOwnedByAnotherProcess(t *testing.T) {
 	if !ok || first.ID != "remote-gen" || first.Status != "running" {
 		t.Fatalf("first frame: %+v", first)
 	}
-	raw, _ := json.Marshal(assistantStreamEvent{Kind: "answer", Text: "进度"})
+	raw, _ := json.Marshal(assistantStreamEvent{Kind: "answer", Text: "Tiến độ"})
 	g.Events = []domain.AssistantGenerationEvent{{Sequence: 1, Data: raw}}
 	if err := h.repo.CheckpointAssistantGeneration(g); err != nil {
 		t.Fatal(err)
@@ -279,7 +279,7 @@ func TestSuccessorFollowsPredecessorClarificationWithoutStartingAnother(t *testi
 	if err := st.PutIssue(issue); err != nil {
 		t.Fatal(err)
 	}
-	if _, err := h.ensureClarifyJob(issue, chatClarifyRequest{Message: "继续"}); err == nil {
+	if _, err := h.ensureClarifyJob(issue, chatClarifyRequest{Message: "cho"}); err == nil {
 		t.Fatal("successor started a duplicate clarification")
 	}
 	rec := httptest.NewRecorder()

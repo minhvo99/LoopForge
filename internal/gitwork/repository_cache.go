@@ -104,7 +104,7 @@ func refreshLockedCache(ctx context.Context, dir, remote string, watch procwatch
 	if err != nil || configured != remote {
 		return replaceLockedCache(ctx, dir, remote, watch)
 	}
-	watch.Label = strings.Replace(watch.Label, "克隆", "更新", 1)
+	watch.Label = strings.Replace(watch.Label, "Bản sao", "Cập nhật", 1)
 	if _, err := Watch(ctx, dir, watch, "-C", dir, "fetch", "--progress", "--prune", "--force", "--", remote, "+refs/heads/*:refs/heads/*", "+refs/tags/*:refs/tags/*"); err != nil {
 		return fmt.Errorf("git fetch: %w", err)
 	}

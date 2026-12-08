@@ -141,7 +141,7 @@ func TestPushResendEndpointRequiresVerifiedOriginalSender(t *testing.T) {
 	push := &stubPushChannel{stubChannel: stubChannel{botinteraction.ChannelDingTalk}}
 	nh.service.Interactions.RegisterChannel(push)
 	bh := &botInteractionHandlers{deps: nh.deps, notifications: nh}
-	rec := cvBDirectHandlerRequest(t, f, http.MethodPost, "/api/notification-bots", map[string]any{"projectId": "platform", "name": "钉钉", "channel": "dingtalk", "botId": "ding-app", "secret": "good", "enabled": true, "interactionEnabled": true, "tenantKey": "ding-corp"}, nh.bots, nil, true)
+	rec := cvBDirectHandlerRequest(t, f, http.MethodPost, "/api/notification-bots", map[string]any{"projectId": "platform", "name": "DingTalk", "channel": "dingtalk", "botId": "ding-app", "secret": "good", "enabled": true, "interactionEnabled": true, "tenantKey": "ding-corp"}, nh.bots, nil, true)
 	if rec.Code != 200 {
 		t.Fatal(rec.Body.String())
 	}
@@ -152,7 +152,7 @@ func TestPushResendEndpointRequiresVerifiedOriginalSender(t *testing.T) {
 	}
 	bot, _ := f.s.NotificationBot(created.ID)
 	bindBotTestUser(t, f.s, bot, "staff-1", f.user.ID)
-	item := domain.BotInteraction{ID: "expired-1", BotID: bot.ID, ProjectID: "platform", SenderID: "staff-1", Content: "进度", Reply: "答复", Status: domain.BotReplyFailed, TerminalReason: "route_expired", DeliveryGeneration: 1, SendKey: "old", CreatedAt: time.Now().UTC()}
+	item := domain.BotInteraction{ID: "expired-1", BotID: bot.ID, ProjectID: "platform", SenderID: "staff-1", Content: "Tiến độ", Reply: "答复", Status: domain.BotReplyFailed, TerminalReason: "route_expired", DeliveryGeneration: 1, SendKey: "old", CreatedAt: time.Now().UTC()}
 	if err := f.s.DB.Create(&item).Error; err != nil {
 		t.Fatal(err)
 	}
@@ -216,11 +216,11 @@ func TestFeishuCardClickApprovesWaitingNode(t *testing.T) {
 	}
 	bot, _ = s.NotificationBot(bot.ID)
 	bindBotTestUser(t, s, bot, "ou-member", 43)
-	run := domain.Run{ID: "feishu-card-run", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", ProjectID: "p", Nodes: []domain.WorkflowNode{{ID: "gate", Type: "human", Name: "人工确认"}}}, Nodes: map[string]*domain.NodeRun{"gate": {NodeID: "gate", Status: "waiting_approval", Attempt: 1}}}
+	run := domain.Run{ID: "feishu-card-run", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", ProjectID: "p", Nodes: []domain.WorkflowNode{{ID: "gate", Type: "human", Name: "Sự chấp thuận của con người"}}}, Nodes: map[string]*domain.NodeRun{"gate": {NodeID: "gate", Status: "waiting_approval", Attempt: 1}}}
 	if err := s.PutRun(run); err != nil {
 		t.Fatal(err)
 	}
-	delivery := domain.NotificationDelivery{ID: "d-feishu", BotID: bot.ID, ProjectID: "p", RunID: run.ID, NodeID: "gate", SourceName: "人工确认", EventType: "waiting", Attempt: 1, TargetID: "ou-member", TargetType: "single", Status: "sent", CreatedAt: time.Now().UTC()}
+	delivery := domain.NotificationDelivery{ID: "d-feishu", BotID: bot.ID, ProjectID: "p", RunID: run.ID, NodeID: "gate", SourceName: "Sự chấp thuận của con người", EventType: "waiting", Attempt: 1, TargetID: "ou-member", TargetType: "single", Status: "sent", CreatedAt: time.Now().UTC()}
 	if err := s.CreateNotificationDelivery(delivery); err != nil {
 		t.Fatal(err)
 	}

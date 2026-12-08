@@ -96,7 +96,7 @@ func TestConversationWorkspaceStartupRecovery(t *testing.T) {
 				case "poll":
 					reply := `{"type":"result","result":"已查询项目需求。"}`
 					if tc.fromHandoff && len(starts) == 1 {
-						reply = `{"type":"result","result":"好的。"}`
+						reply = `{"type":"result","result":"Được."}`
 					}
 					result.Done = true
 					result.Sequence = 1

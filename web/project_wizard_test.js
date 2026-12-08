@@ -105,7 +105,7 @@ const actions=s=>[...s.matchAll(/data-pw-action="([\w-]+)"/g)].map(m=>m[1]);
 const sameList=(a,b,m)=>assert.deepEqual([...a],b,m);
 function assertFooterLayout(step){
   const f=footer(),left=f.split("pw-footer-spacer")[0];
-  assert.ok(!f.includes("稍后再说"),step+": no later button");
+  assert.ok(!f.includes("Sau đó"),step+": no later button");
   if(step==="basic"){sameList(actions(left),["cancel"]);sameList(actions(nav()),["next"]);assert.match(nav(),/创建并继续/);return}
   sameList(actions(left),["skip"],step+": skip sits alone on the left");
   assert.match(left,/跳过此步/);
@@ -123,7 +123,7 @@ function assertFooterLayout(step){
   assert.match(basic,/第 1 步，共 4 步/);
   assert.match(basic,/name="name"/);
   assert.match(basic,/name="workflowId"[^]*value="generic-backend-delivery" selected/);
-  for(const bad of ['name="id"','name="key"',"自定义","标识与 Key","data-pa-ident"])assert.ok(!basic.includes(bad),"step 1 has no "+bad);
+  for(const bad of ['name="id"','name="key"',"Tùy chỉnh","Logo và khóa","data-pa-ident"])assert.ok(!basic.includes(bad),"step 1 has no "+bad);
   assert.ok(!basic.includes('name="ownerId"'),"signed-in users own the project without a picker");
   assert.equal((basic.match(/class="pw-step[ "]/g)||[]).length,5);
   assert.ok(!/<span class="pw-step-mark">5</.test(basic),"the closing 完成 item is not numbered as a fifth step");

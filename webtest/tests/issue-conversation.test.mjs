@@ -38,36 +38,36 @@ test('conversation requirements follow their MR and open the requirement drawer'
     const gone=view({...base,status:'in_review',...mr('opened')});
     JSON.stringify({dev,pending,direct,closedMR,merged,ended,withSOP,gone});
   `));
-  assert.equal(out.dev.stage, '对话开发中');
+  assert.equal(out.dev.stage, "Đối thoại đang được phát triển");
   assert.equal(out.dev.health, 'active');
-  assert.equal(out.dev.progress, '开发中');
-  assert.equal(out.dev.card, '开发中');
-  assert.equal(out.dev.sop, '对话工作区');
+  assert.equal(out.dev.progress, "Đang phát triển");
+  assert.equal(out.dev.card, "Đang phát triển");
+  assert.equal(out.dev.sop, "Không gian hội thoại");
   assert.match(out.dev.actions, /data-open-issue="iss-chat" data-dtab="sop">查看/);
   assert.doesNotMatch(out.dev.actions, /data-view-run|data-trigger-issue/);
-  assert.equal(out.pending.stage, 'MR 待合入');
-  assert.equal(out.pending.progress, '待合入');
-  assert.equal(out.direct.stage, '已直推 · 待验收');
-  assert.equal(out.direct.progress, '待验收');
-  assert.equal(out.closedMR.stage, 'MR 已关闭');
+  assert.equal(out.pending.stage, "MR được sáp nhập");
+  assert.equal(out.pending.progress, "Đang chờ hợp nhất");
+  assert.equal(out.direct.stage, "Đẩy trực tiếp · Đang chờ chấp nhận");
+  assert.equal(out.direct.progress, "Đang chờ chấp nhận");
+  assert.equal(out.closedMR.stage, "MR đã đóng");
   assert.equal(out.closedMR.health, 'closed');
   // Closed without merging is not a delivery: grey bar, not the green "done" one.
   assert.match(out.closedMR.progressCls, /\bended\b/);
   assert.doesNotMatch(out.closedMR.progressCls, /\bdone\b/);
   assert.match(out.closedMR.cardCls, /\bended\b/);
   assert.match(out.merged.progressCls, /\bdone\b/);
-  assert.equal(out.merged.stage, 'MR 已合入');
+  assert.equal(out.merged.stage, "MR đã được sáp nhập");
   assert.equal(out.merged.progress, '100%');
   assert.match(out.merged.actions, /data-open-issue="iss-chat"/);
   assert.doesNotMatch(out.merged.actions, /data-view-run/);
   // A deleted conversation ends its workspace: that is not a failure.
-  assert.equal(out.ended.stage, 'MR 待合入');
+  assert.equal(out.ended.stage, "MR được sáp nhập");
   assert.equal(out.ended.failed, false);
   // Once dispatched to a LOOP the requirement follows its LOOP run.
   assert.equal(out.withSOP, false);
   // The source conversation still marks it after the workspace record is gone.
-  assert.equal(out.gone.stage, 'MR 待合入');
-  assert.equal(out.gone.sop, '对话工作区');
+  assert.equal(out.gone.stage, "MR được sáp nhập");
+  assert.equal(out.gone.sop, "Không gian hội thoại");
 });
 
 test('conversation requirement drawer shows MR, branches and the conversation', async (t) => {
@@ -107,8 +107,8 @@ test('conversation requirement drawer shows MR, branches and the conversation', 
       fallback:noSnapshot.textContent,fallbackLink:!!noSnapshot.querySelector('a[href*="chatSession"]')
     });
   `));
-  assert.equal(out.head, 'MR 待合入');
-  assert.equal(out.badge, 'MR 待合入');
+  assert.equal(out.head, "MR được sáp nhập");
+  assert.equal(out.badge, "MR được sáp nhập");
   assert.equal(out.flow, 'feature/chat-1→master');
   // The branch, the MR and the diff all open in Gongfeng; the repository comes from the MR link.
   assert.deepEqual(out.cardLinks, [
@@ -119,7 +119,7 @@ test('conversation requirement drawer shows MR, branches and the conversation', 
   ]);
   assert.match(out.sop, /打开会话/);
   // Pushed straight to the shared branch: no MR, no diff against itself; other repos still compare.
-  assert.equal(out.pushCards[0].badge, '已直推');
+  assert.equal(out.pushCards[0].badge, "Thăng chức trực tiếp");
   assert.match(out.pushCards[0].flow, /直接提交在这个分支上/);
   assert.deepEqual(out.pushCards[0].links, ['https://git.example.com/g/web', 'https://git.example.com/g/web/-/tree/preview']);
   assert.deepEqual(out.pushCards[1].links, [
@@ -181,7 +181,7 @@ test('conversation repo cards link GitHub branches, PRs and diffs', async (t) =>
   ]);
   assert.ok(out.titles.some(title => title.startsWith('在GitHub打开分支')), JSON.stringify(out.titles));
   assert.equal(out.buttons[0], 'PR #12 ↗');
-  assert.equal(out.unsubmitted, '已直推');
+  assert.equal(out.unsubmitted, "Thăng chức trực tiếp");
 });
 
 // A requirement created without a LOOP has never run: the drawer and list must

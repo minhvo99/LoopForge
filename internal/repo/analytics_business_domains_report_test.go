@@ -81,7 +81,7 @@ func TestBusinessDomainReportGroupsProjectUsageByDomain(t *testing.T) {
 		t.Fatalf("a project without runs still counts towards its domain: %+v", z)
 	}
 	u := byID[""]
-	if u.Name != "未分类" || !u.Active || u.ProjectCount != 1 || u.Runs != 1 || u.Tokens != 80 {
+	if u.Name != "Chưa được phân loại" || !u.Active || u.ProjectCount != 1 || u.Runs != 1 || u.Tokens != 80 {
 		t.Fatalf("project without a domain belongs to 未分类 only: %+v", u)
 	}
 	for _, g := range report.BusinessDomains {

@@ -42,10 +42,10 @@ function ConversationInput() {
         mention={mention}
         onMentionChange={setMention}
         onChange={setDraft}
-        textareaProps={{ "aria-label": "消息" }}
+        textareaProps={{ "aria-label": "Tin nhắn" }}
       />
       <button onClick={() => editor.current.openReferences()}>
-        引用项目资产
+        Tham chiếu tài nguyên dự án
       </button>
     </div>
   );
@@ -53,7 +53,7 @@ function ConversationInput() {
 test("conversation input uses @ search, keeps structured references and removes deleted mentions", async () => {
   const fetch = mockReferences();
   render(<ConversationInput />);
-  const input = screen.getByRole("textbox", { name: "消息" });
+  const input = screen.getByRole("textbox", { name: "Tin nhắn" });
   fireEvent.change(input, {
     target: { value: "请使用 @测试", selectionStart: 7 },
   });
@@ -79,9 +79,9 @@ test("conversation input uses @ search, keeps structured references and removes 
 test("manual references omit unsupported types from mixed search results", async () => {
   mockReferences([skill, { type: "unknown", id: "unknown", name: "未知资产" }]);
   render(<ConversationInput />);
-  fireEvent.click(screen.getByRole("button", { name: "引用项目资产" }));
+  fireEvent.click(screen.getByRole("button", { name: "Tham chiếu tài nguyên dự án" }));
   expect(screen.getByRole("option", { name: /技能/ })).toBeInTheDocument();
-  const input = screen.getByRole("textbox", { name: "消息" });
+  const input = screen.getByRole("textbox", { name: "Tin nhắn" });
   fireEvent.change(input, { target: { value: "@测试", selectionStart: 3 } });
   await waitFor(() =>
     expect(
@@ -100,7 +100,7 @@ test("manual references omit unsupported types from mixed search results", async
 test("Escape closes the picker without bubbling into the surrounding modal", async () => {
   mockReferences();
   render(<ConversationInput />);
-  const input = screen.getByRole("textbox", { name: "消息" });
+  const input = screen.getByRole("textbox", { name: "Tin nhắn" });
   let bubbled = 0;
   const onDocumentKeyDown = (event) => {
     if (event.key === "Escape") bubbled++;
@@ -140,7 +140,7 @@ test("Escape closes the picker without bubbling into the surrounding modal", asy
 test("Escape stays dismissed through selection events until the caret or draft changes", async () => {
   mockReferences();
   render(<ConversationInput />);
-  const input = screen.getByRole("textbox", { name: "消息" });
+  const input = screen.getByRole("textbox", { name: "Tin nhắn" });
   act(() => input.focus());
   fireEvent.change(input, {
     target: { value: "@测试", selectionStart: 3 },
@@ -158,7 +158,7 @@ test("Escape stays dismissed through selection events until the caret or draft c
   fireEvent.select(input);
   expect(input).toHaveAttribute("aria-expanded", "true");
   await screen.findByRole("option", { name: /测试流程/ });
-  const search = screen.getByRole("textbox", { name: "搜索引用对象" });
+  const search = screen.getByRole("textbox", { name: "Tìm kiếm đối tượng được tham chiếu" });
   act(() => search.focus());
   fireEvent.keyDown(search, { key: "Escape" });
   fireEvent.keyUp(input, { key: "Escape" });
@@ -188,7 +188,7 @@ test("native scheduled editor mounts the shared picker, restores assets and clea
   let editor;
   act(() => {
     editor = mountPromptEditor(host, {
-      value: { projectId: "project-a", text: "检查", references: [] },
+      value: { projectId: "project-a", text: "Kiểm tra", references: [] },
       onChange: changes,
     });
   });
@@ -205,8 +205,8 @@ test("native scheduled editor mounts the shared picker, restores assets and clea
     expect(
       ui.queryByRole("button", { name: "移除引用 测试流程" }),
     ).not.toBeInTheDocument();
-    fireEvent.change(ui.getByRole("textbox", { name: "提示词" }), {
-      target: { value: "检查", selectionStart: 2 },
+    fireEvent.change(ui.getByRole("textbox", { name: "Nhắc" }), {
+      target: { value: "Kiểm tra", selectionStart: 2 },
     });
     expect(editor.getValue().references).toEqual([]);
     act(() =>
@@ -216,7 +216,7 @@ test("native scheduled editor mounts the shared picker, restores assets and clea
         references: [skill],
       }),
     );
-    expect(ui.getByRole("textbox", { name: "提示词" }).value).toBe(
+    expect(ui.getByRole("textbox", { name: "Nhắc" }).value).toBe(
       "另一个任务",
     );
     expect(
@@ -225,7 +225,7 @@ test("native scheduled editor mounts the shared picker, restores assets and clea
     act(() =>
       editor.setValue({
         projectId: "project-b",
-        text: "新任务",
+        text: "Tác vụ mới",
         references: [],
       }),
     );
@@ -256,7 +256,7 @@ test("shared subscriptions display pinned references without allowing replacemen
   });
   try {
     const ui = within(host.shadowRoot),
-      input = ui.getByRole("textbox", { name: "提示词" });
+      input = ui.getByRole("textbox", { name: "Nhắc" });
     expect(input.readOnly).toBe(true);
     expect(input.value).toContain("@测试流程");
     expect(
@@ -291,7 +291,7 @@ test("scheduled picker exposes the same six categories as the homepage", async (
     const ui = within(host.shadowRoot);
     fireEvent.click(ui.getByRole("button", { name: /引用项目资产/ }));
     expect(ui.getAllByRole("option")).toHaveLength(6);
-    fireEvent.change(ui.getByRole("textbox", { name: "提示词" }), {
+    fireEvent.change(ui.getByRole("textbox", { name: "Nhắc" }), {
       target: { value: "@测试", selectionStart: 3 },
     });
     await waitFor(() =>
@@ -345,7 +345,7 @@ test("Shadow DOM Escape contains picker events from the toolbar and options, the
     fireEvent.keyDown(button, { key: "Escape", bubbles: true, composed: true });
     expect(escaped).toBe(1);
 
-    const input = ui.getByRole("textbox", { name: "提示词" });
+    const input = ui.getByRole("textbox", { name: "Nhắc" });
     act(() => input.focus());
     fireEvent.change(input, {
       target: { value: "未保存的草稿 @测试", selectionStart: 10 },
@@ -369,7 +369,7 @@ test("Shadow DOM Escape contains picker events from the toolbar and options, the
 
     fireEvent.click(input);
     await ui.findByRole("option", { name: /测试流程/ });
-    const search = ui.getByRole("textbox", { name: "搜索引用对象" });
+    const search = ui.getByRole("textbox", { name: "Tìm kiếm đối tượng được tham chiếu" });
     act(() => search.focus());
     fireEvent.keyDown(search, { key: "Escape", bubbles: true, composed: true });
     expect(escaped).toBe(1);
@@ -427,14 +427,14 @@ test("structured references deduplicate and stop at twelve while plain @ stays t
   const onError = vi.fn();
   act(() => {
     editor = mountPromptEditor(host, {
-      value: { projectId: "project-a", text: "草稿", references: refs },
+      value: { projectId: "project-a", text: "Bản nháp", references: refs },
       onChange: vi.fn(),
       onError,
     });
   });
   try {
     const ui = within(host.shadowRoot),
-      input = ui.getByRole("textbox", { name: "提示词" });
+      input = ui.getByRole("textbox", { name: "Nhắc" });
     fireEvent.change(input, {
       target: { value: "@未选择", selectionStart: 4 },
     });
@@ -449,7 +449,7 @@ test("structured references deduplicate and stop at twelve while plain @ stays t
     act(() =>
       editor.setValue({
         projectId: "project-a",
-        text: "草稿",
+        text: "Bản nháp",
         references: [skill],
         scope: "dedup",
       }),

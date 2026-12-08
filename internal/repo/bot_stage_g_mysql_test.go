@@ -73,7 +73,7 @@ func TestMySQLStageGPushAndDrafts(t *testing.T) {
 	if again, _, resumed, _ := s.BeginNotificationPush(d); !resumed || again.SendKey != begun.SendKey {
 		t.Fatalf("second begin = %+v %v", again, resumed)
 	}
-	if err := s.FinishNotificationPush(d, NotificationPushResult{Status: "send_unknown", Detail: "未知", Next: now}); err != nil {
+	if err := s.FinishNotificationPush(d, NotificationPushResult{Status: "send_unknown", Detail: "Không rõ", Next: now}); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.ConfirmNotificationReceived(bot.ProjectID, d.ID, 1); err != nil {

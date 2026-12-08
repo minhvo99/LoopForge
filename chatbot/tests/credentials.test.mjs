@@ -63,8 +63,8 @@ test("third-party model keys are flagged before CodeBuddy rejects them", () => {
 test("credential errors from the platform link to the right setting", () => {
   const cases = [
     ["平台共享 CodeBuddy 支持以下模型（flash）。使用其他模型时，请选择已配置个人凭据的执行器", "executors", false],
-    ["请先在个人配置中配置自己的 CodeBuddy API Key", "codeBuddyApiKey", false],
-    ["请先配置个人 CodeBuddy API Key", "codeBuddyApiKey", false],
+    ["Trước tiên hãy đặt khóa API CodeBuddy của riêng bạn trong cài đặt Cá nhân", "codeBuddyApiKey", false],
+    ["Trước tiên hãy đặt khóa API CodeBuddy cá nhân của bạn", "codeBuddyApiKey", false],
     [
       "CodeBuddy 拒绝了你的 API Key（401/403）：请在「个人配置 → CodeBuddy API Key」确认网络环境与创建 Key 的站点一致，且填的是 CodeBuddy 的 Key，而不是 DeepSeek、OpenAI 等第三方模型的 Key",
       "codeBuddyApiKey",
@@ -136,7 +136,7 @@ test("unrelated errors do not suggest personal credentials", () => {
   for (const message of [
     "",
     null,
-    "连接暂时中断，正在重连…",
+    "Kết nối tạm thời bị gián đoạn, đang kết nối lại...",
     "群协作暂不可用：服务端未配置 AGENTFLOW_PLATFORM_MCP_URL",
     "云端执行池未配置，无法为该运行分配执行机器",
     "git clone: fatal: unable to access 'https://git.example.com/': Could not resolve host",

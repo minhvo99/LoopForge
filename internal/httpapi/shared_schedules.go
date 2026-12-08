@@ -102,7 +102,7 @@ func (h *scheduleHandlers) visibleScheduleJobs(r *http.Request, jobs []domain.Sc
 func (h *scheduleHandlers) sharedScheduleTasks(c *gin.Context) {
 	if authRequired() {
 		if _, ok := h.requestUser(c.Request, true); !ok {
-			c.JSON(401, gin.H{"error": "请先登录"})
+			c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 			return
 		}
 	}
@@ -120,7 +120,7 @@ func (h *scheduleHandlers) sharedScheduleTasks(c *gin.Context) {
 func (h *scheduleHandlers) sharedScheduleVersions(c *gin.Context) {
 	if authRequired() {
 		if _, ok := h.requestUser(c.Request, true); !ok {
-			c.JSON(401, gin.H{"error": "请先登录"})
+			c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 			return
 		}
 	}
@@ -130,7 +130,7 @@ func (h *scheduleHandlers) sharedScheduleVersions(c *gin.Context) {
 		return
 	}
 	if len(items) == 0 {
-		c.JSON(404, gin.H{"error": "共享任务不存在"})
+		c.JSON(404, gin.H{"error": "Tác vụ chia sẻ không tồn tại"})
 		return
 	}
 	resolver := newScheduleReferenceResolver(h.repo)

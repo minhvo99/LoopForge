@@ -27,7 +27,7 @@ const (
 
 	RunnerSelectionModeAuto     = "auto"
 	RunnerSelectionModePlatform = "platform"
-	PlatformRunnerName          = "平台执行机器（云端）"
+	PlatformRunnerName          = "Máy thực thi nền tảng (đám mây)"
 )
 
 // DefaultRunnerRunLimit is the initial LOOP run limit for each execution machine.
@@ -153,7 +153,7 @@ func (r Runner) DefaultSelectionBlocker() string {
 	if !versionAtLeast(r.RunnerVersion, RunnerVersionDefaultSelection) {
 		version := strings.TrimSpace(r.RunnerVersion)
 		if version == "" {
-			version = "未知"
+			version = "Không rõ"
 		}
 		return fmt.Sprintf("执行机器版本 %s 过低，需升级至 %s 及以上才能设为默认", version, RunnerVersionDefaultSelection)
 	}

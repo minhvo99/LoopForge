@@ -208,7 +208,7 @@ func (h issuesHandlers) reopenIssue(c *gin.Context, issue domain.Issue) {
 		c.JSON(409, map[string]string{"error": err.Error()})
 		return
 	}
-	saved, err := h.appendStoredOperation(c, reopened.ID, "reopen", "重新打开需求")
+	saved, err := h.appendStoredOperation(c, reopened.ID, "reopen", "Mở lại nhu cầu")
 	if err != nil {
 		respond(c, err)
 		return
@@ -233,7 +233,7 @@ func (h issuesHandlers) closeIssue(c *gin.Context, issue domain.Issue) {
 		return
 	}
 	if !alreadyClosed {
-		saved, err := h.appendStoredOperation(c, closed.ID, "close", "手动关闭需求")
+		saved, err := h.appendStoredOperation(c, closed.ID, "close", "Đóng yêu cầu thủ công")
 		if err != nil {
 			respond(c, err)
 			return
@@ -245,7 +245,7 @@ func (h issuesHandlers) closeIssue(c *gin.Context, issue domain.Issue) {
 
 func (h issuesHandlers) resyncTAPDIssue(c *gin.Context, issue domain.Issue) {
 	if issue.Source != "tapd" || issue.ExternalRef == nil || strings.TrimSpace(issue.ExternalRef.ExternalID) == "" {
-		c.JSON(400, map[string]string{"error": "仅 TAPD 来源的需求支持重新同步"})
+		c.JSON(400, map[string]string{"error": "Chỉ các yêu cầu có nguồn gốc TAPD mới hỗ trợ đồng bộ lại"})
 		return
 	}
 	if h.sync == nil {
@@ -389,7 +389,7 @@ func (h issuesHandlers) dispatchIssueRoute(c *gin.Context, issue domain.Issue) {
 		return
 	}
 	linkDispatchingConversation(h.deps, c.Request, triggerUserID, issue)
-	detail := "触发 LOOP"
+	detail := "LOOP được kích hoạt"
 	if request.Rerun {
 		detail = "重新运行 LOOP"
 	}

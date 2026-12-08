@@ -153,7 +153,7 @@ describe("splitSidebarSections with LOOP run conversations", () => {
 
   test("a search still finds a hidden run, by its title or its LOOP", () => {
     const hidden = run("r1", {
-      title: "通用后端交付 LOOP（LoopForge）",
+      title: "LOOP bàn giao backend tổng quát (LoopForge)",
       displayTitle: "#7 修复登录失败",
       sopName: "通用后端交付",
     });
@@ -182,10 +182,10 @@ describe("仅我参与的对话 filter", () => {
 
   test("keeps the conversations whose participants list the reader", () => {
     const mine = shared("mine", [
-      { id: 1, name: "我" },
-      { id: 2, name: "同事" },
+      { id: 1, name: "Tôi" },
+      { id: 2, name: "Đồng nghiệp" },
     ]);
-    const theirs = shared("theirs", [{ id: 2, name: "同事" }]);
+    const theirs = shared("theirs", [{ id: 2, name: "Đồng nghiệp" }]);
 
     expect(idsOf(split([mine, theirs], { mineOnly: true, currentUserId: 1 }))).toEqual(["mine"]);
     expect(idsOf(split([mine, theirs], { mineOnly: true, currentUserId: 2 }))).toEqual([

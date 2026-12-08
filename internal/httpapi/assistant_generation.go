@@ -25,12 +25,12 @@ type assistantFreshCLIKey struct{}
 func (h *assistantHandlers) startGeneration(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	stored, ok := h.repo.User(current.ID)
 	if !ok {
-		c.JSON(400, gin.H{"error": "当前用户不可用"})
+		c.JSON(400, gin.H{"error": "Người dùng hiện tại không khả dụng"})
 		return
 	}
 	var body struct {
@@ -103,12 +103,12 @@ func (h *assistantHandlers) startGeneration(c *gin.Context) {
 	if shared {
 		if old.ID != "" {
 			if !sharedTranscriptPrefix(old.Messages, req.Messages) {
-				c.JSON(409, gin.H{"error": "共享会话已更新，请重新打开后发送"})
+				c.JSON(409, gin.H{"error": "Cuộc trò chuyện được chia sẻ đã cập nhật. Vui lòng mở lại trước khi gửi"})
 				return
 			}
 			for i := len(old.Messages); i < len(req.Messages); i++ {
 				if req.Messages[i].Role != "user" {
-					c.JSON(400, gin.H{"error": "不能伪造共享回复"})
+					c.JSON(400, gin.H{"error": "Không được giả mạo câu trả lời trong cuộc trò chuyện được chia sẻ"})
 					return
 				}
 				req.Messages[i].AuthorID = user.ID
@@ -244,7 +244,7 @@ func (h *assistantHandlers) startGeneration(c *gin.Context) {
 func (h *assistantHandlers) generation(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	var ownerID int64
@@ -552,7 +552,7 @@ func (h *assistantHandlers) executeGeneration(parent context.Context, req assist
 func (h *assistantHandlers) steerGeneration(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	var body struct {
@@ -564,7 +564,7 @@ func (h *assistantHandlers) steerGeneration(c *gin.Context) {
 	}
 	stored, ok := h.repo.User(current.ID)
 	if !ok {
-		c.JSON(400, gin.H{"error": "当前用户不可用"})
+		c.JSON(400, gin.H{"error": "Người dùng hiện tại không khả dụng"})
 		return
 	}
 	ownerID, _, err := h.conversationScope(c, c.Param("id"), "", "", stored.ID)
@@ -578,7 +578,7 @@ func (h *assistantHandlers) steerGeneration(c *gin.Context) {
 		return
 	}
 	if content == "" {
-		content = "请阅读本轮附件并回答。"
+		content = "Vui lòng đọc file đính kèm của vòng này và trả lời."
 	}
 	g, ok := h.readGeneration(ownerID, c.Param("id"))
 	if !ok || g.Status != "running" {
@@ -703,7 +703,7 @@ func (h *assistantHandlers) commitTurnTranscript(g domain.AssistantGeneration, s
 	if steer != nil {
 		content := strings.TrimSpace(steer.Content)
 		if content == "" {
-			content = "请阅读本轮附件并回答。"
+			content = "Vui lòng đọc file đính kèm của vòng này và trả lời."
 		}
 		session.Messages = append(session.Messages, domain.AssistantMessage{
 			Role:        "user",

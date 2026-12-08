@@ -90,7 +90,7 @@ func bindProjectUserTrackerMCP(kind string, cfg domain.SyncConfig, servers []dom
 	projectID = strings.TrimSpace(projectID)
 	role = strings.TrimSpace(role)
 	if role == "" {
-		role = "用户"
+		role = "Người dùng"
 	}
 	projectServers := make([]domain.MCPServerDefinition, 0)
 	for _, server := range servers {
@@ -133,7 +133,7 @@ func trackerDisplayName(kind string) string {
 	if strings.EqualFold(strings.TrimSpace(kind), "tapd") {
 		return "TAPD"
 	}
-	return "工蜂"
+	return "Gongfeng"
 }
 
 func findCatalogHTTP(servers []domain.MCPServerDefinition, exactIDs, needles []string) (domain.MCPServerDefinition, bool) {

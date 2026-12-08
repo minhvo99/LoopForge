@@ -24,10 +24,10 @@ func TestScheduledAssistantNotificationUsesModelOutputWithoutExtraCalls(t *testi
 		t.Fatal(err)
 	}
 	owner, _ := s.UserByLoginName("ai-owner")
-	if err = s.PutProject(domain.Project{ID: "ai-project", Name: "项目", OwnerID: owner.ID}); err != nil {
+	if err = s.PutProject(domain.Project{ID: "ai-project", Name: "Dự án", OwnerID: owner.ID}); err != nil {
 		t.Fatal(err)
 	}
-	bot := domain.NotificationBot{ID: "ai-bot", ProjectID: "ai-project", Name: "通知", BotID: "wecom", Enabled: true, Target: &domain.BotChat{ID: "chat", Name: "项目群", Type: "group"}}
+	bot := domain.NotificationBot{ID: "ai-bot", ProjectID: "ai-project", Name: "Thông báo", BotID: "wecom", Enabled: true, Target: &domain.BotChat{ID: "chat", Name: "项目群", Type: "group"}}
 	if err = s.SaveNotificationBot(bot, "test-ciphertext"); err != nil {
 		t.Fatal(err)
 	}

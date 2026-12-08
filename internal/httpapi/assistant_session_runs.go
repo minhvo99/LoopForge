@@ -186,7 +186,7 @@ func runSessionDisplayTitle(meta repo.SidebarRunMeta, issue repo.SidebarIssue) s
 	}
 	sop := shortWorkflowName(meta.WorkflowName)
 	if sop == "" {
-		sop = "LOOP 运行"
+		sop = "LOOP đang chạy"
 	}
 	if started := runStartedLabel(meta.CreatedAt); started != "" {
 		return sop + " · " + started
@@ -252,17 +252,17 @@ func shortWorkflowName(name string) string {
 func runSessionStatusLabel(status string) string {
 	switch status {
 	case "running":
-		return "运行中"
+		return "Đang chạy"
 	case "waiting":
-		return "待处理"
+		return "Việc cần làm"
 	case "succeeded":
-		return "已完成"
+		return "Đã hoàn thành"
 	case "failed":
-		return "运行失败"
+		return "Chạy thất bại"
 	case "cancelled":
-		return "已取消"
+		return "Đã hủy"
 	case "pending", "queued":
-		return "排队中"
+		return "Đang xếp hàng"
 	}
 	return ""
 }

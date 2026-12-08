@@ -41,7 +41,7 @@ test('personal settings lists a managed Git credential even without personal Git
   await settle(4);
   const group = app.document.querySelector('[data-credential-group="platform"]');
   assert.match(group.querySelector('[data-credential-git-rows]').textContent, /内部托管凭据/);
-  assert.equal(group.querySelector('[data-credential-git-id="managed"]').textContent.trim(), '查看');
+  assert.equal(group.querySelector('[data-credential-git-id="managed"]').textContent.trim(), "Xem");
   assert.equal(group.querySelector('.credential-group-note').hidden, false);
 });
 

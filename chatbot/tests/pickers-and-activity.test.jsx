@@ -6,8 +6,8 @@ import { describe, expect, test, vi } from "vitest";
 const apiMock = vi.hoisted(() =>
   vi.fn(async () => ({
     items: [
-      { id: "ISSUE-1", name: "需求一", type: "issue", projectName: "项目一" },
-      { id: "repo-1", name: "仓库一", type: "repository", projectName: "项目一" },
+      { id: "ISSUE-1", name: "Yêu cầu thứ nhất", type: "issue", projectName: "Dự án thứ nhất" },
+      { id: "repo-1", name: "Kho mã thứ nhất", type: "repository", projectName: "Dự án thứ nhất" },
     ],
     nextOffset: 0,
   })),
@@ -43,9 +43,9 @@ describe("pickers and activity", () => {
         canManageIssue
       />,
     );
-    await user.click(screen.getByText("需求"));
-    expect(await screen.findByText("需求一")).toBeInTheDocument();
-    await user.click(screen.getByText("需求一"));
+    await user.click(screen.getByText("Yêu cầu"));
+    expect(await screen.findByText("Yêu cầu thứ nhất")).toBeInTheDocument();
+    await user.click(screen.getByText("Yêu cầu thứ nhất"));
     expect(selected).toHaveBeenCalledWith(expect.objectContaining({ id: "ISSUE-1" }));
     fireEvent.keyDown(screen.getByRole("dialog"), { key: "Escape" });
   });
@@ -94,9 +94,9 @@ describe("pickers and activity", () => {
         />
       </>,
     );
-    await user.type(screen.getByLabelText("搜索模型"), "模型一");
+    await user.type(screen.getByLabelText("Tìm kiếm model"), "模型一");
     await user.click(screen.getByRole("menuitemradio", { name: /模型一/ }));
-    await user.click(screen.getByRole("menuitemradio", { name: "完全权限" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Toàn quyền" }));
     expect(selectModel).toHaveBeenCalledWith("m1");
     expect(selectPermission).toHaveBeenCalledWith("auto");
   });
@@ -114,14 +114,14 @@ describe("pickers and activity", () => {
     const steps = [
       { id: "1", kind: "thinking", text: "正在分析", startedAt: start, finishedAt: finish },
       { id: "2", kind: "command", tool: "shell", detail: "npm test", output: "ok", startedAt: start, finishedAt: finish },
-      { id: "3", kind: "read", detail: "/tmp/file.js", startedAt: start, finishedAt: finish, failed: true, output: "未配置 CodeBuddy API Key" },
+      { id: "3", kind: "read", detail: "/tmp/file.js", startedAt: start, finishedAt: finish, failed: true, output: "Chưa cấu hình CodeBuddy API Key" },
       { id: "4", kind: "status", text: "连接服务", startedAt: start, finishedAt: finish },
     ];
     render(<ActivityTrace steps={steps} startedAt={start} finishedAt={finish} />);
     await user.click(screen.getByText(/已处理/));
     for (const summary of document.querySelectorAll(".execution-step-title"))
       await user.click(summary);
-    expect(screen.getByLabelText("失败")).toBeInTheDocument();
+    expect(screen.getByLabelText("Thất bại")).toBeInTheDocument();
   });
 
   test("renders participants, avatars and sidebar section", async () => {
@@ -130,29 +130,29 @@ describe("pickers and activity", () => {
       id: "s1",
       shared: true,
       unknownParticipants: true,
-      participants: [{ id: 1, name: "测试" }],
-      messages: [{ role: "user", authorId: 1, authorName: "测试" }],
+      participants: [{ id: 1, name: "Kiểm tra" }],
+      messages: [{ role: "user", authorId: 1, authorName: "Kiểm tra" }],
     };
-    const users = [{ id: 1, chineseName: "测试用户", loginName: "tester" }];
-    expect(authorFor(session.messages[0], session, users).name).toBe("测试用户");
+    const users = [{ id: 1, chineseName: "Người dùng kiểm thử", loginName: "tester" }];
+    expect(authorFor(session.messages[0], session, users).name).toBe("Người dùng kiểm thử");
     expect(peopleFor(session, users)).toHaveLength(1);
     render(
       <>
         <Participants session={session} users={users} />
         <Participants session={session} users={users} compact />
-        <Avatar person={{ name: "甲", loginName: "a" }} />
-        <SidebarSection title="项目一" icon="folder" count={2} expanded onToggle={vi.fn()}>
-          <span>会话项</span>
+        <Avatar person={{ name: "A", loginName: "a" }} />
+        <SidebarSection title="Dự án thứ nhất" icon="folder" count={2} expanded onToggle={vi.fn()}>
+          <span>Mục trò chuyện</span>
         </SidebarSection>
       </>,
     );
-    await user.click(screen.getByText("项目一"));
+    await user.click(screen.getByText("Dự án thứ nhất"));
     fireEvent.error(document.querySelector('img[src*="tester"]'));
-    expect(screen.getByText("会话项")).toBeInTheDocument();
+    expect(screen.getByText("Mục trò chuyện")).toBeInTheDocument();
   });
 
   test("stacks participant avatars and folds extra speakers into a counter", () => {
-    const participants = ["甲", "乙", "丙", "丁"].map((name, index) => ({
+    const participants = ["A", "B", "丙", "丁"].map((name, index) => ({
       id: index + 1,
       name,
     }));

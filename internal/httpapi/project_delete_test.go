@@ -90,7 +90,7 @@ func TestProjectDeleteArchivesAndRestores(t *testing.T) {
 	}
 	// The id stays taken: re-creating or editing it must not silently restore.
 	conflict := requestJSONAuthed[map[string]string](t, h, owner, http.MethodPut, "/api/projects", domain.Project{ID: "okr-system", Name: "OKR系统2"}, 409)
-	if !strings.Contains(conflict["error"], "已删除") {
+	if !strings.Contains(conflict["error"], "Đã xóa") {
 		t.Fatalf("conflict = %v", conflict)
 	}
 	// A client cannot archive or unarchive through the save body either.

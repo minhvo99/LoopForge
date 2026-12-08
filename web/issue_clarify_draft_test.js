@@ -141,19 +141,19 @@ assert.ok(cards.includes('issue-clarify-option selected'));
 assert.ok(cards.includes('value="凌晨"'));
 assert.equal(ctx.clarifySubmittedHTML(''), '');
 assert.equal(ctx.clarifySubmittedHTML('auto'), '');
-assert.ok(ctx.clarifySubmittedHTML('50万行，凌晨执行').includes('本轮回答已提交'));
+assert.ok(ctx.clarifySubmittedHTML('50万行，凌晨执行').includes("Vòng trả lời này đã được gửi"));
 assert.ok(ctx.clarifySubmittedHTML('50万行，凌晨执行').includes('50万行，凌晨执行'));
 
 ctx.submittedClarifyDraft = {
   issueId: 'dns-1',
   questionKey: ctx.clarifyQuestionKey(issue.clarification.questions),
   questions: [{selected:[true], other:'凌晨'}],
-  extra: '补充',
+  extra: "Bổ sung",
   reply: '50万行，凌晨执行'
 };
 flags.analyzing = true;
 assert.equal(ctx.clarifyAnswerDraft(issue).reply, '50万行，凌晨执行');
-issue.clarification.questions = [{question:'新问题', options:['甲','乙']}];
+issue.clarification.questions = [{question:"Câu hỏi mới", options:["A","B"]}];
 assert.equal(ctx.clarifyAnswerDraft(issue).reply, '50万行，凌晨执行');
 flags.analyzing = false;
 assert.equal(ctx.clarifyAnswerDraft(issue), null);

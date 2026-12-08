@@ -134,7 +134,7 @@ func TestAssistantTurnContextStatesBeijingTimeAndProjectSwitching(t *testing.T) 
 		}
 	}
 	personal := assistantTurnContext(assistantRequest{})
-	for _, want := range []string{"个人对话", "右上角的项目名称", "直接绑定", "当前北京时间"} {
+	for _, want := range []string{"Trò chuyện riêng tư", "右上角的项目名称", "直接绑定", "当前北京时间"} {
 		if !strings.Contains(personal, want) {
 			t.Errorf("personal context missing %q", want)
 		}

@@ -484,7 +484,7 @@ func (h *assistantHandlers) collectRoleDeliverables(ctx context.Context, s *Agen
 		if err != nil && !contract.Required {
 			continue
 		}
-		step := assistantStreamEvent{Kind: "tool", ID: id, Parent: dispatchID, Tool: "交付物", Detail: path.Base(rel), Text: "已收集交付物 · " + rel}
+		step := assistantStreamEvent{Kind: "tool", ID: id, Parent: dispatchID, Tool: "Sản phẩm bàn giao", Detail: path.Base(rel), Text: "已收集交付物 · " + rel}
 		done := assistantStreamEvent{Kind: "toolDone", ID: id, Parent: dispatchID}
 		if err != nil {
 			step.Text = "缺少必需交付物 · " + rel

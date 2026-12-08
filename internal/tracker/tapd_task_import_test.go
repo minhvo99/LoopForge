@@ -85,7 +85,7 @@ func TestImportAndResyncTAPDTask(t *testing.T) {
 	issue.BaseBranch = "feature/continue-development"
 	issue.RepositoryID = "repo-1"
 	issue.RepositoryIDs = []string{"repo-1"}
-	issue.Clarification = domain.ClarificationAssessment{Status: domain.ClarificationReady, Summary: "已澄清"}
+	issue.Clarification = domain.ClarificationAssessment{Status: domain.ClarificationReady, Summary: "Đã làm rõ"}
 	if err := store.PutIssue(issue); err != nil {
 		t.Fatal(err)
 	}
@@ -96,7 +96,7 @@ func TestImportAndResyncTAPDTask(t *testing.T) {
 	if updated.ID != issue.ID || updated.Title != "更新的任务标题" || updated.Status != "todo" || updated.ExternalRef.ExternalState != "progressing" || updated.ExternalRef.ExternalType != "task" || updated.ExternalRef.ExternalURL != testTAPDTaskURL {
 		t.Fatalf("unexpected refreshed task: %+v", updated)
 	}
-	if updated.BaseBranch != issue.BaseBranch || updated.RepositoryID != issue.RepositoryID || updated.Clarification.Summary != "已澄清" || !updated.ExternalRef.Imported {
+	if updated.BaseBranch != issue.BaseBranch || updated.RepositoryID != issue.RepositoryID || updated.Clarification.Summary != "Đã làm rõ" || !updated.ExternalRef.Imported {
 		t.Fatalf("refresh must preserve local execution state: %+v", updated)
 	}
 	if calls != 2 {

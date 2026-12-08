@@ -19,7 +19,7 @@ import (
 func (h *runsHandlers) workspaceEditActor(c *gin.Context) (domain.Run, int64, bool) {
 	run, ok := h.repo.RunState(c.Param("id"))
 	if !ok {
-		c.JSON(404, gin.H{"error": "运行不存在"})
+		c.JSON(404, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return run, 0, false
 	}
 	userID, status, message := h.workspaceEditAccess(c.Request, run)
@@ -36,7 +36,7 @@ func (h *runsHandlers) workspaceEditActor(c *gin.Context) (domain.Run, int64, bo
 func (h *runsHandlers) workspaceOwnerAccess(r *http.Request, run domain.Run) (int64, int, string) {
 	user, ok := h.requestUser(r, true)
 	if !ok {
-		return 0, http.StatusUnauthorized, "请先登录"
+		return 0, http.StatusUnauthorized, "Đăng nhập trước"
 	}
 	// Conversation tools inherit project access from their authenticated entry
 	// point; the separate task-panel editor policy does not apply to them.

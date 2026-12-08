@@ -3,10 +3,10 @@ import { api, parseReply } from "./api.js";
 import { isEnglishUI, uiText } from "./display-copy.js";
 
 export const loopRunStatus = {
-  succeeded: "已完成", running: "运行中", waiting: "待确认",
-  waiting_approval: "待确认", pending: "待执行", queued: "排队中",
-  failed: "失败", canceled: "已取消", cancelled: "已取消",
-  skipped: "已跳过", paused: "已暂停",
+  succeeded: "Đã hoàn thành", running: "Đang chạy", waiting: "Cần xem xét lại",
+  waiting_approval: "Cần xem xét lại", pending: "Đang chờ xử lý", queued: "Đang xếp hàng",
+  failed: "Thất bại", canceled: "Đã hủy", cancelled: "Đã hủy",
+  skipped: "bỏ qua", paused: "Đã tạm dừng",
 };
 
 export function loopRunStatusLabel(item, { step = false } = {}) {
@@ -80,19 +80,19 @@ export function runProblems(run) {
       reason =
         (node.error || "").trim() ||
         (gate.reason || "").trim() ||
-        "节点失败但没有记录错误，可以打开节点查看执行过程";
+        "Nút bị lỗi nhưng không có lỗi nào được ghi lại. Bạn có thể mở nút để xem quá trình thực hiện.";
     else
       reason =
         [gate.reason, gate.actionRequired]
           .map((s) => (s || "").trim())
           .filter(Boolean)
-          .join("；需要处理：") ||
+          .join(";Cần xử lý:") ||
         (node.error || "")
           .replace(/^\s*agent requested human confirmation:\s*/i, "")
           .trim() ||
         (def.type === "approval"
           ? approvalWaitReason(run, id)
-          : "等待人工确认");
+          : "Đang chờ phê duyệt của con người");
     const waiting = node.status === "waiting_approval" && !recovery && !run.pauseRequested;
     if (node.status === "waiting_approval" && !waiting && !recovery) continue;
     out.push({
@@ -123,7 +123,7 @@ export function approvalWaitReason(run, nodeId) {
   const nodes = wf.nodes || [];
   const edges = wf.edges || [];
   const index = nodes.findIndex((n) => n.id === nodeId);
-  if (index < 0) return uiText("等待人工确认", "Waiting for human approval");
+  if (index < 0) return uiText("Đang chờ phê duyệt của con người", "Waiting for human approval");
   const node = nodes[index];
   const name = (id) => nodes.find((n) => n.id === id)?.name || id;
   let upstream = edges
@@ -154,17 +154,17 @@ export function approvalWaitReason(run, nodeId) {
     return `${workflow} is waiting for approval at this step.${ready}${next}${rework}${requirements}`;
   }
   const quote = (id) => `「${name(id)}」`;
-  const sop = title ? `LOOP「${title}」` : "该 LOOP";
-  let text = `${sop}在这一步设置了人工门禁`;
+  const sop = title ? `LOOP「${title}」` : "LOOP";
+  let text = `${sop}Thiết lập kiểm soát truy cập thủ công ở bước này`;
   text += completedUpstream.length
     ? `：${completedUpstream.map(quote).join("、")}已完成，需要有权限的成员检查结果后确认`
-    : "，需要有权限的成员确认";
+    : ", yêu cầu xác nhận từ thành viên có thẩm quyền";
   text += downstream.length
     ? `，确认后继续${downstream.map(quote).join("、")}`
-    : "，确认后运行结束";
+    : ", thao tác kết thúc sau khi xác nhận";
   if (node.rejectTo) text += `；不通过可打回到${quote(node.rejectTo)}重做`;
   text += "。";
-  if (instructions) text += `确认要求：${instructions}`;
+  if (instructions) text += `Yêu cầu xác nhận:${instructions}`;
   return text;
 }
 export function conversationRunIDs(session) {

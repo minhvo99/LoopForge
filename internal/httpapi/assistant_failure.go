@@ -91,7 +91,7 @@ func classifyAssistantFailure(ctx context.Context, err error) domain.AssistantFa
 	f := domain.AssistantFailure{
 		Code:       "GENERATION_FAILED",
 		Phase:      "execution",
-		Message:    lang.Text("AI 助手生成失败，具体原因见诊断信息", "AI assistant generation failed. Check the diagnostics for details."),
+		Message:    lang.Text("Thế hệ trợ lý AI thất bại. Để biết lý do cụ thể, hãy xem thông tin chẩn đoán.", "AI assistant generation failed. Check the diagnostics for details."),
 		Suggestion: lang.Text("下载诊断信息交给管理员排查；重试前请检查已执行的操作。", "Download the diagnostics for an administrator to review, and check completed actions before retrying."),
 	}
 	if err == nil {
@@ -323,4 +323,4 @@ func classifyAssistantFailureText(f domain.AssistantFailure, err error, text str
 // assistantGenerationFailedMessage is the generic generation failure. A CLI
 // that was missing is reported separately, and a finished install replaces
 // both that report and this generic text.
-const assistantGenerationFailedMessage = "AI 助手生成失败，请稍后重试"
+const assistantGenerationFailedMessage = "Tạo trợ lý AI không thành công, vui lòng thử lại sau."

@@ -152,9 +152,9 @@ func FallbackGuestUser() *User {
 		ID:          0,
 		StaffID:     0,
 		LoginName:   "guest",
-		ChineseName: "访客",
+		ChineseName: "Khách",
 		DeptID:      0,
-		DeptName:    "访客",
+		DeptName:    "Khách",
 		IsGuest:     true,
 		AuthTime:    time.Now().UTC(),
 	}

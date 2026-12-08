@@ -178,7 +178,7 @@ func TestAutoModeStartsRecordTheChat(t *testing.T) {
 
 func TestCardActionsAreScopedAndCannotApproveAnotherAttempt(t *testing.T) {
 	s, h, bot := botFixture(t)
-	run := domain.Run{ID: "card-run", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", ProjectID: "p", Nodes: []domain.WorkflowNode{{ID: "gate", Type: "human", Name: "人工确认"}}}, Nodes: map[string]*domain.NodeRun{"gate": {NodeID: "gate", Status: "waiting_approval", Attempt: 1, ReworkCount: 0}}}
+	run := domain.Run{ID: "card-run", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", ProjectID: "p", Nodes: []domain.WorkflowNode{{ID: "gate", Type: "human", Name: "Sự chấp thuận của con người"}}}, Nodes: map[string]*domain.NodeRun{"gate": {NodeID: "gate", Status: "waiting_approval", Attempt: 1, ReworkCount: 0}}}
 	if err := s.PutRun(run); err != nil {
 		t.Fatal(err)
 	}
@@ -298,7 +298,7 @@ func TestBotUnboundAndMissingCredentialsNeverUseOwner(t *testing.T) {
 		t.Fatal("unbound actor reached model")
 		return "", nil
 	}
-	reply, err := h.generateBotReply(context.Background(), bot, domain.BotConversation{}, nil, domain.BotInteraction{SenderID: "unknown", Content: "创建需求"})
+	reply, err := h.generateBotReply(context.Background(), bot, domain.BotConversation{}, nil, domain.BotInteraction{SenderID: "unknown", Content: "Yêu cầu được tạo"})
 	if err != nil || !strings.Contains(reply, "bot-bind.html#request=") {
 		t.Fatal(reply, err)
 	}
@@ -306,7 +306,7 @@ func TestBotUnboundAndMissingCredentialsNeverUseOwner(t *testing.T) {
 		t.Fatal("unbound user used owner")
 	}
 	s.UpdateUserCredentials(43, repo.UserCredentialUpdate{CodeBuddyAPIKeyClear: true})
-	reply, err = h.generateBotReply(context.Background(), bot, domain.BotConversation{}, nil, domain.BotInteraction{SenderID: "new-wecom-user", Content: "创建需求"})
+	reply, err = h.generateBotReply(context.Background(), bot, domain.BotConversation{}, nil, domain.BotInteraction{SenderID: "new-wecom-user", Content: "Yêu cầu được tạo"})
 	if err != nil || !strings.Contains(reply, "你的平台账号尚未配置") {
 		t.Fatal(reply, err)
 	}
@@ -324,7 +324,7 @@ func TestUnboundCardActorCannotMutateRun(t *testing.T) {
 		t.Fatal(err)
 	}
 	reply, err := h.handleBotCardAction(context.Background(), bot, domain.BotInteraction{SenderID: "unknown", Action: "approve"}, domain.BotConversation{})
-	if err != botinteraction.ErrCardActionDeferred || !strings.Contains(reply, "关联你的平台账号") {
+	if err != botinteraction.ErrCardActionDeferred || !strings.Contains(reply, "Liên kết tài khoản nền tảng của bạn") {
 		t.Fatal(reply, err)
 	}
 	after, _ := s.RunState(run.ID)

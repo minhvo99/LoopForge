@@ -20,7 +20,7 @@ func TestWorkflowDeleteWarningsGenericTemplateAndOtherWorkflowsIgnored(t *testin
 		t.Fatal(err)
 	}
 	if err := st.PutGenericTemplate(repo.GenericTemplate{Workflow: domain.WorkflowDefinition{
-		ID: "gen-wf", Name: "通用", Version: 1, Status: "published", Generic: true,
+		ID: "gen-wf", Name: "Tổng hợp", Version: 1, Status: "published", Generic: true,
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -62,7 +62,7 @@ func TestWorkflowDeleteWarningsGenericTemplateAndOtherWorkflowsIgnored(t *testin
 	}
 
 	otherWarnings := h.workflowDeleteWarnings("other")
-	if len(otherWarnings) != 2 || strings.Contains(strings.Join(otherWarnings, "|"), "通用模板") {
+	if len(otherWarnings) != 2 || strings.Contains(strings.Join(otherWarnings, "|"), "Mẫu khởi đầu") {
 		t.Fatalf("other workflow warnings = %#v", otherWarnings)
 	}
 	if !strings.Contains(otherWarnings[0], "还有 1 个进行中的运行") || !strings.Contains(otherWarnings[1], "1 个未关闭的 Issue 绑定（i-other）") {

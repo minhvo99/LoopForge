@@ -281,21 +281,21 @@ def _readme(selection: Selection, preview: dict) -> str:
     products = ", ".join(selection.products) or "(none)"
     return f"""# {selection.project.name}
 
-由 Tencent Cloud MCP Initializr 生成的只读运维 MCP。
+MCP vận hành chỉ đọc được tạo bởi Tencent Cloud MCP Initializr.
 
-- 产品: {products}
-- 环境别名: `{selection.project.target}`
+- Sản phẩm: {products}
+- Bí danh môi trường: `{selection.project.target}`
 
-资源 ID 写在 `config.yaml`，工具入参只有别名 enum，避免模型猜 UUID。
+ID tài nguyên được lưu trong `config.yaml`, tham số công cụ chỉ nhận enum bí danh để tránh mô hình đoán UUID.
 
-## 已注册工具
+## Công cụ đã đăng ký
 
-{tools or "(未绑定资源，没有可注册工具)"}
+{tools or "(Chưa liên kết tài nguyên, không có công cụ để đăng ký)"}
 
-## 运行
+## Chạy
 
-`run.sh` 会检查 Python 3.11+，首次启动自动创建 `.venv` 并安装依赖。
-默认 stdio（Cursor / Claude Code）；HTTP 用启动参数切换。
+`run.sh` kiểm tra Python 3.11+, tự tạo `.venv` và cài các gói phụ thuộc khi chạy lần đầu.
+Mặc định dùng stdio (Cursor / Claude Code); chuyển sang HTTP bằng tham số khởi động.
 
 ```bash
 export TENCENT_SECRET_ID=AKID...
@@ -304,15 +304,15 @@ bash ./run.sh
 bash ./run.sh --transport http
 ```
 
-### Cursor 本机接入
+### Kết nối Cursor trên máy cục bộ
 
-配置见 `mcp.json`。把 `/absolute/path/to/{_slug(selection.project.name)}` 改成解压后的绝对路径，
-并在 Cursor 配置的 `env` 中填写密钥。第一次连接会自动完成环境安装。
+Xem cấu hình tại `mcp.json`. Thay `/absolute/path/to/{_slug(selection.project.name)}` bằng đường dẫn tuyệt đối sau khi giải nén,
+và điền khóa vào `env` trong cấu hình Cursor. Lần kết nối đầu tiên sẽ tự cài đặt môi trường.
 
 ### Docker Server
 
-HTTP 模式强制 Bearer 鉴权。没有 `TCMCP_AUTH_TOKEN` 时进程不会启动。
-密钥和鉴权 token 都用环境变量注入，不要写进镜像。
+Chế độ HTTP bắt buộc xác thực Bearer. Tiến trình không khởi động nếu thiếu `TCMCP_AUTH_TOKEN`.
+Truyền khóa và token xác thực qua biến môi trường, không ghi vào image.
 
 ```bash
 export TCMCP_AUTH_TOKEN=$(python -c 'import secrets; print(secrets.token_urlsafe(32))')
@@ -325,7 +325,7 @@ docker run --rm -p 127.0.0.1:8099:8099 \\
 curl -fsS http://127.0.0.1:8099/healthz
 ```
 
-Cursor 连这个 HTTP Server：
+Kết nối Cursor với HTTP Server này:
 
 ```json
 {{
@@ -333,19 +333,19 @@ Cursor 连这个 HTTP Server：
     "{_slug(selection.project.name)}-http": {{
       "url": "http://127.0.0.1:8099/mcp",
       "headers": {{
-        "Authorization": "Bearer 你的TCMCP_AUTH_TOKEN"
+        "Authorization": "Bearer TCMCP_AUTH_TOKEN_của_bạn"
       }}
     }}
   }}
 }}
 ```
 
-`/healthz` 不鉴权。`/mcp` 必须带 `Authorization: Bearer <token>`。
-生产环境仍应放在 TLS 网关后面；token 当作共享密钥轮换。
+`/healthz` không yêu cầu xác thực. `/mcp` phải có `Authorization: Bearer <token>`.
+Trong môi trường sản xuất, vẫn cần đặt sau cổng TLS; luân phiên token như khóa dùng chung.
 
-密钥用 `${{TENCENT_SECRET_ID}}` 占位，不要把真实密钥写进仓库。
+Dùng `${{TENCENT_SECRET_ID}}` làm chỗ giữ khóa, không ghi khóa thật vào kho mã nguồn.
 
-CAM 草稿见 `deploy/cam-policy.json`，把 `$uin` 换成主账号 UIN。
+Xem bản nháp CAM tại `deploy/cam-policy.json`, thay `$uin` bằng UIN tài khoản chính.
 
-一期只有只读能力，没有 `sql_query` / `redis-cli`，COS 也不会下载对象内容。
+Giai đoạn đầu chỉ hỗ trợ đọc, không có `sql_query` / `redis-cli`, COS cũng không tải nội dung đối tượng.
 """

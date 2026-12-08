@@ -65,19 +65,19 @@ func botClarifyControl(text string) string {
 	switch t {
 	case "结束澄清", "停止澄清", "取消澄清", "退出澄清":
 		return "end"
-	case "继续澄清", "恢复澄清":
+	case "Tiếp tục làm rõ", "恢复澄清":
 		return "resume"
 	case "下一轮", "进入下一轮", "开始下一轮", "提交回答", "提交回答进入下一轮":
 		return "next"
-	case "澄清进度", "看看进度", "查看进度", "澄清状态":
+	case "澄清进度", "看看进度", "Xem tiến độ", "澄清状态":
 		return "status"
 	case "保存澄清", "保存澄清结果", "保存结论", "保存澄清结论":
 		return "save"
 	case "保存并启动", "保存并启动LOOP", "保存并启动loop", "保存并启动SOP", "保存并启动sop":
 		return "save_start"
-	case "是", "是的", "对", "对的", "没错", "是这个", "yes":
+	case "Có", "是的", "对", "对的", "没错", "是这个", "yes":
 		return "yes"
-	case "不是", "不对", "否", "不是的", "no":
+	case "不是", "不对", "Không", "不是的", "no":
 		return "no"
 	}
 	return ""
@@ -387,7 +387,7 @@ func (h *assistantHandlers) botClarifyIssueTitle(sess domain.BotClarifySession) 
 	if issue, ok := h.repo.Issue(sess.IssueID); ok {
 		return h.botIssueTitle(lang, issue)
 	}
-	return lang.Text("需求", "Work item")
+	return lang.Text("Yêu cầu", "Work item")
 }
 
 // botClarifyQuestionsText is the question message. The first line is the
@@ -628,7 +628,7 @@ func (h *assistantHandlers) recordBotClarifyAnswers(bot domain.NotificationBot, 
 			head += lang.Text("和补充说明", " and additional details")
 		}
 	} else {
-		head += lang.Text("补充说明", "the additional details")
+		head += lang.Text("Thêm chi tiết", "the additional details")
 	}
 	head += fmt.Sprintf(lang.Text("（%s）。", " (%s)."), name)
 	if updated.Status == domain.BotClarifyConcluded {
@@ -943,7 +943,7 @@ func (h *assistantHandlers) botClarifySave(ctx context.Context, bot domain.Notif
 			if lang == locale.English && runID != "" {
 				runLabel = " (run " + runID + ")"
 			}
-			lines = append(lines, lang.Text("已启动 LOOP", "LOOP started")+runLabel+lang.Text("，失败、等待处理和完成时会发在这里。", ". Failures, requests for input, and completion will be posted here."))
+			lines = append(lines, lang.Text("LOOP đã bắt đầu", "LOOP started")+runLabel+lang.Text("，失败、等待处理和完成时会发在这里。", ". Failures, requests for input, and completion will be posted here."))
 		}
 	}
 	return strings.Join(lines, "\n")

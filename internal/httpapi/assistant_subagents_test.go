@@ -128,7 +128,7 @@ func TestProjectConversationIsolatesReferencesAndOffersProjectRoles(t *testing.T
 	h, u := workbenchFixture(t)
 	h.repo.PutProject(domain.Project{ID: "other", Name: "Other", OwnerID: u.ID})
 	for _, role := range []domain.AgentDefinition{
-		{ID: "dev", Name: "开发", ProjectID: "workbench", Prompt: "实现"},
+		{ID: "dev", Name: "开发", ProjectID: "workbench", Prompt: "Thực hiện"},
 		{ID: "ops", Name: "运维", ProjectID: "other", Prompt: "部署"},
 		{ID: "reviewer", Name: "评审", ProjectID: "other", Shared: true, Prompt: "评审"},
 	} {
@@ -223,8 +223,8 @@ func TestSkillMentionsAreScopedHintedAndWrittenToHome(t *testing.T) {
 	h, u := workbenchFixture(t)
 	h.repo.PutProject(domain.Project{ID: "other", Name: "Other", OwnerID: u.ID})
 	for _, skill := range []domain.SkillDefinition{
-		{ID: "lint", Name: "代码检查", ProjectID: "workbench", Content: "检查"},
-		{ID: "Shared_Doc", Name: "写文档", ProjectID: "other", Shared: true, Content: "文档"},
+		{ID: "lint", Name: "代码检查", ProjectID: "workbench", Content: "Kiểm tra"},
+		{ID: "Shared_Doc", Name: "写文档", ProjectID: "other", Shared: true, Content: "Tài liệu"},
 		{ID: "deploy", Name: "部署", ProjectID: "other", Content: "部署"},
 	} {
 		if err := h.repo.PutSkill(skill); err != nil {
@@ -441,7 +441,7 @@ func TestSubagentStreamEventsCarryTheirDispatch(t *testing.T) {
 	if main := assistantStreamEvents(`{"type":"assistant","message":{"model":"deepseek-v4.1-flash-ioa","content":[{"type":"text","text":"ok"}]}}`); len(main) != 1 || main[0].Kind != "answer" {
 		t.Fatalf("main line=%+v", main)
 	}
-	if got := labelRoleSubagent(dispatch[0], []roleSubagent{{Role: domain.AgentDefinition{ID: "qa", Name: "测试工程师"}}}); got.Role != "测试工程师" {
+	if got := labelRoleSubagent(dispatch[0], []roleSubagent{{Role: domain.AgentDefinition{ID: "qa", Name: "Kỹ sư kiểm nghiệm"}}}); got.Role != "Kỹ sư kiểm nghiệm" {
 		t.Fatalf("role label=%q", got.Role)
 	}
 	inner := assistantStreamEvents(`{"type":"assistant","parent_tool_use_id":"call-1","message":{"content":[{"type":"thinking","thinking":"先看"},{"type":"text","text":"已补 3 个用例"}]}}`)
@@ -553,8 +553,8 @@ func TestActivityLogKeepsSubagentThoughtsApart(t *testing.T) {
 	var log assistantActivityLog
 	log.add(assistantStreamEvent{Kind: "thinking", Text: "主"})
 	log.add(assistantStreamEvent{Kind: "thinking", Text: "子", Parent: "call-1"})
-	log.add(assistantStreamEvent{Kind: "agentText", Text: "汇报", Parent: "call-1", Full: true})
-	log.add(assistantStreamEvent{Kind: "agentText", Text: "汇报", Parent: "call-1", Full: true})
+	log.add(assistantStreamEvent{Kind: "agentText", Text: "Báo cáo", Parent: "call-1", Full: true})
+	log.add(assistantStreamEvent{Kind: "agentText", Text: "Báo cáo", Parent: "call-1", Full: true})
 	if len(log.events) != 3 || log.events[0].Text != "主" || log.events[1].Parent != "call-1" || log.events[2].Kind != "agentText" {
 		t.Fatalf("events=%+v", log.events)
 	}
@@ -562,7 +562,7 @@ func TestActivityLogKeepsSubagentThoughtsApart(t *testing.T) {
 
 func TestRoleAgentIDsHintReuse(t *testing.T) {
 	h, u := workbenchFixture(t)
-	h.repo.PutAgent(domain.AgentDefinition{ID: "qa", Name: "测试工程师", ProjectID: "workbench", Prompt: "测试"})
+	h.repo.PutAgent(domain.AgentDefinition{ID: "qa", Name: "Kỹ sư kiểm nghiệm", ProjectID: "workbench", Prompt: "Kiểm tra"})
 	activity := func(id, agent string, failed bool) []domain.AssistantActivityEvent {
 		return []domain.AssistantActivityEvent{{Kind: "tool", ID: id}, {Kind: "tool", ID: id, Subagent: "role-qa"}, {Kind: "toolDone", ID: id, AgentID: agent, Failed: failed}}
 	}
@@ -579,7 +579,7 @@ func TestRoleAgentIDsHintReuse(t *testing.T) {
 		t.Fatalf("ids=%v", ids)
 	}
 	c, _ := workbenchContext(u, "POST", "/", bytes.NewBuffer(nil))
-	req := assistantRequest{ProjectID: "workbench", SessionID: "reuse", Messages: append(session.Messages, domain.AssistantMessage{Role: "user", Content: "继续"})}
+	req := assistantRequest{ProjectID: "workbench", SessionID: "reuse", Messages: append(session.Messages, domain.AssistantMessage{Role: "user", Content: "cho"})}
 	if err := h.prepareWorkbenchContext(c, &req, u); err != nil {
 		t.Fatal(err)
 	}
@@ -625,7 +625,7 @@ func TestStreamFilterKeepsCompletedAgentCall(t *testing.T) {
 // A subagent never sees Main Bot's system prompt, so its own file says where
 // the code is and that the task outranks the role's LOOP-node conventions.
 func TestRoleAgentFileExplainsChatWork(t *testing.T) {
-	file := roleAgentFile(roleSubagent{Role: domain.AgentDefinition{ID: "fe", Name: "前端", Prompt: "产出 brief.md 到 {{output}}"}})
+	file := roleAgentFile(roleSubagent{Role: domain.AgentDefinition{ID: "fe", Name: "Frontend", Prompt: "产出 brief.md 到 {{output}}"}})
 	for _, want := range []string{"以 Main Bot 交给你的任务为准", "当前是平台模式", "先打开工作区并交接模式", "产出 brief.md 到 （运行时提供）"} {
 		if !strings.Contains(file, want) {
 			t.Fatalf("role file lacks %q:\n%s", want, file)
@@ -634,7 +634,7 @@ func TestRoleAgentFileExplainsChatWork(t *testing.T) {
 	if strings.Index(file, "在对话里工作") > strings.Index(file, "产出 brief.md") {
 		t.Fatal("chat notes must come before the role prompt")
 	}
-	workspace := conversationRoleAgentFile(roleSubagent{Role: domain.AgentDefinition{ID: "fe", Name: "前端", Prompt: "检查文件"}}, true)
+	workspace := conversationRoleAgentFile(roleSubagent{Role: domain.AgentDefinition{ID: "fe", Name: "Frontend", Prompt: "检查文件"}}, true)
 	if !strings.Contains(workspace, "同一工作区，沙箱内的文件和命令直接执行") || strings.Contains(workspace, "当前是平台模式") || !strings.Contains(workspace, "  - mcp__agentflow_session__workbench_platform_mode\n") {
 		t.Fatalf("workspace subagent lacks current native tool rules:\n%s", workspace)
 	}
@@ -849,7 +849,7 @@ func TestRoleDeliverablesAreCollectedWhenTheDispatchEnds(t *testing.T) {
 	if err := h.repo.PutRepository(domain.Repository{ID: "repo-web", ProjectID: "workbench", Name: "web", LocalPath: gitRepo(t), DefaultBranch: "main"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := h.repo.PutAssistantSession(owner.ID, domain.AssistantSession{ID: "chat-d", ProjectID: "workbench", Messages: []domain.AssistantMessage{{Role: "user", Content: "归档"}}}); err != nil {
+	if err := h.repo.PutAssistantSession(owner.ID, domain.AssistantSession{ID: "chat-d", ProjectID: "workbench", Messages: []domain.AssistantMessage{{Role: "user", Content: "Lưu trữ"}}}); err != nil {
 		t.Fatal(err)
 	}
 	en := engine.New(h.repo, runtime.NewManager(t.TempDir()))
@@ -868,7 +868,7 @@ func TestRoleDeliverablesAreCollectedWhenTheDispatchEnds(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	roles := []roleSubagent{{Role: domain.AgentDefinition{ID: "archiver", Name: "归档", ArtifactOutputs: []domain.ArtifactContract{
+	roles := []roleSubagent{{Role: domain.AgentDefinition{ID: "archiver", Name: "Lưu trữ", ArtifactOutputs: []domain.ArtifactContract{
 		{Name: "archive", Path: "archive.md", Required: true},
 		{Name: "plan", Path: "plan.md"},
 		{Name: "review", Path: "review.md", Required: true},

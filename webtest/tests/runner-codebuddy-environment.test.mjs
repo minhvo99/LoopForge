@@ -39,7 +39,7 @@ test('runner card offers the short authentication labels with a separate explana
   t.after(app.close);
   renderCodeBuddyRow(app, {});
   const select = app.document.querySelector('[data-runner-auth="runner-cb|codex"]');
-  assert.deepEqual([...select.options].map(option=>option.textContent), ['账号登录', 'API Key']);
+  assert.deepEqual([...select.options].map(option=>option.textContent), ["Đăng nhập tài khoản", 'API Key']);
   app.document.querySelector('[data-runner-auth-help]').click();
   assert.match(app.document.querySelector('#confirmMessage').textContent, /Claude Code、Codex 和 Antigravity.*已有登录.*native、Docker 沙箱/);
   assert.match(app.document.querySelector('#confirmMessage').textContent, /当前发言人的 Key/);
@@ -72,7 +72,7 @@ test('Claude Code, Codex and Antigravity offer account login and API Key rows ex
   assert.deepEqual(choices.map(select => select.dataset.runnerAuth), ['runner-cb|codex', 'runner-cb|claude-code', 'runner-cb|agy']);
   assert.equal(app.document.querySelector('.runner-runtime-icon.agy img')?.getAttribute('src'), '/images/credentials/antigravity.svg');
   for (const select of choices) {
-    assert.deepEqual([...select.options].map(option => option.textContent), ['账号登录', 'API Key']);
+    assert.deepEqual([...select.options].map(option => option.textContent), ["Đăng nhập tài khoản", 'API Key']);
   }
   const help = [...app.document.querySelectorAll('[data-runner-key-help]')];
   assert.deepEqual(help.map(button => button.dataset.runnerKeyHelp), ['codebuddy', 'cursor', 'zcode']);
@@ -100,7 +100,7 @@ test('testing a CLI sends its machine and provider and shows the result', async 
   const trigger = () => app.document.querySelector('[data-runner-runtime-menu="runner-cb|codex"]');
   trigger().click();
   const items = [...app.document.querySelectorAll('.runner-runtime-menu [role="menuitem"]')];
-  assert.deepEqual(items.map(item => item.textContent.trim()), ['测试', '更新', '模型列表']);
+  assert.deepEqual(items.map(item => item.textContent.trim()), ["Kiểm tra", "Cập nhật", "Danh sách model"]);
   assert.equal(items[0], app.document.activeElement);
   items[0].click();
   assert.equal(trigger().getAttribute('aria-busy'), 'true');
@@ -123,7 +123,7 @@ test('Runner update checks first and applies after the user chooses to update', 
   app.document.querySelector('[data-runner-check-update]').click();
   await settle();
   assert.equal(app.router.calls.filter(c => c.method === 'POST' && c.path.endsWith('/maintenance')).length, 0);
-  assert.equal(app.document.querySelector('#confirmOkBtn').textContent, '立即更新');
+  assert.equal(app.document.querySelector('#confirmOkBtn').textContent, "Cập nhật ngay lập tức");
   app.document.querySelector('#confirmOkBtn').click();
   await settle();
   assert.equal(app.router.calls.filter(c => c.method === 'POST' && c.path.endsWith('/maintenance')).length, 1);
@@ -149,7 +149,7 @@ test('CLI model editor keeps machine account and personal API Key catalogs indep
   });
   const show = provider => {
     app.document.querySelector(`[data-runner-runtime-menu="runner-cb|${provider}"]`).click();
-    [...app.document.querySelectorAll('.runner-runtime-menu button')].find(b => b.textContent.trim()==='模型列表').click();
+    [...app.document.querySelectorAll('.runner-runtime-menu button')].find(b => b.textContent.trim()==="Danh sách model").click();
   };
   const picker = action => app.document.querySelector(`.runner-model-editor [data-catalog-act="${action}"]`);
   const modelIDs = () => [...app.document.querySelectorAll('.runner-model-editor [data-catalog-field="id"]')].map(input => input.value);
@@ -198,7 +198,7 @@ test('CLI update runs the Runner action for native updates and guides unsupporte
   renderCodeBuddyRow(app, {});
   const update = () => {
     app.document.querySelector('[data-runner-runtime-menu="runner-cb|codex"]').click();
-    [...app.document.querySelectorAll('.runner-runtime-menu button')].find(b => b.textContent.trim()==='更新').click();
+    [...app.document.querySelectorAll('.runner-runtime-menu button')].find(b => b.textContent.trim()==="Cập nhật").click();
   };
   update();
   assert.match(app.document.querySelector('#confirmMessage').textContent,/原来的安装方式/);

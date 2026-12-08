@@ -326,9 +326,9 @@ const (
 // NormalizeMetricCategory 将受控标签归一到枚举值，空值归为 other。
 func NormalizeMetricCategory(raw string) string {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
-	case "requirement", "需求开发", "feature", "需求":
+	case "requirement", "Phát triển tính năng", "feature", "Yêu cầu":
 		return MetricCategoryRequirement
-	case "bugfix", "bug", "bug 修复", "bug修复", "缺陷修复":
+	case "bugfix", "bug", "bug 修复", "bug修复", "Sửa lỗi":
 		return MetricCategoryBugfix
 	default:
 		return MetricCategoryOther

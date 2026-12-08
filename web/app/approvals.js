@@ -17,14 +17,17 @@ function withHumanContext(payload){
   const context=String(payload?.context||'').trim();
   if(!context)return payload;
   const reason=String(payload.reason||'').trim();
-  return {...payload, context, reason:reason?`${reason}\n\n人工补充上下文：\n${context}`:context};
+  return {...payload, context, reason:reason?`${reason}
+
+Ngữ cảnh được thêm thủ công:
+${context}`:context};
 }
 function reworkTarget(node,nodes,workflow){
   const id=String(node?.rejectTo||'').trim();
   if(!id)return null;
   return {id,name:workflowStepDisplayName(workflow,(nodes||[]).find(n=>n.id===id))||id};
 }
-function queuedRunActionBlocked(runId){if(cachedRun(runId)?.status!=='queued')return false;toast(lfT('运行正在排队，请先取消排队','This run is queued — cancel the queue first'),'err');return true}
+function queuedRunActionBlocked(runId){if(cachedRun(runId)?.status!=='queued')return false;toast(lfT("Thao tác đang được xếp hàng, vui lòng hủy hàng đợi trước.",'This run is queued — cancel the queue first'),'err');return true}
 function waitingActionButtons(runId,nodeId,nr,node,nodes,run=cachedRun(runId),small=true){
   if(!runAcceptsApproval(run)||nr?.status!=='waiting_approval'||runRecoveryKind(nr))return '';
   const size=small?' small':'';
@@ -50,11 +53,11 @@ function approvalWaitReason(run,nodeId){
   const wfName=String(wf.name?workflowDisplayName(wf):'').trim(),instructions=String(node.taskPrompt||'').trim();
   const zhName=id=>`「${label(id)}」`,enName=id=>`“${label(id)}”`;
   let zh=`${wfName?`LOOP「${wfName}」`:'该 LOOP'}在这一步设置了人工门禁`;
-  zh+=up.length?`：${up.map(zhName).join('、')}已完成，需要有权限的成员检查结果后确认`:'，需要有权限的成员确认';
-  zh+=down.length?`，确认后继续${down.map(zhName).join('、')}`:'，确认后运行结束';
+  zh+=up.length?`：${up.map(zhName).join('、')}已完成，需要有权限的成员检查结果后确认`:", yêu cầu xác nhận từ thành viên có thẩm quyền";
+  zh+=down.length?`，确认后继续${down.map(zhName).join('、')}`:", thao tác kết thúc sau khi xác nhận";
   if(node.rejectTo)zh+=`；不通过可打回到${zhName(node.rejectTo)}重做`;
   zh+='。';
-  if(instructions)zh+=`确认要求：${instructions}`;
+  if(instructions)zh+=`Yêu cầu xác nhận:${instructions}`;
   let en=`${wfName?`The LOOP “${wfName}”`:'This LOOP'} has a human approval gate at this step`;
   en+=up.length?`: ${up.map(enName).join(', ')} ${up.length>1?'are':'is'} done, and a member with access needs to check the results and approve`:', and a member with access needs to approve';
   en+=down.length?`. Approving continues to ${down.map(enName).join(', ')}`:'. Approving ends the run';
@@ -102,7 +105,7 @@ function approvalArtifactLinksHTML(run,node) {
       <div class="approval-proto-body"></div>
     </details>`;
   }).join('');
-  return `<div class="callout-section"><strong class="callout-label">待审交付物</strong><div class="approval-artifacts">
+  return `<div class="callout-section"><strong class="callout-label">Hiện vật để xem xét</strong><div class="approval-artifacts">
     ${links.map(artifact => `<button type="button" class="button ghost small" data-review-run="${escapeHTML(run.id)}" data-review-artifact="${escapeHTML(artifact.id)}" title="${escapeHTML(artifact.path||artifact.name)}">${huiIcon(isHtml(artifact)?'globe':'doc')}<span data-i18n-data>${escapeHTML(artifactDeliveryName(artifact))}</span>${isHtml(artifact)?'<span class="req-asset-kind-pill" data-kind="html">HTML 原型</span>':''}</button>`).join('')}
   </div>${inlineProtos}</div>`;
 }
@@ -123,7 +126,7 @@ function bindReviewArtifactActions(root,run) {
         item?.id === reviewRun && item.artifacts?.some(artifact => artifact.id === reviewArtifact));
       try {
         if (!current) current = await api(`/api/runs/${encodeURIComponent(reviewRun)}`,{silent:true});
-        if (!current?.artifacts?.some(artifact => artifact.id === reviewArtifact)) throw new Error('待审交付物已更新，请刷新后重试');
+        if (!current?.artifacts?.some(artifact => artifact.id === reviewArtifact)) throw new Error("Hiện vật đã thay đổi. Hãy làm mới và thử lại.");
         await previewArtifact(current,reviewArtifact,button);
       } catch(error) { toast(error.message,'err'); }
     };
@@ -233,9 +236,9 @@ function canDecideRun(run){return !runDecisionBlock(run)}
 // (requireNodeApprover) then refuses everyone else except platform admins.
 function approverRoleOptions(){
   return [
-    {id:'owner',label:lfT('项目 Owner','Project owner')},
+    {id:'owner',label:lfT("Chủ dự án",'Project owner')},
     {id:'maintainer',label:lfT('项目维护者','Project maintainers')},
-    {id:'member',label:lfT('项目成员','Project members')},
+    {id:'member',label:lfT("Thành viên dự án",'Project members')},
     {id:'responsible',label:lfT('运行负责人','Run owner')},
   ];
 }
@@ -249,7 +252,7 @@ function approversText(approvers,run){
     const label=approverRoleOptions().find(r=>r.id===role).label;
     return role==='responsible'&&responsible?lfT(`${label}（${responsible}）`,`${label} (${responsible})`):label;
   });
-  const users=approverUserIds(approvers).map(id=>userDisplay(userById(id))||`用户 ${id}`);
+  const users=approverUserIds(approvers).map(id=>userDisplay(userById(id))||`Người dùng ${id}`);
   return [...roles,...users].join(lfT('、',', '));
 }
 // Mirrors domain.NodeApprovers.Allows: roles resolve against the run's project
@@ -530,7 +533,7 @@ function failedResumePanelHTML(run){
   return `<div class="human-decision" data-human-context-root>${field}<div class="ap-buttons"><button type="button" class="button primary small" data-resume-run="${escapeHTML(runId)}">${retry}</button></div></div>`;
 }
 function failedNodeRecoveryCalloutHTML(runId,node,nr,{run=cachedRun(runId),advanced=false}={}){
-  const nodeTitle=escapeHTML(workflowStepDisplayName(run?.workflowSnapshot,node)||lfT('当前节点','Current step'));
+  const nodeTitle=escapeHTML(workflowStepDisplayName(run?.workflowSnapshot,node)||lfT("Bước hiện tại",'Current step'));
   const gate=nr?.gateResult;
   const recovery=runRecoveryGuidance(nr);
   const sections=[];
@@ -538,18 +541,18 @@ function failedNodeRecoveryCalloutHTML(runId,node,nr,{run=cachedRun(runId),advan
     sections.push(`<div class="callout-section"><strong class="callout-label" data-i18n-data>${lfT('失败原因','Failure cause')}</strong><p class="callout-text" data-i18n-data>${recovery.reason}</p></div><p class="callout-hint" data-i18n-data>${recovery.next}</p>`);
   }else if(gate){
     const agentOwnsFailure=gate.decision==='fail'||gate.decision==='rework';
-    const reason=agentOwnsFailure?(gate.reason||nr?.error||'未提供'):(nr?.error||'未提供');
-    sections.push(`<div class="callout-section"><strong class="callout-label">失败原因</strong><p class="callout-text">${escapeHTML(reason)}</p>${credentialActionHTML(reason)}</div>`);
+    const reason=agentOwnsFailure?(gate.reason||nr?.error||"Không cung cấp"):(nr?.error||"Không cung cấp");
+    sections.push(`<div class="callout-section"><strong class="callout-label">Lý do hỏng hóc</strong><p class="callout-text">${escapeHTML(reason)}</p>${credentialActionHTML(reason)}</div>`);
     if(!agentOwnsFailure){
-      const terminalNote=gate.decision==='pass'?'pass：Agent 认为任务已完成，但节点客观校验未通过':('Agent 提交了 '+escapeHTML(gate.decision||'未知终态')+'，节点随后失败');
-      sections.push(`<div class="callout-section"><strong class="callout-label">Agent 终态</strong><p class="callout-text">${terminalNote}</p></div>`);
+      const terminalNote=gate.decision==='pass'?"pass: Agent cho rằng nhiệm vụ đã hoàn thành nhưng việc xác minh mục tiêu nút không thành công.":("Đã gửi Agent "+escapeHTML(gate.decision||"Trạng thái cuối cùng không xác định")+", nút đó bị lỗi");
+      sections.push(`<div class="callout-section"><strong class="callout-label">Trạng thái cuối cùng của Agent</strong><p class="callout-text">${terminalNote}</p></div>`);
     }
     if(gate.summary){
-      sections.push(`<div class="callout-section"><strong class="callout-label">摘要</strong><p class="callout-text">${escapeHTML(gate.summary)}</p></div>`);
+      sections.push(`<div class="callout-section"><strong class="callout-label">Tóm tắt</strong><p class="callout-text">${escapeHTML(gate.summary)}</p></div>`);
     }
     if(gate.findings&&gate.findings.length){
-      const items=gate.findings.map(f=>`<li><b>${escapeHTML(f.title||'失败项')}</b>${f.evidence?`<p>${escapeHTML(f.evidence)}</p>`:''}</li>`).join('');
-      sections.push(`<div class="callout-section"><strong class="callout-label">失败证据</strong><ul class="callout-findings">${items}</ul></div>`);
+      const items=gate.findings.map(f=>`<li><b>${escapeHTML(f.title||"Kiểm tra không thành công")}</b>${f.evidence?`<p>${escapeHTML(f.evidence)}</p>`:''}</li>`).join('');
+      sections.push(`<div class="callout-section"><strong class="callout-label">Bằng chứng hư hỏng</strong><ul class="callout-findings">${items}</ul></div>`);
     }
   }else if(nr?.error){
     sections.push(`<div class="callout-section"><strong class="callout-label">失败原因</strong><p class="callout-text" data-i18n-data>${escapeHTML(String(nr.error).split(/\r?\n/)[0])}</p>${credentialActionHTML(nr.error)}</div>`);
@@ -603,13 +606,13 @@ function restoredSOPResumeNode(run){
   if(!run?.pauseRequested||run.workflowSnapshot?.collaborationMode==='group')return null;
   const event=[...(run.events||[])].reverse().find(e=>e.type==='group.sop_restored');
   const nr=run.nodes?.[event?.nodeId];
-  if(nr?.status!=='pending'||nr.activity!=='切回 SOP，等待继续')return null;
+  if(nr?.status!=='pending'||nr.activity!=="Chuyển về SOP và đợi tiếp tục")return null;
   return run.workflowSnapshot?.nodes?.find(n=>n.id===event.nodeId)||null;
 }
 function pausedWorkflowNodes(run){
   const current=run?.workflowSnapshot?.nodes?.length?run.workflowSnapshot:((state.data.workflows||[]).find(w=>w.id===run?.workflowId)||state.workflow||run?.workflowSnapshot||{});
   const nodes=current.nodes||[];
-  let paused=nodes.filter(node=>{const nr=run?.nodes?.[node.id];return nr?.status==='waiting_approval'&&String(nr.activity||'').includes('用户暂停')});
+  let paused=nodes.filter(node=>{const nr=run?.nodes?.[node.id];return nr?.status==='waiting_approval'&&String(nr.activity||'').includes("Người dùng tạm dừng")});
   const restored=restoredSOPResumeNode(run);
   if(!paused.length&&restored)paused=[restored];
   if(!paused.length&&run?.pauseRequested){
@@ -642,27 +645,27 @@ function pausedRunPanelHTML(run,{advanced=false}={}){
   const restored=restoredSOPResumeNode(run);
   const idlePause=!paused.length&&!restored;
   const detail=restored
-    ? lfT(`将从「${escapeHTML(restored.name||restored.id)}」重新启动 LOOP，保留已完成的上游结果。已有文件和平台变更不会回退，后续节点将重新检查当前工作区。`,
+    ? lfT(`Sẽ từ "${escapeHTML(restored.name||restored.id)}"Khởi động lại LOOP, giữ lại kết quả ngược dòng đã hoàn thành. Các thay đổi về nền tảng và tệp hiện có sẽ không được khôi phục và các nút tiếp theo sẽ kiểm tra lại không gian làm việc hiện tại.`,
         `The LOOP restarts from “${escapeHTML(restored.name||restored.id)}” and keeps the finished upstream results. Existing files and platform changes are not rolled back; later steps re-check the current workspace.`)
     : idlePause
-    ? lfT('当前没有被打断的步骤。继续后会接着执行尚未完成的节点；如果流程已经走完，运行会正常结束。',
+    ? lfT("Hiện tại không có bước nào bị gián đoạn. Sau khi tiếp tục, các nút chưa hoàn thành sẽ được thực thi; nếu quá trình đã hoàn tất, hoạt động sẽ kết thúc bình thường.",
         'No step was interrupted. Resuming continues with the steps that have not finished; if the LOOP already ran to the end, the run just completes.')
     : agentPaused
-    ? lfT(`Agent 将优先接续原有 CLI 对话；若暂停前尚未建立会话，则在原工作区重新启动${scriptPaused?'；脚本会保留工作区并从头重新执行':''}。补充信息只会提供给 Agent。`,
+    ? lfT(`Agent sẽ ưu tiên tiếp tục cuộc trò chuyện CLI ban đầu; nếu phiên chưa được thiết lập trước khi tạm dừng, phiên đó sẽ được khởi động lại trong không gian làm việc ban đầu.${scriptPaused?"; Đoạn script sẽ giữ lại không gian làm việc và thực hiện lại từ đầu":''}. Thông tin bổ sung sẽ chỉ được cung cấp cho Agent.`,
         `The agent resumes its existing CLI conversation when possible; if there was none before the pause, it starts again in the same workspace${scriptPaused?', while scripts keep the workspace and rerun from the start':''}. Extra context is only given to the agent.`)
     : lfT('继续时会在当前工作区从头执行已暂停的脚本。','Resuming runs the paused script from the beginning in the current workspace.');
   const recovery=advanced&&pausedScriptNode&&!restored?advancedScriptRecoveryHTML(run,pausedScriptNode):'';
-  const resumeLabel='直接继续';
+  const resumeLabel="Tiếp tục";
   return `<div class="approval-callout paused-run-callout" data-human-context-root><div class="callout-head"><div class="callout-title-row"><span class="callout-badge human">运行已暂停</span><b class="callout-title">流程已暂停执行</b></div></div><div class="callout-content"><p class="callout-text" data-i18n-data>${detail}</p></div>${agentPaused?humanContextFieldHTML():''}<div class="ap-buttons"><button class="button primary" data-resume-paused="${escapeHTML(run.id)}">${resumeLabel}</button>${refreshRunSOPButtonHTML(run)}</div>${recovery}</div>`;
 }
 function approvalCalloutHTML(node,nr,nodes,run=state.activeRun){
   nodes=nodes||state.activeRun?.workflowSnapshot?.nodes||[];
   if(run&&!run.pauseRequested&&runRecoveryKind(nr))return failedNodeRecoveryCalloutHTML(run.id,node,nr,{run});
   const field=isScriptWorkflowNode(node)?'':humanContextFieldHTML(nr?.gateResult?.actionRequired||nr?.gateResult?.findings?.length||node?.taskPrompt);
-  const nodeTitle=escapeHTML(node?.name||node?.id||'当前节点');
+  const nodeTitle=escapeHTML(node?.name||node?.id||"Bước hiện tại");
   const gate=nr?.gateResult;
   const buttons=waitingActionButtons(run?.id||'',node?.id||'',nr,node,nodes,run,false);
-  const title=turnsExhausted(nr)?'对话轮次已用尽':(gate?.decision==='human'?'等待人工确认':'需要人工判断');
+  const title=turnsExhausted(nr)?"Đã hết vòng hội thoại":(gate?.decision==='human'?"Đang chờ phê duyệt của con người":"Cần sự phán xét của con người");
   const actions=!nodeDecisionBlock(run,node?.id)?(buttons?`${field}<div class="ap-buttons">${buttons}</div>${approvalActionScopeHTML(nr,node)}`:''):runReadOnlyHTML(run,node?.id);
   const approvalKey=JSON.stringify([node?.id,nr?.attempt||0,nr?.reworkCount||0,gate?.decision||'']);
   return `<div class="approval-callout human" data-human-context-root data-run-approval="${escapeHTML(approvalKey)}"><div class="callout-head"><div class="callout-title-row"><span class="callout-badge human">待确认</span><b class="callout-title">${title}</b><span class="callout-node-name">${lfT('步骤：','Step: ')}<b data-i18n-data>${nodeTitle}</b></span></div></div>${approvalQuestionHTML(nr,run,node,node?.id)}${approvalReviewLinksHTML(run,node)}${actions}${humanGateSectionsHTML(nr)}</div>`;
@@ -672,18 +675,18 @@ async function retryWaitingNode(runId,nodeId,fromEl){
   const issue=(state.data.issues||[]).find(i=>i.id===issueIdForRun(runId))||state.issueDetailData?.issue;
   const blocked=issueExecutionBlocked(issue);if(blocked)return toast(blocked,'err');
   const nr=cachedRun(runId)?.nodes?.[nodeId];
-  const reason=turnsExhausted(nr)?'对话轮次用尽后人工确认重试':(nr?.status==='failed'||runRecoveryKind(nr)?'恢复执行，重试当前节点':'人工确认重试本节点');
+  const reason=turnsExhausted(nr)?"Thử lại được con người chấp thuận sau khi hết vòng":(nr?.status==='failed'||runRecoveryKind(nr)?'恢复执行，重试当前节点':"Thử lại bước này được con người chấp thuận");
   const context=readHumanContext(fromEl);
-  try{await requestRunActivation(runId,'retry',withHumanContext({nodeId,reason,context}));const run=await syncRunControlState(runId);toast(runControlToast(run,'已确认重试本节点'),'ok');renderApprovals(true);if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}
+  try{await requestRunActivation(runId,'retry',withHumanContext({nodeId,reason,context}));const run=await syncRunControlState(runId);toast(runControlToast(run,"Xác nhận thử lại"),'ok');renderApprovals(true);if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}
 }
-async function declineRetry(runId,nodeId){if(queuedRunActionBlocked(runId))return;if(!await afConfirm({title:'放弃重试确认',message:'确定不重试？本节点将失败，整条 LOOP 停止。',confirmText:'确认不重试',isDanger:true}))return;try{await api(`/api/runs/${runId}/decline-retry`,{method:'POST',body:JSON.stringify({nodeId})});toast('已选择不重试，节点失败','ok');renderApprovals(true);if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}}
+async function declineRetry(runId,nodeId){if(queuedRunActionBlocked(runId))return;if(!await afConfirm({title:"Xác nhận bỏ qua thử lại",message:"Bỏ qua việc thử lại? Bước này sẽ thất bại và toàn bộ LOOP sẽ dừng lại.",confirmText:"Đừng thử lại",isDanger:true}))return;try{await api(`/api/runs/${runId}/decline-retry`,{method:'POST',body:JSON.stringify({nodeId})});toast("Bỏ qua thử lại. Bước không thành công",'ok');renderApprovals(true);if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}}
 async function pauseRun(runId){
   if(queuedRunActionBlocked(runId))return;
-  if(!await afConfirm({title:lfT('暂停运行确认','Pause run'),message:lfT('确定暂停当前运行？正在执行的节点会安全中断，工作区会保留，稍后可补充信息后继续。','Pause this run? Running steps will be safely interrupted and the workspace will be preserved so you can add context and resume later.'),confirmText:lfT('确认暂停','Pause')}))return;
+  if(!await afConfirm({title:lfT("Xác nhận tạm dừng",'Pause run'),message:lfT("Tạm dừng lần chạy này? Bước chạy sẽ dừng lại an toàn và không gian làm việc được giữ nguyên. Bạn có thể thêm ngữ cảnh và tiếp tục sau.",'Pause this run? Running steps will be safely interrupted and the workspace will be preserved so you can add context and resume later.'),confirmText:lfT("Tạm dừng",'Pause')}))return;
   try{
     await api(`/api/runs/${encodeURIComponent(runId)}/pause`,{method:'POST'});
     patchCachedRun(runId,{pauseRequested:true});
-    toast('已暂停','ok');
+    toast("Đã tạm dừng",'ok');
     startLiveRun(runId);
     paintRunControl(runId);
     Promise.all([refreshIssues(),refreshRuns(true)]).catch(()=>{});
@@ -695,7 +698,7 @@ async function resumePausedRun(runId,fromEl){
   try{
     await requestRunActivation(runId,'resume',{context});
     const run=await syncRunControlState(runId);
-    toast(runControlToast(run,'已继续运行'),'ok');
+    toast(runControlToast(run,"Chạy tiếp tục"),'ok');
     Promise.all([refreshIssues(),refreshRuns(true)]).catch(()=>{});
     if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop');
   }catch(e){toast(e.message,'err')}
@@ -716,7 +719,7 @@ function paintRunControl(runId){
 function bindPausedResumeActions(root){
   root.querySelectorAll('[data-resume-paused]').forEach(button=>{
     const field=button.closest('[data-human-context-root]')?.querySelector('[data-human-context]');
-    const update=()=>{button.textContent=String(field?.value||'').trim()?'补充信息并继续':'直接继续'};
+    const update=()=>{button.textContent=String(field?.value||'').trim()?"Thêm ngữ cảnh và sơ yếu lý lịch":"Tiếp tục"};
     field?.addEventListener('input',update);update();
     button.onclick=()=>resumePausedRun(button.dataset.resumePaused,button);
   });
@@ -725,9 +728,9 @@ async function refreshRunSOP(runId){
   let current;
   try{current=await api(`/api/runs/${encodeURIComponent(runId)}`,{silent:true})}catch(e){return toast(e.message,'err')}
   const latest=(state.data.workflows||[]).find(w=>w.id===current?.workflowId);
-  if(!latest)return toast('未找到最新 LOOP','err');
-  if(Number(latest.version||0)===Number(current.workflowSnapshot?.version||0)&&Number(latest.revision||0)===Number(current.workflowSnapshot?.revision||0))return toast('当前运行已使用最新 LOOP');
-  if(!await afConfirm({title:'更新 LOOP 确认',message:'确定把当前运行更新为最新 LOOP？已完成的同名节点和产物会保留，新节点会加入待执行；当前运行环境保持不变。',confirmText:'确认更新'}))return;
+  if(!latest)return toast("Không tìm thấy LOOP mới nhất",'err');
+  if(Number(latest.version||0)===Number(current.workflowSnapshot?.version||0)&&Number(latest.revision||0)===Number(current.workflowSnapshot?.revision||0))return toast("Lần chạy này đã sử dụng LOOP mới nhất");
+  if(!await afConfirm({title:"Xác nhận cập nhật LOOP",message:"Cập nhật lần chạy này lên LOOP mới nhất? Các bước đã hoàn thành có cùng tên và các thành phần lạ của chúng được giữ lại, các bước mới được xếp hàng đợi và môi trường chạy vẫn giữ nguyên.",confirmText:"Cập nhật"}))return;
   try{
     await api(`/api/runs/${encodeURIComponent(runId)}/refresh-sop`,{method:'POST'});
     const [run]=await Promise.all([api(`/api/runs/${encodeURIComponent(runId)}`),refreshIssues(),refreshRuns(true)]);
@@ -738,7 +741,7 @@ async function refreshRunSOP(runId){
     }
     if($('#approvalsView')?.classList.contains('active'))await renderApprovals(true);
     if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop');
-    toast('已更新为最新 LOOP','ok');
+    toast("Cập nhật lên LOOP mới nhất",'ok');
   }catch(e){toast(e.message,'err')}
 }
 function bindWaitingActions(root){
@@ -775,13 +778,13 @@ function approvalItems(){
 // /api/bootstrap 不带 runs，首屏单独拉一次，否则徽标要等进了「待我确认」才出现。
 async function preloadApprovalBadge(){try{const runs=await api('/api/runs',{silent:true});if(Array.isArray(runs)){state.data.runs=runs;updateApprovalBadge()}}catch{}}
 async function cancelRunFlow(runId){
-  if(!await afConfirm({title:'取消流程确认',message:'确定取消该流程？取消后将不再出现在待我确认列表，对应需求可重新派发。',confirmText:'确认取消',isDanger:true}))return;
-  try{await api(`/api/runs/${encodeURIComponent(runId)}/cancel`,{method:'POST'});toast('流程已取消','ok');await renderApprovals()}catch(e){toast(e.message,'err')}
+  if(!await afConfirm({title:"Xác nhận hủy",message:"Hủy quá trình chạy LOOP này? Nó sẽ bị xóa khỏi phần đánh giá Nhu cầu và yêu cầu có thể được gửi lại.",confirmText:"Hủy chạy",isDanger:true}))return;
+  try{await api(`/api/runs/${encodeURIComponent(runId)}/cancel`,{method:'POST'});toast("Việc chạy LOOP bị hủy",'ok');await renderApprovals()}catch(e){toast(e.message,'err')}
 }
-async function approveRun(runId,nodeId,fromEl){if(queuedRunActionBlocked(runId))return;const run=cachedRun(runId),node=run?.nodes?.[nodeId];if(!runAcceptsApproval(run)||(node&&(node.status!=='waiting_approval'||runRecoveryKind(node)||turnsExhausted(node))))return toast(lfT('当前节点需要恢复或已经处理。请刷新运行。','This step needs recovery or has already been handled. Refresh the run.'),'err');try{await api(`/api/runs/${encodeURIComponent(runId)}/approve`,{method:'POST',body:JSON.stringify(withHumanContext({nodeId,context:readHumanContext(fromEl)}))});toast('已批准，流程继续','ok');await renderApprovals();if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}}
-async function rejectRun(runId,nodeId,fromEl){if(queuedRunActionBlocked(runId))return;const target=String(fromEl?.dataset?.target||'').trim(),targetName=String(fromEl?.dataset?.targetName||target).trim();if(!target)return toast(lfT('当前节点没有配置上游返工目标','This step has no upstream step to send work back to'),'err');const reason=await afPrompt({title:lfT(`退回上游「${targetName}」重做`,`Send work back to “${targetName}”`),titleData:true,message:lfT(`将重置「${targetName}」及其全部下游节点。请输入返工原因：`,`This resets “${targetName}” and everything after it. Enter the reason:`),messageData:true,defaultValue:lfT('验证未通过，请上游修复后重新提交','Verification failed — fix it upstream and resubmit')});if(reason===null||reason===undefined)return;try{await api(`/api/runs/${runId}/reject`,{method:'POST',body:JSON.stringify(withHumanContext({nodeId,targetId:target,reason,context:readHumanContext(fromEl)}))});toast(lfT(`已退回「${targetName}」，开始重跑后续流程`,`Sent back to “${targetName}”. Rerunning downstream`),'ok',undefined,{data:true});await renderApprovals();if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}}
+async function approveRun(runId,nodeId,fromEl){if(queuedRunActionBlocked(runId))return;const run=cachedRun(runId),node=run?.nodes?.[nodeId];if(!runAcceptsApproval(run)||(node&&(node.status!=='waiting_approval'||runRecoveryKind(node)||turnsExhausted(node))))return toast(lfT('当前节点需要恢复或已经处理。请刷新运行。','This step needs recovery or has already been handled. Refresh the run.'),'err');try{await api(`/api/runs/${encodeURIComponent(runId)}/approve`,{method:'POST',body:JSON.stringify(withHumanContext({nodeId,context:readHumanContext(fromEl)}))});toast("Đã được phê duyệt. LOOP tiếp tục",'ok');await renderApprovals();if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}}
+async function rejectRun(runId,nodeId,fromEl){if(queuedRunActionBlocked(runId))return;const target=String(fromEl?.dataset?.target||'').trim(),targetName=String(fromEl?.dataset?.targetName||target).trim();if(!target)return toast(lfT("Không có mục tiêu làm lại ngược dòng nào được định cấu hình cho bước này",'This step has no upstream step to send work back to'),'err');const reason=await afPrompt({title:lfT(`Gửi lại “${targetName}"Làm lại`,`Send work back to “${targetName}”`),titleData:true,message:lfT(`Thao tác này sẽ đặt lại “${targetName}》 và tất cả các nút hạ lưu của nó. Vui lòng nhập lý do làm lại:`,`This resets “${targetName}” and everything after it. Enter the reason:`),messageData:true,defaultValue:lfT("Xác minh không thành công. Vui lòng sửa ngược dòng và gửi lại",'Verification failed — fix it upstream and resubmit')});if(reason===null||reason===undefined)return;try{await api(`/api/runs/${runId}/reject`,{method:'POST',body:JSON.stringify(withHumanContext({nodeId,targetId:target,reason,context:readHumanContext(fromEl)}))});toast(lfT(`Gửi lại “${targetName}", bắt đầu chạy lại quá trình theo dõi`,`Sent back to “${targetName}”. Rerunning downstream`),'ok',undefined,{data:true});await renderApprovals();if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop')}catch(e){toast(e.message,'err')}}
 function approvalStatusBadgeHTML(paused){
-  const [tone,icon,label]=paused?['neutral','pause','已暂停']:['warn','pending-review','待确认'];
+  const [tone,icon,label]=paused?['neutral','pause',"Đã tạm dừng"]:['warn','pending-review',"Cần xem xét lại"];
   return `<span class="hui-badge" data-tone="${tone}" data-stage-icon="${icon}">${huiIcon(icon)}<span class="hui-badge-label">${label}</span></span>`;
 }
 // ---------- 批量处理 ----------
@@ -817,7 +820,7 @@ function approvalBatchEnabled(){return (state.approvalItems||[]).filter(approval
 function approvalSelectBoxHTML(r){
   if(!approvalSelectable(r)||!approvalBatchEnabled())return '';
   const key=approvalKey(r.id,waitingNodeId(r)),checked=approvalSelection().has(key)?' checked':'';
-  return `<label class="ap-batch-check" title="选中后可批量处理"><input type="checkbox" data-ap-select="${escapeHTML(r.id)}" data-ap-node="${escapeHTML(waitingNodeId(r))}"${checked} aria-label="选中这条待确认"></label>`;
+  return `<label class="ap-batch-check" title="Có thể xử lý theo đợt sau khi lựa chọn"><input type="checkbox" data-ap-select="${escapeHTML(r.id)}" data-ap-node="${escapeHTML(waitingNodeId(r))}"${checked} aria-label="选中这条待确认"></label>`;
 }
 function approvalBatchBarHTML(items){
   const selectable=(items||[]).filter(approvalSelectable);
@@ -846,8 +849,8 @@ function refreshApprovalBatchUI(){
 }
 async function batchApproveApprovals(){
   const items=approvalSelectedRuns(state.approvalItems||[]);
-  if(!items.length)return toast(lfT('请先勾选要批量通过的条目','Select the runs to approve first'),'err');
-  if(!await afConfirm({title:lfT(`批量通过 ${items.length} 条`,`Approve ${items.length} ${items.length===1?'run':'runs'}`),message:lfT(`将逐条批准这 ${items.length} 条运行当前的人工确认节点，批准后各自继续下游。批量通过不会携带卡片里填写的补充上下文。`,`This approves the current human gate of ${items.length} ${items.length===1?'run':'runs'} one by one, and each continues downstream. Bulk approve does not carry any extra context typed on the cards.`),messageData:true,confirmText:lfT(`确认通过 ${items.length} 条`,`Approve ${items.length}`)}))return;
+  if(!items.length)return toast(lfT("Vui lòng kiểm tra các mặt hàng sẽ được chuyển theo đợt trước",'Select the runs to approve first'),'err');
+  if(!await afConfirm({title:lfT(`Lô đã qua ${items.length} mục`,`Approve ${items.length} ${items.length===1?'run':'runs'}`),message:lfT(`Việc này sẽ được phê duyệt theo từng mục ${items.length} Chạy nút xác nhận thủ công hiện tại và tiếp tục xuôi dòng sau khi được phê duyệt. Batch pass sẽ không mang ngữ cảnh bổ sung đã điền trong thẻ.`,`This approves the current human gate of ${items.length} ${items.length===1?'run':'runs'} one by one, and each continues downstream. Bulk approve does not carry any extra context typed on the cards.`),messageData:true,confirmText:lfT(`Phê duyệt ${items.length} mục`,`Approve ${items.length}`)}))return;
   const passed=[],failed=[];
   for(const r of items){
     const nodeId=waitingNodeId(r);
@@ -857,17 +860,17 @@ async function batchApproveApprovals(){
   passed.forEach(key=>approvalSelection().delete(key));
   await renderApprovals(false);
   if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop');
-  if(!failed.length)return toast(lfT(`已批量通过 ${passed.length} 条`,`Approved ${passed.length} ${passed.length===1?'run':'runs'}`),'ok',undefined,{data:true});
-  toast(lfT(`已通过 ${passed.length} 条，${failed.length} 条失败：${failed.slice(0,3).join('；')}${failed.length>3?'…':''}`,
+  if(!failed.length)return toast(lfT(`Đạt theo đợt ${passed.length} mục`,`Approved ${passed.length} ${passed.length===1?'run':'runs'}`),'ok',undefined,{data:true});
+  toast(lfT(`Đạt ${passed.length} Bài báo,${failed.length} Bài viết không thành công:${failed.slice(0,3).join('；')}${failed.length>3?'…':''}`,
     `Approved ${passed.length}, ${failed.length} failed: ${failed.slice(0,3).join('; ')}${failed.length>3?'…':''}`),'err',undefined,{data:true});
 }
 async function batchRejectApprovals(){
   const items=approvalSelectedRuns(state.approvalItems||[]);
-  if(!items.length)return toast(lfT('请先勾选要批量退回的条目','Select the runs to send back first'),'err');
+  if(!items.length)return toast(lfT("Vui lòng kiểm tra các mặt hàng sẽ được trả lại theo đợt trước",'Select the runs to send back first'),'err');
   const nodesOf=r=>r.workflowSnapshot?.nodes||[];
   const withTarget=items.map(r=>({run:r,target:reworkTarget(approvalNodeDef(r),nodesOf(r),r.workflowSnapshot)})).filter(x=>x.target);
-  if(!withTarget.length)return toast(lfT('选中的运行都没有配置上游返工目标，只能逐条处理','None of the selected runs has an upstream step to send work back to — handle them one by one'),'err');
-  const reason=await afPrompt({title:lfT(`批量退回 ${withTarget.length} 条`,`Send back ${withTarget.length} ${withTarget.length===1?'run':'runs'}`),message:lfT(`将把这些运行分别退回到各自配置的上游节点重做，并重置其下游；未配置返工目标的 ${items.length-withTarget.length} 条会跳过。请输入统一的返工原因：`,`Each run goes back to its own upstream step and has its downstream reset; ${items.length-withTarget.length} without a rework target will be skipped. Enter one reason for all of them:`),messageData:true,defaultValue:lfT('验证未通过，请上游修复后重新提交','Verification failed — fix it upstream and resubmit'),multiline:true,confirmText:lfT('批量退回','Send back')});
+  if(!withTarget.length)return toast(lfT("Không có lần chạy nào được chọn có mục tiêu làm lại ngược dòng được định cấu hình và chỉ có thể được xử lý từng lần một.",'None of the selected runs has an upstream step to send work back to — handle them one by one'),'err');
+  const reason=await afPrompt({title:lfT(`Trả hàng theo lô ${withTarget.length} mục`,`Send back ${withTarget.length} ${withTarget.length===1?'run':'runs'}`),message:lfT(`Các lần chạy này sẽ được trả về các nút ngược dòng được cấu hình tương ứng của chúng để làm lại và các lần chạy xuôi dòng của chúng sẽ được đặt lại; không có mục tiêu làm lại nào được cấu hình. ${items.length-withTarget.length} Thanh sẽ bị bỏ qua. Vui lòng nhập một lý do thống nhất để làm lại:`,`Each run goes back to its own upstream step and has its downstream reset; ${items.length-withTarget.length} without a rework target will be skipped. Enter one reason for all of them:`),messageData:true,defaultValue:lfT("Xác minh không thành công. Vui lòng sửa ngược dòng và gửi lại",'Verification failed — fix it upstream and resubmit'),multiline:true,confirmText:lfT("Trả hàng theo lô",'Send back')});
   if(reason===null||reason===undefined||!String(reason).trim())return;
   const rejected=[],failed=[];
   for(const {run,target} of withTarget){
@@ -879,7 +882,7 @@ async function batchRejectApprovals(){
   await renderApprovals(false);
   if(state.drawerOpen&&state.issueDetailData?.issue)openIssueDetail(state.issueDetailData.issue.id,'sop');
   const skipped=items.length-withTarget.length;
-  toast(lfT(`已退回 ${rejected.length} 条${skipped?`，跳过 ${skipped} 条（无返工目标）`:''}${failed.length?`，${failed.length} 条失败：${failed.slice(0,3).join('；')}`:''}`,
+  toast(lfT(`Trở về ${rejected.length} mục${skipped?`，跳过 ${skipped} 条（无返工目标）`:''}${failed.length?`，${failed.length} 条失败：${failed.slice(0,3).join('；')}`:''}`,
     `Sent back ${rejected.length} ${rejected.length===1?'run':'runs'}${skipped?`, skipped ${skipped} (no rework target)`:''}${failed.length?`, ${failed.length} failed: ${failed.slice(0,3).join('; ')}`:''}`),failed.length?'err':'ok',undefined,{data:true});
 }
 function bindApprovalBatch(){
@@ -908,11 +911,11 @@ function approvalCardHTML(r){
     ?`${repoName||lfT('定时任务','Scheduled task')} · ${lfT('确认对齐基线','Confirm baseline alignment')}`
     :issue?.title||workflowDisplayName(r.workflowSnapshot||{})||r.workflowId;
   const titleAttribute=issue?.title&&!alignRun?'data-i18n-data':'data-i18n-skip';
-  const key=alignRun?'定时任务基线':issue?issueKeyFor(issue,(state.data.projects||[]).find(p=>p.id===issue.projectId)):'未关联需求';
+  const key=alignRun?"Lịch trình cơ sở":issue?issueKeyFor(issue,(state.data.projects||[]).find(p=>p.id===issue.projectId)):"Không có yêu cầu liên kết";
   const keyHTML=issue&&!alignRun?`<code class="ap-key">${escapeHTML(key)}</code>`:`<span class="ap-key">${escapeHTML(key)}</span>`;
   const sep='<span class="ap-sep" aria-hidden="true">·</span>';
-  const sideButton=issue?`<button class="button ghost small" data-open-issue="${escapeHTML(issue.id)}">打开需求</button>`:`<button class="button ghost small" data-open-logs="${escapeHTML(r.id)}">${alignRun?'查看对齐详情':'排查日志'}</button>`;
-  const more=canDecideRun(r)?`<div class="ap-more"><button type="button" class="ap-more-toggle" data-ap-more title="更多操作" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false">${huiIcon('more-horizontal')}</button><div class="ap-more-menu" role="menu" hidden><button type="button" class="ap-menu-item danger" role="menuitem" data-cancel-run="${escapeHTML(r.id)}">${huiIcon('close')}<span>取消流程</span></button></div></div>`:'';
+  const sideButton=issue?`<button class="button ghost small" data-open-issue="${escapeHTML(issue.id)}">打开需求</button>`:`<button class="button ghost small" data-open-logs="${escapeHTML(r.id)}">${alignRun?"Xem chi tiết căn chỉnh":"Nhật ký khắc phục sự cố"}</button>`;
+  const more=canDecideRun(r)?`<div class="ap-more"><button type="button" class="ap-more-toggle" data-ap-more title="Thêm hành động" aria-label="Thêm hành động" aria-haspopup="menu" aria-expanded="false">${huiIcon('more-horizontal')}</button><div class="ap-more-menu" role="menu" hidden><button type="button" class="ap-menu-item danger" role="menuitem" data-cancel-run="${escapeHTML(r.id)}">${huiIcon('close')}<span>Hủy chạy</span></button></div></div>`:'';
   const decision=r.pauseRequested?(canDecideRun(r)?pausedRunPanelHTML(r):humanDecisionPanelHTML(r.id,nodeId,r.nodes?.[nodeId],node,r.workflowSnapshot?.nodes||[],r)):humanDecisionPanelHTML(r.id,nodeId,r.nodes?.[nodeId],node,r.workflowSnapshot?.nodes||[],r);
   const overdue=approvalOverdue(r,nodeId);
   const noteKey=`${approvalKey(r.id,nodeId)}:${r.nodes?.[nodeId]?.attempt??0}:${r.pauseRequested?'paused':'waiting'}`;
@@ -968,7 +971,7 @@ async function renderApprovals(background=false){
     return summary;
   }))).filter(r=>r.status==='waiting');
   $('#approvalLiveState').classList.toggle('active',items.length>0);
-  const updated=$('#approvalLiveState [data-updated]');if(updated)updated.textContent=`更新于 ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`;
+  const updated=$('#approvalLiveState [data-updated]');if(updated)updated.textContent=`Đã cập nhật ${new Date().toLocaleTimeString('zh-CN',{hour:'2-digit',minute:'2-digit'})}`;
   updateApprovalBadge();
   paintApprovalReminderButton();
   const overdue=items.filter(run=>approvalOverdue(run)).length;
@@ -985,7 +988,7 @@ async function renderApprovals(background=false){
       start:field.selectionStart,end:field.selectionEnd,direction:field.selectionDirection
     });
   });
-  host.innerHTML=items.map(approvalCardHTML).join('')||`<div class="approval-empty"><div class="empty-box"><span class="ap-empty-icon">${huiIcon('check')}</span><b>没有需要你拍板的需求</b><p>流程停在人工确认节点时会出现在这里。</p></div></div>`;
+  host.innerHTML=items.map(approvalCardHTML).join('')||`<div class="approval-empty"><div class="empty-box"><span class="ap-empty-icon">${huiIcon('check')}</span><b>Không cần bạn phải quyết định</b><p>Xuất hiện ở đây khi quá trình dừng ở nút xác nhận thủ công.</p></div></div>`;
   host.querySelectorAll('[data-ap-note-key]').forEach(card=>{
     const draft=drafts.get(card.dataset.apNoteKey);
     const field=card.querySelector('[data-human-context]');

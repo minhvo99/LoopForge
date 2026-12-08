@@ -51,12 +51,12 @@ function FileRow({ file, selected, onSelect }) {
       </span>
       <span className="change-copy">
         <strong data-i18n-skip="">{file.name}</strong>
-        <small data-i18n-skip={file.dir || file.repository ? "" : undefined}>{file.dir || file.repository || "工作区根目录"}</small>
+        <small data-i18n-skip={file.dir || file.repository ? "" : undefined}>{file.dir || file.repository || "Thư mục gốc của không gian làm việc"}</small>
       </span>
       <span className="change-stat">
         {file.additions ? <i className="is-add">+{file.additions}</i> : null}
         {file.deletions ? <i className="is-del">−{file.deletions}</i> : null}
-        {file.untracked ? <i className="is-new">未跟踪</i> : null}
+        {file.untracked ? <i className="is-new">Chưa theo dõi</i> : null}
       </span>
       <HarnessIcon name="chevron-right" size={13} className="change-row-arrow" />
     </button>
@@ -87,7 +87,7 @@ function BranchEntry({ repository }) {
           rel="noopener noreferrer"
         >
           <HarnessIcon name="preview-expand" size={13} />
-          在代码仓库查看这个分支的改动
+          Kiểm tra sự thay đổi của nhánh này trong kho mã
         </a>
       ) : null}
     </>
@@ -98,11 +98,11 @@ function EmptyChanges({ repository }) {
   return (
     <div className="changes-empty">
       <HarnessIcon name="git" size={24} />
-      <p>工作区没有未提交改动。</p>
+      <p>Không gian làm việc không có thay đổi chưa commit.</p>
       {repository?.workBranch ? null : (
-        <small>助手写入或命令修改的文件会出现在这里，相对 HEAD 实时统计。</small>
+        <small>Các tệp do trợ lý viết hoặc được sửa đổi bằng lệnh sẽ xuất hiện ở đây, với số liệu thống kê theo thời gian thực liên quan đến HEAD.</small>
       )}
-      <small>已提交或已推送的改动不计入这里。</small>
+      <small>Các thay đổi đã commit hoặc được đẩy không được tính ở đây.</small>
       <BranchEntry repository={repository} />
     </div>
   );
@@ -156,10 +156,10 @@ export default function ChangesPanel({ changes, onPrepareWorkflowDraft }) {
             <i className="is-del">−{changes.deletions || 0}</i>
           </>
         ) : (
-          "相对 HEAD"
+          "So với HEAD"
         )}
       </span>
-      <IconButton label="刷新改动" onClick={changes?.refresh}>
+      <IconButton label="Làm mới các thay đổi" onClick={changes?.refresh}>
         <HarnessIcon name="refresh" size={14} />
       </IconButton>
     </div>
@@ -178,7 +178,7 @@ export default function ChangesPanel({ changes, onPrepareWorkflowDraft }) {
             onClick={() => setSelectedPath("")}
           >
             <HarnessIcon name="chevron-left" size={13} />
-            <span>返回改动列表</span>
+            <span>Quay lại danh sách thay đổi</span>
           </button>
           <span className="changes-detail-path" data-i18n-skip="" title={selected.path}>
             {selected.path}
@@ -192,22 +192,22 @@ export default function ChangesPanel({ changes, onPrepareWorkflowDraft }) {
         </div>
         <div className="changes-diff">
           {loadingPath === selected.path ? (
-            <p className="changes-note">正在读取改动…</p>
+            <p className="changes-note">Đọc thay đổi...</p>
           ) : error ? (
             <p className="changes-note is-error" role="alert">
               {error}
             </p>
           ) : !patch ? (
             <p className="changes-note">
-              这个文件没有可展示的文本改动（可能是二进制文件或内容过大）。
+              Tệp này không có thay đổi văn bản hiển thị (có thể tệp nhị phân quá lớn hoặc nội dung quá lớn).
             </p>
           ) : patch.binary ? (
-            <p className="changes-note">二进制文件，无法逐行展示。</p>
+            <p className="changes-note">File nhị phân, không thể hiển thị từng dòng.</p>
           ) : rows.length ? (
             <>
               {selected.untracked ? (
                 <p className="changes-note">
-                  该文件尚未纳入 git，下面是它的完整内容。
+                  File này chưa được tích hợp vào git, bên dưới là nội dung đầy đủ của nó.
                 </p>
               ) : null}
               <div className="diff-body" data-i18n-skip="">
@@ -229,7 +229,7 @@ export default function ChangesPanel({ changes, onPrepareWorkflowDraft }) {
               ) : null}
             </>
           ) : (
-            <p className="changes-note">这个文件没有内容差异。</p>
+            <p className="changes-note">Tệp này không có sự khác biệt về nội dung.</p>
           )}
         </div>
       </div>
@@ -245,19 +245,19 @@ export default function ChangesPanel({ changes, onPrepareWorkflowDraft }) {
         </p>
       ) : null}
       {status === "loading" ? (
-        <p className="changes-note">正在读取工作区改动…</p>
+        <p className="changes-note">Đọc các thay đổi của không gian làm việc...</p>
       ) : status === "unavailable" || status === "error" ? (
         <div className="changes-empty">
           <HarnessIcon name="git" size={24} />
-          <p>{changes?.reason || "工作区不可用。"}</p>
-          <small>工作区可用后，这里会显示本次会话的改动。</small>
+          <p>{changes?.reason || "Không gian làm việc không khả dụng."}</p>
+          <small>Sau khi có không gian làm việc, những thay đổi cho phiên này sẽ được hiển thị tại đây.</small>
           {status === "unavailable" ? <BranchEntry repository={repository} /> : null}
         </div>
       ) : status === "idle" ? (
         <div className="changes-empty">
           <HarnessIcon name="git" size={24} />
-          <p>这个会话还没有工作区。</p>
-          <small>助手开始改代码后，改动会出现在这里。</small>
+          <p>Chưa có không gian làm việc cho phiên này.</p>
+          <small>Sau khi trợ lý bắt đầu thay đổi mã, các thay đổi sẽ xuất hiện ở đây.</small>
         </div>
       ) : files.length ? (
         <div className="changes-list" role="list">
@@ -275,11 +275,11 @@ export default function ChangesPanel({ changes, onPrepareWorkflowDraft }) {
       )}
       {changes?.truncated ? (
         <p className="changes-note">
-          改动内容超过预览上限，部分文件的行数统计可能不完整。
+          Nội dung được sửa đổi vượt quá giới hạn xem trước và số liệu thống kê số dòng của một số tệp có thể không đầy đủ.
         </p>
       ) : null}
       <p className="changes-footnote">
-        只统计相对 HEAD 的未提交改动，包含命令修改的文件；提交 MR 前请逐项核对。
+        Chỉ tính các thay đổi chưa commit liên quan đến HEAD, bao gồm các tệp được sửa đổi bằng lệnh; vui lòng kiểm tra từng mục trước khi gửi MR.
       </p>
     </div>
   );

@@ -38,13 +38,13 @@ func TestAnalyzeAssistantDiagnosticsFailureClassification(t *testing.T) {
 				Version:      2,
 				GenerationID: "gen-" + tc.code,
 				Status:       "failed",
-				Failure:      &AssistantFailure{Code: tc.code, Phase: "cli", Message: "失败：" + tc.code},
+				Failure:      &AssistantFailure{Code: tc.code, Phase: "cli", Message: "Thất bại:" + tc.code},
 				Environment:  &AssistantDiagnosticEnvironment{InstanceID: "api-1"},
 				Attempts:     []AssistantCLIAttempt{{ID: "a/1", CLIVersion: "1.0.0", Status: "failed"}},
 			}
 			AnalyzeAssistantDiagnostics(&report)
 			a := report.Assessment
-			if a.Outcome != tc.outcome || a.Summary != "失败："+tc.code {
+			if a.Outcome != tc.outcome || a.Summary != "Thất bại:"+tc.code {
 				t.Fatalf("outcome/summary = %q/%q, want %q", a.Outcome, a.Summary, tc.outcome)
 			}
 			joined := diagnosticJoined(a)

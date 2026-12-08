@@ -7,15 +7,15 @@ export const defaultEngine = "codebuddy";
 // Main Bot can run on any configured agent CLI.
 export const EXECUTORS = [
   { id: "codebuddy", icon: "sparkles", label: "CodeBuddy", detail: "可使用平台启用的共享模型，或配置自己的 CodeBuddy API Key。" },
-  { id: "codex", icon: "terminal", label: "Codex", detail: "使用 Codex CLI 与个人 Codex API Key。" },
-  { id: "claude-code", icon: "brain", label: "Claude Code", detail: "使用 Claude Code CLI 与个人 Claude Code API Key。" },
-  { id: "opencode", icon: "terminal", label: "OpenCode", detail: "使用 OpenCode 与个人 API Key。" },
-  { id: "cursor", icon: "terminal", label: "Cursor", detail: "使用 Cursor CLI 与个人 API Key。" },
-  { id: "agy", icon: "sparkles", label: "Antigravity", detail: "使用 Antigravity 与个人 API Key。" },
-  { id: "kimi", icon: "sparkles", label: "Kimi Code", detail: "使用 Kimi Code 与个人 API Key。" },
-  { id: "pi", icon: "terminal", label: "Pi", detail: "使用 Pi 与个人 API Key。" },
-  { id: "dsh", icon: "terminal", label: "DeepSeek Harness", detail: "使用 DeepSeek Harness 与个人 API Key。" },
-  { id: "zcode", icon: "terminal", label: "ZCode", detail: "使用 ZCode 与个人 API Key。" },
+  { id: "codex", icon: "terminal", label: "Codex", detail: "Sử dụng Codex CLI với Khóa API Codex cá nhân." },
+  { id: "claude-code", icon: "brain", label: "Claude Code", detail: "Sử dụng CLI mã Claude với Khóa API mã Claude cá nhân." },
+  { id: "opencode", icon: "terminal", label: "OpenCode", detail: "Sử dụng OpenCode với Khóa API cá nhân." },
+  { id: "cursor", icon: "terminal", label: "Cursor", detail: "Sử dụng Cursor CLI với Khóa API cá nhân." },
+  { id: "agy", icon: "sparkles", label: "Antigravity", detail: "Sử dụng AntiGravity với Khóa API cá nhân." },
+  { id: "kimi", icon: "sparkles", label: "Kimi Code", detail: "Sử dụng Kimi Code với API Key cá nhân." },
+  { id: "pi", icon: "terminal", label: "Pi", detail: "Sử dụng Pi với API Key cá nhân." },
+  { id: "dsh", icon: "terminal", label: "DeepSeek Harness", detail: "Sử dụng DeepSeek Harness với Khóa API cá nhân." },
+  { id: "zcode", icon: "terminal", label: "ZCode", detail: "Sử dụng ZCode với Khóa API cá nhân." },
 ];
 
 // Bundled logo per CLI; an unknown CLI falls back to its model's brand.
@@ -61,8 +61,8 @@ export const engineModels = (models, engine) =>
 // Mirrors assistantEngineMissingKey in internal/httpapi/assistant_engines.go;
 // credentialHint turns it into a "去配置" button.
 export function engineMissingKeyMessage(engine) {
-  if (engine.id === defaultEngine) return uiText("请先在个人配置中配置自己的 CodeBuddy API Key", "Configure your CodeBuddy API Key in Personal settings first");
-  return uiText(`请先在个人配置中配置 ${engine.name} API Key 后再使用 ${engine.name} 模型`, `Configure your ${engine.name} API Key in Personal settings before using ${engine.name} models`);
+  if (engine.id === defaultEngine) return uiText("Trước tiên hãy đặt khóa API CodeBuddy của riêng bạn trong cài đặt Cá nhân", "Configure your CodeBuddy API Key in Personal settings first");
+  return uiText(`Trước tiên hãy định cấu hình nó trong Cài đặt cá nhân ${engine.name} Khóa API trước khi sử dụng ${engine.name} Mô hình`, `Configure your ${engine.name} API Key in Personal settings before using ${engine.name} models`);
 }
 
 const executorLabels = new Map(EXECUTORS.map(({ id, label }) => [id, label]));
@@ -100,7 +100,7 @@ export function conversationEngine(messages, models = [], legacyExecutor = "") {
 }
 
 export function engineDetail(engine, models) {
-  if (!engine.configured) return uiText(`未配置 ${engine.name} API Key，选择后去个人配置填写`, `No ${engine.name} API Key configured — select to set it in Personal settings`);
+  if (!engine.configured) return uiText(`Chưa cấu hình ${engine.name} API Key, chọn nó và điền vào Cài đặt cá nhân.`, `No ${engine.name} API Key configured — select to set it in Personal settings`);
   const count = engineModels(models, engine.id).length;
-  return count ? uiText(`${count} 个可用模型`, `${count} available ${count === 1 ? "model" : "models"}`) : uiText("暂无可用模型", "No available models");
+  return count ? uiText(`${count} mẫu có sẵn`, `${count} available ${count === 1 ? "model" : "models"}`) : uiText("Chưa có mẫu nào", "No available models");
 }

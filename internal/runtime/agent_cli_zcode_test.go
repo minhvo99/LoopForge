@@ -181,7 +181,7 @@ func TestApplyZCodeCredentialProtocols(t *testing.T) {
 		if selection["modelId"] != zcodeDefaultModel {
 			t.Errorf("model %q: selection %v", model, selection)
 		}
-		if _, _, err := ApplyAgentCLICredential(AgentCLIZCode, ProviderCredential{APIKey: "k", BaseURL: "https://gw.example"}, AgentCLIOptions{Model: model}, HostAgentCLIHome(t.TempDir()), "/h", nil); err == nil || !strings.Contains(err.Error(), "模型") {
+		if _, _, err := ApplyAgentCLICredential(AgentCLIZCode, ProviderCredential{APIKey: "k", BaseURL: "https://gw.example"}, AgentCLIOptions{Model: model}, HostAgentCLIHome(t.TempDir()), "/h", nil); err == nil || !strings.Contains(err.Error(), "Mô hình") {
 			t.Fatalf("custom endpoint without model %q: %v", model, err)
 		}
 	}

@@ -13,7 +13,7 @@ import (
 )
 
 func TestAssistantTitlePromptOnlyForANewLongMessage(t *testing.T) {
-	long := strings.Repeat("需", 20)
+	long := strings.Repeat("R", 20)
 	messages := []domain.AssistantMessage{{Role: "user", Content: long}}
 	if got, ok := assistantTitlePrompt(domain.AssistantSession{}, messages); !ok || got != long {
 		t.Fatalf("new session prompt = %q %v", got, ok)
@@ -34,7 +34,7 @@ func TestAssistantTitlePromptOnlyForANewLongMessage(t *testing.T) {
 	if _, ok := assistantTitlePrompt(domain.AssistantSession{ParentSessionID: "parent"}, messages); ok {
 		t.Fatal("fork")
 	}
-	if _, ok := assistantTitlePrompt(domain.AssistantSession{Messages: messages}, append(messages, domain.AssistantMessage{Role: "user", Content: "继续"})); ok {
+	if _, ok := assistantTitlePrompt(domain.AssistantSession{Messages: messages}, append(messages, domain.AssistantMessage{Role: "user", Content: "cho"})); ok {
 		t.Fatal("existing session")
 	}
 }
@@ -104,7 +104,7 @@ func TestAssistantClaudeReviewOnlyHasNoTools(t *testing.T) {
 }
 
 func TestAssistantPromptTitleMatchesTruncation(t *testing.T) {
-	text := strings.Repeat("需", 40)
+	text := strings.Repeat("R", 40)
 	session := domain.AssistantSession{Messages: []domain.AssistantMessage{{Role: "user", Content: text}}}
 	if !assistantPromptTitleMatches(session, string([]rune(text)[:36])) || !assistantPromptTitleMatches(session, string([]rune(text)[:36])+"…") {
 		t.Fatal("truncated prompt title should match")
@@ -132,7 +132,7 @@ func TestScheduleAssistantTitleWritesSummary(t *testing.T) {
 		return "积分商城梳理", nil
 	}}
 	id := "schedule-title"
-	prompt := strings.Repeat("需", 20)
+	prompt := strings.Repeat("R", 20)
 	if err := st.PutAssistantSession(1, domain.AssistantSession{ID: id, Title: prompt}); err != nil {
 		t.Fatal(err)
 	}

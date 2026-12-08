@@ -178,7 +178,7 @@ func TestRunWorkspaceReportsCleanedWorkspace(t *testing.T) {
 		Available bool   `json:"available"`
 		Reason    string `json:"reason"`
 	}](t, handler, http.MethodGet, "/api/runs/run-cleaned/workspace", http.StatusOK)
-	if info.Available || !strings.Contains(info.Reason, "已回收") {
+	if info.Available || !strings.Contains(info.Reason, "Tái chế") {
 		t.Fatalf("unexpected workspace info: %+v", info)
 	}
 }

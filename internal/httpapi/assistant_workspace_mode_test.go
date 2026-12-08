@@ -488,7 +488,7 @@ func TestWorkspaceExternalWritesFollowApprovalMode(t *testing.T) {
 	if err := h.repo.DecideNativeApproval(actor.ID, actor.ID, conv.ID, denied[len(denied)-1].ID, "deny"); err != nil {
 		t.Fatal(err)
 	}
-	if result := approve("confirm-denied", "curl -X POST https://api.github.com/repos/a/b/issues"); result.Allow || result.Pending || !strings.Contains(result.Reason, "拒绝") {
+	if result := approve("confirm-denied", "curl -X POST https://api.github.com/repos/a/b/issues"); result.Allow || result.Pending || !strings.Contains(result.Reason, "Từ chối") {
 		t.Fatalf("denied command: %+v", result)
 	}
 	if result := approve("local", "docker rm -f old-db && git commit -am fix && curl -s https://example.com"); !result.Allow || result.Pending {
@@ -522,18 +522,18 @@ func TestNativeExternalWriteClassifier(t *testing.T) {
 	for input, want := range map[string]string{
 		`{"command":"git push"}`: "git push",
 		`{"command":"cd web && git -c core.x=1 push --force origin fix"}`: "git push",
-		`{"command":["bash","-lc","gh pr create --title x"]}`:             "GitHub CLI 写操作",
-		`{"cmd":"gh api repos/a/b/pulls -f title=x"}`:                     "GitHub API 写请求",
-		`{"command":"gh api -X DELETE repos/a/b/git/refs/heads/x"}`:       "GitHub API 写请求",
-		`{"command":"glab mr create --fill"}`:                             "GitLab CLI 写操作",
-		`{"command":"glab api -X PUT projects/1/merge_requests/2/merge"}`: "GitLab API 写请求",
-		`{"command":"tea pulls create --title x"}`:                        "Gitea CLI 写操作",
-		`{"command":"tea comment 3 'lgtm'"}`:                              "Gitea CLI 写操作",
+		`{"command":["bash","-lc","gh pr create --title x"]}`:             "Thao tác ghi qua GitHub CLI",
+		`{"cmd":"gh api repos/a/b/pulls -f title=x"}`:                     "Yêu cầu ghi qua GitHub API",
+		`{"command":"gh api -X DELETE repos/a/b/git/refs/heads/x"}`:       "Yêu cầu ghi qua GitHub API",
+		`{"command":"glab mr create --fill"}`:                             "Thao tác ghi qua GitLab CLI",
+		`{"command":"glab api -X PUT projects/1/merge_requests/2/merge"}`: "Yêu cầu ghi qua GitLab API",
+		`{"command":"tea pulls create --title x"}`:                        "Thao tác ghi qua Gitea CLI",
+		`{"command":"tea comment 3 'lgtm'"}`:                              "Thao tác ghi qua Gitea CLI",
 		`{"command":"glab mr view 2 && tea pulls list"}`:                  "",
-		`{"command":"curl -sS --data '{}' https://api.example.com"}`:      "HTTP 写请求",
-		`{"command":"npm publish --access public"}`:                       "发布软件包",
-		`{"command":"docker push ghcr.io/a/b:1"}`:                         "推送镜像",
-		`{"command":"kubectl apply -f deploy.yaml"}`:                      "集群或基础设施变更",
+		`{"command":"curl -sS --data '{}' https://api.example.com"}`:      "Yêu cầu ghi HTTP",
+		`{"command":"npm publish --access public"}`:                       "Phát hành gói phần mềm",
+		`{"command":"docker push ghcr.io/a/b:1"}`:                         "Đẩy image",
+		`{"command":"kubectl apply -f deploy.yaml"}`:                      "Thay đổi cụm hoặc hạ tầng",
 		`{"command":"git status && git log --oneline"}`:                   "",
 		`{"command":"gh pr view 3 && gh api repos/a/b/pulls"}`:            "",
 		`{"command":"curl -s https://example.com"}`:                       "",

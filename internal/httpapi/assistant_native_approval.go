@@ -21,7 +21,7 @@ import (
 func (h *assistantHandlers) nativeApprovals(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	owner, _, err := h.conversationScope(c, c.Param("id"), "", "", user.ID)
@@ -53,7 +53,7 @@ func (h *assistantHandlers) nativeApprovals(c *gin.Context) {
 	if item.GenerationID != "" {
 		g, ok := h.readGeneration(owner, c.Param("id"))
 		if !ok || g.ID != item.GenerationID || g.Status != "running" || g.CancelRequested {
-			c.JSON(409, gin.H{"error": "本轮已结束，审批已失效"})
+			c.JSON(409, gin.H{"error": "Vòng này đã kết thúc, phê duyệt đã hết hiệu lực"})
 			return
 		}
 	}
@@ -266,7 +266,7 @@ func (h *agentToolGateway) approveNativeTool(ctx context.Context, s *AgentToolSe
 			return nativeToolApprovalResult{Pending: true}
 		case review.allows():
 			if !h.nativeToolTurnActive(ctx, s) {
-				return deny("本轮已结束，审批已失效")
+				return deny("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực")
 			}
 			return nativeToolApprovalResult{Allow: true, Reason: review.Rationale}
 		default:

@@ -1014,9 +1014,9 @@ func (e *Engine) executeNode(ctx context.Context, runID string, wf domain.Workfl
 				}
 			}
 			duration := time.Since(started)
-			status, level := lang.Text("成功", "Succeeded"), ""
+			status, level := lang.Text("Thành công", "Succeeded"), ""
 			if runErr != nil {
-				status, level = lang.Text("失败", "Failed"), "error"
+				status, level = lang.Text("Thất bại", "Failed"), "error"
 			}
 			sink(domain.TelemetryEvent{
 				Category: "script", Name: "script.completed", Phase: "finish", Level: level,
@@ -1513,7 +1513,7 @@ func (e *Engine) executeNode(ctx context.Context, runID string, wf domain.Workfl
 				if !shouldCommitNodeOutcome(*r, nr, executionGeneration, executionAttempt, false) {
 					return
 				}
-				nr.Output, nr.Error, nr.Status, nr.Activity, nr.FinishedAt = output, err.Error(), "waiting_approval", lang.Text("等待人工确认", "Waiting for human confirmation"), time.Now().UTC()
+				nr.Output, nr.Error, nr.Status, nr.Activity, nr.FinishedAt = output, err.Error(), "waiting_approval", lang.Text("Đang chờ phê duyệt của con người", "Waiting for human confirmation"), time.Now().UTC()
 				nr.RecoveryState = domain.RunRecoveryForError(err)
 				markKnowledgeReadsCited(nr.KnowledgeReads, executionAttempt, output, frozen)
 				message := lang.Text("Agent 请求人工确认", "The agent requested human confirmation.")

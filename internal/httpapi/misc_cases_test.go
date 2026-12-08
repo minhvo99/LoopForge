@@ -246,7 +246,7 @@ func TestMiscScheduleRemainingHelpersAndHTTP(t *testing.T) {
 func TestMiscProjectPlaybooksPermissionsAndAssignments(t *testing.T) {
 	t.Setenv("AGENTFLOW_AUTH_REQUIRED", "true")
 	f := cvBNewHTTPFixture(t)
-	member := domain.User{ID: 7102, LoginName: "cvb-member", ChineseName: "成员"}
+	member := domain.User{ID: 7102, LoginName: "cvb-member", ChineseName: "Thành viên"}
 	outsider := domain.User{ID: 7103, LoginName: "cvb-outsider"}
 	if err := f.s.PutUser(member); err != nil {
 		t.Fatal(err)
@@ -384,7 +384,7 @@ func TestMiscRoomAuthorizationRosterAndSuccessHTTP(t *testing.T) {
 	t.Setenv("AGENTFLOW_AUTH_REQUIRED", "true")
 	f := cvBNewHTTPFixture(t)
 	owner := domain.User{ID: 7201, LoginName: "owner", ChineseName: "所有者"}
-	viewer := domain.User{ID: 7202, LoginName: "viewer", ChineseName: "只读"}
+	viewer := domain.User{ID: 7202, LoginName: "viewer", ChineseName: "Chỉ đọc"}
 	member := domain.User{ID: 7203, LoginName: "member"}
 	outsider := domain.User{ID: 7204, LoginName: "outsider"}
 	chineseOnly := domain.User{ID: 7205, ChineseName: "中文名"}
@@ -467,7 +467,7 @@ func TestMiscRoomAuthorizationRosterAndSuccessHTTP(t *testing.T) {
 	if !h.roomAccess(c, project.ID, true) {
 		t.Fatal("local anonymous access denied")
 	}
-	if id, name := h.roomActor(c); id != 0 || name != "群成员" {
+	if id, name := h.roomActor(c); id != 0 || name != "Thành viên phòng" {
 		t.Fatalf("anonymous actor = %d, %q", id, name)
 	}
 	if got := newChatID("cvb"); !strings.HasPrefix(got, "cvb-") {

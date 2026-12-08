@@ -25,7 +25,7 @@ const approval = (id, name, summary, input = {}) => ({
 
 test("a pending write pauses the reply: waiting title, badge on the row, no spinner", () => {
   const steps = [
-    { id: "t1", kind: "text", text: "准备推送。" },
+    { id: "t1", kind: "text", text: "Chuẩn bị push." },
     tool("a", "git push origin fix"),
   ];
   const { container } = render(
@@ -40,7 +40,7 @@ test("a pending write pauses the reply: waiting title, badge on the row, no spin
   expect(screen.queryByText(/正在处理/)).toBeNull();
   const row = container.querySelector(".execution-step");
   expect(row.getAttribute("data-status")).toBe("waiting_approval");
-  expect(row.textContent).toContain("待审批");
+  expect(row.textContent).toContain("Chờ phê duyệt");
   // 目标仍然可见：等待的是哪条命令一目了然。
   expect(row.textContent).toContain("git push origin fix");
   expect(row.querySelector('[data-icon-motion="busy"]')).toBeNull();
@@ -48,7 +48,7 @@ test("a pending write pauses the reply: waiting title, badge on the row, no spin
 
 test("an MCP tool whose name carries a CLI prefix still finds its row", () => {
   const steps = [
-    { id: "t1", kind: "text", text: "更新需求。" },
+    { id: "t1", kind: "text", text: "Cập nhật yêu cầu." },
     tool("a", '{"id":"456"}', "mcp__tapd__stories_update"),
   ];
   const { container } = render(
@@ -61,12 +61,12 @@ test("an MCP tool whose name carries a CLI prefix still finds its row", () => {
   );
   const row = container.querySelector(".execution-step");
   expect(row.getAttribute("data-status")).toBe("waiting_approval");
-  expect(row.querySelector(".execution-step-badge")).toHaveTextContent("待审批");
+  expect(row.querySelector(".execution-step-badge")).toHaveTextContent("Chờ phê duyệt");
 });
 
 test("a tool the CLI named differently still gets a line of its own", () => {
   const steps = [
-    { id: "t1", kind: "text", text: "创建 PR。" },
+    { id: "t1", kind: "text", text: "Tạo PR." },
     tool("a", "git status", "Bash", { finishedAt: finish }),
   ];
   const { container } = render(
@@ -74,12 +74,12 @@ test("a tool the CLI named differently still gets a line of its own", () => {
       steps={steps}
       startedAt={start}
       live
-      approvals={[approval("ap1", "gh", "GitHub CLI 写操作", { command: "gh pr create" })]}
+      approvals={[approval("ap1", "gh", "Thao tác ghi qua GitHub CLI", { command: "gh pr create" })]}
     />,
   );
   const fallback = container.querySelector('.execution-waiting[data-approval="waiting"]');
   expect(fallback).not.toBeNull();
-  expect(fallback.textContent).toContain("待审批：GitHub CLI 写操作");
+  expect(fallback.textContent).toContain("Chờ phê duyệt: Thao tác ghi qua GitHub CLI");
 });
 
 test("a reply with no tool steps yet still says what it waits for", () => {
@@ -93,8 +93,8 @@ test("a reply with no tool steps yet still says what it waits for", () => {
   );
   const current = container.querySelector('.execution-current[data-approval="waiting"]');
   expect(current).not.toBeNull();
-  expect(current.textContent).toContain("待审批：git push");
-  expect(container.textContent).not.toContain("正在处理");
+  expect(current.textContent).toContain("Chờ phê duyệt: git push");
+  expect(container.textContent).not.toContain("Đang xử lý");
 });
 
 test("several pending writes are counted in the title and on the row", () => {
@@ -111,7 +111,7 @@ test("several pending writes are counted in the title and on the row", () => {
     />,
   );
   expect(screen.getByText(/待审批 · 2 项 · 已用/)).toBeInTheDocument();
-  expect(container.querySelector(".execution-step-badge")).toHaveTextContent("待审批 2 项");
+  expect(container.querySelector(".execution-step-badge")).toHaveTextContent("2 mục chờ phê duyệt");
 });
 
 test("without a pending write the live reply keeps saying it is working", () => {

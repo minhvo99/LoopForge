@@ -82,7 +82,7 @@ test('issue list helpers filter, format, parse repositories, and persist edits',
   assert.match(result.title, /&lt;button&gt;/);
   assert.deepEqual(result.keys, ['76px','120px']);
   assert.equal(result.workBranch, '');
-  assert.deepEqual(result.status, ['评审中','alert','紧急']);
+  assert.deepEqual(result.status, ["Đang đánh giá",'alert',"Khẩn cấp"]);
   assert.equal(result.normalized, 'loginfails');
   assert.equal(result.edited.source, 'tapd');
   assert.equal(result.issues[0].sopBindings[0].workflowId, 'flow-1');
@@ -163,7 +163,7 @@ test('rerun-from-node dialog returns the selected node and human context', async
   app.router.get('/api/runs/rerun-1', { ...run, status: 'running' });
   app.evaluate(`state.data.runs=[${JSON.stringify(run)}]`);
   const promise = app.evaluate(`afRerunFromNode(state.data.runs[0],'fix')`);
-  assert.equal(app.document.querySelector('#confirmTitle').textContent, '从这里重跑');
+  assert.equal(app.document.querySelector('#confirmTitle').textContent, "Chạy lại từ đây");
   assert.match(app.document.querySelector('#confirmMessage').textContent, /Fix/);
   app.document.querySelector('#rerunFromNodeContext').value = 'retry failing unit test';
   app.document.querySelector('#confirmOkBtn').click();

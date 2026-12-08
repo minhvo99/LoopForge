@@ -168,7 +168,7 @@ func (h *browserHandlers) devServerRun(c *gin.Context, runID string) (domain.Run
 	r := c.Request
 	run, ok := h.repo.RunState(runID)
 	if !ok {
-		devServerFail(c, http.StatusNotFound, "运行不存在", false)
+		devServerFail(c, http.StatusNotFound, "Không tìm thấy lệnh chạy", false)
 		return domain.Run{}, false
 	}
 	user, ok := h.requestUser(r, false)

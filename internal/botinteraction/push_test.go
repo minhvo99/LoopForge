@@ -102,11 +102,11 @@ func TestDingTalkPushTokenCacheAndClassification(t *testing.T) {
 		json.NewEncoder(w).Encode(map[string]any{"processQueryKey": "pqk-1", "invalidStaffIdList": []string{}, "flowControlledStaffIdList": []string{}})
 	}
 	answer = ok
-	msg := OutboundMessage{ChatID: "staff-1", Text: "等待处理"}
+	msg := OutboundMessage{ChatID: "staff-1", Text: "Chờ đợi"}
 	if res := ch.Push(context.Background(), bot, cred, msg); res.Outcome != Delivered || res.PlatformMessageID != "pqk-1" {
 		t.Fatalf("push = %+v", res)
 	}
-	if lastBody["robotCode"] != "ding-client" || lastBody["msgKey"] != "sampleText" || !strings.Contains(lastBody["msgParam"].(string), "等待处理") {
+	if lastBody["robotCode"] != "ding-client" || lastBody["msgKey"] != "sampleText" || !strings.Contains(lastBody["msgParam"].(string), "Chờ đợi") {
 		t.Fatalf("body = %v", lastBody)
 	}
 	if ids, _ := lastBody["userIds"].([]any); len(ids) != 1 || ids[0] != "staff-1" {

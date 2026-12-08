@@ -54,7 +54,7 @@ func testRunOrigins(t *testing.T, s *Store) {
 	if err := s.PutIssue(issue); err != nil {
 		t.Fatal(err)
 	}
-	node := domain.WorkflowNode{ID: "define", Name: "需求定型", Type: "agent"}
+	node := domain.WorkflowNode{ID: "define", Name: "Xác định yêu cầu", Type: "agent"}
 	newRun := func(id string, nodeStatus string, events ...domain.RunEvent) domain.Run {
 		return domain.Run{ID: id, WorkflowID: "wf", Status: "running", ExecutionContext: domain.TelemetryContext{ProjectID: "p-origin", IssueID: issue.ID}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", ProjectID: "p-origin", Name: "通用后端交付", Nodes: []domain.WorkflowNode{node}}, Nodes: map[string]*domain.NodeRun{"define": {NodeID: "define", Status: nodeStatus, Attempt: 1, Error: "模型调用失败"}}, Events: events}
 	}
@@ -82,7 +82,7 @@ func testRunOrigins(t *testing.T, s *Store) {
 	if got.Origin != domain.NotificationOriginChat || got.TargetType != "group" || got.TargetID != "oc_group" || got.EventType != "failed" || got.NodeID != "define" || got.Attempt != 1 {
 		t.Fatalf("delivery = %+v", got)
 	}
-	if !strings.Contains(got.Content, "节点失败") || !strings.Contains(got.Content, "需求：登录优化") || !strings.Contains(got.Content, "原因：模型调用失败") {
+	if !strings.Contains(got.Content, "Bước không thành công") || !strings.Contains(got.Content, "需求：登录优化") || !strings.Contains(got.Content, "原因：模型调用失败") {
 		t.Fatalf("content = %q", got.Content)
 	}
 
@@ -195,7 +195,7 @@ func testClarifySessions(t *testing.T, s *Store) {
 		t.Fatalf("update = %+v %v", updated, err)
 	}
 	updated, _ = s.UpdateBotClarifySession(sess.ID, func(c *domain.BotClarifySession) error {
-		c.Question(2).Answers = append(c.Question(2).Answers, domain.BotClarifyAnswer{Sender: "ou", Name: "张三", Text: "要"})
+		c.Question(2).Answers = append(c.Question(2).Answers, domain.BotClarifyAnswer{Sender: "ou", Name: "Jane Doe", Text: "要"})
 		return nil
 	})
 	if updated.AnswerCount() != 1 || updated.AllAnswered() || domain.QuestionLabels(updated.Unanswered()) != "Q1" {
@@ -205,7 +205,7 @@ func testClarifySessions(t *testing.T, s *Store) {
 		t.Fatalf("unchanged = %+v %v", same, err)
 	}
 	open, _ := s.OpenBotClarifySessions(10)
-	if len(open) != 1 || open[0].Question(2).Answers[0].Name != "张三" {
+	if len(open) != 1 || open[0].Question(2).Answers[0].Name != "Jane Doe" {
 		t.Fatalf("open = %+v", open)
 	}
 	if _, err := s.UpdateBotClarifySession(sess.ID, func(c *domain.BotClarifySession) error { c.Status = domain.BotClarifyEnded; return nil }); err != nil {
@@ -252,7 +252,7 @@ func TestWeComRunOriginTargetsTheConversation(t *testing.T) {
 	if s.credentialKeyring() == nil {
 		s.SetCredentialKeyring(testCredentialKeyring)
 	}
-	s.PutProject(domain.Project{ID: "p-w", Name: "项目"})
+	s.PutProject(domain.Project{ID: "p-w", Name: "Dự án"})
 	bot := domain.NotificationBot{ID: "bot-w", ProjectID: "p-w", BotID: "aibot", Enabled: true, InteractionEnabled: true}
 	if err := s.SaveNotificationBot(bot, "not-a-real-secret"); err != nil {
 		t.Fatal(err)
@@ -260,7 +260,7 @@ func TestWeComRunOriginTargetsTheConversation(t *testing.T) {
 	if err := s.RecordBotChatOrigin(domain.BotChatOrigin{ConfigID: bot.ID, ProjectID: "p-w", ConversationID: "conv-w", ChatType: "single", ChatID: "zhangsan", SenderID: "zhangsan", UserID: 42, RunID: "run-w"}); err != nil {
 		t.Fatal(err)
 	}
-	run := domain.Run{ID: "run-w", Status: "succeeded", ExecutionContext: domain.TelemetryContext{ProjectID: "p-w"}, WorkflowSnapshot: domain.WorkflowDefinition{Name: "交付"}, Events: []domain.RunEvent{{ID: "w1", Type: "run.succeeded", Timestamp: time.Now().UTC()}}}
+	run := domain.Run{ID: "run-w", Status: "succeeded", ExecutionContext: domain.TelemetryContext{ProjectID: "p-w"}, WorkflowSnapshot: domain.WorkflowDefinition{Name: "Bàn giao"}, Events: []domain.RunEvent{{ID: "w1", Type: "run.succeeded", Timestamp: time.Now().UTC()}}}
 	if err := s.PutRun(run); err != nil {
 		t.Fatal(err)
 	}

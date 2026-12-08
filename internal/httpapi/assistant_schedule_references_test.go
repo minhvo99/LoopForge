@@ -12,7 +12,7 @@ import (
 func TestNormalizeScheduledReferencesLimitDedupAndTrim(t *testing.T) {
 	st := cvAStore(t)
 	_ = st.PutProject(domain.Project{ID: "ref-norm", Name: "Norm"})
-	_ = st.PutIssue(domain.Issue{ID: "ref-norm-issue", ProjectID: "ref-norm", Title: "需求"})
+	_ = st.PutIssue(domain.Issue{ID: "ref-norm-issue", ProjectID: "ref-norm", Title: "Yêu cầu"})
 	h := &assistantHandlers{deps: &deps{repo: st}}
 
 	tooMany := make([]domain.AssistantReference, 13)
@@ -47,7 +47,7 @@ func TestScheduledMessageReferencesResolveOwnerProject(t *testing.T) {
 	_ = st.PutProject(domain.Project{ID: "ref-lib", Name: "Library"})
 	_ = st.PutRepository(domain.Repository{ID: "ref-repo", ProjectID: "ref-home", Name: "app"})
 	_ = st.PutAgent(domain.AgentDefinition{ID: "ref-agent", ProjectID: "ref-lib", Name: "共享 Agent", Shared: true})
-	_ = st.PutSkill(domain.SkillDefinition{ID: "ref-skill", ProjectID: "ref-lib", Name: "共享技能", Shared: true})
+	_ = st.PutSkill(domain.SkillDefinition{ID: "ref-skill", ProjectID: "ref-lib", Name: "Kỹ năng chia sẻ", Shared: true})
 	_ = st.PutRun(domain.Run{ID: "ref-run", Status: "succeeded", WorkflowSnapshot: domain.WorkflowDefinition{Name: "巡检"}, ExecutionContext: domain.TelemetryContext{ProjectID: "ref-home"}})
 	h := &assistantHandlers{deps: &deps{repo: st}}
 
@@ -64,7 +64,7 @@ func TestScheduledMessageReferencesResolveOwnerProject(t *testing.T) {
 		{Type: "repository", ID: "ref-repo", Name: "app", ProjectID: "ref-home", ProjectName: "Home"},
 		{Type: "run", ID: "ref-run", Name: "巡检 · ref-run", ProjectID: "ref-home", ProjectName: "Home"},
 		{Type: "agent", ID: "ref-agent", Name: "共享 Agent", ProjectID: "ref-lib", ProjectName: "Library"},
-		{Type: "skill", ID: "ref-skill", Name: "共享技能", ProjectID: "ref-lib", ProjectName: "Library"},
+		{Type: "skill", ID: "ref-skill", Name: "Kỹ năng chia sẻ", ProjectID: "ref-lib", ProjectName: "Library"},
 	}
 	if len(got) != len(want) {
 		t.Fatalf("references = %+v", got)
@@ -149,7 +149,7 @@ func TestScheduledReferencesApplyHomepageReusableAssetVisibility(t *testing.T) {
 		})
 	}
 	for _, typ := range []string{"element", "unknown"} {
-		if _, err := h.normalizeScheduledReferences("home", []domain.AssistantReference{{Type: typ, ID: "any"}}); err == nil || !strings.Contains(err.Error(), "无效") {
+		if _, err := h.normalizeScheduledReferences("home", []domain.AssistantReference{{Type: typ, ID: "any"}}); err == nil || !strings.Contains(err.Error(), "Không hợp lệ") {
 			t.Errorf("unsupported type %q: %v", typ, err)
 		}
 	}

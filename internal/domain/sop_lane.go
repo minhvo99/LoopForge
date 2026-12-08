@@ -16,15 +16,15 @@ var RequirementLaneOrder = []string{SOPLaneProduct, SOPLaneFrontend, SOPLaneBack
 
 func NormalizeSOPLane(raw string) string {
 	switch strings.ToLower(strings.TrimSpace(raw)) {
-	case SOPLaneProduct, "产品", "prd":
+	case SOPLaneProduct, "Sản phẩm", "prd":
 		return SOPLaneProduct
-	case SOPLaneFrontend, "front", "前端":
+	case SOPLaneFrontend, "front", "Frontend":
 		return SOPLaneFrontend
-	case SOPLaneBackend, "back", "后端":
+	case SOPLaneBackend, "back", "Backend":
 		return SOPLaneBackend
-	case SOPLaneDesign, "设计", "uiux":
+	case SOPLaneDesign, "Nhà thiết kế", "uiux":
 		return SOPLaneDesign
-	case SOPLaneRepair, "fix", "issue", "bugfix", "修复", "缺陷":
+	case SOPLaneRepair, "fix", "issue", "bugfix", "Sửa", "Bug":
 		return SOPLaneRepair
 	case SOPLaneOther:
 		return SOPLaneOther
@@ -36,17 +36,17 @@ func NormalizeSOPLane(raw string) string {
 func SOPLaneLabel(lane string) string {
 	switch NormalizeSOPLane(lane) {
 	case SOPLaneProduct:
-		return "产品"
+		return "Sản phẩm"
 	case SOPLaneFrontend:
-		return "前端"
+		return "Frontend"
 	case SOPLaneBackend:
-		return "后端"
+		return "Backend"
 	case SOPLaneDesign:
-		return "设计"
+		return "Nhà thiết kế"
 	case SOPLaneRepair:
-		return "修复"
+		return "Sửa"
 	default:
-		return "其他"
+		return "Khác"
 	}
 }
 
@@ -66,14 +66,14 @@ func InferSOPLane(wf WorkflowDefinition) string {
 		(strings.Contains(hay, "frontend") && strings.Contains(hay, "delivery")):
 		return SOPLaneFrontend
 	case strings.Contains(hay, "generic-design") || strings.Contains(hay, "设计交付") ||
-		(strings.Contains(hay, "设计") && !strings.Contains(hay, "需求开发")):
+		(strings.Contains(hay, "Nhà thiết kế") && !strings.Contains(hay, "Phát triển tính năng")):
 		return SOPLaneDesign
 	case strings.Contains(hay, "generic-backend") || strings.Contains(hay, "后端交付") ||
 		strings.Contains(hay, "requirement-development") || strings.Contains(hay, "loopforge") ||
-		strings.Contains(hay, "需求开发"):
+		strings.Contains(hay, "Phát triển tính năng"):
 		return SOPLaneBackend
-	case strings.Contains(hay, "issue-fix") || strings.Contains(hay, "缺陷修复") ||
-		(strings.Contains(hay, "修复") && !strings.Contains(hay, "交付")):
+	case strings.Contains(hay, "issue-fix") || strings.Contains(hay, "Sửa lỗi") ||
+		(strings.Contains(hay, "Sửa") && !strings.Contains(hay, "Bàn giao")):
 		return SOPLaneRepair
 	}
 	return SOPLaneOther

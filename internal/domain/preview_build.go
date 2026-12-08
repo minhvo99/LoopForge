@@ -76,7 +76,7 @@ func PreviewBuildNode(wf WorkflowDefinition) WorkflowNode {
 	x, y := previewBuildPosition(wf.Nodes)
 	return WorkflowNode{
 		ID:              PreviewBuildNodeID,
-		Name:            "构建静态站点",
+		Name:            "Xây dựng trang web tĩnh",
 		Type:            "agent",
 		AgentID:         PreviewBuildAgentID,
 		ExecutorID:      contract.SelectedExecutorID(),
@@ -100,7 +100,7 @@ func PreviewBuildAgent(contract *PreviewContract) AgentDefinition {
 	}
 	return AgentDefinition{
 		ID:              PreviewBuildAgentID,
-		Name:            "构建静态站点",
+		Name:            "Xây dựng trang web tĩnh",
 		Description:     "系统步骤：构建可托管的静态站点并归档为预览。",
 		ExecutorID:      executorID,
 		Model:           model,

@@ -55,7 +55,7 @@ function renderSharedScheduleMarket(){
   const project=currentProject();
   // The project name is user data: keep it out of the translator's fragment rules.
   const target=`<span data-i18n-skip>${escapeHTML(project?.name||projectId)}</span>`;
-  $('#sharedScheduleMarketHint').innerHTML=projectId?lfT(`订阅将添加到「${target}」，参数、调度和通知由本项目独立配置。新版本发布后可手动升级。`,`Subscriptions are added to “${target}”; its parameters, schedule and notifications are configured in this project. Upgrade by hand when a new version is published.`):lfT('共享任务可跨项目浏览；请先选择项目，再添加订阅。','Shared tasks can be browsed across projects; select a project before subscribing.');
+  $('#sharedScheduleMarketHint').innerHTML=projectId?lfT(`订阅将添加到「${target}」，参数、调度和通知由本项目独立配置。新版本发布后可手动升级。`,`Subscriptions are added to “${target}”; its parameters, schedule and notifications are configured in this project. Upgrade by hand when a new version is published.`):lfT("Nhiệm vụ được chia sẻ có thể được duyệt qua các dự án; vui lòng chọn một dự án trước và sau đó thêm đăng ký.",'Shared tasks can be browsed across projects; select a project before subscribing.');
   const status=$('#sharedScheduleMarketStatus');
   status.innerHTML=sharedScheduleCatalogError?`<div class="shared-schedule-market-error">${lfT('读取共享任务失败：','Failed to load shared tasks: ')}<span data-i18n-data>${escapeHTML(sharedScheduleCatalogError)}</span> <button type="button" class="button ghost small" data-retry-shared>${lfT('重试','Retry')}</button></div>`:'';
   status.querySelector('[data-retry-shared]')?.addEventListener('click',()=>refreshSharedScheduleCatalog().catch(()=>{}));
@@ -67,7 +67,7 @@ function renderSharedScheduleMarket(){
   }).join('')||`<div class="shared-schedule-market-empty">${lfT('没有匹配的共享任务，试试其他关键词。','No shared tasks match. Try other keywords.')}</div>`;
   host.querySelectorAll('[data-read-shared]').forEach(b=>b.onclick=()=>openSharedScheduleVersions(b.dataset.readShared,false));
   host.querySelectorAll('[data-subscribe-shared]').forEach(b=>b.onclick=()=>{
-    if(state.projectFilter!==projectId||!projectId)return toast(lfT('请先选择项目','Select a project first'));
+    if(state.projectFilter!==projectId||!projectId)return toast(lfT("Chọn dự án trước",'Select a project first'));
     const v=items.find(v=>v.id===b.dataset.subscribeShared);if(!v)return;
     openScheduleJobModal('assistant',{name:v.name,skipDispatch:true,sharedTaskId:v.id,sharedTaskVersion:v.version,parameterValues:{},assistantModel:v.model,cron:v.cron,intervalSec:v.intervalSec,timeoutMinutes:v.timeoutMinutes});
   });
@@ -93,8 +93,8 @@ function sharedScheduleRowAction(job){
 }
 function sharedScheduleRowMenuItem(job,item){
   if(!job.skipDispatch)return '';
-  if(!job.sharedTaskId)return item('data-publish-schedule',lfT('发布共享','Publish as shared'),'layers');
-  return sharedScheduleAvailableUpdate(job)?'':item('data-shared-versions',lfT('查看版本','View versions'),'layers');
+  if(!job.sharedTaskId)return item('data-publish-schedule',lfT("Xuất bản và chia sẻ",'Publish as shared'),'layers');
+  return sharedScheduleAvailableUpdate(job)?'':item('data-shared-versions',lfT("Xem phiên bản",'View versions'),'layers');
 }
 function bindSharedScheduleRowActions(host){
   host.querySelectorAll('[data-publish-schedule]').forEach(b=>b.onclick=()=>openSharedSchedulePublish(b.dataset.publishSchedule));
@@ -155,7 +155,7 @@ async function loadSharedScheduleEditor(job,version,projectId){
   try{
     if(!sharedScheduleDefinition(job.sharedTaskId,job.sharedTaskVersion))rememberSharedScheduleVersions(await api(`/api/shared-schedule-tasks/${encodeURIComponent(job.sharedTaskId)}/versions`,{silent:true}));
     if(!active())return;
-    if(!sharedScheduleDefinition(job.sharedTaskId,job.sharedTaskVersion))throw new Error(lfT('订阅版本不存在','The subscribed version does not exist'));
+    if(!sharedScheduleDefinition(job.sharedTaskId,job.sharedTaskVersion))throw new Error(lfT("Phiên bản đăng ký không tồn tại",'The subscribed version does not exist'));
     fillSharedScheduleForm(job);
   }catch(err){
     if(!active())return;
@@ -172,8 +172,8 @@ function sharedScheduleParameterRow(p={}){
   return row;
 }
 function sharedSchedulePublishAssetTypeLabel(type){
-  const map={agent:lfT('角色','Role'),skill:lfT('技能','Skill'),rule:lfT('规则','Rule'),sop:'LOOP',sandbox:lfT('沙箱','Sandbox'),issue:lfT('需求','Requirement'),repository:lfT('仓库','Repository'),run:lfT('运行','Run')};
-  return map[type]||type||lfT('资产','Asset');
+  const map={agent:lfT("Vai trò",'Role'),skill:lfT("Kỹ năng",'Skill'),rule:lfT("Quy tắc",'Rule'),sop:'LOOP',sandbox:lfT("Sandbox",'Sandbox'),issue:lfT("Yêu cầu",'Requirement'),repository:lfT("Kho mã nguồn",'Repository'),run:lfT("Lượt chạy",'Run')};
+  return map[type]||type||lfT("Tài sản",'Asset');
 }
 function syncSharedSchedulePublishSubmit(){
   const f=$('#sharedSchedulePublishForm');
@@ -243,7 +243,7 @@ async function openSharedSchedulePublish(jobId){
       api(`/api/schedule-jobs/${encodeURIComponent(job.id)}/publish-preview`,{silent:true}),
     ]);
     if(request!==sharedSchedulePublishRequest||!$('#sharedSchedulePublishModal').classList.contains('open'))return;
-    if(state.projectFilter!==projectId)throw new Error(lfT('项目已切换，请关闭后重新发布','The project changed. Close this and publish again'));
+    if(state.projectFilter!==projectId)throw new Error(lfT("Dự án đã được chuyển đổi, vui lòng đóng và xuất bản lại",'The project changed. Close this and publish again'));
     const prior=sharedScheduleCatalog.find(v=>v.sourceJobId===job.id&&v.sourceProjectId===job.projectId);
     f.elements.sourceJobId.value=job.id;f.elements.sourceProjectId.value=job.projectId;
     f.elements.baseVersion.value=prior?.version||0;
@@ -251,7 +251,7 @@ async function openSharedSchedulePublish(jobId){
     f.elements.prompt.value=prior?.prompt||job.assistantPrompt;f.elements.changeNote.value='';
     const references=$('#sharedSchedulePublishReferences');references.setAttribute('data-i18n-data','');references.textContent=sharedScheduleReferenceSummary(job);
     $('#sharedScheduleParameterRows').replaceChildren(...(prior?.parameters||[]).map(sharedScheduleParameterRow));
-    f.querySelector('[type="submit"]').textContent=lfT(`发布 v${(prior?.version||0)+1}`,`Publish v${(prior?.version||0)+1}`);
+    f.querySelector('[type="submit"]').textContent=lfT(`Phát hành v${(prior?.version||0)+1}`,`Publish v${(prior?.version||0)+1}`);
     $('#sharedSchedulePublishError').textContent='';f.inert=false;
     renderSharedSchedulePublishPreflight(preview);
     f.elements.name.focus();
@@ -259,7 +259,7 @@ async function openSharedSchedulePublish(jobId){
 }
 async function publishSharedSchedule(e){
   e.preventDefault();const f=e.currentTarget,projectId=state.projectFilter,request=sharedSchedulePublishRequest;
-  if(f.elements.sourceProjectId.value!==projectId)return toast(lfT('项目已切换，请重新发布','The project changed. Publish again'));
+  if(f.elements.sourceProjectId.value!==projectId)return toast(lfT("Dự án đã được chuyển đổi, vui lòng xuất bản lại",'The project changed. Publish again'));
   const preview=sharedSchedulePublishPreview;
   if(!preview||!preview.canPublish||(preview.blockers&&preview.blockers.length)){
     $('#sharedSchedulePublishError').textContent=lfT('请先解决上方不可共享依赖后再发布','Resolve the blocking dependencies above before publishing');
@@ -279,7 +279,7 @@ async function publishSharedSchedule(e){
     renderScheduleJobs();
     if(request===sharedSchedulePublishRequest){$('#sharedSchedulePublishModal').classList.remove('open');$('#newAISchedule').focus()}
     // The English toast leaves the task name out: toast text runs through i18n.js, which would rewrite parts of a Chinese name.
-    toast(lfT(`已发布 ${v.name} v${v.version}，其他项目可从「共享任务市场」订阅`,`Published version ${v.version} to the Shared task market. Other projects can subscribe to it now`));
+    toast(lfT(`Đã phát hành ${v.name} v${v.version}, các dự án khác có thể được đăng ký từ "Thị trường nhiệm vụ chung"`,`Published version ${v.version} to the Shared task market. Other projects can subscribe to it now`));
   }catch(err){if(request===sharedSchedulePublishRequest)$('#sharedSchedulePublishError').textContent=err.message}
   finally{if(request===sharedSchedulePublishRequest)syncSharedSchedulePublishSubmit()}
 }
@@ -292,11 +292,11 @@ function paintSharedScheduleSaveLabel(){
   const f=$('#scheduleJobForm'),selected=Number(f.elements.sharedTaskVersion.value);
   if(!sharedScheduleEditorContext)return;
   const expanded=!$('#sharedScheduleVersionEditor').hidden,choose=f.querySelector('[data-choose-shared-version]');
-  if(choose){choose.textContent=expanded?lfT('收起版本对比','Hide version comparison'):lfT('查看 / 切换版本','View / switch version');choose.setAttribute('aria-expanded',String(expanded))}
+  if(choose){choose.textContent=expanded?lfT("So sánh phiên bản gần gũi",'Hide version comparison'):lfT("Xem/chuyển đổi phiên bản",'View / switch version');choose.setAttribute('aria-expanded',String(expanded))}
   const changed=selected!==sharedScheduleEditorBaseVersion,upgrade=selected>sharedScheduleEditorBaseVersion;
-  f.querySelector('[type="submit"]').textContent=changed?lfT(`保存并${upgrade?'升级':'切换'}到 v${selected}`,`Save and ${upgrade?'upgrade':'switch'} to v${selected}`):lfT('保存 AI 定时任务','Save AI scheduled task');
-  $('#scheduleModalTitle').textContent=changed?lfT('更新共享任务订阅','Update shared task subscription'):lfT('共享任务版本','Shared task version');
-  $('#scheduleModalHint').textContent=lfT('在这里对比版本、调整参数并保存。保存后，后续执行使用所选版本。','Compare versions, adjust parameters and save here. Later runs use the version you choose.');
+  f.querySelector('[type="submit"]').textContent=changed?lfT(`保存并${upgrade?'升级':'切换'}到 v${selected}`,`Save and ${upgrade?'upgrade':'switch'} to v${selected}`):lfT("Lưu các tác vụ theo lịch trình của AI",'Save AI scheduled task');
+  $('#scheduleModalTitle').textContent=changed?lfT("Cập nhật đăng ký tác vụ chia sẻ",'Update shared task subscription'):lfT("Phiên bản nhiệm vụ chia sẻ",'Shared task version');
+  $('#scheduleModalHint').textContent=lfT("So sánh các phiên bản, điều chỉnh thông số và lưu vào đây. Sau khi lưu, các lần thực thi tiếp theo sẽ sử dụng phiên bản đã chọn.",'Compare versions, adjust parameters and save here. Later runs use the version you choose.');
 }
 async function openSharedScheduleVersionEditor(id){
   const f=$('#scheduleJobForm'),host=$('#sharedScheduleVersionEditor');
@@ -310,13 +310,13 @@ async function openSharedScheduleVersionEditor(id){
   }
   sharedScheduleEditorContext=context;
   const active=()=>sharedScheduleEditorContext===context&&context.editorVersion===scheduleModalVersion&&context.projectId===state.projectFilter&&context.jobId===f.elements.id.value&&f.elements.sharedTaskId.value===id&&$('#scheduleModal').classList.contains('open');
-  host.hidden=false;host.textContent=lfT('正在读取版本…','Loading versions…');
+  host.hidden=false;host.textContent=lfT("Đọc phiên bản...",'Loading versions…');
   f.querySelector('[type="submit"]').disabled=true;
   try{
     const versions=await api(`/api/shared-schedule-tasks/${encodeURIComponent(id)}/versions`,{silent:true});
     if(!active())return;
-    if(!Array.isArray(versions)||!versions.length)throw new Error(lfT('共享任务不存在','The shared task does not exist'));
-    if(!versions.some(v=>v.version===sharedScheduleEditorBaseVersion))throw new Error(lfT('当前订阅版本不存在','The current subscribed version does not exist'));
+    if(!Array.isArray(versions)||!versions.length)throw new Error(lfT("Tác vụ chia sẻ không tồn tại",'The shared task does not exist'));
+    if(!versions.some(v=>v.version===sharedScheduleEditorBaseVersion))throw new Error(lfT("Phiên bản đăng ký hiện tại không tồn tại",'The current subscribed version does not exist'));
     context.versions=versions;rememberSharedScheduleVersions(versions);
     const selectVersion=selected=>{
       if(!active())return;
@@ -327,7 +327,7 @@ async function openSharedScheduleVersionEditor(id){
       const parameterValues=Object.fromEntries((v.parameters||[]).filter(p=>Object.hasOwn(retained,p.name)).map(p=>[p.name,retained[p.name]]));
       fillSharedScheduleForm({sharedTaskId:id,sharedTaskVersion:v.version,parameterValues});
       const current=versions.find(v=>v.version===sharedScheduleEditorBaseVersion);
-      const latest=lfT(' · 最新',' · Latest'),now=lfT('当前','Current');
+      const latest=lfT(" · Mới nhất",' · Latest'),now=lfT('当前','Current');
       host.innerHTML=`<div class="shared-schedule-section-head"><label class="shared-schedule-version-select">${lfT('目标版本','Target version')}<select class="select" aria-label="${lfT('目标订阅版本','Target subscription version')}">${versions.map(item=>`<option value="${item.version}" ${item.version===v.version?'selected':''}>v${item.version}${item===versions[0]?latest:''}${item.version===current.version?` · ${now}`:''}</option>`).join('')}</select></label><span class="shared-schedule-version-current">${now} v${current.version}${v.version!==current.version?` → v${v.version}`:''}</span></div><p class="schedule-field-hint"${v.changeNote?' data-i18n-skip':''}>${escapeHTML(v.changeNote||lfT('暂无版本说明','No version notes'))}</p><details class="shared-schedule-comparison" open><summary>${lfT('提示词和参数对比','Prompt and parameter comparison')}</summary><div class="shared-schedule-diff"><section><b>${now} v${current.version}</b><pre>${escapeHTML(current.prompt)}</pre><small data-i18n-data>${escapeHTML(sharedScheduleParameterSummary(current))}</small><p class="schedule-field-hint" data-i18n-data>${escapeHTML(sharedScheduleReferenceSummary(current))}</p></section><section><b>${lfT('目标','Target')} v${v.version}</b><pre>${escapeHTML(v.prompt)}</pre><small data-i18n-data>${escapeHTML(sharedScheduleParameterSummary(v))}</small><p class="schedule-field-hint" data-i18n-data>${escapeHTML(sharedScheduleReferenceSummary(v))}</p></section></div></details>`;
       host.querySelector('select').onchange=e=>selectVersion(Number(e.target.value));
       paintSharedScheduleSaveLabel();
@@ -343,25 +343,25 @@ async function openSharedScheduleVersionEditor(id){
 async function openSharedScheduleVersions(id,editing){
   if(editing)return openSharedScheduleVersionEditor(id);
   const request=++sharedScheduleVersionRequest,host=$('#sharedScheduleVersions');
-  $('#sharedScheduleVersionTitle').textContent=lfT('共享任务详情','Shared task details');
-  $('#sharedScheduleVersionModal').classList.add('open');$('#sharedScheduleVersionModal .modal-close').focus();host.textContent=lfT('正在读取版本…','Loading versions…');
+  $('#sharedScheduleVersionTitle').textContent=lfT("Chia sẻ chi tiết nhiệm vụ",'Shared task details');
+  $('#sharedScheduleVersionModal').classList.add('open');$('#sharedScheduleVersionModal .modal-close').focus();host.textContent=lfT("Đọc phiên bản...",'Loading versions…');
   try{
     const versions=await api(`/api/shared-schedule-tasks/${encodeURIComponent(id)}/versions`,{silent:true});
     if(request!==sharedScheduleVersionRequest||!$('#sharedScheduleVersionModal').classList.contains('open'))return;
-    if(!Array.isArray(versions)||!versions.length)throw new Error(lfT('共享任务不存在','The shared task does not exist'));
+    if(!Array.isArray(versions)||!versions.length)throw new Error(lfT("Tác vụ chia sẻ không tồn tại",'The shared task does not exist'));
     rememberSharedScheduleVersions(versions);
     const paint=selected=>{
       const v=versions.find(v=>v.version===selected)||versions[0];
-      host.innerHTML=`<p class="modal-hint" data-i18n-skip>${escapeHTML(v.sourceProjectName||v.sourceProjectId)}</p><label class="shared-schedule-version-select">${lfT('发布版本','Published version')}<select class="select" aria-label="${lfT('发布版本','Published version')}">${versions.map(item=>`<option value="${item.version}" ${item.version===v.version?'selected':''}>v${item.version}${item===versions[0]?lfT(' · 最新',' · Latest'):''}</option>`).join('')}</select></label><p${v.changeNote?' data-i18n-skip':''}>${escapeHTML(v.changeNote||lfT('暂无版本说明','No version notes'))}</p><div class="shared-schedule-diff"><section><b><span data-i18n-skip>${escapeHTML(v.name)}</span> · v${v.version}</b><pre>${escapeHTML(v.prompt)}</pre><small data-i18n-data>${escapeHTML(sharedScheduleParameterSummary(v))}</small><p class="schedule-field-hint" data-i18n-data>${escapeHTML(sharedScheduleReferenceSummary(v))}</p></section></div>`;
+      host.innerHTML=`<p class="modal-hint" data-i18n-skip>${escapeHTML(v.sourceProjectName||v.sourceProjectId)}</p><label class="shared-schedule-version-select">${lfT('发布版本','Published version')}<select class="select" aria-label="${lfT('发布版本','Published version')}">${versions.map(item=>`<option value="${item.version}" ${item.version===v.version?'selected':''}>v${item.version}${item===versions[0]?lfT(" · Mới nhất",' · Latest'):''}</option>`).join('')}</select></label><p${v.changeNote?' data-i18n-skip':''}>${escapeHTML(v.changeNote||lfT('暂无版本说明','No version notes'))}</p><div class="shared-schedule-diff"><section><b><span data-i18n-skip>${escapeHTML(v.name)}</span> · v${v.version}</b><pre>${escapeHTML(v.prompt)}</pre><small data-i18n-data>${escapeHTML(sharedScheduleParameterSummary(v))}</small><p class="schedule-field-hint" data-i18n-data>${escapeHTML(sharedScheduleReferenceSummary(v))}</p></section></div>`;
       host.querySelector('select').onchange=e=>paint(Number(e.target.value));
     };
     paint(versions[0].version);
-  }catch(err){if(request===sharedScheduleVersionRequest)host.textContent=lfT(`读取失败：${err.message}`,`Failed to load: ${err.message}`)}
+  }catch(err){if(request===sharedScheduleVersionRequest)host.textContent=lfT(`Không tải được:${err.message}`,`Failed to load: ${err.message}`)}
 }
 // Both summaries mix product words with labels and asset names the user typed:
 // render them with data-i18n-data so only the product words follow the language.
-function sharedScheduleParameterSummary(v){return (v.parameters||[]).map(p=>`${p.label} (${p.name}, ${p.type}${p.required?lfT(', 必填',', required'):''}${p.default?lfT(`, 默认 ${p.default}`,`, default ${p.default}`):''})`).join(lfT('；','; '))||lfT('无业务参数','No parameters')}
-function sharedScheduleReferenceSummary(v){return (v.references||[]).length?lfT('随版本共享的引用资产：','Assets shared with this version: ')+v.references.map(ref=>`${ref.name||ref.id} (${ref.type}${ref.missing?lfT(', 已失效',', missing'):''})`).join(lfT('、',', ')):lfT('此版本没有引用资产','This version references no assets')}
+function sharedScheduleParameterSummary(v){return (v.parameters||[]).map(p=>`${p.label} (${p.name}, ${p.type}${p.required?lfT(', 必填',', required'):''}${p.default?lfT(`, 默认 ${p.default}`,`, default ${p.default}`):''})`).join(lfT('；','; '))||lfT("Không có thông số kinh doanh",'No parameters')}
+function sharedScheduleReferenceSummary(v){return (v.references||[]).length?lfT('随版本共享的引用资产：','Assets shared with this version: ')+v.references.map(ref=>`${ref.name||ref.id} (${ref.type}${ref.missing?lfT(', 已失效',', missing'):''})`).join(lfT('、',', ')):lfT("Phiên bản này không có nội dung tham chiếu",'This version references no assets')}
 function sharedScheduleParameterCount(n){return lfT(`${n} 个参数`,`${n} ${n===1?'parameter':'parameters'}`)}
 function bindSharedScheduleUI(){
   $$('[data-ai-schedule-tab]').forEach(b=>b.onclick=()=>selectAIScheduleTab(b.dataset.aiScheduleTab));
@@ -375,7 +375,7 @@ function bindSharedScheduleUI(){
   });
   $('#sharedScheduleAddParameter').onclick=()=>{
     const host=$('#sharedScheduleParameterRows');
-    if(host.children.length>=20)return toast(lfT('最多支持 20 个参数','Up to 20 parameters are supported'));
+    if(host.children.length>=20)return toast(lfT("hỗ trợ tối đa 20 tham số",'Up to 20 parameters are supported'));
     host.append(sharedScheduleParameterRow());host.lastElementChild.querySelector('input').focus();
   };
   $('#sharedSchedulePublishForm').onsubmit=publishSharedSchedule;

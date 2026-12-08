@@ -14,7 +14,7 @@ artifacts/
 *.sqlite
 __pycache__/
 
-# agent-observability 运行时产物（本地日志、看板数据快照）：不入库，四个 host 副本都要排除
+# Sản phẩm khi chạy agent-observability (nhật ký cục bộ, ảnh chụp dữ liệu bảng điều khiển): không đưa vào kho, loại trừ cả bốn bản sao của ứng dụng chủ
 .codebuddy/skills/agent-observability/logs/*
 .codex/skills/agent-observability/logs/*
 .cursor/skills/agent-observability/logs/*

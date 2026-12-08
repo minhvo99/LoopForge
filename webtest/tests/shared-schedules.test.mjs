@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {loadApp,settle} from '../lib/load-app.mjs';
 
-const definition=(version=1)=>({id:'shared-inspect',version,sourceProjectId:'other',sourceProjectName:'基础团队',sourceJobId:'source',name:'需求停滞巡检',description:'跨项目复用巡检规则',prompt:version===1?'检查 {{params.days}} 天未更新的需求':'检查 {{params.team}} 超过 {{params.days}} 天未更新的需求',model:'glm-5.3-flash-ioa',intervalSec:3600,changeNote:version===1?'首次发布':'新增业务名称',parameters:[{name:'days',label:'停滞天数',type:'integer',required:true,default:'3'},...(version===1?[]:[{name:'team',label:'业务名称',type:'string',required:true,default:'pay'}])]});
+const definition=(version=1)=>({id:'shared-inspect',version,sourceProjectId:'other',sourceProjectName:'基础团队',sourceJobId:'source',name:'需求停滞巡检',description:'跨项目复用巡检规则',prompt:version===1?'检查 {{params.days}} 天未更新的需求':'检查 {{params.team}} 超过 {{params.days}} 天未更新的需求',model:'glm-5.3-flash-ioa',intervalSec:3600,changeNote:version===1?'首次发布':'新增业务名称',parameters:[{name:'days',label:"Số ngày đình trệ",type:'integer',required:true,default:'3'},...(version===1?[]:[{name:'team',label:'业务名称',type:'string',required:true,default:'pay'}])]});
 
 test('subscribes to an explicit version, previews parameters and upgrades without copying prompt or local settings',async t=>{
  const app=await loadApp();t.after(app.close);
@@ -62,7 +62,7 @@ test('publishes only task definitions with version concurrency and editable para
  form.elements.prompt.value='检查 {{params.days}} 天未更新的需求';
  app.document.querySelector('#sharedScheduleAddParameter').click();
  const row=form.querySelector('.shared-schedule-parameter-row');
- row.querySelector('[data-param-field=name]').value='days';row.querySelector('[data-param-field=label]').value='停滞天数';
+ row.querySelector('[data-param-field=name]').value='days';row.querySelector('[data-param-field=label]').value="Số ngày đình trệ";
  row.querySelector('[data-param-field=type]').value='integer';row.querySelector('[data-param-field=required]').checked=true;row.querySelector('[data-param-field=default]').value='3';
  form.dispatchEvent(new app.window.Event('submit',{bubbles:true,cancelable:true}));await settle(5);
  const call=app.router.calls.find(c=>c.path.endsWith('/publish')&&c.method==='POST');

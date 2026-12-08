@@ -122,11 +122,11 @@ func (s *Service) PushCardFor(item domain.NotificationDelivery, content, details
 	reason, required := cardReason(run, item, content)
 	issue := notificationCardIssue(content)
 	title := issue
-	if title == "未关联需求" {
+	if title == "Không có yêu cầu liên kết" {
 		title = run.WorkflowSnapshot.Name
 	}
-	card := &PushCard{DeliveryID: item.ID, Title: cardText(title, 60), Tag: map[string]string{"waiting": "待人工确认", "failed": "执行失败"}[item.EventType], Reason: cardText(reason, 300), Required: cardText(required, 120), DetailsURL: detailsURL}
-	card.Rows = [][2]string{{"需求", cardText(issue, 60)}, {"节点", cardText(item.SourceName, 60)}, {"LOOP", cardText(run.WorkflowSnapshot.Name, 60)}}
+	card := &PushCard{DeliveryID: item.ID, Title: cardText(title, 60), Tag: map[string]string{"waiting": "待人工确认", "failed": "Thực thi không thành công"}[item.EventType], Reason: cardText(reason, 300), Required: cardText(required, 120), DetailsURL: detailsURL}
+	card.Rows = [][2]string{{"Yêu cầu", cardText(issue, 60)}, {"Bước", cardText(item.SourceName, 60)}, {"LOOP", cardText(run.WorkflowSnapshot.Name, 60)}}
 	if question := run.Nodes[item.NodeID].Question(); question != "" && item.EventType == "waiting" {
 		card.Tag, card.Required, card.RequiredLabel = "需要补充信息", cardText(question, 300), "问题"
 		if bot, err := s.Store.NotificationBot(item.BotID); err == nil {
@@ -168,12 +168,12 @@ func (c *PushCard) requiredLabel() string {
 	if c.RequiredLabel != "" {
 		return c.RequiredLabel
 	}
-	return "待处理"
+	return "Việc cần làm"
 }
 
 // PlainText is the card as plain text, used where cards are unavailable.
 func (c *PushCard) PlainText() string {
-	lines := []string{c.Tag + "：" + c.Title, "原因：" + c.Reason}
+	lines := []string{c.Tag + "：" + c.Title, "Lý do:" + c.Reason}
 	if c.Required != "" {
 		lines = append(lines, c.requiredLabel()+"："+c.Required)
 	}
@@ -199,7 +199,7 @@ func feishuCardJSON(c *PushCard) []byte {
 		elements = append(elements, map[string]any{"tag": "div", "text": plain(c.Body)})
 	}
 	if c.Reason != "" {
-		elements = append(elements, map[string]any{"tag": "div", "text": plain("原因：" + c.Reason)})
+		elements = append(elements, map[string]any{"tag": "div", "text": plain("Lý do:" + c.Reason)})
 	}
 	if c.Required != "" {
 		elements = append(elements, map[string]any{"tag": "div", "text": plain(c.requiredLabel() + "：" + c.Required)})
@@ -256,7 +256,7 @@ func feishuCardJSON(c *PushCard) []byte {
 	if c.DetailsURL != "" {
 		label := c.DetailsLabel
 		if label == "" {
-			label = "查看详情"
+			label = "Xem chi tiết"
 		}
 		buttons = append(buttons, map[string]any{"tag": "button", "text": plain(label), "type": "default", "url": c.DetailsURL})
 	}
@@ -267,7 +267,7 @@ func feishuCardJSON(c *PushCard) []byte {
 	switch {
 	case c.Status != "":
 		template = "grey"
-	case c.Tag == "执行失败":
+	case c.Tag == "Thực thi không thành công":
 		template = "red"
 	case c.DraftID != "" || c.ClarifyID != "":
 		template = "blue"
@@ -457,34 +457,34 @@ func draftCard(draft domain.BotPendingDraft, reply, publicURL string) *PushCard 
 			// The LOOP is chosen in the selection below.
 			op = draftChoiceSuffix.ReplaceAllString(op, "")
 		}
-		card.Rows = append(card.Rows, [2]string{"操作", op})
+		card.Rows = append(card.Rows, [2]string{"Hành động", op})
 	}
 	if draft.SOP != nil {
 		if len(draft.SOP.Repositories) > 0 {
-			def := "不绑定仓库（项目未设默认仓库）"
+			def := "Không ràng buộc về kho (dự án không có kho mặc định)"
 			if draft.SOP.DefaultRepositoryName != "" {
-				def = "项目默认仓库（" + draft.SOP.DefaultRepositoryName + "）"
+				def = "Kho mặc định của dự án (" + draft.SOP.DefaultRepositoryName + "）"
 			}
-			repo := &PushCardSelect{Key: DraftActionRepo, Label: "仓库", Initial: draft.SelectedRepository(), Placeholder: "选择仓库"}
+			repo := &PushCardSelect{Key: DraftActionRepo, Label: "Kho mã nguồn", Initial: draft.SelectedRepository(), Placeholder: "Chọn kho lưu trữ"}
 			repo.Options = append(repo.Options, PushCardOption{Value: domain.BotDraftDefaultSOP, Text: def})
 			for _, r := range draft.SOP.Repositories {
 				repo.Options = append(repo.Options, PushCardOption{Value: r.ID, Text: r.Name})
 			}
 			card.Selects = append(card.Selects, repo)
 		}
-		sel := &PushCardSelect{Key: DraftActionSOP, Label: "LOOP", Initial: draft.Selected(), Placeholder: "选择 LOOP"}
-		sel.Options = append(sel.Options, PushCardOption{Value: domain.BotDraftDefaultSOP, Text: "项目默认 LOOP（" + draft.SOP.DefaultName + "）"})
+		sel := &PushCardSelect{Key: DraftActionSOP, Label: "LOOP", Initial: draft.Selected(), Placeholder: "Chọn LOOP"}
+		sel.Options = append(sel.Options, PushCardOption{Value: domain.BotDraftDefaultSOP, Text: "LOOP mặc định của dự án (" + draft.SOP.DefaultName + "）"})
 		for _, wf := range draft.SOP.Workflows {
 			sel.Options = append(sel.Options, PushCardOption{Value: wf.ID, Text: wf.Name})
 		}
 		card.Selects = append(card.Selects, sel)
 	}
 	card.Required = fmt.Sprintf("%d 分钟内有效，只有发起人可以确认；每份操作只执行一次", int(repo.BotDraftTTL.Minutes()))
-	card.Actions = []PushCardAction{{Key: DraftActionConfirm, Text: "确认执行"}}
+	card.Actions = []PushCardAction{{Key: DraftActionConfirm, Text: "Xác nhận và chạy"}}
 	if strings.Contains(draft.Summary, "（LOOP：") || strings.Contains(draft.Summary, "（SOP：") {
 		card.Actions = append(card.Actions, PushCardAction{Key: DraftActionConfirmStart, Text: "确认并启动 LOOP"})
 	}
-	card.Actions = append(card.Actions, PushCardAction{Key: DraftActionCancel, Text: "取消", Danger: true})
+	card.Actions = append(card.Actions, PushCardAction{Key: DraftActionCancel, Text: "Hủy", Danger: true})
 	if base := strings.TrimRight(publicURL, "/"); base != "" {
 		card.DetailsURL, card.DetailsLabel = base+"/bot-approve.html#draft="+draft.ID, "在平台确认"
 	}
@@ -536,7 +536,7 @@ func (s *Service) publicURL() string {
 func (c *PushCard) headerTitle() string {
 	tag := c.Tag
 	if c.Status != "" {
-		tag = "已处理"
+		tag = "Đã xử lý"
 	}
 	return tag + "：" + c.Title
 }

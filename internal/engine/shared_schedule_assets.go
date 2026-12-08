@@ -15,7 +15,7 @@ func (e *Engine) validateSharedScheduleWorkflow(wf domain.WorkflowDefinition, pr
 	if err := sharedScheduleAssetVisible(projectID, "LOOP", wf.ProjectID, wf.Shared || wf.Generic); err != nil {
 		return err
 	}
-	if err := sharedScheduleAssetVisible(projectID, "沙箱", profile.ProjectID, profile.Shared); err != nil {
+	if err := sharedScheduleAssetVisible(projectID, "Sandbox", profile.ProjectID, profile.Shared); err != nil {
 		return err
 	}
 	for _, node := range wf.Nodes {
@@ -26,7 +26,7 @@ func (e *Engine) validateSharedScheduleWorkflow(wf domain.WorkflowDefinition, pr
 		if !ok {
 			return fmt.Errorf("共享任务使用的角色不存在")
 		}
-		if err := sharedScheduleAssetVisible(projectID, "角色", agent.ProjectID, agent.Shared); err != nil {
+		if err := sharedScheduleAssetVisible(projectID, "Vai trò", agent.ProjectID, agent.Shared); err != nil {
 			return err
 		}
 	}

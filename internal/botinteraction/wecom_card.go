@@ -155,7 +155,7 @@ func wecomCard(c *PushCard, taskID string) map[string]any {
 	if c.DetailsURL != "" {
 		label := c.DetailsLabel
 		if label == "" {
-			label = "查看详情"
+			label = "Xem chi tiết"
 		}
 		card["jump_list"] = []map[string]any{{"type": 1, "title": label, "url": c.DetailsURL}}
 	}

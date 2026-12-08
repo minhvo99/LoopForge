@@ -331,7 +331,7 @@ func TestTrackerMappingsAndIDs(t *testing.T) {
 	if tapdTaskStatusToStatus("open") != "todo" || tapdTaskStatusToStatus("progressing") != "in_progress" {
 		t.Fatal("task statuses")
 	}
-	if tapdTaskPriority("high") != "high" || tapdTaskPriority("low") != "low" || tapdPriority("紧急") != "urgent" {
+	if tapdTaskPriority("high") != "high" || tapdTaskPriority("low") != "low" || tapdPriority("Khẩn cấp") != "urgent" {
 		t.Fatal("priorities")
 	}
 	if tapdExternalID(domain.Issue{ID: "tapd-workspace-123"}) != "123" {
@@ -458,7 +458,7 @@ func TestCatalogBindingHelpers(t *testing.T) {
 			t.Fatalf("market %s", market)
 		}
 	}
-	if trackerDisplayName("tapd") != "TAPD" || trackerDisplayName("x") != "工蜂" {
+	if trackerDisplayName("tapd") != "TAPD" || trackerDisplayName("x") != "Gongfeng" {
 		t.Fatal("display names")
 	}
 	if sameMCPHost("bad", "https://x") || !sameMCPHost("https://EXAMPLE/a", "https://example/b") {

@@ -244,7 +244,7 @@ func (e *Engine) remoteWorkspacePreparation(ctx context.Context, run domain.Run,
 func (e *Engine) WorkspacePreparationStatus(ctx context.Context, id string) (runtime.WorkspacePreparationStatus, error) {
 	run, ok := e.repo.RunState(id)
 	if !ok {
-		return runtime.WorkspacePreparationStatus{}, fmt.Errorf("运行不存在")
+		return runtime.WorkspacePreparationStatus{}, fmt.Errorf("Không tìm thấy lệnh chạy")
 	}
 	if e.defaultExecutionRunner(run) != "" || e.foreignWorkspaceBind(run) {
 		return e.remoteWorkspacePreparation(ctx, run, domain.RunnerWorkspaceOperationPreparationStatus)
@@ -301,7 +301,7 @@ func (e *Engine) WorkspacePreparationStatus(ctx context.Context, id string) (run
 func (e *Engine) EnsureWorkspaceReady(ctx context.Context, id string) (runtime.WorkspacePreparationStatus, error) {
 	run, ok := e.repo.RunState(id)
 	if !ok {
-		return runtime.WorkspacePreparationStatus{}, fmt.Errorf("运行不存在")
+		return runtime.WorkspacePreparationStatus{}, fmt.Errorf("Không tìm thấy lệnh chạy")
 	}
 	if e.defaultExecutionRunner(run) != "" || e.foreignWorkspaceBind(run) {
 		return e.remoteWorkspacePreparation(ctx, run, domain.RunnerWorkspaceOperationPrepare)
@@ -435,7 +435,7 @@ func (e *Engine) HandlePreparedWorkspaceTerminal(ctx context.Context, run domain
 func (e *Engine) TrustedWorkspaceRequest(id string, request domain.RunnerWorkspaceRequest) (domain.RunnerWorkspaceRequest, error) {
 	run, ok := e.repo.RunState(id)
 	if !ok {
-		return request, fmt.Errorf("运行不存在")
+		return request, fmt.Errorf("Không tìm thấy lệnh chạy")
 	}
 	return e.preparedWorkspaceRequest(run, request)
 }

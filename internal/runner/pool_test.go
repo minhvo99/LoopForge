@@ -68,7 +68,7 @@ func TestPoolRequiredRunWaitsForPoolRunner(t *testing.T) {
 	wf := domain.WorkflowDefinition{
 		ID: "pool-required", Name: "Pool required", SandboxProfileID: "test-native",
 		Nodes: []domain.WorkflowNode{
-			{ID: "implement", Name: "实现", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "printf 'pool\\n' > feature.txt", MaxAttempts: 1},
+			{ID: "implement", Name: "Thực hiện", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "printf 'pool\\n' > feature.txt", MaxAttempts: 1},
 		},
 	}
 	if err := s.PutWorkflow(wf); err != nil {
@@ -114,9 +114,9 @@ func TestPoolRunResumesOnOriginalRunnerAfterRestart(t *testing.T) {
 	wf := domain.WorkflowDefinition{
 		ID: "pool-takeover", Name: "Pool takeover", SandboxProfileID: "test-native",
 		Nodes: []domain.WorkflowNode{
-			{ID: "implement", Name: "实现", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "printf 'from a\\n' > feature.txt", MaxAttempts: 1},
-			{ID: "gate", Name: "确认", Type: "approval", MaxAttempts: 1},
-			{ID: "verify", Name: "验证", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "test \"$(cat feature.txt)\" = 'from a' && printf 'from b\\n' >> feature.txt", MaxAttempts: 1},
+			{ID: "implement", Name: "Thực hiện", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "printf 'from a\\n' > feature.txt", MaxAttempts: 1},
+			{ID: "gate", Name: "Xác nhận", Type: "approval", MaxAttempts: 1},
+			{ID: "verify", Name: "Xác minh", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "test \"$(cat feature.txt)\" = 'from a' && printf 'from b\\n' >> feature.txt", MaxAttempts: 1},
 		},
 		Edges: []domain.WorkflowEdge{
 			{ID: "implement-gate", Source: "implement", Target: "gate", When: "success"},

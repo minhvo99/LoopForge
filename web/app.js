@@ -99,7 +99,7 @@ async function api(path, options={}) {
     const body = await res.json().catch(()=>({}));
     if (!res.ok) {
       const err=new Error(body.error || `HTTP ${res.status}`);err.code=body.code||'';
-      if(body.code==='repository_required'&&body.error)toastActions.set(body.error,{label:lfT('绑定仓库','Add repository'),run:()=>typeof openRepositoryModal==='function'&&openRepositoryModal()});
+      if(body.code==='repository_required'&&body.error)toastActions.set(body.error,{label:lfT("Thêm kho lưu trữ",'Add repository'),run:()=>typeof openRepositoryModal==='function'&&openRepositoryModal()});
       throw err;
     }
     return body;
@@ -165,16 +165,16 @@ const AF_CONFIRM_MODAL_HTML=`<div id="confirmModal" class="modal">
   <div class="modal-card confirm-modal-card" role="dialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage">
     <div class="confirm-modal-header">
       <div class="confirm-icon-wrap" id="confirmIconWrap"><span id="confirmIcon"></span></div>
-      <div class="confirm-header-text"><h3 id="confirmTitle">确认操作</h3><p id="confirmMessage"></p></div>
+      <div class="confirm-header-text"><h3 id="confirmTitle">Xác nhận</h3><p id="confirmMessage"></p></div>
     </div>
     <div id="confirmPromptWrap" class="confirm-prompt-wrap" hidden>
-      <label id="confirmPromptLabel">请输入信息</label>
+      <label id="confirmPromptLabel">Nhập giá trị</label>
       <input type="text" id="confirmPromptInput" class="input" autocomplete="off">
       <textarea id="confirmPromptMultiline" class="input" rows="6" maxlength="65536" hidden></textarea>
     </div>
     <div class="confirm-modal-footer">
-      <button type="button" class="button ghost" id="confirmCancelBtn">取消</button>
-      <button type="button" class="button primary" id="confirmOkBtn">确定</button>
+      <button type="button" class="button ghost" id="confirmCancelBtn">Hủy</button>
+      <button type="button" class="button primary" id="confirmOkBtn">Xác nhận</button>
     </div>
   </div>
 </div>`;
@@ -289,15 +289,15 @@ function afConfirm(options){
   const opt=typeof options==='string'?{message:options}:(options||{});
   return afOpenDialog(()=>{
     const danger=!!opt.danger;
-    $('#confirmTitle').textContent=opt.title||(danger?'危险操作确认':'操作确认');
+    $('#confirmTitle').textContent=opt.title||(danger?"Xác nhận hành động phá hoại":"Xác nhận hành động");
     // messageData: the message quotes user data (a name), so English mode only takes whole-message dictionary hits.
     const message=$('#confirmMessage');
     if(opt.messageData)message.setAttribute('data-i18n-data','');
-    message.textContent=opt.message||'确定要继续吗？';
+    message.textContent=opt.message||"Bạn có chắc không?";
     const okBtn=$('#confirmOkBtn');
-    okBtn.textContent=opt.confirmText||(danger?'确定执行':'确定');
+    okBtn.textContent=opt.confirmText||(danger?"Xác nhận":"Xác nhận");
     okBtn.className=`button ${danger?'danger-btn':'primary'}`;
-    $('#confirmCancelBtn').textContent=opt.cancelText||'取消';
+    $('#confirmCancelBtn').textContent=opt.cancelText||"Hủy";
     if(danger)setConfirmIcon('danger','trash');
     else if(opt.info)setConfirmIcon('info','info');
     else setConfirmIcon('warn','warning');
@@ -309,7 +309,7 @@ function afConfirm(options){
 function afPrompt(options, defaultVal=''){
   const opt=typeof options==='string'?{message:options, defaultValue:defaultVal}:(options||{});
   return afOpenDialog(()=>{
-    const title=opt.title||'请输入内容';
+    const title=opt.title||"Nhập nội dung";
     // titleData: the title quotes user data (a step name), so English mode takes whole-title hits only.
     if(opt.titleData)$('#confirmTitle').setAttribute('data-i18n-data','');
     $('#confirmTitle').textContent=title;
@@ -331,9 +331,9 @@ function afPrompt(options, defaultVal=''){
     promptInput.value=opt.defaultValue||'';
     promptInput.placeholder=opt.placeholder||'';
     const okBtn=$('#confirmOkBtn');
-    okBtn.textContent=opt.confirmText||'确定';
+    okBtn.textContent=opt.confirmText||"Xác nhận";
     okBtn.className=`button ${opt.danger?'danger-btn':'primary'}`;
-    $('#confirmCancelBtn').textContent=opt.cancelText||'取消';
+    $('#confirmCancelBtn').textContent=opt.cancelText||"Hủy";
     setConfirmIcon(opt.danger?'danger':'info','edit');
     return {focus:promptInput,select:true,value:isOk=>isOk?promptInput.value:null};
   });
@@ -342,10 +342,10 @@ function afPrompt(options, defaultVal=''){
 function afAlert(options){
   const opt=typeof options==='string'?{message:options}:(options||{});
   return afOpenDialog(()=>{
-    $('#confirmTitle').textContent=opt.title||'提示';
+    $('#confirmTitle').textContent=opt.title||"Thông báo";
     $('#confirmMessage').textContent=opt.message||'';
     const okBtn=$('#confirmOkBtn');
-    okBtn.textContent='我知道了';
+    okBtn.textContent="Hiểu rồi";
     okBtn.className='button primary';
     $('#confirmCancelBtn').hidden=true;
     if(opt.type==='err')setConfirmIcon('danger','alert');
@@ -428,7 +428,7 @@ function renderMarkdown(md, options={}){
   if(!md)return '';
   const text=String(md).replace(/\r\n/g, '\n').replace(/\r/g, '\n');
   const inline=text=>parseInlineMarkdown(text,options.images);
-  const copyButton=options.copyCode===false?'':'<button type="button" class="md-code-copy">复制</button>';
+  const copyButton=options.copyCode===false?'':"<button type=\"button\" class=\"md-code-copy\">Sao chép</button>";
   const lines=text.split('\n');
   const out=[];
   let inCode=false, codeLang='', codeLines=[];
@@ -662,8 +662,8 @@ function openCodeEditorModal({ title, subtitle, language='shell', value='', onSa
   if(!modal)return;
   currentCodeEditorSave=onSave;
 
-  $('#codeEditorTitle').textContent=title||'代码编辑';
-  $('#codeEditorSubtitle').textContent=subtitle||'编辑脚本与配置';
+  $('#codeEditorTitle').textContent=title||"Trình soạn thảo mã";
+  $('#codeEditorSubtitle').textContent=subtitle||"Chỉnh sửa script & config";
   const langSelect=$('#codeEditorLang');
   langSelect.value=language==='python'?'python':language==='plaintext'?'plaintext':'shell';
   $('#codeEditorBadge').textContent=langSelect.value.toUpperCase();
@@ -691,7 +691,7 @@ function openCodeEditorModal({ title, subtitle, language='shell', value='', onSa
     const beforeCursor=text.slice(0, selStart);
     const curLine=beforeCursor.split('\n').length;
     const curCol=selStart - beforeCursor.lastIndexOf('\n');
-    stats.textContent=lfT(`行 ${curLine}，列 ${curCol} · 共 ${lineCount} 行 · ${text.length} 字符`,`Ln ${curLine}, Col ${curCol} · ${lineCount} lines · ${text.length} chars`);
+    stats.textContent=lfT(`Ln ${curLine}, cột ${curCol} · Tổng cộng ${lineCount} dòng · ${text.length} ký tự`,`Ln ${curLine}, Col ${curCol} · ${lineCount} lines · ${text.length} chars`);
     syncScroll();
   }
 
@@ -748,7 +748,7 @@ function safeColor(value){return /^#[0-9a-f]{3,8}$/i.test(String(value||''))?val
 // its API, so it must fit the 64-character column and avoid URL delimiters.
 function resourceIdProblem(id){
   const value=String(id||'');
-  if(!value)return lfT('标识不能为空','ID cannot be empty');
+  if(!value)return lfT("ID không được để trống",'ID cannot be empty');
   if([...value].length>64)return lfT('标识不能超过 64 个字符','ID cannot exceed 64 characters');
   if(/[\s\/\\?#%\u0000-\u001f\u007f]/.test(value))return lfT('标识不能包含空格或 / \\ ? # % 字符','ID cannot contain spaces or / \\ ? # % characters');
   return '';
@@ -786,7 +786,7 @@ function genericTemplateMCPOptions(selected){
   const add=(id,name,description)=>{
     if(!id||seen.has(id))return;
     seen.add(id);
-    out.push({id,name:name||id,description:description||'通用模板按市场别名绑定，运行时解析到当前项目已安装的 MCP'});
+    out.push({id,name:name||id,description:description||"Mẫu khởi đầu liên kết MCP theo bí danh thị trường, được giải quyết trong thời gian chạy với MCP được cài đặt trong dự án hiện tại"});
   };
   for(const item of state.mcpMarket||[]){
     const alias=(item.aliases||[]).find(key=>wanted.includes(key));
@@ -927,7 +927,7 @@ async function hydrateGenericWorkflowRoles(wf=state.workflow){
     // 不要把失败记成「已加载」：那个标记是用来跳过重复请求的，
     // 一旦写上，这个模板就再也不会重拉，门禁会一直显示成没有配置。
     if(state.workflow?.id===id)clearGenericTemplateAgents();
-    toast(e.message||'加载通用模板角色失败');
+    toast(e.message||"Không thể tải vai trò mẫu khởi động");
     return false;
   }
 }
@@ -1002,7 +1002,7 @@ const DEFAULT_PROJECT_ID='welcome';
 function defaultProjectId(projects,userId){const list=projects||[];const mine=userId?list.find(p=>p.ownerId===userId||(p.members||[]).some(m=>m.userId===userId)):null;return (mine||list.find(p=>p.id===DEFAULT_PROJECT_ID)||list[0])?.id||''}
 function currentRepository(project=currentProject()){const id=project?.defaultRepositoryId;return (state.data.repositories||[]).find(r=>r.id===id)}
 function userById(id){return (state.data.users||[]).find(u=>Number(u.id)===Number(id))}
-function userDisplay(user){return user?(user.chineseName&&user.loginName?`${user.loginName}(${user.chineseName})`:user.loginName||user.chineseName||`用户 ${user.id}`):''}
+function userDisplay(user){return user?(user.chineseName&&user.loginName?`${user.loginName}(${user.chineseName})`:user.loginName||user.chineseName||`Người dùng ${user.id}`):''}
 function projectMembers(projectId){return ((state.data.projects||[]).find(p=>p.id===projectId)||{}).members||[]}
 function issueAssigneeName(issue){
 	if(issue?.assigneeUserId)return userDisplay(userById(issue.assigneeUserId));
@@ -1087,7 +1087,7 @@ async function boot(){
     const local=await api('/api/auth/local',{silent:true}).catch(()=>({enabled:false}));
     if(local.enabled){
       finishBootLoader();
-      document.body.innerHTML='<main style="max-width:480px;margin:15vh auto;padding:32px"><h1>本地验收环境</h1><p>登录配置的本地验收账号后查看项目和业务域。</p><button id="localBootLogin" class="button primary">本地验收登录</button><p id="localBootError"></p></main>';
+      document.body.innerHTML="<main style=\"max-width:480px;margin:15vh auto;padding:32px\"><h1>Môi trường chấp nhận cục bộ</h1><p>Đăng nhập vào tài khoản chấp nhận cục bộ đã được cấu hình và xem dự án và miền doanh nghiệp.</p><button id=\"localBootLogin\" class=\"button primary\">Đăng nhập chấp nhận cục bộ</button><p id=\"localBootError\"></p></main>";
       $('#localBootLogin').onclick=async()=>{const button=$('#localBootLogin');button.disabled=true;try{await api('/api/auth/local',{method:'POST',body:'{}'});location.reload()}catch(e){$('#localBootError').textContent=e.message;button.disabled=false}};
       return;
     }
@@ -1347,7 +1347,7 @@ function bind(){
   $$('#runModal .modal-close').forEach(b=>b.onclick=()=>$('#runModal').classList.remove('open'));
   $$('.generic-template-close').forEach(b=>b.onclick=()=>$('#genericTemplateModal').classList.remove('open'));
   $('#confirmGenericTemplate')&&($('#confirmGenericTemplate').onclick=adoptGenericTemplate);
-  $('#runGenericTemplateDirect')&&($('#runGenericTemplateDirect').onclick=()=>{const id=state.genericTemplateId;$('#genericTemplateModal').classList.remove('open');if(!id)return toast('请先选择通用模板');openRunModal(id)});
+  $('#runGenericTemplateDirect')&&($('#runGenericTemplateDirect').onclick=()=>{const id=state.genericTemplateId;$('#genericTemplateModal').classList.remove('open');if(!id)return toast("Chọn mẫu khởi đầu trước");openRunModal(id)});
   $('#confirmRun').onclick=startRun; $('#newAgent').onclick=()=>openAgentWizard();
   $('#agentForm').onsubmit=saveAgent;
   $('#agentForm').elements.executorId?.addEventListener('change',e=>applyAgentModelUI(e.target.value,'','',true));
@@ -1388,7 +1388,7 @@ function bind(){
     const delBtn=e.target.closest('[data-skill-file-del]');
     if(delBtn){
       e.preventDefault();
-      if(skillWriteBlocked())return toast('共享资产只读');
+      if(skillWriteBlocked())return toast("Tài sản được chia sẻ ở chế độ chỉ đọc");
       deleteSkillFile(delBtn.getAttribute('data-skill-file-del'));
       return;
     }
@@ -1404,8 +1404,8 @@ function bind(){
     const zipBtn=e.target.closest('#skillZipBtn');
     const mdBtn=e.target.closest('#skillMdBtn');
     if(folderBtn||zipBtn||mdBtn){
-      if(state.selectedAsset==='__new__'||!state.selectedAsset)return toast('先保存技能，再上传文件');
-      if(skillWriteBlocked())return toast('共享资产只读');
+      if(state.selectedAsset==='__new__'||!state.selectedAsset)return toast("Lưu kỹ năng trước khi upload file");
+      if(skillWriteBlocked())return toast("Tài sản được chia sẻ ở chế độ chỉ đọc");
     }
     if(folderBtn){
       const inp=$('#skillFolderPick');if(!inp)return;
@@ -1606,7 +1606,7 @@ function bind(){
   $('#railUserBadge') && ($('#railUserBadge').onclick=()=>switchView('settings'));
   (function bindSidebarResize(){
     const KEY=SIDEBAR_WIDTH_KEY,MIN=220,MAX=420,wide=matchMedia('(min-width:1001px)'),sidebar=$('.platform-sidebar');
-    const handle=document.createElement('button');handle.type='button';handle.className='sidebar-resize';handle.title='拖动调整侧栏宽度，双击恢复默认';handle.setAttribute('aria-label','调整侧栏宽度');sidebar.append(handle);
+    const handle=document.createElement('button');handle.type='button';handle.className='sidebar-resize';handle.title="Kéo để thay đổi kích thước thanh bên; nhấp đúp để đặt lại";handle.setAttribute('aria-label',"Thay đổi kích thước thanh bên");sidebar.append(handle);
     const clamp=px=>Math.round(Math.min(MAX,Math.max(MIN,px)));
     const apply=()=>{const saved=Number(localStorage.getItem(KEY));if(wide.matches&&saved)document.documentElement.style.setProperty('--sidebar-w',clamp(saved)+'px');else document.documentElement.style.removeProperty('--sidebar-w')};
     const save=px=>{localStorage.setItem(KEY,String(clamp(px)));apply()};
@@ -1668,14 +1668,14 @@ function bindGlobalModals(){
     });
 
     copyBtn?.addEventListener('click', ()=>{
-      if(textarea) copyText(textarea.value, '代码已复制到剪贴板');
+      if(textarea) copyText(textarea.value, "Mã được sao chép vào clipboard");
     });
 
     fullscreenBtn?.addEventListener('click', ()=>{
       const card=codeModal.querySelector('.code-editor-card');
       if(card){
         card.classList.toggle('fullscreen');
-        fullscreenBtn.textContent=card.classList.contains('fullscreen')?'缩回窗口':'⛶ 全屏';
+        fullscreenBtn.textContent=card.classList.contains('fullscreen')?"Thoát toàn màn hình":"⛶ toàn màn hình";
       }
     });
 
@@ -1685,7 +1685,7 @@ function bindGlobalModals(){
         currentCodeEditorSave(textarea.value, lang);
       }
       closeEditor();
-      toast('代码已保存并应用', 'ok');
+      toast("Mã được lưu và áp dụng", 'ok');
     });
 
     if(textarea){
@@ -2143,7 +2143,7 @@ function setSettingsSidebarExpanded(expanded,focusToggle=false){
   if(settingsBack&&managing)settingsBack.textContent=returnLabel;
   const settingsEntry=$('#railSettingsEntry');
   if(settingsEntry){
-    const label=managing?returnLabel:lfT('设置','Settings');
+    const label=managing?returnLabel:lfT("Cài đặt",'Settings');
     settingsEntry.setAttribute('aria-expanded',String(open));
     settingsEntry.setAttribute('aria-pressed',String(managing));
     settingsEntry.setAttribute('aria-label',label);
@@ -2153,15 +2153,15 @@ function setSettingsSidebarExpanded(expanded,focusToggle=false){
   const toggle=$('#settingsSidebarToggle');
   if(toggle){
     toggle.setAttribute('aria-expanded',String(open));
-    toggle.setAttribute('aria-label',open?'收起设置导航':'展开设置导航');
-    toggle.title=open?'收起设置导航':'展开设置导航';
+    toggle.setAttribute('aria-label',open?"Thu gọn điều hướng cài đặt":"Mở rộng điều hướng cài đặt");
+    toggle.title=open?"Thu gọn điều hướng cài đặt":"Mở rộng điều hướng cài đặt";
   }
   const reopen=$('#settingsSidebarExpand');
   if(reopen&&!open)reopen.hidden=!managing;
   const mobileToggle=$('.collab-rail-toggle');
   if(mobileToggle){
     mobileToggle.setAttribute('aria-expanded',String(open));
-    mobileToggle.setAttribute('aria-label',open?'收起导航':'展开导航');
+    mobileToggle.setAttribute('aria-label',open?"Thu gọn điều hướng":"Mở rộng điều hướng");
   }
   const sidebar=$('#settingsSidebar');
   if(!open&&sidebar?.contains(document.activeElement)){
@@ -2188,7 +2188,7 @@ function setSettingsSidebarExpanded(expanded,focusToggle=false){
     });
   }
 }
-function viewTitles(){return {management:'设置',collaboration:'AI 工作台',issues:'需求列表',aiSchedules:'定时任务',bots:'通道管理',assistant:'AI 助手',runs:'运行记录',approvals:'待我确认',sops:'流程模板',flow:'流程设计',agents:'角色定义',mcp:'能力资产',rules:'能力资产',skills:'能力资产',knowledge:'我的知识库',sandboxes:'沙箱管理',observability:'统计',projects:'项目配置',projectCredentials:'凭据管理',platform:'平台管理',runners:'执行机器',settings:'个人配置',access:'访问密钥',guide:'访问密钥',evolution:'RSI工作台'}}
+function viewTitles(){return {management:"Cài đặt",collaboration:"Không gian làm việc AI",issues:"Danh sách yêu cầu",aiSchedules:"Tác vụ theo lịch",bots:"Quản lý kênh",assistant:"Trợ lý AI",runs:"Lịch sử chạy",approvals:"Chờ tôi xác nhận",sops:"Mẫu quy trình",flow:"Thiết kế quy trình",agents:"Định nghĩa vai trò",mcp:"Tài sản năng lực",rules:"Tài sản năng lực",skills:"Tài sản năng lực",knowledge:'我的知识库',sandboxes:"Sandbox",observability:"Thống kê",projects:"Cấu hình dự án",projectCredentials:"Quản lý thông tin xác thực",platform:"Quản trị nền tảng",runners:"Máy thực thi",settings:"Cài đặt cá nhân",access:"Khóa truy cập",guide:"Khóa truy cập",evolution:'RSI工作台'}}
 // 从流程模板打开的流程设计）按 data-nav-match 高亮它们所属的入口。
 function settingsNavMatches(btn,name){return btn.dataset.view===name||String(btn.dataset.navMatch||'').split(/\s+/).includes(name)}
 const assetTypeGroups={capability:['mcp','rules','skills']};
@@ -2243,7 +2243,7 @@ function applyAssetRoute(){
     renderAssets();scrollAssetTop();return;
   }
   if(!hit){
-    toast('资产不存在或已删除');
+    toast("Không tìm thấy hoặc xóa tài sản");
     history.replaceState(null,'',assetViewHash(type));
     resetAssetDetailState();renderAssets();return;
   }
@@ -2336,7 +2336,7 @@ async function selectProject(projectId){
   const workflow=state.workflow;
   const losesDraft=projectId!==state.projectFilter&&state.workflowDirty&&workflow&&
     (catalogGeneric(workflow)||workflow.projectId&&workflow.projectId!==projectId&&!workflow.shared);
-  if(losesDraft&&!await afConfirm({title:'放弃修改并切换项目？',message:'当前流程有未保存修改。切换项目后将丢弃这些修改。',danger:true,confirmText:'放弃修改并切换',cancelText:'继续编辑'})){
+  if(losesDraft&&!await afConfirm({title:'放弃修改并切换项目？',message:'当前流程有未保存修改。切换项目后将丢弃这些修改。',danger:true,confirmText:"Từ bỏ sửa đổi và chuyển đổi",cancelText:"Tiếp tục chỉnh sửa"})){
     if(select)select.value=state.projectFilter||'';
     return false;
   }
@@ -2380,7 +2380,7 @@ async function applyFlowRoute(){
   const project=route?.project||'';
   const wf=route?.workflow||null;
   if(!wf){missingWorkflowLinkToast();rememberOpenWorkflow();return}
-  if(state.workflowDirty&&!(await afConfirm({title:'未保存更改',message:'当前流程有未保存修改，切换将放弃这些修改。继续？',danger:true}))){rememberOpenWorkflow();return}
+  if(state.workflowDirty&&!(await afConfirm({title:"Thay đổi chưa được lưu",message:"SOP này có những thay đổi chưa được lưu sẽ bị loại bỏ nếu bạn chuyển đổi. Tiếp tục?",danger:true}))){rememberOpenWorkflow();return}
   if(flowRouteId()!==id)return;
   if(project){
     // Open the linked LOOP first so the project switch keeps it instead of

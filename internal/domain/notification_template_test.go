@@ -24,11 +24,11 @@ func TestFlexibleNotificationTemplates(t *testing.T) {
 }
 func TestNotificationAIWholeBodyAndFallback(t *testing.T) {
 	binding := NotificationBinding{ContentMode: "ai", Events: []string{"succeeded"}}
-	content, source, err := RenderNotification(binding, NotificationContext{Values: map[string]string{"status": "已完成"}, Result: "执行结果"})
-	if err != nil || source != "result_fallback" || !strings.Contains(content, "执行结果") {
+	content, source, err := RenderNotification(binding, NotificationContext{Values: map[string]string{"status": "Đã hoàn thành"}, Result: "Kết quả thực hiện"})
+	if err != nil || source != "result_fallback" || !strings.Contains(content, "Kết quả thực hiện") {
 		t.Fatal(content, source, err)
 	}
-	content, source, err = RenderNotification(binding, NotificationContext{Values: map[string]string{"status": "失败"}, Fallback: "任务未执行，请到平台查看"})
+	content, source, err = RenderNotification(binding, NotificationContext{Values: map[string]string{"status": "Thất bại"}, Fallback: "任务未执行，请到平台查看"})
 	if err != nil || source != "context_fallback" || !strings.Contains(content, "任务未执行") {
 		t.Fatal(content, source, err)
 	}

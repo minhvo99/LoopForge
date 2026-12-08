@@ -9,14 +9,14 @@ export function authorFor(message, session, users = []) {
     id,
     loginName:
       user?.loginName ||
-      (message.authorName && !message.authorName.startsWith("用户 ")
+      (message.authorName && !message.authorName.startsWith("Người dùng ")
         ? message.authorName
         : ""),
     name:
       user?.chineseName ||
       user?.loginName ||
       message.authorName ||
-      (id ? uiText(`用户 ${id}`, `User ${id}`) : uiText("历史发言人未记录", "Unrecorded speaker")),
+      (id ? uiText(`Người dùng ${id}`, `User ${id}`) : uiText("Người nói lịch sử không được ghi âm", "Unrecorded speaker")),
   };
 }
 export function Avatar({ person, className = "" }) {
@@ -101,7 +101,7 @@ export default function Participants({ session, users, compact = false }) {
   }, [compact, session?.id, hasPeople]);
   if (!hasPeople) return null;
   const label = uiText(
-    `${people.length} 人发过言${unknown ? "，部分历史发言人未记录" : ""}`,
+    `${people.length} Có người đã lên tiếng${unknown ? ", một số diễn giả lịch sử không được ghi lại" : ""}`,
     `${people.length} ${people.length === 1 ? "participant" : "participants"}${unknown ? ", some earlier speakers unrecorded" : ""}`,
   );
   const shown = people.length
@@ -134,7 +134,7 @@ export default function Participants({ session, users, compact = false }) {
     );
   return (
     <details ref={popover} className="conversation-people">
-      <summary aria-label={uiText(`查看会话参与人，${label}`, `View conversation participants (${label})`)} title={label}>
+      <summary aria-label={uiText(`Xem người tham gia phiên,${label}`, `View conversation participants (${label})`)} title={label}>
         {faces}
       </summary>
       <div className="people-popover">
@@ -150,7 +150,7 @@ export default function Participants({ session, users, compact = false }) {
             </span>
           </div>
         ))}
-        {unknown ? <p>部分历史消息没有记录发言人。</p> : null}
+        {unknown ? <p>Một số tin nhắn lịch sử không ghi âm người nói.</p> : null}
       </div>
     </details>
   );

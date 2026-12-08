@@ -113,7 +113,7 @@ func TestClarifyMCPAndTerminalValidation(t *testing.T) {
 		want string
 	}{
 		{domain.MCPServerDefinition{MarketID: "70"}, "tapd"},
-		{domain.MCPServerDefinition{Name: "工蜂"}, "gongfeng"},
+		{domain.MCPServerDefinition{Name: "Gongfeng"}, "gongfeng"},
 		{domain.MCPServerDefinition{ID: "wiki-doc", MarketID: "58"}, "other"},
 		{domain.MCPServerDefinition{Name: "other"}, "other"},
 	} {
@@ -336,7 +336,7 @@ func TestWorkbenchDeckAndClarifySessionHelpers(t *testing.T) {
 	if captureClarifySessionID(`{"session_id":" abc "}`) != "abc" || captureClarifySessionID("bad") != "" {
 		t.Fatal("session capture")
 	}
-	if !strings.Contains(clarifyResumeTurnPrompt(locale.Chinese, "", "", 0), "继续澄清") || !isClarifyProtocolObject(map[string]any{"ready": true}) || isClarifyProtocolObject("x") {
+	if !strings.Contains(clarifyResumeTurnPrompt(locale.Chinese, "", "", 0), "Tiếp tục làm rõ") || !isClarifyProtocolObject(map[string]any{"ready": true}) || isClarifyProtocolObject("x") {
 		t.Fatal("clarify protocol helpers")
 	}
 	for msg, want := range map[string]string{

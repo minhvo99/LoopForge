@@ -40,7 +40,7 @@ func TestWithSOPBindingCopiesBindingFieldsOnly(t *testing.T) {
 func TestBuildRequirementLanesAppliesBindingToStartedLane(t *testing.T) {
 	now := time.Now().UTC()
 	design := domain.WorkflowDefinition{ID: "wf-design", Name: "设计 LOOP", SOPLane: "design"}
-	backend := domain.WorkflowDefinition{ID: "wf-backend", Name: "后端 LOOP", SOPLane: "backend", Nodes: []domain.WorkflowNode{{ID: "code", Name: "实现"}}}
+	backend := domain.WorkflowDefinition{ID: "wf-backend", Name: "后端 LOOP", SOPLane: "backend", Nodes: []domain.WorkflowNode{{ID: "code", Name: "Thực hiện"}}}
 	issue := domain.Issue{
 		ID: "iss-started", Kind: "requirement",
 		SOPBindings: []domain.IssueSOPBinding{
@@ -75,7 +75,7 @@ func TestBuildRequirementLanesAppliesBindingToStartedLane(t *testing.T) {
 func TestBuildRequirementLanesSingleBindingRemapsStartedRun(t *testing.T) {
 	now := time.Now().UTC()
 	bound := domain.WorkflowDefinition{ID: "wf-bound", Name: "绑定 LOOP"}
-	frozen := domain.WorkflowDefinition{ID: "wf-frozen", Name: "冻结 LOOP", Nodes: []domain.WorkflowNode{{ID: "fix", Name: "修复"}}}
+	frozen := domain.WorkflowDefinition{ID: "wf-frozen", Name: "冻结 LOOP", Nodes: []domain.WorkflowNode{{ID: "fix", Name: "Sửa"}}}
 	issue := domain.Issue{
 		ID: "iss-remap", Kind: "issue",
 		SOPBindings: []domain.IssueSOPBinding{

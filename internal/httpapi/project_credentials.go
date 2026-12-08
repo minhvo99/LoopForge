@@ -45,7 +45,7 @@ func (h *projectCredentialsHandlers) list(c *gin.Context) {
 	}
 	items, err := h.repo.ProjectCredentials(c.Request.Context(), projectID)
 	if err != nil {
-		c.JSON(http.StatusInternalServerError, gin.H{"error": "读取项目凭据失败"})
+		c.JSON(http.StatusInternalServerError, gin.H{"error": "Không thể đọc thông tin xác thực dự án"})
 		return
 	}
 	c.JSON(http.StatusOK, gin.H{"credentials": items, "canManage": canManage})

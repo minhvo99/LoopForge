@@ -172,7 +172,7 @@ func TestAssistantGenerationKeepsAcceptanceAfterNextTurn(t *testing.T) {
 	const sessionID = "receipt-chat"
 	var messages []assistantMessage
 	for _, requestID := range []string{"first-request", "second-request"} {
-		messages = append(messages, assistantMessage{Role: "user", Content: "继续"})
+		messages = append(messages, assistantMessage{Role: "user", Content: "cho"})
 		body, err := json.Marshal(gin.H{
 			"projectId": "workbench", "sessionId": sessionID,
 			"clientRequestId": requestID, "messages": messages,
@@ -216,7 +216,7 @@ func TestAssistantComposerModelRefusesCatalogSubstitution(t *testing.T) {
 		t.Helper()
 		body, err := json.Marshal(assistantRequest{
 			SessionID: id, ProjectID: "workbench", Model: model, RequireExactModel: exact,
-			Messages: []assistantMessage{{Role: "user", Content: "继续", References: refs}},
+			Messages: []assistantMessage{{Role: "user", Content: "cho", References: refs}},
 		})
 		if err != nil {
 			t.Fatal(err)

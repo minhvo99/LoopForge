@@ -333,8 +333,8 @@ test('platform admins share a CodeBuddy key limited to the models they pick', as
   t.after(app.close);
   app.evaluate(`state.currentUser={...state.data.users[0],isGuest:false,isPlatformAdmin:true}`);
   const catalogs = {
-    '': [{ id: 'default', name: 'CLI 默认模型' }, { id: 'glm-5.1', name: 'GLM-5.1', credits: '0.2x' }, { id: 'kimi-k2.6', name: 'Kimi-K2.6' }],
-    internal: [{ id: 'default', name: 'CLI 默认模型' }, { id: 'deepseek-v4.1-flash', name: 'Deepseek-V4.1-Flash' }, { id: 'glm-5.1', name: 'GLM-5.1' }],
+    '': [{ id: 'default', name: "Mô hình mặc định CLI" }, { id: 'glm-5.1', name: 'GLM-5.1', credits: '0.2x' }, { id: 'kimi-k2.6', name: 'Kimi-K2.6' }],
+    internal: [{ id: 'default', name: "Mô hình mặc định CLI" }, { id: 'deepseek-v4.1-flash', name: 'Deepseek-V4.1-Flash' }, { id: 'glm-5.1', name: 'GLM-5.1' }],
   };
   let saved = { configured: false, internetEnvironment: '', models: [], legacySponsor: 'sponsor', legacySponsorModel: 'deepseek-v4.1-flash' };
   app.router.get('/api/platform/admins', []);
@@ -388,7 +388,7 @@ test('platform admins share a CodeBuddy key limited to the models they pick', as
   const put = app.router.calls.find((call) => call.method === 'PUT' && call.path === '/api/platform/codebuddy-key');
   assert.deepEqual(put.body, { apiKey: 'ck_shared', internetEnvironment: 'internal', models: ['glm-5.1', 'deepseek-v4.1-flash', 'custom-model'] });
   assert.equal(form.elements.apiKey.value, '', 'the key is not kept in the page');
-  assert.equal(form.elements.apiKey.placeholder, '已配置，留空保持不变');
+  assert.equal(form.elements.apiKey.placeholder, "Đã định cấu hình; để trống để giữ nó");
   assert.match(card.querySelector('[data-shared-key-badge]').textContent, /已启用/);
   assert.match(card.querySelector('[data-shared-key-meta]').textContent, /国内站，3 个模型，默认 glm-5.1/);
   assert.deepEqual(app.evaluate(`state.data.sponsoredModels`), ['glm-5.1', 'deepseek-v4.1-flash', 'custom-model']);

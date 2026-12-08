@@ -18,7 +18,7 @@ import (
 )
 
 func testCard() *PushCard {
-	return &PushCard{DeliveryID: "d-1", Title: "登录优化", Tag: "待人工确认", Reason: "请确认 **方案**", Rows: [][2]string{{"节点", "评审"}, {"LOOP", "研发交付"}}, Actions: []PushCardAction{{Key: "approve", Text: "通过并继续"}, {Key: "reject", Text: "返工", Danger: true}}, DetailsURL: "https://platform.example/#/runs/r"}
+	return &PushCard{DeliveryID: "d-1", Title: "登录优化", Tag: "待人工确认", Reason: "请确认 **方案**", Rows: [][2]string{{"Bước", "评审"}, {"LOOP", "研发交付"}}, Actions: []PushCardAction{{Key: "approve", Text: "通过并继续"}, {Key: "reject", Text: "Làm lại", Danger: true}}, DetailsURL: "https://platform.example/#/runs/r"}
 }
 
 func TestFeishuPushSendsActionCard(t *testing.T) {
@@ -142,7 +142,7 @@ func TestDingTalkPushCardNeedsTemplate(t *testing.T) {
 			t.Errorf("%d %s = %+v", c.status, c.body, got)
 		}
 	}
-	if got := classifyDingTalkCard(400, []byte(`{"code":"param.templateNotExist"}`)); !strings.Contains(got.SafeDetail, "模板") {
+	if got := classifyDingTalkCard(400, []byte(`{"code":"param.templateNotExist"}`)); !strings.Contains(got.SafeDetail, "Mẫu") {
 		t.Errorf("template hint missing: %+v", got)
 	}
 }
@@ -317,7 +317,7 @@ func TestFeishuReplySendsCardWhenGiven(t *testing.T) {
 	ch.base = srv.URL
 	bot := domain.NotificationBot{ID: "cfg", Channel: domain.BotChannelFeishu, BotID: "cli"}
 	conn := &feishuConn{channel: ch, bot: bot, api: ch.client(bot, Credential{Secret: "s"})}
-	card := &PushCard{DraftID: "d", Tag: "待你确认", Title: "1 项操作", Body: "x", Actions: []PushCardAction{{Key: DraftActionConfirm, Text: "确认执行"}}}
+	card := &PushCard{DraftID: "d", Tag: "待你确认", Title: "1 项操作", Body: "x", Actions: []PushCardAction{{Key: DraftActionConfirm, Text: "Xác nhận và chạy"}}}
 	if res := conn.Reply(context.Background(), OutboundMessage{Text: "t", Route: ReplyRoute{MessageID: "om_1"}, Card: card}); res.Outcome != Delivered || msgType != "interactive" {
 		t.Fatalf("card reply = %+v %s", res, msgType)
 	}
@@ -346,7 +346,7 @@ func TestDraftCardSOPSelectionAndGroupClick(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := time.Now().UTC()
-	sop := &domain.BotDraftSOP{Index: 0, DefaultName: "研发交付", Workflows: []domain.BotDraftSOPOption{{ID: "wf-dev", Name: "研发交付"}, {ID: "wf-fix", Name: "缺陷修复"}}}
+	sop := &domain.BotDraftSOP{Index: 0, DefaultName: "研发交付", Workflows: []domain.BotDraftSOPOption{{ID: "wf-dev", Name: "研发交付"}, {ID: "wf-fix", Name: "Sửa lỗi"}}}
 	draft, err := store.CreateBotPendingDraft(domain.BotPendingDraft{ConfigID: bot.ID, SenderID: "ou_req", UserID: 7, InteractionID: origin.ID, Summary: "1. 保存需求：登录优化（LOOP：项目默认 · 研发交付）", Drafts: "[]", SOP: sop}, now)
 	if err != nil {
 		t.Fatal(err)
@@ -422,7 +422,7 @@ func TestDraftCardRepositorySelection(t *testing.T) {
 	}
 	svc := New(store)
 	card := svc.draftCardByID(draft)
-	if len(card.Selects) != 2 || card.Selects[0].Key != DraftActionRepo || card.Selects[0].Label != "仓库" || card.Selects[0].Options[0].Text != "项目默认仓库（lf-loop-sandbox）" || card.Selects[0].Initial != domain.BotDraftDefaultSOP || card.Rows[0][1] != "1. 保存需求：登录优化" {
+	if len(card.Selects) != 2 || card.Selects[0].Key != DraftActionRepo || card.Selects[0].Label != "Kho mã nguồn" || card.Selects[0].Options[0].Text != "项目默认仓库（lf-loop-sandbox）" || card.Selects[0].Initial != domain.BotDraftDefaultSOP || card.Rows[0][1] != "1. 保存需求：登录优化" {
 		t.Fatalf("card = %+v selects %+v", card, card.Selects)
 	}
 	raw := string(feishuCardJSON(card))
@@ -469,8 +469,8 @@ func TestFeishuQuestionCardTakesTheAnswer(t *testing.T) {
 	if _, err := store.SaveNotificationBotChecked(bot, "secret", nil); err != nil {
 		t.Fatal(err)
 	}
-	run := domain.Run{ID: "r-q", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", Name: "交付", Nodes: []domain.WorkflowNode{{ID: "n", Name: "需求定型", Type: "agent"}}},
-		Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "waiting_approval", Attempt: 1, Activity: "等待人工确认", GateResult: &domain.GateResult{Decision: "human", Reason: "缺登录方式", ActionRequired: "登录要不要支持邮箱？"}}}}
+	run := domain.Run{ID: "r-q", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", Name: "Bàn giao", Nodes: []domain.WorkflowNode{{ID: "n", Name: "Xác định yêu cầu", Type: "agent"}}},
+		Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "waiting_approval", Attempt: 1, Activity: "Đang chờ phê duyệt của con người", GateResult: &domain.GateResult{Decision: "human", Reason: "缺登录方式", ActionRequired: "登录要不要支持邮箱？"}}}}
 	if err := store.PutRun(run); err != nil {
 		t.Fatal(err)
 	}
@@ -485,12 +485,12 @@ func TestFeishuQuestionCardTakesTheAnswer(t *testing.T) {
 		t.Fatalf("card = %+v", card)
 	}
 	content := string(feishuCardJSON(card))
-	for _, want := range []string{`"tag":"form"`, `"tag":"input"`, `"name":"answer"`, `"action_type":"form_submit"`, `"af_action":"answer"`, `"af_delivery":"d-q"`, "问题：登录要不要支持邮箱？", "查看详情"} {
+	for _, want := range []string{`"tag":"form"`, `"tag":"input"`, `"name":"answer"`, `"action_type":"form_submit"`, `"af_action":"answer"`, `"af_delivery":"d-q"`, "问题：登录要不要支持邮箱？", "Xem chi tiết"} {
 		if !strings.Contains(content, want) {
 			t.Fatalf("missing %s in %s", want, content)
 		}
 	}
-	if strings.Contains(content, `"af_action":"approve"`) || strings.Contains(content, `"af_action":"retry"`) || strings.Contains(content, "待处理") {
+	if strings.Contains(content, `"af_action":"approve"`) || strings.Contains(content, `"af_action":"retry"`) || strings.Contains(content, "Việc cần làm") {
 		t.Fatalf("question card offers approve/retry: %s", content)
 	}
 
@@ -536,8 +536,8 @@ func TestFeishuGroupReplyToNodeQuestionPassesWithoutMention(t *testing.T) {
 	if _, err := store.SaveNotificationBotChecked(bot, "secret", nil); err != nil {
 		t.Fatal(err)
 	}
-	run := domain.Run{ID: "r-gq", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", Name: "交付", Nodes: []domain.WorkflowNode{{ID: "n", Name: "需求定型", Type: "agent"}}},
-		Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "waiting_approval", Attempt: 1, Activity: "等待人工确认", GateResult: &domain.GateResult{Decision: "human", Reason: "缺登录方式", ActionRequired: "登录要不要支持邮箱？"}}}}
+	run := domain.Run{ID: "r-gq", Status: "waiting", WorkflowID: "wf", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", Name: "Bàn giao", Nodes: []domain.WorkflowNode{{ID: "n", Name: "Xác định yêu cầu", Type: "agent"}}},
+		Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "waiting_approval", Attempt: 1, Activity: "Đang chờ phê duyệt của con người", GateResult: &domain.GateResult{Decision: "human", Reason: "缺登录方式", ActionRequired: "登录要不要支持邮箱？"}}}}
 	if err := store.PutRun(run); err != nil {
 		t.Fatal(err)
 	}

@@ -106,7 +106,7 @@ func TestIssueResponsibilityFallsBackToProjectOwner(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer st.Close()
-	if err := st.PutUser(domain.User{ID: 42, LoginName: "zhangsan", ChineseName: "张三", GitToken: "git-user", CodeBuddyAPIKey: "ck-user"}); err != nil {
+	if err := st.PutUser(domain.User{ID: 42, LoginName: "zhangsan", ChineseName: "Jane Doe", GitToken: "git-user", CodeBuddyAPIKey: "ck-user"}); err != nil {
 		t.Fatal(err)
 	}
 	if err := st.PutProject(domain.Project{ID: "owned", Name: "Owned", OwnerID: 42, Members: []domain.ProjectMember{{UserID: 42, Role: "maintainer"}}}); err != nil {

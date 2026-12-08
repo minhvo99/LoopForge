@@ -442,7 +442,7 @@ func (h *streamHandlers) executeClarify(ctx context.Context, issue domain.Issue,
 	emitStatus := func(zh, en string) {
 		emit("thought", map[string]string{"kind": "status", "text": lang.Text(zh, en)})
 	}
-	emitStatus("正在准备分析…", "Preparing analysis…")
+	emitStatus("Đang chuẩn bị phân tích…", "Preparing analysis…")
 	responsible, responsibleErr := h.clarifyUser(issue, request)
 	if responsibleErr != nil {
 		return nil, "", nil, responsibleErr
@@ -467,7 +467,7 @@ func (h *streamHandlers) executeClarify(ctx context.Context, issue domain.Issue,
 	}
 	extras := clarifyRequestTexts(request)
 	hydrateClarifyIssueFromText(&issue, extras...)
-	workItemType := lang.Text("需求", "requirement")
+	workItemType := lang.Text("Yêu cầu", "requirement")
 	focus := lang.Text("这条需求具体要改什么、改到什么程度、怎样验收", "the exact change, its boundaries, and how to verify it")
 	if isBugStyleWorkItem(issue) {
 		workItemType = lang.Text("Issue", "issue")
@@ -514,7 +514,7 @@ func (h *streamHandlers) executeClarify(ctx context.Context, issue domain.Issue,
 	if len(request.History) > 0 {
 		prompt.WriteString(lang.Text("\n\n## 对话（按时间）\n", "\n\n## Conversation (chronological)\n"))
 		for _, h := range request.History {
-			role := lang.Text("用户", "User")
+			role := lang.Text("Người dùng", "User")
 			if strings.EqualFold(h.Role, "assistant") {
 				role = lang.Text("分析师", "Analyst")
 			}

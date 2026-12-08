@@ -258,7 +258,7 @@ func cardActionStatus(who string, ev InboundEvent) string {
 }
 
 func pushCardActionLabel(key string) string {
-	if label := map[string]string{"answer": "提交答案", "approve": "通过", "retry": "重试", "reject": "返工", "pass": "手动通过", "resume": "继续", "decline": "不重试"}[key]; label != "" {
+	if label := map[string]string{"answer": "提交答案", "approve": "Phê duyệt", "retry": "Thử lại", "reject": "Làm lại", "pass": "Phê duyệt thủ công", "resume": "cho", "decline": "Đừng thử lại"}[key]; label != "" {
 		return label
 	}
 	return key

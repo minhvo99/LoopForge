@@ -52,11 +52,11 @@ test('sandbox form saves Docker limits and privilege and clears them when omitte
   const dockerFields = form.elements.readOnlyRootFS.closest('[data-sandbox-drivers="docker"]');
   const nativeFields = form.querySelector('[data-sandbox-drivers="native"]');
   let advanced = dockerFields.querySelector('details.sandbox-advanced');
-  assert.deepEqual([...form.elements.driver.options].map((o) => [o.value, o.textContent]), [['docker', 'Docker'], ['native', '系统轻量隔离']]);
+  assert.deepEqual([...form.elements.driver.options].map((o) => [o.value, o.textContent]), [['docker', 'Docker'], ['native', "Cách ly hệ thống nhẹ"]]);
   assert.equal(dockerFields.hidden, false, 'a new sandbox starts as docker');
   assert.equal(nativeFields.hidden, true);
   assert.equal(advanced.open, false);
-  assert.equal(advanced.querySelector('summary').textContent.trim(), '高级设置');
+  assert.equal(advanced.querySelector('summary').textContent.trim(), "Cài đặt nâng cao");
   for (const name of ['cpuCores', 'memoryMiB', 'storageMiB', 'privileged']) {
     assert.equal(form.elements[name].closest('details'), advanced);
   }
@@ -212,7 +212,7 @@ test('agent catalog search, presets, validation, persistence, clone, and delete 
   const form = app.document.querySelector('#agentForm');
   form.elements.executorId.value = 'codebuddy';
   form.elements.executorId.dispatchEvent(new app.window.Event('change', { bubbles: true }));
-  assert.equal(form.elements.name.value, '研发工程师');
+  assert.equal(form.elements.name.value, "Kỹ sư phần mềm");
   assert.match(form.elements.id.value, /^role-/);
   app.evaluate(`setAgentCreateStep(3)`);
   assert.match(app.document.querySelector('#agentCreateReview').textContent, /研发工程师|开发实现/);
@@ -220,7 +220,7 @@ test('agent catalog search, presets, validation, persistence, clone, and delete 
   app.router.put('/api/agents', (call) => ({ status: 200, body: call.body }));
   await app.evaluate(`persistAgent($('#agentForm'))`);
   const created = app.router.calls.find((c) => c.path === '/api/agents' && c.method === 'PUT');
-  assert.equal(created.body.name, '研发工程师');
+  assert.equal(created.body.name, "Kỹ sư phần mềm");
   assert.equal(created.body.executorId, 'codebuddy');
   assert.equal(created.body.model, 'cb-model');
   assert.ok(app.evaluate(`state.data.agents.some(a=>a.name==='研发工程师')`));
@@ -256,7 +256,7 @@ test('role editor refreshes configured CLIs and preserves an unavailable saved e
   const options = () => [...executor.options].map(option => [option.value, option.disabled]);
   assert.equal(executor.disabled, true);
   assert.deepEqual(options(), [['', false]]);
-  assert.equal(executor.selectedOptions[0].text, '检查配置中…');
+  assert.equal(executor.selectedOptions[0].text, "Đang kiểm tra cấu hình…");
   assert.equal(status.hidden, true);
   complete(catalog([{ id: 'private/second', name: 'Second' }, { id: 'private/first', name: 'First' }]));
   await settle();
@@ -289,7 +289,7 @@ test('role editor refreshes configured CLIs and preserves an unavailable saved e
   assert.deepEqual(options(), [['', false], ['codex', true]]);
   assert.match(executor.selectedOptions[0].text, /未配置/);
   assert.equal(status.hidden, false);
-  assert.equal(status.textContent, '无可用执行器');
+  assert.equal(status.textContent, "Không có trình thực thi khả dụng");
   assert.equal(app.document.querySelector('#agentModelPicker [data-model-toggle]').disabled, true);
   assert.equal(app.evaluate(`agentEffectiveModel($('#agentForm'))`), 'private/second');
   app.router.put('/api/agents', call => ({ status: 200, body: call.body }));
@@ -306,7 +306,7 @@ test('role editor refreshes configured CLIs and preserves an unavailable saved e
   assert.deepEqual(options(), [['', false]]);
   assert.equal(executor.value, '');
   assert.equal(executor.disabled, true);
-  assert.equal(executor.selectedOptions[0].text, '无可用执行器');
+  assert.equal(executor.selectedOptions[0].text, "Không có trình thực thi khả dụng");
   assert.equal(status.hidden, false);
   assert.equal(status.textContent, '运行时跟随责任人默认执行器');
   assert.equal(app.evaluate(`agentEffectiveModel($('#agentForm'))`), '');

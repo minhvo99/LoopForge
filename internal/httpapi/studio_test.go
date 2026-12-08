@@ -303,7 +303,7 @@ func TestStudioServesGongfengOAuthDonePage(t *testing.T) {
 	if strings.Contains(page, "<script>") || !strings.Contains(page, `<script src="/gongfeng-oauth-done.js" defer></script>`) {
 		t.Fatalf("done page must load only its same-origin script: %s", snippet(page, "<script"))
 	}
-	for _, want := range []string{"工蜂授权已完成", "可以关闭此页面回到原页面继续", `id="closePage"`, "关闭页面", `href="/"`, "打开平台"} {
+	for _, want := range []string{"Đã cấp quyền Gongfeng", "可以关闭此页面回到原页面继续", `id="closePage"`, "Đóng trang", `href="/"`, "Nền tảng mở"} {
 		if !strings.Contains(page, want) {
 			t.Fatalf("done page misses %q", want)
 		}

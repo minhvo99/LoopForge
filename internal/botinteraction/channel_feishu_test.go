@@ -336,11 +336,11 @@ func TestFeishuGroupMentionMapping(t *testing.T) {
 		}
 		return got
 	}
-	got := parse([]map[string]any{{"key": "@_user_1", "name": "LoopForge", "mentioned_type": "bot"}, {"key": "@_user_2", "name": "张三", "mentioned_type": "user"}})
+	got := parse([]map[string]any{{"key": "@_user_1", "name": "LoopForge", "mentioned_type": "bot"}, {"key": "@_user_2", "name": "Jane Doe", "mentioned_type": "user"}})
 	if !got.Mentioned || got.Text != "帮我建个需求" || got.ChatType != "group" || got.ChatID != "oc_group" {
 		t.Fatalf("bot mention = %+v", got)
 	}
-	if got := parse([]map[string]any{{"key": "@_user_1", "name": "张三", "mentioned_type": "user"}}); got.Mentioned {
+	if got := parse([]map[string]any{{"key": "@_user_1", "name": "Jane Doe", "mentioned_type": "user"}}); got.Mentioned {
 		t.Fatal("user mention counted as @ Bot")
 	}
 	if got := parse(nil); got.Mentioned {

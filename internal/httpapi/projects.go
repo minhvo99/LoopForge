@@ -64,14 +64,14 @@ func (h *projectsHandlers) projects(c *gin.Context) {
 			v.BusinessDomainID = existing.BusinessDomainID
 		}
 		if exists && existing.ArchivedAt != nil && !body.CreateOnly {
-			c.JSON(http.StatusConflict, gin.H{"error": "项目「" + existing.Name + "」已删除，标识 " + existing.ID + " 仍被占用；请换一个标识，或先恢复该项目"})
+			c.JSON(http.StatusConflict, gin.H{"error": "Dự án \"" + existing.Name + "」已删除，标识 " + existing.ID + " 仍被占用；请换一个标识，或先恢复该项目"})
 			return
 		}
 		v.ArchivedAt, v.ArchivedBy = nil, 0
 		if authRequired() {
 			user, ok := h.requestUser(r, true)
 			if !ok {
-				c.JSON(401, gin.H{"error": "请先登录"})
+				c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 				return
 			}
 			if !h.isPlatformAdmin(r) && (!exists || !body.CreateOnly) {
@@ -261,7 +261,7 @@ func (h *projectsHandlers) deleteProject(c *gin.Context) {
 		return
 	}
 	if blockers := h.projectDeleteBlockers(p.ID); len(blockers) > 0 {
-		c.JSON(http.StatusConflict, gin.H{"error": "项目「" + p.Name + "」还有" + strings.Join(blockers, "、") + "，请先停止后再删除"})
+		c.JSON(http.StatusConflict, gin.H{"error": "Dự án \"" + p.Name + "」还有" + strings.Join(blockers, "、") + "，请先停止后再删除"})
 		return
 	}
 	now := time.Now().UTC()
@@ -299,7 +299,7 @@ func (h *projectsHandlers) projectForArchive(c *gin.Context) (domain.Project, in
 	}
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "请先登录"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Đăng nhập trước"})
 		return domain.Project{}, 0, false
 	}
 	if p.OwnerID != user.ID && !h.isPlatformAdmin(c.Request) {

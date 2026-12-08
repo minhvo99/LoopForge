@@ -163,7 +163,7 @@ assert.match(card,/<b>2<\/b> 个需求推进中/);
 const bare=ctx.projectCardHTML(projects[2],{repos:repositories,issues,currentId:"agentflow"});
 assert.match(bare,/pa-fact warn[^]*未绑定代码仓库/);
 assert.match(bare,/暂无项目说明/);
-assert.ok(!bare.includes("推进中"));
+assert.ok(!bare.includes("Đang tiến hành"));
 
 // Repository cards and empty state.
 const rc=ctx.repoCardHTML(repositories[0],true);
@@ -177,8 +177,8 @@ assert.match(rc,/data-repo-edit="r1"/);
 assert.match(rc,/data-repo-delete="r1"/);
 const rc2=ctx.repoCardHTML(repositories[1],false);
 assert.match(rc2,/未配置集成分支/);
-assert.ok(!rc2.includes("默认</span>"));
-assert.ok(!rc2.includes("更新于"),"zero time is not shown");
+assert.ok(!rc2.includes("Mặc định</span>"));
+assert.ok(!rc2.includes("Đã cập nhật"),"zero time is not shown");
 const list=ctx.projectRepoListHTML(repositories.slice(0,2),"r1");
 assert.equal((list.match(/class="pa-rc"/g)||[]).length,2);
 assert.match(list,/pa-rc-add/);

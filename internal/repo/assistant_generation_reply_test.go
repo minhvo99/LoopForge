@@ -27,7 +27,7 @@ func TestAssistantGenerationReplyRejectsCancelledAndReplacedWriters(t *testing.T
 				t.Fatal(err)
 			}
 			t.Cleanup(st.Close)
-			session, err := st.EnsureRunAssistantSession(fmt.Sprintf("reply-%d", time.Now().UnixNano()), "reply-project", "共享", 91)
+			session, err := st.EnsureRunAssistantSession(fmt.Sprintf("reply-%d", time.Now().UnixNano()), "reply-project", "Chia sẻ", 91)
 			if err != nil {
 				t.Fatal(err)
 			}

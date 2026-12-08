@@ -496,7 +496,7 @@ func TestObservationIngressWorkspaceStatusAndStateTransitions(t *testing.T) {
 	}
 	e.nodeCancelled(run.ID, wf.Nodes[0])
 	paused, _ := st.RunState(run.ID)
-	if paused.Nodes["script"].Status != "waiting_approval" || !strings.Contains(paused.Nodes["script"].Activity, "脚本") {
+	if paused.Nodes["script"].Status != "waiting_approval" || !strings.Contains(paused.Nodes["script"].Activity, "Kịch bản") {
 		t.Fatalf("paused node = %+v", paused.Nodes["script"])
 	}
 	paused.Nodes["script"].Status = "running"

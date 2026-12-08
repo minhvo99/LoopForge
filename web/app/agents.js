@@ -1,11 +1,11 @@
 function renderAgentsLegacy(){
-  const list=$('#agentList');list.innerHTML=state.data.agents.map(a=>`<div class="agent-card ${state.selectedAgent===a.id?'active':''}" data-id="${a.id}"><div class="agent-card-top"><h3>${escapeHTML(a.name)}</h3><span class="pill">v${a.version}</span></div><p>${escapeHTML(a.description||'暂无说明')}</p><div class="chips"><span class="chip">${a.rules?.length||0} rules</span><span class="chip">${a.skills?.length||0} skills</span><span class="chip">${a.mcpServers?.length||0} MCP</span></div></div>`).join('');
+  const list=$('#agentList');list.innerHTML=state.data.agents.map(a=>`<div class="agent-card ${state.selectedAgent===a.id?'active':''}" data-id="${a.id}"><div class="agent-card-top"><h3>${escapeHTML(a.name)}</h3><span class="pill">v${a.version}</span></div><p>${escapeHTML(a.description||"Không có mô tả")}</p><div class="chips"><span class="chip">${a.rules?.length||0} rules</span><span class="chip">${a.skills?.length||0} skills</span><span class="chip">${a.mcpServers?.length||0} MCP</span></div></div>`).join('');
   list.querySelectorAll('.agent-card').forEach(el=>el.onclick=()=>selectAgent(state.data.agents.find(a=>a.id===el.dataset.id)));
   if(!state.selectedAgent&&state.data.agents[0])selectAgent(state.data.agents[0],false);
 }
 function agentDisplayName(agent){
   const platformOwned=!agent.projectId||agent.projectId==='platform';
-  return platformOwned&&agent.id==='baseline-align-resolver'&&agent.name==='基线对齐执行员'
+  return platformOwned&&agent.id==='baseline-align-resolver'&&agent.name==='Agent đồng bộ baseline'
     ?lfT(agent.name,'Baseline alignment agent'):agent.name;
 }
 function renderAgents(){
@@ -33,12 +33,12 @@ function renderAgents(){
   };
   $('#agentCatalogStats').innerHTML=`<span><b>${agents.length}</b> ${state.agentScope==='shared'?lfT('个共享角色',agents.length===1?'shared role':'shared roles'):lfT('个项目角色',agents.length===1?'project role':'project roles')}</span><span><b>${agents.reduce((n,a)=>n+(a.skills?.length||0),0)}</b> 项技能绑定</span><span><b>${agents.reduce((n,a)=>n+(a.mcpServers?.length||0),0)}</b> 个 MCP 连接</span>`;
   const sharing=state.agentScope==='shared';
-  const empty=sharing?lfT('还没有共享给当前项目的角色。','No roles have been shared with this project.'):lfT('当前项目还没有角色。','This project has no roles yet.');
+  const empty=sharing?lfT("Chưa có vai trò nào được chia sẻ với dự án này.",'No roles have been shared with this project.'):lfT('当前项目还没有角色。','This project has no roles yet.');
   const firstRole=sharing?lfT('共享后的角色会显示在这里，可以复制到当前项目。','Shared roles appear here and can be copied into this project.'):lfT('先为角色写一项职责，例如审查代码，再选择执行器和模型。保存后，在 LOOP 设计器的 Agent 节点选用它，或在项目对话中用 @ 引用。','Give the role a responsibility such as reviewing code, then select its executor and model. Once saved, assign it to an Agent node in the LOOP designer or mention it with @ in a project chat.');
   closeAgentRowMenu();
   state.agentUsage=used;
-  const rows=agents.map(a=>{const exec=(state.data.executors||[]).find(x=>x.id===a.executorId);const model=a.model||exec?.model||exec?.name||'';const uses=used.get(a.id)||0;return`<div class="agent-row" role="button" tabindex="0" data-agent-id="${escapeHTML(a.id)}" title="${escapeHTML(`${a.id} · v${a.version||1}`)}"><div class="agent-row-who"><div><b data-i18n-skip>${escapeHTML(agentDisplayName(a))}</b>${agentRowTag(a)}${agentOwnerTag(a,ownerLabels,referenced)}${usageUnderName(a,uses)}<small${a.description?' data-i18n-skip':''}>${escapeHTML(a.description||'未填写职责')}</small></div></div><div class="agent-row-model${model?'':' none'}">${escapeHTML(model||'未选模型')}</div><div class="agent-row-config agent-col-config">${agentConfigSummary(a)}</div><div class="agent-row-uses agent-col-uses${uses?'':' zero'}">${uses?`${uses} 个节点${usageLine(a,uses)}`:'未使用'}</div><div class="agent-row-more"><button type="button" class="agent-more-btn" data-agent-more="${escapeHTML(a.id)}" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div></div>`}).join('');
-  const head='<div class="agent-row agent-row-head" aria-hidden="true"><div>角色</div><div>模型</div><div class="agent-col-config">配置</div><div class="agent-col-uses">引用</div><div></div></div>';
+  const rows=agents.map(a=>{const exec=(state.data.executors||[]).find(x=>x.id===a.executorId);const model=a.model||exec?.model||exec?.name||'';const uses=used.get(a.id)||0;return`<div class="agent-row" role="button" tabindex="0" data-agent-id="${escapeHTML(a.id)}" title="${escapeHTML(`${a.id} · v${a.version||1}`)}"><div class="agent-row-who"><div><b data-i18n-skip>${escapeHTML(agentDisplayName(a))}</b>${agentRowTag(a)}${agentOwnerTag(a,ownerLabels,referenced)}${usageUnderName(a,uses)}<small${a.description?' data-i18n-skip':''}>${escapeHTML(a.description||'未填写职责')}</small></div></div><div class="agent-row-model${model?'':' none'}">${escapeHTML(model||'未选模型')}</div><div class="agent-row-config agent-col-config">${agentConfigSummary(a)}</div><div class="agent-row-uses agent-col-uses${uses?'':' zero'}">${uses?`${uses} 个节点${usageLine(a,uses)}`:"Chưa sử dụng"}</div><div class="agent-row-more"><button type="button" class="agent-more-btn" data-agent-more="${escapeHTML(a.id)}" aria-label="更多操作" aria-haspopup="menu" aria-expanded="false"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg></button></div></div>`}).join('');
+  const head="<div class=\"agent-row agent-row-head\" aria-hidden=\"true\"><div>Vai trò</div><div>Mô hình</div><div class=\"agent-col-config\">Cấu hình</div><div class=\"agent-col-uses\">Tài liệu tham khảo</div><div></div></div>";
   const noMatch=query&&scopedAgents().length;
   const emptyAction=noMatch
     ? ['clear',lfT('清除搜索','Clear search')]
@@ -61,8 +61,8 @@ function renderAgents(){
   syncTabIndicator($('#agentsView [data-scope-for="agent"]'));
 }
 function agentRowTag(a){
-  if(catalogOwned(a.projectId))return a.shared?'<span class="agent-row-tag shared">已共享</span>':'';
-  return `<span class="agent-row-tag">${!a.projectId?'平台':`来自 ${escapeHTML((state.data.projects||[]).find(p=>p.id===a.projectId)?.name||a.projectId)}`}</span>`;
+  if(catalogOwned(a.projectId))return a.shared?"<span class=\"agent-row-tag shared\">Chia sẻ</span>":'';
+  return `<span class="agent-row-tag">${!a.projectId?"Nền tảng":`Từ ${escapeHTML((state.data.projects||[]).find(p=>p.id===a.projectId)?.name||a.projectId)}`}</span>`;
 }
 // Only same-named roles need an owner label. The 引用 column already names the
 // LOOPs that use a role, so the badge is reserved for the unreferenced case.
@@ -72,13 +72,13 @@ function agentOwnerTag(a,ownerLabels,referenced){
 }
 function agentConfigSummary(a){
   const parts=[];
-  if(a?.loop?.enabled)parts.push(`<span class="loop">${a.loop.maxIterations||1} 轮 Loop</span>`);
-  [[a?.artifactOutputs?.length,'产物'],[a?.verification?.length,'门禁'],[a?.rules?.length,'规则'],[a?.skills?.length,'技能'],[a?.mcpServers?.length,'MCP'],[a?.hooks?.length,'Hook']].forEach(([n,label])=>{if(n)parts.push(`${n} ${label}`)});
-  return parts.length?parts.join(' · '):'<span class="empty">未配置</span>';
+  if(a?.loop?.enabled)parts.push(`<span class="loop">${a.loop.maxIterations||1} vòng lặp</span>`);
+  [[a?.artifactOutputs?.length,"Hiện vật"],[a?.verification?.length,"Cổng"],[a?.rules?.length,"Quy tắc"],[a?.skills?.length,"Kỹ năng"],[a?.mcpServers?.length,'MCP'],[a?.hooks?.length,'Hook']].forEach(([n,label])=>{if(n)parts.push(`${n} ${label}`)});
+  return parts.length?parts.join(' · '):"<span class=\"empty\">Chưa cấu hình</span>";
 }
 function agentDeleteBlockReason(a){
-  if(a.shared)return '共享状态的角色不能删除，请先取消共享';
-  if(state.agentUsage?.get(a.id)){const owners=(agentReferenceWorkflows().get(a.id)||[]).map(w=>w.name||w.id);return `角色仍被流程引用，请先解除引用${owners.length?`（${owners.slice(0,2).join('、')}${owners.length>2?' 等 '+owners.length+' 条 LOOP':''}）`:''}`}
+  if(a.shared)return "Không thể xóa vai trò được chia sẻ. Trước tiên hãy hủy chia sẻ nó";
+  if(state.agentUsage?.get(a.id)){const owners=(agentReferenceWorkflows().get(a.id)||[]).map(w=>w.name||w.id);return `角色仍被流程引用，请先解除引用${owners.length?`（${owners.slice(0,2).join('、')}${owners.length>2?' 等 '+owners.length+" LOOP":''}）`:''}`}
   return '';
 }
 function openAgentRowMenu(btn,a){
@@ -89,9 +89,9 @@ function openAgentRowMenu(btn,a){
   const id=escapeHTML(a.id);
   if(catalogOwned(a.projectId)){
     const why=agentDeleteBlockReason(a);
-    menu.innerHTML=`<button type="button" role="menuitem" data-agent-act="edit">编辑</button><button type="button" role="menuitem" data-agent-act="clone">复制</button><button type="button" role="menuitem" data-agent-act="share">${a.shared?'取消共享':'共享给其他项目'}</button><hr><button type="button" role="menuitem" class="danger" data-agent-act="delete" ${why?`disabled title="${why}"`:''}>删除</button>${why?`<small>${why}</small>`:''}`;
+    menu.innerHTML=`<button type="button" role="menuitem" data-agent-act="edit">Chỉnh sửa</button><button type="button" role="menuitem" data-agent-act="clone">Sao chép</button><button type="button" role="menuitem" data-agent-act="share">${a.shared?"Hủy chia sẻ":"Chia sẻ với các dự án khác"}</button><hr><button type="button" role="menuitem" class="danger" data-agent-act="delete" ${why?`disabled title="${why}"`:''}>删除</button>${why?`<small>${why}</small>`:''}`;
   }else{
-    menu.innerHTML=`<button type="button" role="menuitem" data-agent-act="edit">查看</button><button type="button" role="menuitem" data-agent-act="clone">复制到本项目</button>`;
+    menu.innerHTML=`<button type="button" role="menuitem" data-agent-act="edit">Xem</button><button type="button" role="menuitem" data-agent-act="clone">Sao chép vào dự án này</button>`;
   }
   menu.dataset.agentId=a.id;state.agentMenuFor=a.id;
   menu.hidden=false;btn.setAttribute('aria-expanded','true');btn.closest('.agent-row')?.classList.add('menu-open');
@@ -159,17 +159,17 @@ function bindAgentModalInputs(){
 }
 function syncAgentTabIndicators(){$$('#agentsView .agent-tabs, #agentModal .agent-tabs').forEach(syncTabIndicator)}
 if(typeof document!=='undefined'&&document.fonts?.ready)document.fonts.ready.then(()=>syncAgentTabIndicators()).catch(()=>{});
-function pickerHTML(items,selected,prefix){return `<input class="input picker-filter" data-picker-filter="${prefix}" placeholder="筛选名称或说明…">${(items||[]).map(x=>`<label class="asset-check"><input type="checkbox" name="${prefix}" value="${x.id}" ${(selected||[]).includes(x.id)?'checked':''}><span>${escapeHTML(x.name)}<small>${escapeHTML(x.description||x.id)}</small></span></label>`).join('')||'<span class="type-label">暂无可用资产，请先到对应的资产管理页面添加</span>'}`}
+function pickerHTML(items,selected,prefix){return `<input class="input picker-filter" data-picker-filter="${prefix}" placeholder="筛选名称或说明…">${(items||[]).map(x=>`<label class="asset-check"><input type="checkbox" name="${prefix}" value="${x.id}" ${(selected||[]).includes(x.id)?'checked':''}><span>${escapeHTML(x.name)}<small>${escapeHTML(x.description||x.id)}</small></span></label>`).join('')||"<span class=\"type-label\">Không có tài sản. Trước tiên hãy thêm chúng vào trang nội dung tương ứng</span>"}`}
 function bindPickerFilters(root){(root||document).querySelectorAll('[data-picker-filter]').forEach(input=>input.oninput=()=>{const q=input.value.trim().toLowerCase();input.parentElement.querySelectorAll('.asset-check').forEach(row=>row.hidden=!!q&&!row.textContent.toLowerCase().includes(q))})}
 function executorOptions(selected){
   const executors=state.data.executors||[];
   const items=executors.filter(executor=>executorConfigured(executor.id));
-  const inheritedLabel=selected||items.length?'跟随责任人默认执行器':
-    executorModelCatalogRequest?'检查配置中…':'无可用执行器';
+  const inheritedLabel=selected||items.length?"Thực hiện theo mặc định của người chịu trách nhiệm":
+    executorModelCatalogRequest?"Đang kiểm tra cấu hình…":"Không có trình thực thi khả dụng";
   const inherited=`<option value="" ${selected?'':'selected'}>${inheritedLabel}</option>`;
   const saved=executors.find(executor=>executor.id===selected);
-  const savedName=saved?saved.name||selected:`历史执行器 ${selected}`;
-  const reason=executorModelCatalogRequest?'检查配置中':executorModelCatalogs()[selected]?.runnerDisabled?'执行机器未启用':'未配置';
+  const savedName=saved?saved.name||selected:`Người thừa kế kế thừa ${selected}`;
+  const reason=executorModelCatalogRequest?'检查配置中':executorModelCatalogs()[selected]?.runnerDisabled?'执行机器未启用':"Chưa cấu hình";
   const unavailable=selected&&!items.some(executor=>executor.id===selected)
     ?`<option value="${escapeHTML(selected)}" selected disabled>${escapeHTML(savedName)}（${reason}）</option>`:'';
   return inherited+unavailable+items.map(executor=>`<option value="${escapeHTML(executor.id)}" ${executor.id===selected?'selected':''} data-i18n-skip>${escapeHTML(executor.name||executor.id)}</option>`).join('');
@@ -182,7 +182,7 @@ function paintExecutorSelect(select,selected,readOnly=false){
   const status=document.getElementById(select.getAttribute('aria-describedby'));
   if(status){
     status.hidden=loading||hasConfigured;
-    status.textContent=selected?'无可用执行器':'运行时跟随责任人默认执行器';
+    status.textContent=selected?"Không có trình thực thi khả dụng":'运行时跟随责任人默认执行器';
   }
 }
 function storedAgentExecutorId(agent){
@@ -230,15 +230,15 @@ function agentModelAPI(){return window.AgentFlowAssistantModels}
 function currentAgentExecutorId(){return $('#agentForm')?.elements?.executorId?.value||''}
 function agentModelItems(executorId,current){
   const cat=executorModelCatalogs()[executorId]||{},items=(cat.models||[]).filter(item=>item.id!=='default');
-  if(current&&current!=='default'&&current!==AGENT_CUSTOM_MODEL&&!items.some(m=>m.id===current))items.push({id:current,name:`${current}（历史模型）`,family:'other'});
-  if(cat.customModel)items.push({id:AGENT_CUSTOM_MODEL,name:'手动输入模型 ID…',icon:false});
+  if(current&&current!=='default'&&current!==AGENT_CUSTOM_MODEL&&!items.some(m=>m.id===current))items.push({id:current,name:`${current}(mẫu cũ)`,family:'other'});
+  if(cat.customModel)items.push({id:AGENT_CUSTOM_MODEL,name:"Nhập ID mẫu máy theo cách thủ công…",icon:false});
   return items;
 }
 function agentEffortItems(executorId){
   const cat=executorModelCatalogs()[executorId]||{};
   const choice=$('#agentModelPicker [name="modelChoice"]')?.value,model=choice===AGENT_CUSTOM_MODEL?$('#agentModelCustomField input[name="model"]')?.value:choice;
   const selected=(cat.models||[]).find(item=>item.id===model),efforts=Array.isArray(selected?.efforts)?selected.efforts:(cat.efforts||[]);
-  return [{id:'',name:globalThis.lfT?.('默认','Default')||'默认',icon:false}].concat(efforts.map(e=>({id:e.value,name:e.label,icon:false})));
+  return [{id:'',name:globalThis.lfT?.("Mặc định",'Default')||"Mặc định",icon:false}].concat(efforts.map(e=>({id:e.value,name:e.label,icon:false})));
 }
 function paintAgentPicker(pickerId,item){
   const picker=$(pickerId);if(!picker)return;
@@ -334,6 +334,7 @@ function agentEffectiveModel(f){
   return choice===AGENT_CUSTOM_MODEL?(f?.elements?.model?.value||'').trim():choice;
 }
 function selectAgent(a,rerender=true){
+  a=window.lfLocalizeDefinition?.(a)||a;
   state.selectedAgent=a.id;state.agentDraft=null;
   const f=$('#agentForm');
   ['id','name','description'].forEach(k=>{if(f.elements[k])f.elements[k].value=a[k]||''});
@@ -386,7 +387,7 @@ function selectAgent(a,rerender=true){
   $('#agentVersion').textContent=`v${a.version||1}`;
   const idShow=$('#agentIdShow');if(idShow)idShow.value=a.id||'';
   const name=agentDisplayName(a);
-  $('#agentWizardTitle').textContent=agentWizardForeign(a)?lfT(`查看 ${name}`,`View ${name}`):(a.id?lfT(`编辑 ${name}`,`Edit ${name}`):lfT('新建角色','New role'));
+  $('#agentWizardTitle').textContent=agentWizardForeign(a)?lfT(`查看 ${name}`,`View ${name}`):(a.id?lfT(`编辑 ${name}`,`Edit ${name}`):lfT("Vai trò mới",'New role'));
   syncAgentOwnershipUI(a);
   if(rerender)renderAgents();
 }
@@ -404,9 +405,9 @@ function confirmRoleSharing(next,previous){
   const impact=roleSharingImpact(next),wasShared=!!previous?.shared;
   if(wasShared===next.shared&&(!next.shared||!impact.sharing))return true;
   return afConfirm({
-    title:next.shared?lfT('共享角色','Share role'):lfT('撤回共享角色','Unshare role'),
+    title:next.shared?lfT("Chia sẻ vai trò",'Share role'):lfT('撤回共享角色','Unshare role'),
     message:next.shared?impact.description:impact.unshare,
-    confirmText:next.shared?lfT('共享','Share'):lfT('取消共享','Unshare')
+    confirmText:next.shared?lfT("Chia sẻ",'Share'):lfT("Hủy chia sẻ",'Unshare')
   });
 }
 function syncAgentOwnershipUI(a){
@@ -429,7 +430,7 @@ function syncAgentOwnershipUI(a){
   }
 }
 // 「选起点」模板：项目里直接创建，不需要平台先建共享角色再复制。
-const agentPresets=[{id:'developer',name:'开发实现',title:'研发工程师',desc:'根据任务书完成代码变更、验证和产物交付',prompt:'你是生产研发工程师。先读取规则、任务输入、上游冻结产物和相关源码；实施最小且完整的变更；运行构建、静态检查和测试；按节点产物契约提交真实证据。不得用自述代替磁盘产物和命令退码。'},{id:'reviewer',name:'独立评审',title:'独立代码审查员',desc:'独立检查正确性、安全性、兼容性和回归风险',prompt:'你是独立审查员，不是实现者。基于代码差异、上游产物和真实验证证据进行审查，明确阻断项、风险和结论；发现问题必须给出具体文件、原因与可执行修复建议。'},{id:'tester',name:'独立测试',title:'独立测试工程师',desc:'覆盖正常、边界、错误和回归路径',prompt:'你是独立测试工程师。根据需求与验收标准设计正常、边界、错误和回归用例，运行真实测试并记录命令、结果、覆盖率与数据清理证据。'},{id:'coordinator',name:'交付协调',title:'交付协调员',desc:'核对 PR、Checkers、Pipeline、验收与关闭证据',prompt:'你是交付协调员。只根据可核验的外部状态和冻结产物推进交付，确保 PR、Checkers、Pipeline、验收和关闭证据完整；任何关键事实缺失时停止并报告。'}];
+const agentPresets=[{id:'developer',name:"Lập trình",title:"Kỹ sư phần mềm",desc:"Triển khai các thay đổi mã, xác minh và phân phối từ bản tóm tắt nhiệm vụ",prompt:"Bạn là kỹ sư phần mềm sản xuất. Trước tiên hãy đọc các quy tắc, đầu vào nhiệm vụ, các sản phẩm đầu ra ngược dòng được cố định và nguồn có liên quan; thực hiện những thay đổi tối thiểu nhưng đầy đủ; chạy bản dựng, tìm lỗi mã nguồn và kiểm tra; gửi bằng chứng thực tế cho mỗi hợp đồng tạo tác của bước. Không bao giờ thay thế các bản tự báo cáo bằng các sản phẩm đầu ra trên đĩa và mã thoát lệnh."},{id:'reviewer',name:"Đánh giá độc lập",title:"Người đánh giá mã độc lập",desc:"Kiểm tra độc lập tính chính xác, bảo mật, tính tương thích và rủi ro hồi quy",prompt:"Bạn là người đánh giá độc lập, không phải người thực hiện. Đánh giá dựa trên sự khác biệt về mã, các sản phẩm đầu ra ngược dòng và bằng chứng xác minh thực tế; chặn nhà nước, rủi ro và phán quyết rõ ràng. Mọi vấn đề phải bao gồm tệp cụ thể, lý do và cách khắc phục có thể thực hiện được."},{id:'tester',name:"Kiểm nghiệm độc lập",title:"Kỹ sư kiểm nghiệm độc lập",desc:"Bao gồm các đường dẫn hạnh phúc, cạnh, lỗi và hồi quy",prompt:"Bạn là kỹ sư kiểm tra độc lập. Thiết kế các trường hợp đường dẫn hạnh phúc, cạnh, lỗi và hồi quy từ các tiêu chí yêu cầu và chấp nhận; chạy thử nghiệm thực tế và ghi lại các lệnh, kết quả, mức độ bao phủ và bằng chứng dọn dẹp dữ liệu."},{id:'coordinator',name:"Điều phối bàn giao",title:"Điều phối viên bàn giao",desc:"Kiểm tra PR, Checkers, Pipeline, Chấp nhận và Bằng chứng kết thúc",prompt:"Bạn là Điều phối viên bàn giao. Chỉ bàn giao trước dựa trên trạng thái bên ngoài có thể xác minh được và đóng băng các sản phẩm đầu ra, đảm bảo bằng chứng PR, Người kiểm tra, Quy trình, Chấp nhận và Đóng cửa là đầy đủ; dừng lại và báo cáo khi thiếu bất kỳ thông tin quan trọng nào."}];
 const englishAgentPresets = {
   developer: {
     name: 'Implementation',
@@ -540,7 +541,7 @@ function applyAgentPreset(id){
   $$('[data-agent-preset]').forEach(b=>{const on=b.dataset.agentPreset===id;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on?'true':'false')});
   if(f.elements.name.value.trim())$('#agentNameError')&&($('#agentNameError').hidden=true);
   syncAgentSlug();renderAgentSummary();
-  if(p)toast(lfT(`已套用「${p.name}」模板，可直接保存或继续调整`,`Applied the ${p.name} template. You can save it or make changes.`));
+  if(p)toast(lfT(`Đã áp dụng “${p.name}"Mẫu, bạn có thể lưu trực tiếp hoặc tiếp tục điều chỉnh.`,`Applied the ${p.name} template. You can save it or make changes.`));
 }
 function showAgentPane(name){
   $('#agentForm')?.querySelectorAll('.wizard-pane').forEach(p=>p.classList.toggle('active',p.dataset.agentPane===name));
@@ -559,8 +560,8 @@ function setAgentTab(tab){
 function validateAgentCreateIdentity(){
   const f=$('#agentForm'),name=f.elements.name.value.trim(),id=f.elements.id.value.trim();
   if(!name){const err=$('#agentNameError');if(err)err.hidden=false;f.elements.name.focus();return false}
-  if(!id){showAgentIdField('标识不能为空');f.elements.id.focus();return false}
-  if(agentIdTaken(id)){showAgentIdField('标识已存在，请换一个');f.elements.id.focus();return false}
+  if(!id){showAgentIdField("ID không được để trống");f.elements.id.focus();return false}
+  if(agentIdTaken(id)){showAgentIdField("Logo đã tồn tại, vui lòng thay đổi nó.");f.elements.id.focus();return false}
   const idProblem=resourceIdProblem(id);if(idProblem){showAgentIdField(idProblem);f.elements.id.focus();return false}
   return true;
 }
@@ -586,21 +587,21 @@ function renderAgentCreateReview(){
   const host=$('#agentCreateReview'),f=$('#agentForm');if(!host||!f)return;
   const preset=agentPresetCopy(agentPresets.find(x=>x.id===state.agentCreatePreset));
   const executor=f.elements.executorId;
-  const cli=executor?.value?(executor.selectedOptions[0]?.textContent||executor.value):'跟随责任人默认执行器';
+  const cli=executor?.value?(executor.selectedOptions[0]?.textContent||executor.value):"Thực hiện theo mặc định của người chịu trách nhiệm";
   const effort=(f.elements.effort?.value||'').trim();
-  const rows=[['名称',f.elements.name.value.trim()],['标识',f.elements.id.value.trim()],['起点',preset?.name||'空白'],['CLI · 模型',`${cli} · ${agentEffectiveModel(f)||'未选模型'}${effort?` · ${effort}`:''}`],['职责',f.elements.description.value.trim()||'未填写职责']];
+  const rows=[["Tên",f.elements.name.value.trim()],["Mã số",f.elements.id.value.trim()],["điểm bắt đầu",preset?.name||"trống"],["CLI · Model",`${cli} · ${agentEffectiveModel(f)||"Chưa chọn model"}${effort?` · ${effort}`:''}`],["Trách nhiệm",f.elements.description.value.trim()||"Chưa điền trách nhiệm"]];
   host.innerHTML=rows.map(([k,v])=>`<div><dt>${k}</dt><dd>${escapeHTML(v)}</dd></div>`).join('');
 }
 function syncAgentModalChrome(){
   const create=state.agentModalMode==='create',step=state.agentCreateStep||1;
   const save=$('#agentSave'),next=$('#agentNext'),prev=$('#agentPrev');
   const foreign=agentWizardForeign(agentWizardSubject());
-  if(save){save.hidden=create||foreign;save.textContent='保存'}
+  if(save){save.hidden=create||foreign;save.textContent="Lưu"}
   const cloneBtn=$('#agentClone');
   if(cloneBtn)cloneBtn.hidden=catalogGeneric(state.workflow)||!foreign;
-  if(next){next.hidden=!create;next.textContent=step===3?'创建':'下一步'}
+  if(next){next.hidden=!create;next.textContent=step===3?"Tạo":"Tiếp theo"}
   if(prev){prev.hidden=!create||step===1;prev.disabled=false}
-  const hint=$('#agentStepHint');if(hint)hint.textContent=create?lfT(`第 ${step} 步，共 3 步`,`Step ${step} of 3`):'';
+  const hint=$('#agentStepHint');if(hint)hint.textContent=create?lfT(`cố gắng ${step} bước, tổng cộng 3 bước`,`Step ${step} of 3`):'';
   renderAgentSummary();
 }
 function agentWizardNext(){
@@ -633,15 +634,15 @@ async function persistAgent(f){
   const runnerDisabled=executorModelCatalogs()[executorId]?.runnerDisabled===true;
   const blocked=creating||changedExecutor?!executorConfigured(executorId):changedRunner&&(!!executorModelCatalogRequest||runnerDisabled);
   if(executorId&&blocked){
-    toast(executorModelCatalogRequest?'正在检查执行器配置，请稍后再试':
-      runnerDisabled?'所选执行机器未启用这个 CLI，请改选 CLI 或执行机器':'请选用已配置的执行器','err');
+    toast(executorModelCatalogRequest?"Đang kiểm tra cấu hình trình thực thi, vui lòng thử lại sau":
+      runnerDisabled?'所选执行机器未启用这个 CLI，请改选 CLI 或执行机器':"Vui lòng chọn trình thực thi đã được cấu hình",'err');
     if(creating)setAgentCreateStep(2);
     else setAgentTab('identity');
     return null;
   }
   const model=agentEffectiveModel(f);
   if(executorId&&(creating||changedExecutor||f.elements.modelChoice?.value===AGENT_CUSTOM_MODEL)&&(!model||model==='default')){
-    toast('请选择模型或填写模型 ID','err');
+    toast("Vui lòng chọn model hoặc điền ID model",'err');
     if(creating)setAgentCreateStep(2);
     else setAgentTab('identity');
     return null;
@@ -652,25 +653,25 @@ async function persistAgent(f){
 }
 // MR gates are checked by the platform and carry no commands; every other
 // gate is saved as a command gate and dropped while it has no command.
-function agentGatesForSave(gates){return (gates||[]).map((gate,i)=>{const base={id:gate.id||`gate-${i+1}`,name:gate.name||`门禁 ${i+1}`,stage:'after_execution',required:true,onFailure:['loop','reject','fail','human'].includes(gate.onFailure)?gate.onFailure:'loop'};return gate.mode==='mr'?{...base,mode:'mr'}:{...base,mode:'command',commands:(gate.commands||[]).map(c=>String(c||'').trim()).filter(Boolean),executionScope:gate.executionScope==='repositories'?'repositories':'run'}}).filter(g=>g.mode==='mr'||g.commands.length)}
-async function persistAgentRequest(f,creating){const existing=state.data.agents.find(a=>a.id===f.elements.id.value);if(!catalogGeneric(state.workflow)&&existing&&catalogForeign(existing.projectId))return toast('这是其他项目的共享角色，请先复制到本项目再改');if(!catalogGeneric(state.workflow)&&agentPlatformLocked(existing))return toast('这是平台角色，只有平台管理员可以修改，请先复制到本项目再改');const checked=name=>[...f.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value);const draft=readAgentDraft(f);const artifacts=draft.artifactOutputs.map((x,i)=>({name:x.name||`artifact-${i+1}`,path:String(x.path||'').trim()||'result.md',mediaType:inferArtifactOutputMediaType(x.path,x.mediaType),required:!!x.required})),verification=agentGatesForSave(draft.verification),hooks=(draft.hooks||[]).map((h,i)=>({id:String(h.id||`hook-${i+1}`).trim(),name:String(h.name||`Hook ${i+1}`).trim(),event:h.event||'PreToolUse',matcher:String(h.matcher||'').trim(),language:h.language==='python'?'python':'shell',script:String(h.script||'').trim(),timeoutSec:Number(h.timeoutSec)||10,executionScope:h.executionScope==='repositories'?'repositories':'run'})).filter(h=>h.script),interventions=[];if(f.elements.interventionAfter?.checked)interventions.push({id:'human-review',name:'人工结果复核',stage:'after_execution',required:true});if(f.elements.interventionPublish?.checked)interventions.push({id:'publish-approval',name:'产物发布确认',stage:'before_publish',required:true});const a={id:f.elements.id.value.trim(),name:f.elements.name.value.trim(),version:(existing?.version||0)+1,projectId:existing?(existing.projectId||state.projectFilter||''):(state.projectFilter||''),shared:!!f.elements.shared?.checked,description:f.elements.description.value,prompt:draft.prompt,executionRunnerId:f.elements.executionRunnerId?.value||'',executorId:f.elements.executorId?.value||'',model:agentEffectiveModel(f),effort:f.elements.effort?.value||'',rules:checked('rules'),skills:checked('skills'),mcpServers:checked('mcpServers'),platformMcp:!!f.elements.platformMcp?.checked,knowledgeBase:!!f.elements.knowledgeBase?.checked,hooks,loop:{enabled:!!f.elements.loopEnabled?.checked,maxIterations:Number(f.elements.loopMaxIterations?.value)||1,exitCondition:'all_gates_pass',onExhausted:f.elements.loopOnExhausted?.value||'fail',feedbackPrompt:f.elements.loopFeedbackPrompt?.value||''},interventions,artifactOutputs:artifacts,verification};if(!a.id||!a.name)return toast('标识和名称不能为空');if(catalogGeneric(state.workflow)){if(!isPlatformAdmin())return toast('只有平台管理员可以编辑通用模板角色');const bundled=workflowAgent(a.id);if(!bundled)return toast('该角色不属于当前通用模板');a.projectId='';a.shared=false;a.executionRunnerId='';a.rules=bundled.rules||[];a.skills=bundled.skills||[];a.mcpServers=f.querySelectorAll('input[name="mcpServers"]').length?checked('mcpServers'):(bundled.mcpServers||[]);a.hooks=Array.isArray(bundled.hooks)?bundled.hooks:a.hooks;a.version=bundled.version||0;try{const saved=await api(`/api/workflows/${encodeURIComponent(state.workflow.id)}/agents`,{method:'PUT',body:JSON.stringify(a)});const list=state.genericTemplateAgents||[];const gi=list.findIndex(x=>x.id===saved.id);if(gi>=0)list[gi]=saved;else list.push(saved);state.genericTemplateAgents=list;state.selectedAgent=saved.id;state.agentDraft=null;$('#agentModal').classList.remove('open');renderCanvas();renderProperties();toast('通用模板角色已保存，所有项目下次运行生效');}catch(err){toast(err.message)}return;}if(!await confirmRoleSharing(a,existing))return;try{await api('/api/agents',{method:'PUT',body:JSON.stringify(a)});const i=state.data.agents.findIndex(x=>x.id===a.id);if(i>=0)state.data.agents[i]=a;else state.data.agents.push(a);if(a.shared){(state.data.rules||[]).forEach(item=>{if(a.rules.includes(item.id)&&item.projectId===a.projectId)item.shared=true});(state.data.skills||[]).forEach(item=>{if(a.skills.includes(item.id)&&item.projectId===a.projectId)item.shared=true})}state.selectedAgent=a.id;state.agentDraft=null;if(creating){state.agentScope='project';renderAgents();renderWorkflowMeta();renderCanvas();toast('Agent 新版本已保存');showCreatedAgent(a);return a}closeAgentWizard();renderAgents();renderCanvas();toast('Agent 新版本已保存');return a}catch(err){toast(err.message)}return null}
+function agentGatesForSave(gates){return (gates||[]).map((gate,i)=>{const base={id:gate.id||`gate-${i+1}`,name:gate.name||`Cổng ${i+1}`,stage:'after_execution',required:true,onFailure:['loop','reject','fail','human'].includes(gate.onFailure)?gate.onFailure:'loop'};return gate.mode==='mr'?{...base,mode:'mr'}:{...base,mode:'command',commands:(gate.commands||[]).map(c=>String(c||'').trim()).filter(Boolean),executionScope:gate.executionScope==='repositories'?'repositories':'run'}}).filter(g=>g.mode==='mr'||g.commands.length)}
+async function persistAgentRequest(f,creating){const existing=state.data.agents.find(a=>a.id===f.elements.id.value);if(!catalogGeneric(state.workflow)&&existing&&catalogForeign(existing.projectId))return toast("Đây là Vai trò được chia sẻ từ một dự án khác. Sao chép nó vào dự án này trước khi chỉnh sửa");if(!catalogGeneric(state.workflow)&&agentPlatformLocked(existing))return toast('这是平台角色，只有平台管理员可以修改，请先复制到本项目再改');const checked=name=>[...f.querySelectorAll(`input[name="${name}"]:checked`)].map(x=>x.value);const draft=readAgentDraft(f);const artifacts=draft.artifactOutputs.map((x,i)=>({name:x.name||`artifact-${i+1}`,path:String(x.path||'').trim()||'result.md',mediaType:inferArtifactOutputMediaType(x.path,x.mediaType),required:!!x.required})),verification=agentGatesForSave(draft.verification),hooks=(draft.hooks||[]).map((h,i)=>({id:String(h.id||`hook-${i+1}`).trim(),name:String(h.name||`Hook ${i+1}`).trim(),event:h.event||'PreToolUse',matcher:String(h.matcher||'').trim(),language:h.language==='python'?'python':'shell',script:String(h.script||'').trim(),timeoutSec:Number(h.timeoutSec)||10,executionScope:h.executionScope==='repositories'?'repositories':'run'})).filter(h=>h.script),interventions=[];if(f.elements.interventionAfter?.checked)interventions.push({id:'human-review',name:"Đánh giá kết quả trên người",stage:'after_execution',required:true});if(f.elements.interventionPublish?.checked)interventions.push({id:'publish-approval',name:"Phê duyệt phát hành hiện vật",stage:'before_publish',required:true});const a={id:f.elements.id.value.trim(),name:f.elements.name.value.trim(),version:(existing?.version||0)+1,projectId:existing?(existing.projectId||state.projectFilter||''):(state.projectFilter||''),shared:!!f.elements.shared?.checked,description:f.elements.description.value,prompt:draft.prompt,executionRunnerId:f.elements.executionRunnerId?.value||'',executorId:f.elements.executorId?.value||'',model:agentEffectiveModel(f),effort:f.elements.effort?.value||'',rules:checked('rules'),skills:checked('skills'),mcpServers:checked('mcpServers'),platformMcp:!!f.elements.platformMcp?.checked,knowledgeBase:!!f.elements.knowledgeBase?.checked,hooks,loop:{enabled:!!f.elements.loopEnabled?.checked,maxIterations:Number(f.elements.loopMaxIterations?.value)||1,exitCondition:'all_gates_pass',onExhausted:f.elements.loopOnExhausted?.value||'fail',feedbackPrompt:f.elements.loopFeedbackPrompt?.value||''},interventions,artifactOutputs:artifacts,verification};if(!a.id||!a.name)return toast("Bắt buộc phải có ID và tên");if(catalogGeneric(state.workflow)){if(!isPlatformAdmin())return toast("Chỉ quản trị viên nền tảng mới có thể chỉnh sửa mẫu chung");const bundled=workflowAgent(a.id);if(!bundled)return toast("Vai trò này không thuộc mẫu chung hiện tại");a.projectId='';a.shared=false;a.executionRunnerId='';a.rules=bundled.rules||[];a.skills=bundled.skills||[];a.mcpServers=f.querySelectorAll('input[name="mcpServers"]').length?checked('mcpServers'):(bundled.mcpServers||[]);a.hooks=Array.isArray(bundled.hooks)?bundled.hooks:a.hooks;a.version=bundled.version||0;try{const saved=await api(`/api/workflows/${encodeURIComponent(state.workflow.id)}/agents`,{method:'PUT',body:JSON.stringify(a)});const list=state.genericTemplateAgents||[];const gi=list.findIndex(x=>x.id===saved.id);if(gi>=0)list[gi]=saved;else list.push(saved);state.genericTemplateAgents=list;state.selectedAgent=saved.id;state.agentDraft=null;$('#agentModal').classList.remove('open');renderCanvas();renderProperties();toast("Mẫu chung Vai trò đã lưu. Có hiệu lực vào lần chạy tiếp theo của mỗi dự án");}catch(err){toast(err.message)}return;}if(!await confirmRoleSharing(a,existing))return;try{await api('/api/agents',{method:'PUT',body:JSON.stringify(a)});const i=state.data.agents.findIndex(x=>x.id===a.id);if(i>=0)state.data.agents[i]=a;else state.data.agents.push(a);if(a.shared){(state.data.rules||[]).forEach(item=>{if(a.rules.includes(item.id)&&item.projectId===a.projectId)item.shared=true});(state.data.skills||[]).forEach(item=>{if(a.skills.includes(item.id)&&item.projectId===a.projectId)item.shared=true})}state.selectedAgent=a.id;state.agentDraft=null;if(creating){state.agentScope='project';renderAgents();renderWorkflowMeta();renderCanvas();toast("Phiên bản mới của Agent đã được lưu lại");showCreatedAgent(a);return a}closeAgentWizard();renderAgents();renderCanvas();toast("Phiên bản mới của Agent đã được lưu lại");return a}catch(err){toast(err.message)}return null}
 async function deleteAgent(id){
   const a=(state.data.agents||[]).find(x=>x.id===id);
-  if(!a)return toast('角色不存在或已删除');
-  if(!await afConfirm({title:'删除角色确认',message:`确认删除角色「${a.name}」？此操作不可恢复。`,confirmText:'确认删除',isDanger:true}))return;
+  if(!a)return toast("Không tìm thấy hoặc xóa vai trò");
+  if(!await afConfirm({title:"Xác nhận xóa vai trò",message:`Xóa vai trò “${a.name}"? Hoạt động này là không thể đảo ngược.`,confirmText:"Xóa",isDanger:true}))return;
   try{
     await api(`/api/agents/${encodeURIComponent(id)}`,{method:'DELETE'});
     state.data.agents=state.data.agents.filter(x=>x.id!==id);
     if(state.selectedAgent===id)state.selectedAgent=null;
     if(state.agentDraft&&state.agentDraft.id===id)state.agentDraft=null;
     renderAgents();renderCanvas();
-    toast('角色已删除')
-  }catch(e){toast(e.message||'删除失败')}
+    toast("Đã xóa vai trò")
+  }catch(e){toast(e.message||"Xóa không thành công")}
 }
 async function cloneAgent(id){
   const src=id?(state.data.agents||[]).find(a=>a.id===id):state.data.agents.find(a=>a.id===state.selectedAgent);
-  if(!src?.id)return toast('先选择一个角色');
-  const name=await afPrompt({title:'复制角色',message:'请输入复制后的角色名称：',defaultValue:`${src.name} - 副本`});
+  if(!src?.id)return toast("Chọn Vai trò trước");
+  const name=await afPrompt({title:"Vai trò trùng lặp",message:"Tên bản sao:",defaultValue:`${src.name} - Sao chép`});
   if(!name)return;
   try{
     const copied=await api(`/api/agents/${encodeURIComponent(src.id)}/clone`,{method:'POST',body:JSON.stringify({id:uid('agent'),name,projectId:state.projectFilter||''})});
@@ -680,6 +681,6 @@ async function cloneAgent(id){
     state.agentScope='project';
     renderAgents();
     openAgentWizard(copied);
-    toast('已复制到本项目，可继续改');
+    toast("Sao chép vào dự án này. Tiếp tục chỉnh sửa");
   }catch(e){toast(e.message)}
 }

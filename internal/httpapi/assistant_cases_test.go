@@ -39,7 +39,7 @@ func cvAContext(t *testing.T, method, target, body string, user *domain.User) (*
 }
 
 func TestAssistantTaskValidationPersistenceAndDue(t *testing.T) {
-	valid := assistantTask{Name: "巡检", Prompt: "检查", ProjectID: "platform", IntervalSec: 60, Enabled: true}
+	valid := assistantTask{Name: "巡检", Prompt: "Kiểm tra", ProjectID: "platform", IntervalSec: 60, Enabled: true}
 	got, err := normalizeAssistantTask(valid, assistantTask{})
 	if err != nil || got.ID == "" || got.LastStatus != "idle" || got.CreatedAt.IsZero() {
 		t.Fatalf("normalize new = %+v, %v", got, err)
@@ -182,7 +182,7 @@ func TestAssistantTaskHandlersAndExecution(t *testing.T) {
 	}
 	// Another task of the same owner is not blocked by this one.
 	other := assistantTask{ID: "job-other", Name: "other", ProjectID: task.ProjectID, Prompt: "other"}
-	h.generate = func(context.Context, string, domain.User) (string, error) { return "完成", nil }
+	h.generate = func(context.Context, string, domain.User) (string, error) { return "Xong", nil }
 	if err := h.executeAssistantTask(context.Background(), user, &other); err != nil {
 		t.Fatalf("other task blocked by a running one: %v", err)
 	}
@@ -252,7 +252,7 @@ func TestAssistantAcceptanceAndDraftWarnings(t *testing.T) {
 	if warnings := h.assistantDraftWarnings(wf); len(warnings) != 4 {
 		t.Fatalf("workflow warnings=%v", warnings)
 	}
-	if got := sharedAssetWarnings("规则", true, []string{"A"}, "角色"); len(got) != 2 {
+	if got := sharedAssetWarnings("Quy tắc", true, []string{"A"}, "Vai trò"); len(got) != 2 {
 		t.Fatalf("shared warnings=%v", got)
 	}
 	const projectID = assistantAcceptanceProjectID

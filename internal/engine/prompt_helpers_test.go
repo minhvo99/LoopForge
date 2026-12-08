@@ -13,7 +13,7 @@ func TestPromptRepositoryLine(t *testing.T) {
 		repo domain.RepositoryContext
 		want string
 	}{
-		{name: "unbound", want: "未绑定代码仓库"},
+		{name: "unbound", want: "Kho lưu trữ mã không liên kết"},
 		{
 			name: "gongfeng",
 			repo: domain.RepositoryContext{RepositoryID: "r1", Name: "demo", GongfengProjectID: "123", BaseBranch: "main", WorkBranch: "feat/x"},

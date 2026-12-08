@@ -88,7 +88,7 @@ func TestVetProposalDraftsFollowsHistory(t *testing.T) {
 	h.repo.PutAssistantSession(u.ID, domain.AssistantSession{ID: "vet", ProjectID: "workbench", Messages: []domain.AssistantMessage{
 		{Role: "user", Content: "改一下"}, {Role: "assistant", Content: proposalReply(t, muted)},
 	}})
-	if err := vet(sopDraft("i2", "start")); err == nil || !strings.Contains(err.Error(), "关闭") {
+	if err := vet(sopDraft("i2", "start")); err == nil || !strings.Contains(err.Error(), "Đóng") {
 		t.Fatalf("a muted conversation accepted a proposal: %v", err)
 	}
 	plain := sopDraft("i2", "start")
@@ -309,9 +309,9 @@ func TestSOPDraftsNeedAProposalUnlessTheUserAskedForTheSOP(t *testing.T) {
 	}
 
 	accepted := create
-	accepted.Proposal, accepted.Decision, accepted.Saved = &assistantProposal{Reason: "走 LOOP", Timing: "start"}, "accepted", true
+	accepted.Proposal, accepted.Decision, accepted.Saved = &assistantProposal{Reason: "Thực hiện theo LOOP", Timing: "start"}, "accepted", true
 	reviewed := create
-	reviewed.Proposal, reviewed.Saved, reviewed.Auto = &assistantProposal{Reason: "走 LOOP", Timing: "start"}, true, true
+	reviewed.Proposal, reviewed.Saved, reviewed.Auto = &assistantProposal{Reason: "Thực hiện theo LOOP", Timing: "start"}, true, true
 	for _, taken := range []assistantDraft{accepted, reviewed} {
 		seed(domain.AssistantMessage{Role: "user", Content: "推进一下"},
 			domain.AssistantMessage{Role: "assistant", Content: proposalReply(t, taken)},
@@ -330,7 +330,7 @@ func TestSOPDraftsNeedAProposalUnlessTheUserAskedForTheSOP(t *testing.T) {
 		{Role: "assistant", Content: proposalReply(t, muted)},
 	}
 	seed(thread...)
-	if err := vet(dispatch); err == nil || !strings.Contains(err.Error(), "关闭") {
+	if err := vet(dispatch); err == nil || !strings.Contains(err.Error(), "Đóng") {
 		t.Fatalf("an earlier accept or request outlived the mute: %v", err)
 	}
 	// The stored transcript still ends at the mute. A direct chat carries the

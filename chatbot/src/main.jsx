@@ -1,4 +1,8 @@
 import React from "react";
+import "../../web/boot.js";
+import "../../web/i18n-en.js";
+import "../../web/i18n-vi.js";
+import "../../web/i18n.js";
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import SopDesigner from "./SopDesigner";
@@ -22,9 +26,9 @@ class Boundary extends React.Component {
   render() {
     return this.state.error ? (
       <div className="fatal-error">
-        <h1>工作台暂时无法打开</h1>
+        <h1>Tạm thời không thể mở không gian làm việc</h1>
         <p>{this.state.error.message}</p>
-        <button onClick={() => location.reload()}>重新加载</button>
+        <button onClick={() => location.reload()}>Tải lại</button>
       </div>
     ) : (
       this.props.children

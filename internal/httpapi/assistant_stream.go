@@ -484,9 +484,9 @@ func assistantToolDisplay(name string, input json.RawMessage) (string, string) {
 		return name, truncateRunes(str("description"), 160)
 	case "workbench_publish_artifact":
 		if title := str("title"); title != "" {
-			return "发布产物", title
+			return "Ra mắt sản phẩm", title
 		}
-		return "发布产物", ""
+		return "Ra mắt sản phẩm", ""
 	case "DeferExecuteTool", "MCP":
 		inner := assistantSessionToolName(str("toolName", "tool", "tool_name", "name", "mcp_tool"))
 		if inner == "" || inner == name {

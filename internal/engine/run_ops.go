@@ -625,14 +625,14 @@ func (e *Engine) retryContext(ctx context.Context, runID, nodeID, reason, humanC
 	}
 	if strings.TrimSpace(reason) == "" {
 		if waitingRetry {
-			reason = "对话轮次用尽后人工确认重试"
+			reason = "Thử lại được con người chấp thuận sau khi hết vòng"
 		} else if replaySucceeded || explicitNode {
 			// The chatbot's retry card names the failed node without a
-			// reason; falling back to "从中断处继续" there would label the
+			// reason; falling back to "Tiếp tục từ thất bại" there would label the
 			// event "从指定节点重跑：从中断处继续".
-			reason = "从指定节点重跑"
+			reason = "Chạy lại từ bước"
 		} else {
-			reason = "从中断处继续"
+			reason = "Tiếp tục từ thất bại"
 		}
 	}
 	if e.executes() && !deferRestore && wholeWorkflow {
@@ -677,9 +677,9 @@ func (e *Engine) retryContext(ctx context.Context, runID, nodeID, reason, humanC
 			}
 		}
 	}
-	retryLabel := "从中断处继续"
+	retryLabel := "Tiếp tục từ thất bại"
 	if explicitNode {
-		retryLabel = "从指定节点重跑"
+		retryLabel = "Chạy lại từ bước"
 	}
 	e.event(&r, nodeID, "node.retry_requested", labelRetryMessage(retryLabel, note))
 	if len(revived) > 0 {
@@ -894,7 +894,7 @@ func (e *Engine) resumePaused(runID, humanContext string, expected ...NodeExpect
 	for _, id := range paused {
 		nr := r.Nodes[id]
 		restoredFeedback := ""
-		if nr.Status == "pending" && nr.Activity == "切回 SOP，等待继续" {
+		if nr.Status == "pending" && (nr.Activity == "Chuyển về SOP và đợi tiếp tục" || nr.Activity == "切回 SOP，等待继续") {
 			restoredFeedback = nr.Feedback
 		}
 		nr.Status = "pending"
@@ -1056,7 +1056,7 @@ func isUserPausedNode(nr *domain.NodeRun) bool {
 		return false
 	}
 	activity := strings.ToLower(nr.Activity)
-	return strings.Contains(nr.Activity, "用户暂停") || strings.Contains(activity, "paused by user")
+	return (strings.Contains(nr.Activity, "Người dùng tạm dừng") || strings.Contains(nr.Activity, "用户暂停")) || strings.Contains(activity, "paused by user")
 }
 
 // pauseCheckpoints lists the nodes the resume flow treats as pause landing
@@ -1078,7 +1078,7 @@ func pauseCheckpoints(r domain.Run) []string {
 		for i := len(r.Events) - 1; i >= 0; i-- {
 			ev := r.Events[i]
 			if ev.Type == "group.sop_restored" {
-				if nr := r.Nodes[ev.NodeID]; nr != nil && nr.Status == "pending" && nr.Activity == "切回 SOP，等待继续" && replayUpstreamSucceeded(r, ev.NodeID) {
+				if nr := r.Nodes[ev.NodeID]; nr != nil && nr.Status == "pending" && (nr.Activity == "Chuyển về SOP và đợi tiếp tục" || nr.Activity == "切回 SOP，等待继续") && replayUpstreamSucceeded(r, ev.NodeID) {
 					paused = append(paused, ev.NodeID)
 				}
 				break

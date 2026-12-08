@@ -33,7 +33,7 @@ func (h *assistantHandlers) validateSessionIssue(c *gin.Context, projectID, issu
 func (h *assistantHandlers) sessionIssue(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	owner, _, err := h.conversationScope(c, c.Param("id"), "", "", user.ID)
@@ -68,7 +68,7 @@ func (h *assistantHandlers) sessionIssue(c *gin.Context) {
 func (h *assistantHandlers) issueConversations(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	issue, ok := h.repo.Issue(c.Param("id"))

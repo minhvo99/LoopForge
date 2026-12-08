@@ -258,7 +258,7 @@ func (i Issue) TrackerClosed() bool {
 		return false
 	}
 	state := strings.ToLower(strings.TrimSpace(i.ExternalRef.ExternalState))
-	return state == "closed" || state == "已关闭"
+	return state == "closed" || (state == "Đã đóng" || state == "已关闭")
 }
 
 // DeliveryLocked reports whether a merged MR or completed delivery has made this work item final.
@@ -272,24 +272,24 @@ func (i Issue) DeliveryLocked() bool {
 // deliveryMrState=closed without a link, and that is not an MR.
 func (i Issue) DeliveryLockedLabel() string {
 	if i.ManuallyClosed() {
-		return "关闭"
+		return "Đóng"
 	}
 	state := strings.ToLower(strings.TrimSpace(i.DeliveryMRState))
 	if strings.TrimSpace(i.DeliveryMRURL) == "" {
 		if state == "closed" {
-			return "已关闭"
+			return "Đã đóng"
 		}
-		return "交付闭环"
+		return "Đã bàn giao"
 	}
 	switch state {
 	case "merged":
-		return "MR 已合入"
+		return "MR đã được sáp nhập"
 	case "integrated":
-		return "已合入基线"
+		return "Merged into base"
 	case "closed":
-		return "MR 已关闭"
+		return "MR đã đóng"
 	default:
-		return "交付闭环"
+		return "Đã bàn giao"
 	}
 }
 
@@ -323,9 +323,9 @@ func (i Issue) IdentityBlockFor(lang locale.Language) string {
 	case "tapd":
 		b.WriteString("TAPD")
 	case "gongfeng":
-		b.WriteString(lang.Text("工蜂", "Gongfeng"))
+		b.WriteString(lang.Text("Gongfeng", "Gongfeng"))
 	default:
-		b.WriteString(lang.Text("本地", "Local"))
+		b.WriteString(lang.Text("Cục bộ", "Local"))
 	}
 	b.WriteByte('\n')
 	ref := i.ExternalRef
@@ -381,20 +381,20 @@ func (i Issue) ExecutionBlockedReason() string {
 		return "工作项已关闭，请先重新打开后再触发 LOOP"
 	}
 	if i.TrackerClosed() || (i.Status == "closed" && i.CloseSource == "external") {
-		return "外部工作项已关闭，请先在外部系统重新打开"
+		return "Hạng mục công việc bên ngoài đã bị đóng. Trước tiên hãy mở lại nó trong hệ thống bên ngoài"
 	}
 	if i.DeliveryLocked() {
 		switch i.DeliveryLockedLabel() {
-		case "已关闭":
+		case "已关闭", "Đã đóng":
 			return "工作项已关闭，请先重新打开后再触发 LOOP"
-		case "MR 已合入":
+		case "MR 已合入", "MR đã được sáp nhập":
 			return "关联 MR 已合入，请先重新打开工作项再触发 LOOP"
-		case "已合入基线":
+		case "已合入基线", "Merged into base":
 			return "已合入基线，请先重新打开工作项再触发 LOOP"
-		case "MR 已关闭":
+		case "MR 已关闭", "MR đã đóng":
 			return "关联 MR 已关闭，请先重新打开工作项再触发 LOOP"
 		default:
-			return "工作项已交付闭环，请先重新打开后再触发 LOOP"
+			return "Hạng mục công việc được bàn giao. Mở lại nó trước khi kích hoạt LOOP"
 		}
 	}
 	return ""

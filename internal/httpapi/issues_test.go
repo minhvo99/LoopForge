@@ -148,7 +148,7 @@ func TestPlatformRequirementOptionalTapdMetricBinding(t *testing.T) {
 	t.Cleanup(func() { s.Close() })
 	h := New(s, engine.New(s, runtime.NewManager(filepath.Join(t.TempDir(), "workspaces"))), tracker.NewService(), "", "")
 	issue := requestJSON[domain.Issue](t, h, http.MethodPost, "/api/issues", map[string]any{
-		"projectId": "platform", "title": "平台需求", "kind": "requirement", "syncTarget": "local",
+		"projectId": "platform", "title": "Yêu cầu nền tảng", "kind": "requirement", "syncTarget": "local",
 	}, http.StatusOK)
 	if issue.Source != "local" || issue.TapdID != "" || issue.ExternalRef != nil {
 		t.Fatalf("unbound platform demand: %+v", issue)
@@ -831,7 +831,7 @@ func TestRunSummaryOmitsHeavyAndSensitiveBodies(t *testing.T) {
 		Telemetry: []domain.TelemetryEvent{{ID: "telemetry"}},
 		Artifacts: []domain.Artifact{{ID: "artifact", Content: "private artifact body", Size: 21}},
 		WorkflowSnapshot: domain.WorkflowDefinition{
-			ID: "free-collaboration", Name: "自由协作", CollaborationMode: "group",
+			ID: "free-collaboration", Name: "Hợp tác miễn phí", CollaborationMode: "group",
 			Nodes: []domain.WorkflowNode{{ID: "heavy"}},
 		},
 	}
@@ -840,7 +840,7 @@ func TestRunSummaryOmitsHeavyAndSensitiveBodies(t *testing.T) {
 		t.Fatalf("run summary still contains heavy bodies: %+v", summary)
 	}
 	// 待我确认 and status badges tell idle free collaboration apart from a real gate.
-	if snap := summary.WorkflowSnapshot; snap.ID != "free-collaboration" || snap.Name != "自由协作" || snap.CollaborationMode != "group" || len(snap.Nodes) != 0 {
+	if snap := summary.WorkflowSnapshot; snap.ID != "free-collaboration" || snap.Name != "Hợp tác miễn phí" || snap.CollaborationMode != "group" || len(snap.Nodes) != 0 {
 		t.Fatalf("run summary snapshot = %+v, want id/name/collaborationMode only", snap)
 	}
 	if run.Artifacts[0].Content == "" {
@@ -892,12 +892,12 @@ func TestPublicRunOmitsLogsAndTelemetry(t *testing.T) {
 }
 
 func TestPublicRunStripsWorkflowScripts(t *testing.T) {
-	run := domain.Run{ID: "run-slim-wf", WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", Name: "LOOP", Nodes: []domain.WorkflowNode{{ID: "fix", Name: "修复", Script: "secret script"}}}}
+	run := domain.Run{ID: "run-slim-wf", WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", Name: "LOOP", Nodes: []domain.WorkflowNode{{ID: "fix", Name: "Sửa", Script: "secret script"}}}}
 	detail := publicRun(run, false)
 	if detail.WorkflowSnapshot.Nodes[0].Script != "" {
 		t.Fatalf("workflow script leaked into public run: %+v", detail.WorkflowSnapshot.Nodes[0])
 	}
-	if detail.WorkflowSnapshot.Nodes[0].Name != "修复" {
+	if detail.WorkflowSnapshot.Nodes[0].Name != "Sửa" {
 		t.Fatalf("node name stripped: %+v", detail.WorkflowSnapshot.Nodes[0])
 	}
 }
@@ -1069,7 +1069,7 @@ func TestIssueStatusFromLatestTask(t *testing.T) {
 	if got := issueStatusFromLatestTask(closed, "completed"); got != "closed" {
 		t.Fatalf("closed Gongfeng issue should stay closed, got %q", got)
 	}
-	tapdClosed := domain.Issue{Source: "tapd", Status: "blocked", ExternalRef: &domain.ExternalRef{Source: "tapd", ExternalState: "已关闭"}}
+	tapdClosed := domain.Issue{Source: "tapd", Status: "blocked", ExternalRef: &domain.ExternalRef{Source: "tapd", ExternalState: "Đã đóng"}}
 	if got := issueStatusFromLatestTask(tapdClosed, "running"); got != "closed" {
 		t.Fatalf("closed TAPD issue should stay closed, got %q", got)
 	}
@@ -1308,7 +1308,7 @@ func TestGongfengClosedIssueRejectsDispatch(t *testing.T) {
 	}
 	resp := requestJSON[map[string]any](t, h, http.MethodPost, "/api/issues/"+closed.ID+"/dispatch", map[string]any{}, http.StatusConflict)
 	errMsg, _ := resp["error"].(string)
-	if !strings.Contains(errMsg, "已关闭") {
+	if !strings.Contains(errMsg, "Đã đóng") {
 		t.Fatalf("unexpected error: %+v", resp)
 	}
 	stored, _ := s.Issue(closed.ID)
@@ -1362,7 +1362,7 @@ func TestGongfengClosedIssueRejectsRetry(t *testing.T) {
 
 	resp := requestJSON[map[string]any](t, h, http.MethodPost, "/api/runs/run-failed/retry", map[string]any{"reason": "from UI"}, http.StatusConflict)
 	errMsg, _ := resp["error"].(string)
-	if !strings.Contains(errMsg, "已关闭") {
+	if !strings.Contains(errMsg, "Đã đóng") {
 		t.Fatalf("retry on closed issue must 409, got %+v", resp)
 	}
 	run, _ := s.Run("run-failed")
@@ -1392,7 +1392,7 @@ func TestMergedTAPDDeliveryRequiresExplicitReopen(t *testing.T) {
 		t.Fatal(err)
 	}
 	blocked := requestJSON[map[string]any](t, h, http.MethodPost, "/api/issues/"+issue.ID+"/dispatch", map[string]any{"rerun": true}, http.StatusConflict)
-	if !strings.Contains(blocked["error"].(string), "重新打开") {
+	if !strings.Contains(blocked["error"].(string), "Mở lại") {
 		t.Fatalf("unexpected dispatch error: %+v", blocked)
 	}
 	reopened := requestJSON[domain.Issue](t, h, http.MethodPost, "/api/issues/"+issue.ID+"/reopen", map[string]any{}, http.StatusOK)
@@ -1825,7 +1825,7 @@ func TestSaveAfterClarificationDoesNotRecreateOrDeleteTAPDIssue(t *testing.T) {
 		"id":          issue.ID,
 		"projectId":   "platform",
 		"title":       "澄清后改标题",
-		"description": "补充说明",
+		"description": "Thêm chi tiết",
 		"priority":    "high",
 		"status":      "todo",
 		"kind":        "requirement",
@@ -2185,7 +2185,7 @@ func TestCodeBuddyInternetEnvironmentIsNormalizedOrRejected(t *testing.T) {
 		h.ServeHTTP(rec, req)
 		return rec
 	}
-	for raw, want := range map[string]string{" iOA ": "ioa", "国内站": "internal", "China": "internal", "public": "", "": ""} {
+	for raw, want := range map[string]string{" iOA ": "ioa", "Trung Quốc": "internal", "China": "internal", "public": "", "": ""} {
 		if rec := put(raw); rec.Code != http.StatusOK {
 			t.Fatalf("environment %q status=%d body=%s", raw, rec.Code, rec.Body.String())
 		}
@@ -2199,7 +2199,7 @@ func TestCodeBuddyInternetEnvironmentIsNormalizedOrRejected(t *testing.T) {
 	// A typo would make the CLI quietly call the international edition, so nothing is saved.
 	for _, raw := range []string{"intranet", "国内"} {
 		rec := put(raw)
-		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "网络环境") {
+		if rec.Code != http.StatusBadRequest || !strings.Contains(rec.Body.String(), "Mạng") {
 			t.Fatalf("environment %q status=%d body=%s", raw, rec.Code, rec.Body.String())
 		}
 	}

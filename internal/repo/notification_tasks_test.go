@@ -156,7 +156,7 @@ func TestDeletedTaskResultsAreNotResurrected(t *testing.T) {
 	}
 	defer s.Close()
 	bot, _ := notificationFixture(t, s, "deleted-result")
-	job := domain.ScheduleJob{ID: "deleted-job", ProjectID: bot.ProjectID, Name: "任务", LastRunAt: time.Now().UTC(), LastStatus: "running", Notifications: []domain.NotificationBinding{{BotID: bot.ID, Events: []string{"succeeded"}}}}
+	job := domain.ScheduleJob{ID: "deleted-job", ProjectID: bot.ProjectID, Name: "Nhiệm vụ", LastRunAt: time.Now().UTC(), LastStatus: "running", Notifications: []domain.NotificationBinding{{BotID: bot.ID, Events: []string{"succeeded"}}}}
 	if err = s.PutScheduleJob(job); err != nil {
 		t.Fatal(err)
 	}

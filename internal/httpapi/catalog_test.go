@@ -36,7 +36,7 @@ func TestPutAgentValidatesEffortLevel(t *testing.T) {
 	errBody := requestJSON[map[string]string](t, h, http.MethodPut, "/api/agents", domain.AgentDefinition{
 		ID: "effort-role", Name: "Effort", Version: 2, ProjectID: "gslb", ExecutorID: "codex", Effort: "ultracode",
 	}, http.StatusBadRequest)
-	if !strings.Contains(errBody["error"], "思考强度") {
+	if !strings.Contains(errBody["error"], "Nỗ lực suy luận") {
 		t.Fatalf("error = %#v", errBody)
 	}
 }
@@ -941,13 +941,13 @@ func TestGlobalRuleWorkflowBinding(t *testing.T) {
 	}
 	if err := s.PutWorkflow(domain.WorkflowDefinition{
 		ID: "alpha-sop", Name: "Alpha LOOP", ProjectID: "alpha", SandboxProfileID: "test-native",
-		Nodes: []domain.WorkflowNode{{ID: "dev", Name: "实现", Type: "agent", AgentID: "developer"}},
+		Nodes: []domain.WorkflowNode{{ID: "dev", Name: "Thực hiện", Type: "agent", AgentID: "developer"}},
 	}); err != nil {
 		t.Fatal(err)
 	}
 	if err := s.PutWorkflow(domain.WorkflowDefinition{
 		ID: "beta-private", Name: "Beta private", ProjectID: "beta", SandboxProfileID: "test-native",
-		Nodes: []domain.WorkflowNode{{ID: "dev", Name: "实现", Type: "agent", AgentID: "developer"}},
+		Nodes: []domain.WorkflowNode{{ID: "dev", Name: "Thực hiện", Type: "agent", AgentID: "developer"}},
 	}); err != nil {
 		t.Fatal(err)
 	}

@@ -96,7 +96,7 @@ export default function RunAlerts({
     if (!settled.current.has(item.key) && !slots.current.has(item.key))
       slots.current.set(item.key, entering++);
   return (
-    <div className="run-alerts" aria-label="运行提醒">
+    <div className="run-alerts" aria-label="Nhắc nhở chạy">
       {items.map((item) => {
         const isSettled = settled.current.has(item.key);
         const order = isSettled ? 0 : (slots.current.get(item.key) ?? 0);
@@ -165,7 +165,7 @@ function RunAlert({
       )
     : null;
   const ownerName =
-    owner?.chineseName || owner?.name || owner?.loginName || uiText("运行责任人", "run owner");
+    owner?.chineseName || owner?.name || owner?.loginName || uiText("Người phụ trách lượt chạy", "run owner");
   const configured = mine && hint && credentialFieldConfigured(users.find((u) => u.id === user?.id) || user, hint.field);
   // The engine says 未配置 when the token was absent at failure time; a token
   // present now was then added afterwards and a retry is all that is left.
@@ -174,12 +174,12 @@ function RunAlert({
   // At most one filled button per card: fixing the credential comes first.
   const retryPrimary = !showFix || fixedSince;
   const tag = busy
-    ? "重试中"
+    ? "Đang thử lại"
     : failed
-      ? "执行失败"
+      ? "Thực thi không thành công"
       : item.gate === "approval"
-        ? "人工门禁"
-        : "待确认";
+        ? "Bước phê duyệt"
+        : "Cần xem xét lại";
   async function retry() {
     setBusy(true);
     setError("");
@@ -219,11 +219,11 @@ function RunAlert({
             <span className="run-alert-tag">{tag}</span>
           </div>
           <span className="run-alert-meta">
-            <span data-i18n-skip={run.workflowSnapshot?.name ? "" : undefined}>{run.workflowSnapshot?.name || "LOOP 运行"}</span> · <code>{run.id}</code>
+            <span data-i18n-skip={run.workflowSnapshot?.name ? "" : undefined}>{run.workflowSnapshot?.name || "LOOP đang chạy"}</span> · <code>{run.id}</code>
           </span>
         </div>
         <IconButton
-          label={uiText("不再提醒", "Dismiss")}
+          label={uiText("Không nhắc lại", "Dismiss")}
           className="run-alert-close"
           onClick={onDismiss}
         >
@@ -245,12 +245,12 @@ function RunAlert({
               />
               <span>
                 {fixedSince
-                  ? uiText(`已检测到你配置了${hint.label}，点「重试节点」继续`, `Detected your ${displayCopy(hint.label)} configuration. Click “Retry step” to continue.`)
+                  ? uiText(`Đã phát hiện thấy bạn đã cấu hình${hint.label}, nhấp vào "Thử lại nút" để tiếp tục`, `Detected your ${displayCopy(hint.label)} configuration. Click “Retry step” to continue.`)
                   : configured
-                    ? uiText(`你的${hint.label}已配置。如果是失败之后才配的，直接点「重试节点」；否则它可能无效、已过期或权限不足，请按下面步骤重新生成`, `Your ${displayCopy(hint.label)} is configured. If you added it after this failure, click “Retry step”; otherwise it may be invalid, expired, or missing permissions — regenerate it using the steps below.`)
+                    ? uiText(`của bạn${hint.label}Đã được cấu hình. Nếu nó được cấu hình sau khi thất bại, chỉ cần nhấp vào "Thử lại nút"; nếu không nó có thể không hợp lệ, hết hạn hoặc không có đủ quyền. Vui lòng làm theo các bước dưới đây để tạo lại nó.`, `Your ${displayCopy(hint.label)} is configured. If you added it after this failure, click “Retry step”; otherwise it may be invalid, expired, or missing permissions — regenerate it using the steps below.`)
                     : mine
-                      ? uiText(`原因：你的${hint.label}未配置或无效`, `Cause: your ${displayCopy(hint.label)} is missing or invalid`)
-                      : uiText(`原因：${ownerName}的${hint.label}未配置或无效`, `Cause: ${ownerName}’s ${displayCopy(hint.label)} is missing or invalid`)}
+                      ? uiText(`Lý do: Của bạn${hint.label}Chưa được cấu hình hoặc không hợp lệ`, `Cause: your ${displayCopy(hint.label)} is missing or invalid`)
+                      : uiText(`Lý do:${ownerName}của${hint.label}Chưa được cấu hình hoặc không hợp lệ`, `Cause: ${ownerName}’s ${displayCopy(hint.label)} is missing or invalid`)}
               </span>
             </div>
             {!fixedSince ? (
@@ -308,7 +308,7 @@ function RunAlert({
               onClick={retry}
             >
               <HarnessIcon name="refresh" size={14} aria-hidden="true" />
-              {busy ? "正在重试…" : "重试节点"}
+              {busy ? "Đang thử lại…" : "Nút thử lại"}
             </button>
           ) : null}
           {!failed || newRun ? (
@@ -318,7 +318,7 @@ function RunAlert({
               onClick={() => openLoopRun(run.id)}
             >
               <HarnessIcon name="arrow-right" size={14} aria-hidden="true" />
-              {newRun ? "查看恢复方式" : "去确认"}
+              {newRun ? "查看恢复方式" : "Đánh giá"}
             </button>
           ) : null}
           <button
@@ -327,7 +327,7 @@ function RunAlert({
             onClick={() => onOpenNode(run, item.nodeId)}
           >
             <HarnessIcon name="chat-artifacts" size={14} aria-hidden="true" />
-            查看节点
+            Xem các nút
           </button>
           {!readOnly ? (
             <button
@@ -335,7 +335,7 @@ function RunAlert({
               className="run-alert-btn"
               onClick={() => onAsk(item)}
             >
-              <HarnessIcon name="chat" size={14} aria-hidden="true" />让 AI 分析
+              <HarnessIcon name="chat" size={14} aria-hidden="true" />Để AI phân tích
             </button>
           ) : null}
         </div>
@@ -401,7 +401,7 @@ function RunAlertReason({ text }) {
             aria-controls={id}
             onClick={() => setOpen((v) => !v)}
           >
-            <span>{open ? "收起" : "展开完整原因"}</span>
+            <span>{open ? "Sụp đổ" : "Mở rộng lý do đầy đủ"}</span>
             <HarnessIcon
               name="chevron-down"
               size={12}

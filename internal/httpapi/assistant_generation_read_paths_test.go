@@ -156,7 +156,7 @@ func TestStartGenerationRecordsTheWorkspaceLeaseItHolds(t *testing.T) {
 		close(entered)
 		select {
 		case <-release:
-			return "完成", nil
+			return "Xong", nil
 		case <-ctx.Done():
 			return "", ctx.Err()
 		}

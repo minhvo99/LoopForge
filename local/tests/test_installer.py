@@ -242,7 +242,7 @@ class InstallerTests(unittest.TestCase):
             text = output.getvalue()
             self.assertIn(f"project={project.resolve()}", text)
             self.assertIn("edition=classic", text)
-            self.assertIn("run /start-devflow <你的需求>", text)
+            self.assertIn("run /start-devflow <yêu cầu của bạn>", text)
 
     def test_skills_command_installs_and_manages_portable_edition(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -253,7 +253,7 @@ class InstallerTests(unittest.TestCase):
                     "skills", "install", "codex", "--project-root", str(project),
                 ]))
             self.assertIn("OK: skills install host=codex", output.getvalue())
-            self.assertIn("run $devflow <你的需求>", output.getvalue())
+            self.assertIn("run $devflow <yêu cầu của bạn>", output.getvalue())
             self.assertTrue((project / ".agents/skills/devflow/SKILL.md").is_file())
             self.assertFalse((project / ".codex").exists())
 

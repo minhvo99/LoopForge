@@ -143,8 +143,8 @@ export function mergeActivity(previous = [], events = []) {
         steps.push({
           id: event.id,
           kind: "tool",
-          tool: uiText("工具调用", "Tool call"),
-          text: uiText("工具调用失败", "Tool call failed"),
+          tool: uiText("Lệnh gọi công cụ", "Tool call"),
+          text: uiText("Cuộc gọi công cụ không thành công", "Tool call failed"),
           failed: true,
           finishedAt: at || "done",
         });
@@ -280,14 +280,14 @@ export function processBlocks(steps = [], { live = false } = {}) {
 export const isDispatch = (step) =>
   step?.kind === "tool" && /^(task|agent)$/i.test(step.tool || "");
 export function subagentDispatchStatus(step, live) {
-  if (step?.outcome === "cancelled") return { label: uiText("已取消", "Cancelled"), tone: "interrupted" };
-  if (step?.outcome === "stopped") return { label: uiText("已停止", "Stopped"), tone: "interrupted" };
-  if (step?.outcome === "interrupted") return { label: uiText("已中断", "Interrupted"), tone: "interrupted" };
-  if (step?.failed) return { label: uiText("失败", "Failed"), tone: "failed" };
-  if (step?.finishedAt) return { label: uiText("已完成", "Completed"), tone: "done" };
+  if (step?.outcome === "cancelled") return { label: uiText("Đã hủy", "Cancelled"), tone: "interrupted" };
+  if (step?.outcome === "stopped") return { label: uiText("Đã dừng", "Stopped"), tone: "interrupted" };
+  if (step?.outcome === "interrupted") return { label: uiText("Bị gián đoạn", "Interrupted"), tone: "interrupted" };
+  if (step?.failed) return { label: uiText("Thất bại", "Failed"), tone: "failed" };
+  if (step?.finishedAt) return { label: uiText("Đã hoàn thành", "Completed"), tone: "done" };
   return live && step?.messageIndex == null
-    ? { label: uiText("运行中", "Running"), tone: "running" }
-    : { label: uiText("已中断", "Interrupted"), tone: "interrupted" };
+    ? { label: uiText("Đang chạy", "Running"), tone: "running" }
+    : { label: uiText("Bị gián đoạn", "Interrupted"), tone: "interrupted" };
 }
 // A resume that did not take: the CLI finished the dispatch under another
 // agent than the one Main Bot asked to continue.
@@ -327,9 +327,9 @@ export function collectSubagents(messages = [], liveSteps = [], liveModel = "", 
     for (const child of step.children || []) {
       if (child.kind !== "tool" || !child.detail) continue;
       let item = null;
-      if (child.tool === "发布产物" && !child.failed) item = { title: child.detail, source: "已发布" };
-      if (child.tool === "交付物")
-        item = { title: child.detail, source: "交付物", missing: !!child.failed, messageIndex };
+      if (child.tool === "Ra mắt sản phẩm" && !child.failed) item = { title: child.detail, source: "Đã phát hành" };
+      if (child.tool === "Sản phẩm bàn giao")
+        item = { title: child.detail, source: "Sản phẩm bàn giao", missing: !!child.failed, messageIndex };
       if (!item) continue;
       agent.published = agent.published.filter((old) => old.source !== item.source || old.title !== item.title);
       agent.published.push(item);
@@ -380,12 +380,12 @@ export function traceBlocks(steps = [], { live = false } = {}) {
 // in order, without counts, e.g. "已运行命令、读取文件". Thinking is named only
 // when the round did nothing else.
 const groupNouns = {
-  运行: "运行命令",
-  读取: "读取文件",
-  编辑: "编辑文件",
-  搜索: "搜索代码",
-  浏览: "浏览网页",
-  查看: "查看文件",
+  运行: "Chạy lệnh",
+  读取: "Đọc tập tin",
+  编辑: "Chỉnh sửa tập tin",
+  搜索: "Mã tìm kiếm",
+  浏览: "Duyệt web",
+  查看: "Xem tập tin",
 };
 const englishGroupActions = {
   Running: "Running commands",
@@ -519,7 +519,7 @@ export function activityFace(step, english = isEnglishUI()) {
     done: english ? englishDone : done,
   });
   if (step.kind === "thinking")
-    return face("thinking", "正在思考", "已思考", "Thinking", "Thought");
+    return face("thinking", "Suy nghĩ", "Suy nghĩ", "Thinking", "Thought");
   if (step.kind === "status") {
     let label = step.text;
     if (english) {
@@ -535,29 +535,29 @@ export function activityFace(step, english = isEnglishUI()) {
     .replace(/^agentflow__/, "");
   const name = tool.toLowerCase();
   if (name === "verification")
-    return face("verify", "正在验证", "已验证", "Verifying", "Verified");
+    return face("verify", "Đang xác minh", "Đã xác minh", "Verifying", "Verified");
   if (/submit_gate_result/.test(name))
-    return face("verify", "正在提交节点结果", "已提交节点结果", "Submitting node result", "Submitted node result");
+    return face("verify", "Gửi kết quả nút", "Đã gửi kết quả nút", "Submitting node result", "Submitted node result");
   if (/workbench_workspace_open/.test(name))
-    return face("workflow", "正在打开工作区", "已打开工作区", "Opening workspace", "Opened workspace");
+    return face("workflow", "Khai trương không gian làm việc", "Đã mở không gian làm việc", "Opening workspace", "Opened workspace");
   if (name === "workspace_docker_build")
-    return face("workflow", "正在构建 Docker 镜像", "已构建 Docker 镜像", "Building Docker image", "Built Docker image");
+    return face("workflow", "Xây dựng hình ảnh Docker", "Hình ảnh Docker được xây dựng", "Building Docker image", "Built Docker image");
   if (/workbench_delivery_register/.test(name))
-    return face("workflow", "正在登记交付", "已登记交付", "Registering delivery", "Registered delivery");
+    return face("workflow", "Đăng ký bàn giao", "Đăng ký bàn giao", "Registering delivery", "Registered delivery");
   if (/workbench_publish_artifact/.test(name))
-    return face("tool", "正在发布产物", "已发布产物", "Publishing artifact", "Published artifact");
+    return face("tool", "Sản phẩm đang được ra mắt", "Sản phẩm đã ra mắt", "Publishing artifact", "Published artifact");
   if (/todo/.test(name))
-    return face("plan", "正在更新计划", "已更新计划", "Updating plan", "Updated plan");
+    return face("plan", "Cập nhật kế hoạch", "Cập nhật kế hoạch", "Updating plan", "Updated plan");
   if (/^(task|agent)$/.test(name)) {
     const who = step.role || step.subagent;
     return who
-      ? face("role", `「${who}」正在处理`, `「${who}」已完成`, `${who} is working`, `${who} finished`)
-      : face("role", "正在委派子任务", "已委派子任务", "Delegating subtask", "Delegated subtask");
+      ? face("role", `「${who}"Đang xử lý"`, `「${who}"Đã hoàn thành`, `${who} is working`, `${who} finished`)
+      : face("role", "Giao nhiệm vụ con", "Nhiệm vụ phụ đã được ủy quyền", "Delegating subtask", "Delegated subtask");
   }
   if (/toolsearch|search_tools|tools_search/.test(name))
-    return face("search", "正在查找工具", "已查找工具", "Finding tools", "Found tools");
+    return face("search", "Tìm kiếm dụng cụ", "Đã tìm thấy công cụ", "Finding tools", "Found tools");
   if (/tool_schema|lookup_tool_param_schema/.test(name))
-    return face("search", "正在查看工具说明", "已查看工具说明", "Reading tool documentation", "Read tool documentation");
+    return face("search", "Xem mô tả công cụ", "Đã xem mô tả công cụ", "Reading tool documentation", "Read tool documentation");
   const platform = name.match(
     /^(workflows|agents|issues|runs|repositories|rules|skills)_(list|get|save|clone|publish)$/,
   );
@@ -565,19 +565,19 @@ export function activityFace(step, english = isEnglishUI()) {
     const [, type, action] = platform;
     const [noun, one, many] = {
       workflows: ["LOOP", "LOOP", "LOOPs"],
-      agents: ["角色", "role", "roles"],
-      issues: ["需求", "issue", "issues"],
-      runs: ["运行", "run", "runs"],
-      repositories: ["仓库", "repository", "repositories"],
-      rules: ["规则", "rule", "rules"],
-      skills: ["技能", "skill", "skills"],
+      agents: ["Vai trò", "role", "roles"],
+      issues: ["Yêu cầu", "issue", "issues"],
+      runs: ["Lượt chạy", "run", "runs"],
+      repositories: ["Kho mã nguồn", "repository", "repositories"],
+      rules: ["Quy tắc", "rule", "rules"],
+      skills: ["Kỹ năng", "skill", "skills"],
     }[type];
     const verb = {
-      list: ["查看", `${noun}${type === "workflows" ? " " : ""}列表`, `Listing ${many}`, `Listed ${many}`],
-      get: ["读取", noun, `Reading ${one}`, `Read ${one}`],
-      save: ["保存", noun, `Saving ${one}`, `Saved ${one}`],
-      clone: ["复制", noun, `Copying ${one}`, `Copied ${one}`],
-      publish: ["发布", noun, `Publishing ${one}`, `Published ${one}`],
+      list: ["Xem", `${noun}${type === "workflows" ? " " : ""}Danh sách`, `Listing ${many}`, `Listed ${many}`],
+      get: ["Đọc", noun, `Reading ${one}`, `Read ${one}`],
+      save: ["Lưu", noun, `Saving ${one}`, `Saved ${one}`],
+      clone: ["Sao chép", noun, `Copying ${one}`, `Copied ${one}`],
+      publish: ["Xuất bản", noun, `Publishing ${one}`, `Published ${one}`],
     }[action];
     return {
       kind:
@@ -590,33 +590,33 @@ export function activityFace(step, english = isEnglishUI()) {
               : action === "list"
                 ? "search"
                 : "tool",
-      busy: english ? verb[2] : `正在${verb[0]}${type === "workflows" ? " " : ""}${verb[1]}`,
-      done: english ? verb[3] : `已${verb[0]}${type === "workflows" ? " " : ""}${verb[1]}`,
+      busy: english ? verb[2] : `Đang tiến hành:${verb[0]}${type === "workflows" ? " " : ""}${verb[1]}`,
+      done: english ? verb[3] : `Đã cập nhật:${verb[0]}${type === "workflows" ? " " : ""}${verb[1]}`,
     };
   }
   if (/bash|shell|command|terminal|^exec/.test(name))
-    return face("command", "正在运行", "已运行", "Running", "Ran");
+    return face("command", "Đang chạy", "Đã chạy", "Running", "Ran");
   if (/imagegen|generate.?image|生图|画图/.test(name))
-    return face("image", "正在生成图片", "已生成图片", "Generating an image", "Generated an image");
+    return face("image", "Tạo hình ảnh", "Hình ảnh được tạo", "Generating an image", "Generated an image");
   if (/kb_fetch|read_document/.test(name))
-    return face("read", "正在读取", "已读取", "Reading", "Read");
+    return face("read", "Đọc sách", "Đọc", "Reading", "Read");
   if (/search_knowledge|kb_search/.test(name))
-    return face("search", "正在搜索", "已搜索", "Searching", "Searched");
+    return face("search", "Tìm kiếm", "Đã tìm kiếm", "Searching", "Searched");
   if (/knowledge/.test(name))
-    return face("read", "正在读取", "已读取", "Reading", "Read");
+    return face("read", "Đọc sách", "Đọc", "Reading", "Read");
   if (/browser|fetch|web.?search|navigate/.test(name))
-    return face("web", "正在浏览", "已浏览", "Browsing", "Browsed");
+    return face("web", "Đang duyệt", "Đã xem", "Browsing", "Browsed");
   if (/write|edit|patch/.test(name))
-    return face("edit", "正在编辑", "已编辑", "Editing", "Edited");
+    return face("edit", "Biên tập", "Đã chỉnh sửa", "Editing", "Edited");
   if (/read|attachment/.test(name))
-    return face("read", "正在读取", "已读取", "Reading", "Read");
+    return face("read", "Đọc sách", "Đọc", "Reading", "Read");
   if (/search|grep|glob|find/.test(name))
-    return face("search", "正在搜索", "已搜索", "Searching", "Searched");
+    return face("search", "Tìm kiếm", "Đã tìm kiếm", "Searching", "Searched");
   if (/workflow|sop/.test(name))
-    return face("workflow", "正在处理 LOOP", "已处理 LOOP", "Processing LOOP", "Processed LOOP");
+    return face("workflow", "LOOP xử lý", "LOOP đã được xử lý", "Processing LOOP", "Processed LOOP");
   if (/list|tree/.test(name))
-    return face("search", "正在查看", "已查看", "Inspecting", "Inspected");
-  return face("tool", "正在调用工具", "已调用工具", "Calling tool", "Called tool");
+    return face("search", "Đang xem", "Đã xem", "Inspecting", "Inspected");
+  return face("tool", "Công cụ gọi điện", "Công cụ gọi", "Calling tool", "Called tool");
 }
 
 // Keep the full payload in the expanded record; the row shows only its subject.

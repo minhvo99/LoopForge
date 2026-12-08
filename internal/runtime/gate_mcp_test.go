@@ -155,7 +155,7 @@ func TestMockGateResultSupportsRealisticDetails(t *testing.T) {
 	if result.Decision != "human" || result.ActionRequired != "请产品负责人确认是否接受该例外" || len(result.Findings) != 1 {
 		t.Fatalf("result=%+v", result)
 	}
-	if result.Findings[0].Severity != "warning" || !strings.Contains(result.Findings[0].Evidence, "30 天") {
+	if result.Findings[0].Severity != "warning" || !strings.Contains(result.Findings[0].Evidence, "30 ngày") {
 		t.Fatalf("finding=%+v", result.Findings[0])
 	}
 }

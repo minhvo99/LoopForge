@@ -201,7 +201,7 @@ func TestUnfinishedTurnNoteForResumedSession(t *testing.T) {
 		t.Fatal("a finished previous turn needs no note")
 	}
 	prompt := assistantPromptMessages(messages)
-	if prompt[3].Unfinished != "" || !strings.Contains(prompt[3].Content, "未完成") || prompt[3].Activity != nil {
+	if prompt[3].Unfinished != "" || !strings.Contains(prompt[3].Content, "Chưa hoàn thành") || prompt[3].Activity != nil {
 		t.Fatalf("prompt message: %+v", prompt[3])
 	}
 }

@@ -3,11 +3,12 @@
 // using the zh→en dictionary in i18n-en.js. Chinese mode is a no-op.
 (() => {
   const root = document.documentElement;
-  const lang = root.dataset.lang === 'en' ? 'en' : 'zh';
+  const normalizeLang = value => ['zh', 'en', 'vi'].includes(value) ? value : 'zh';
+  const lang = normalizeLang(root.dataset.lang);
   window.lfLang = () => lang;
   window.lfSetLang = next => {
-    const value = next === 'en' ? 'en' : 'zh';
-    const current = root.dataset.lang === 'en' ? 'en' : 'zh';
+    const value = normalizeLang(next);
+    const current = normalizeLang(root.dataset.lang);
     if (value === current || root.classList.contains('lang-leaving')) return;
     window.lfLanguageCookie?.(value);
     try { localStorage.setItem('loopforge.lang', value); } catch { /* A blocked store keeps the previous language after reload. */ }
@@ -35,10 +36,15 @@
     }
     setTimeout(finish, 560);
   };
-  window.lfT = (zh, en) => (lang === 'en' ? en : zh);
+  window.lfT = (zh, en, vi) => {
+    if (lang === 'en') return en;
+    if (lang !== 'vi') return zh;
+    if (vi !== undefined) return vi;
+    return Array.isArray(zh) ? zh.map(translate) : translate(zh);
+  };
 
   function bindLangSwitch() {
-    const current = root.dataset.lang === 'en' ? 'en' : 'zh';
+    const current = normalizeLang(root.dataset.lang);
     document.querySelectorAll('.lang-switch').forEach(group => {
       if (current === 'en') group.setAttribute('aria-label', 'Language');
       group.querySelectorAll('[data-lang-value]').forEach(btn => {
@@ -46,7 +52,7 @@
         if (current === 'en') {
           const chinese = btn.dataset.langValue === 'zh';
           if (chinese && btn.textContent.trim() === '中') btn.textContent = 'ZH';
-          btn.setAttribute('aria-label', chinese ? 'Chinese' : 'English');
+          btn.setAttribute('aria-label', chinese ? 'Chinese' : btn.dataset.langValue === 'vi' ? 'Vietnamese' : 'English');
         }
         btn.classList.toggle('active', on);
         btn.setAttribute('aria-checked', String(on));
@@ -71,6 +77,7 @@
       window.AgentFlowSlidingTabs?.mount(group, { activeSelector: '.active', auto: true, compact: true, cacheKey: group.id || 'lang-switch' });
     });
   }
+  window.lfBindLangSwitch = bindLangSwitch;
   function finishLangEnter() {
     if (!root.classList.contains('lang-enter')) return;
     try { sessionStorage.removeItem('loopforge.lang.motion'); } catch { /* The flag only skips the splash on the next load. */ }
@@ -92,17 +99,37 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', startLangMotion, { once: true });
   else startLangMotion();
 
-  if (lang !== 'en') return;
+  // Translate known prose before React renders it or a settings editor loads it.
+  // Exact catalog matches keep code, credentials and custom configuration intact.
+  window.lfTranslateExact = text => {
+    if (lang !== 'vi' || typeof text !== 'string') return text;
+    const key = text.trim();
+    const catalog = window.LF_I18N_VI || {};
+    return Object.prototype.hasOwnProperty.call(catalog, key) ? text.replace(key, catalog[key]) : text;
+  };
+  const proseFields = new Set(['name', 'description', 'prompt', 'content', 'taskPrompt', 'feedbackPrompt', 'question', 'label']);
+  const executableFields = new Set(['environment', 'files', 'dockerfile', 'hooks', 'script', 'commands', 'args']);
+  window.lfLocalizeDefinition = value => {
+    if (lang !== 'vi' || !value || typeof value !== 'object') return value;
+    if (Array.isArray(value)) return value.map(window.lfLocalizeDefinition);
+    return Object.fromEntries(Object.entries(value).map(([key, child]) => [key,
+      executableFields.has(key) ? child : typeof child === 'string'
+        ? proseFields.has(key) ? window.lfTranslateExact(child) : child
+        : window.lfLocalizeDefinition(child),
+    ]));
+  };
 
-  const fragmentsDict = window.LF_I18N_EN || {};
-  const dict = {...window.LF_I18N_EXACT_EN, ...fragmentsDict};
+  if (lang === 'zh') return;
+
+  const fragmentsDict = (lang === 'vi' ? window.LF_I18N_VI : window.LF_I18N_EN) || {};
+  const dict = {...(lang === 'en' ? window.LF_I18N_EXACT_EN : {}), ...fragmentsDict};
   const HAN = /[\u3400-\u9fff\u300c\u300d\uff0c\u3002\uff1a\uff08\uff09\u3001\uff1b\uff01\uff1f]/;
   const SKIP = new Set(['SCRIPT', 'STYLE', 'TEXTAREA', 'CODE', 'PRE', 'NOSCRIPT']);
-  const SKIP_SEL = '[data-i18n-skip],.monaco-editor,.xterm,.log-line,.run-log,.markdown-body,[contenteditable="true"]';
+  const SKIP_SEL = (lang === 'vi' ? '.user-bubble,' : '.markdown-body,') + '[data-i18n-skip],.monaco-editor,.xterm,.log-line,.run-log,[contenteditable="true"]';
   // User-authored text only gets whole-string dictionary hits, never fragment
   // rewrites, so a sentence typed by a person is not turned into mixed prose.
-  const DATA_SEL = '[data-i18n-data],.ai-user-bubble,.ai-think-body,.collab-process-body,.collab-list-item,.issue-title-cell b,#issueDetailTitle,.detail-desc,.comment-row p';
-  const ATTRS = ['placeholder', 'title', 'aria-label', 'data-tip', 'data-tooltip'];
+  const DATA_SEL = (lang === 'vi' ? '.markdown,.markdown-body,' : '') + '[data-i18n-data],.ai-user-bubble,.ai-think-body,.collab-process-body,.collab-list-item,.issue-title-cell b,#issueDetailTitle,.detail-desc,.comment-row p';
+  const ATTRS = ['placeholder', 'title', 'aria-label', 'aria-description', 'aria-valuetext', 'data-tip', 'data-tooltip', 'alt'];
   // data-i18n-data-attrs="aria-label title" marks only those attributes as
   // user data, for an element whose own copy must still be translated (a card
   // labelled with the asset name it shows).
@@ -278,6 +305,26 @@
     }
     return null;
   }
+  const VI_MONTHS = lang === 'vi' ? Array.from({ length: 12 }, (_, i) => `Tháng ${i + 1}`) : ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const VI_UNITS = lang === 'vi' ? {次: ['lần', 'lần'], 步: ['bước', 'bước'], 个: ['', ''], 台: ['', ''], 条: ['', ''], 毫秒: ['ms', 'ms'], 分钟: ['phút', 'phút'], 小时: ['giờ', 'giờ'], 秒: ['giây', 'giây'], 天: ['ngày', 'ngày'], 周: ['tuần', 'tuần'], 人: ['người', 'người'], 页: ['trang', 'trang'], 项: ['mục', 'mục']} : {次: ['time', 'times'], 步: ['step', 'steps'], 个: ['', ''], 台: ['', ''], 条: ['', '']};
+  const viPatterns = [
+    ...(lang === 'vi' ? [
+      [/共\s*(\d+(?:\.\d+)?)/g, 'Tổng $1'],
+      [/(\d+)\s*行(?![\u3400-\u9fff])/g, '$1 dòng'],
+    ] : []),
+    [/第\s*(\d+)\s*(?:阶段|Stage)/g, lang === 'vi' ? 'Giai đoạn $1' : 'Stage $1'],
+    [/第\s*(\d+)\s*(?:轮|Round)/g, lang === 'vi' ? 'Vòng $1' : 'Round $1'],
+    [/ · (高|中|低) · /g, (_, p) => ` · ${(lang === 'vi' ? {高: 'Cao', 中: 'Trung bình', 低: 'Thấp'} : {高: 'High', 中: 'Medium', 低: 'Low'})[p]} · `],
+    [/入\s*(\d+)\s*\/\s*出\s*(\d+)/g, lang === 'vi' ? 'Đầu vào $1 / Đầu ra $2' : 'In $1 / Out $2'],
+    [/(\d{4})年(\d{1,2})月/g, (_, y, m) => `${VI_MONTHS[m - 1] || m}${lang === 'vi' ? ' năm' : ''} ${y}`],
+    [/(^|[^\d])(\d{1,2})月(?![\u3400-\u9fff])/g, (_, pre, m) => pre + (VI_MONTHS[m - 1] || m)],
+    [/共\s*(\d+)\s*(?=[A-Za-z])/g, '$1 '],
+    [/(\d{4}-\d{2}-\d{2})\s*至\s*(\d{4}-\d{2}-\d{2})/g, '$1 – $2'],
+    [lang === 'vi' ? /(\d+(?:\.\d+)?)\s*(毫秒|分钟|小时|次|步|个|台|条|秒|天|周|人|页|项)(?![\u3400-\u9fff])/g : /(\d+(?:\.\d+)?)\s*(次|步|个|台|条)(?![\u3400-\u9fff])/g, (_, n, u) => {
+      const word = VI_UNITS[u][Number(n) === 1 ? 0 : 1];
+      return word ? `${n} ${word}` : n;
+    }],
+  ];
   const cache = new Map();
 
   // Labels added for product chrome. A requirement or role titled the same way
@@ -299,7 +346,7 @@
     if (hit !== undefined) return hit;
     const trimmed = text.trim();
     let out;
-    const whole = Object.prototype.hasOwnProperty.call(dict, trimmed) ? null : translateWrapped(text);
+    const whole = lang === 'vi' || Object.prototype.hasOwnProperty.call(dict, trimmed) ? null : translateWrapped(text);
     if (whole !== null) {
       if (cache.size > 20000) { cache.clear(); wrappedDone.clear(); }
       cache.set(text, whole);
@@ -310,10 +357,12 @@
       out = text.replace(trimmed, dict[trimmed]);
     } else {
       out = text;
-      for (const [re, rep] of countedNouns) out = out.replace(re, rep);
+      if (lang === 'vi') for (const [re, rep] of viPatterns) out = out.replace(re, rep);
+      else for (const [re, rep] of countedNouns) out = out.replace(re, rep);
+      if (lang === 'vi') out = replaceFragments(out, sentences, false);
       out = replaceFragments(out, fragments, true);
-      if (HAN.test(out)) out = replaceFragments(out, sentences, false);
-      for (const [re, rep] of patterns) out = out.replace(re, rep);
+      if (lang === 'en' && HAN.test(out)) out = replaceFragments(out, sentences, false);
+      for (const [re, rep] of (lang === 'vi' ? viPatterns : patterns)) out = out.replace(re, rep);
     }
     if (out !== text) {
       for (const [re, rep] of punct) out = out.replace(re, rep);
@@ -326,7 +375,7 @@
     return out;
   }
   window.lfTranslate = translate;
-  window.lfTranslateExact = translateExact;
+  if (lang === 'en') window.lfTranslateExact = translateExact;
 
   function skipped(el) {
     return !el || SKIP.has(el.tagName) || (el.closest && el.closest(SKIP_SEL));
@@ -335,7 +384,7 @@
     const parent = node.parentElement;
     if (skipped(parent)) return;
     const text = node.nodeValue;
-    const inline = window.LF_I18N_INLINE_EN;
+    const inline = lang === 'en' ? window.LF_I18N_INLINE_EN : null;
     const next = parent.closest(DATA_SEL) ? translateExact(text)
       : inline && Object.hasOwn(inline, text) ? inline[text] : translate(text);
     if (next !== node.nodeValue) node.nodeValue = next;
@@ -366,13 +415,20 @@
     if (next !== document.title) document.title = next;
   }
 
-  const observer = new MutationObserver(records => {
+  const translateMutations = records => {
     for (const r of records) {
       if (r.type === 'childList') r.addedNodes.forEach(walk);
       else if (r.type === 'characterData') translateText(r.target);
       else if (r.type === 'attributes') translateAttrs(r.target);
     }
-  });
+  };
+  const observer = new MutationObserver(translateMutations);
+  window.lfObserveTranslations = target => {
+    walk(target);
+    const observer = new MutationObserver(translateMutations);
+    observer.observe(target, {subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ATTRS});
+    return () => observer.disconnect();
+  };
   window.lfTranslateRoot = node => {
     if (node.nodeType === 11) node.childNodes.forEach(walk);
     else walk(node);

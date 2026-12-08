@@ -6,10 +6,10 @@ const PREVIEW_BUILD_AGENT_ID='af-preview-builder';
 // Whitespace is not a valid catalog ID, so the automatic option is unambiguous.
 const SOP_AUTO_SANDBOX=' ';
 function sopSandboxValue(wf){return wf?.autoSelectSandbox?SOP_AUTO_SANDBOX:wf?.sandboxProfileId||''}
-function sopAutoSandboxLabel(){return lfT('由 Agent 选择','Let Agent choose')}
+function sopAutoSandboxLabel(){return lfT("Để Agent lựa chọn",'Let Agent choose')}
 function sopSandboxLabel(sandbox){
   const name=sandbox?.name||sandbox?.id||'';
-  if(sandbox?.id==='generic-docker'&&(name==='Docker 隔离沙箱'||name==='通用后端容器沙箱')){
+  if(sandbox?.id==='generic-docker'&&(name==='Sandbox cách ly Docker'||name==='通用后端容器沙箱')){
     return lfT(name,'Docker sandbox');
   }
   return name;
@@ -17,7 +17,7 @@ function sopSandboxLabel(sandbox){
 function sopWizardStepCount(steps){return lfT(`${steps} 个节点`,`${steps} ${steps===1?'step':'steps'}`)}
 function sopSandboxPendingText(workflowID){
   return (state.data?.workflows||[]).some(wf=>wf.id===workflowID&&wf.autoSelectSandbox)
-    ?lfT('正在选择沙箱…','Selecting sandbox…'):'';
+    ?lfT("Đang chọn sandbox…",'Selecting sandbox…'):'';
 }
 function setSOPSandboxChoice(wf,value){
   wf.sandboxProfileId=value===SOP_AUTO_SANDBOX?'':value;
@@ -46,19 +46,19 @@ function defaultPreviewModel(executorId, items=previewModelOptions(executorId)){
 }
 function fillPreviewModelSelect(sel, selected, executorId){
   if(!executorId){
-    sel.innerHTML='<option value="">跟随责任人默认模型</option>';
+    sel.innerHTML="<option value=\"\">Thực hiện theo mẫu mặc định của người chịu trách nhiệm</option>";
     sel.disabled=true;
     return '';
   }
   if(!executorConfigured(executorId)){
-    sel.replaceChildren(new Option(selected||'暂无可选模型',selected));
+    sel.replaceChildren(new Option(selected||"Chưa có mẫu nào",selected));
     sel.disabled=true;
     return selected;
   }
   const items=previewModelOptions(executorId);
   const model=selected||defaultPreviewModel(executorId,items);
   if(model&&!items.some(m=>m.id===model))items.push({id:model,name:model});
-  sel.innerHTML=items.length?items.map(m=>`<option value="${escapeHTML(m.id)}" ${m.id===model?'selected':''}>${escapeHTML(m.name||m.id)}</option>`).join(''):'<option value="">暂无可选模型</option>';
+  sel.innerHTML=items.length?items.map(m=>`<option value="${escapeHTML(m.id)}" ${m.id===model?'selected':''}>${escapeHTML(m.name||m.id)}</option>`).join(''):"<option value=\"\">Chưa có mẫu nào</option>";
   sel.disabled=flowReadOnly()||!items.length;
   return model;
 }
@@ -104,7 +104,7 @@ function syncPreviewBuildGraph(){
   wf.edges=wf.edges||[];
   wf.nodes.push({
     id:PREVIEW_BUILD_NODE_ID,
-    name:'构建静态站点',
+    name:"Xây dựng trang web tĩnh",
     type:'agent',
     agentId:PREVIEW_BUILD_AGENT_ID,
     executorId:workflowPreviewExecutor(wf),
@@ -125,16 +125,16 @@ function flowReadOnly(wf=state.workflow){
   return catalogForeign(wf.projectId)||!issueProjectWritable(wf.projectId);
 }
 function flowReadOnlyReason(wf=state.workflow){
-  if(!wf)return '先选择或新建一条 LOOP';
+  if(!wf)return "Chọn hoặc tạo LOOP mới trước";
   if(wf.status==='archived')return lfT('请从已归档列表恢复此 LOOP','Restore this LOOP from the Archived list');
-  if(catalogGeneric(wf))return lfT('通用模板为只读，请先「复制到本项目」再修改','Copy this built-in template to your project to edit it');
-  if(catalogForeign(wf.projectId))return lfT('这是其他项目的共享 LOOP，请先复制到本项目再改','Copy this shared LOOP to your project to edit it');
+  if(catalogGeneric(wf))return lfT("Mẫu chung ở dạng chỉ đọc. “Sao chép vào dự án này” trước tiên để chỉnh sửa",'Copy this built-in template to your project to edit it');
+  if(catalogForeign(wf.projectId))return lfT("Đây là LOOP được chia sẻ từ một dự án khác. Sao chép nó vào dự án này để chỉnh sửa",'Copy this shared LOOP to your project to edit it');
   return lfT('此项目仅可查看','Read-only access to this project');
 }
 function flowStatusPill(wf){
-  if(wf.status==='archived')return {cls:'ro',label:lfT('已归档','Archived')};
-  if(catalogGeneric(wf))return isPlatformAdmin()?{cls:'draft',label:'通用模板 · 可编辑'}:{cls:'ro',label:'只读'};
-  if(flowReadOnly(wf))return {cls:'ro',label:lfT('只读','Read-only')};
+  if(wf.status==='archived')return {cls:'ro',label:lfT("Đã lưu trữ",'Archived')};
+  if(catalogGeneric(wf))return isPlatformAdmin()?{cls:'draft',label:"Mẫu chung · Có thể chỉnh sửa"}:{cls:'ro',label:"Chỉ đọc"};
+  if(flowReadOnly(wf))return {cls:'ro',label:lfT("Chỉ đọc",'Read-only')};
   if(state.workflowDirty||!wf.revision)return {cls:'draft',label:lfT('未保存的工作稿','Unsaved draft')};
   if(!workflowNeedsPublish(wf))return {cls:'ok',label:lfT('已发布内容','Published content')};
   return {cls:'draft',label:lfT('已保存草稿','Saved draft')};
@@ -201,15 +201,15 @@ function workflowNeedsPublish(wf=state.workflow){
 function renderFlowHeader(){
   const wf=state.workflow;
   const title=$('#flowCommandTitle');
-  if(title){title.textContent=wf?(wf.name||'未命名流程'):'选择或新建 LOOP';title.title=wf?.name||''}
+  if(title){title.textContent=wf?(wf.name||"LOOP không có tiêu đề"):"Chọn hoặc tạo LOOP mới";title.title=wf?.name||''}
   const copyName=$('#copyWorkflowName');if(copyName)copyName.hidden=!wf
   const meta=$('#workflowMeta');
   if(meta){
-    if(!wf)meta.innerHTML='<span>还没有打开流程</span>';
+    if(!wf)meta.innerHTML="<span>Tiến trình chưa được mở</span>";
     else{
       const p=flowStatusPill(wf),version=workflowVersionLabel(wf);
       const published=version?lfT(`已发布版本 ${version}`,`Published release ${version}`):'';
-      meta.innerHTML=`<span class="fd-pill ${p.cls}"><span class="dot"></span>${escapeHTML(p.label)}</span>${published?`<span>${escapeHTML(published)}</span><span class="fd-dotsep"></span>`:''}<span class="v-step">${(wf.nodes||[]).length} 步</span><span class="fd-dotsep v-step-sep"></span>`;
+      meta.innerHTML=`<span class="fd-pill ${p.cls}"><span class="dot"></span>${escapeHTML(p.label)}</span>${published?`<span>${escapeHTML(published)}</span><span class="fd-dotsep"></span>`:''}<span class="v-step">${(wf.nodes||[]).length} bước</span><span class="fd-dotsep v-step-sep"></span>`;
     }
   }
   const roleNotice=$('#copyRoleNotice'),roles=copiedWorkflowRoleChecks.get(wf?.id);
@@ -229,7 +229,7 @@ function renderFlowHeader(){
   if(chip){
     chip.hidden=!wf;
     const sb=(state.data?.sandboxes||[]).find(s=>s.id===wf?.sandboxProfileId),label=$('#sandboxChipLabel');
-    if(label)label.textContent=wf?.autoSelectSandbox?sopAutoSandboxLabel():(sb?sopSandboxLabel(sb):wf?.sandboxProfileId)||'未设置沙箱';
+    if(label)label.textContent=wf?.autoSelectSandbox?sopAutoSandboxLabel():(sb?sopSandboxLabel(sb):wf?.sandboxProfileId)||"Sandbox chưa được thiết lập";
   }
   const ro=flowReadOnly(wf),pending=!!(wf&&state.workflowDirty&&!ro);
   const settingsFields=$('#flowSettingsFields');if(settingsFields)settingsFields.disabled=ro;
@@ -252,12 +252,12 @@ function renderFlowHeader(){
   const save=$('#saveWorkflow');
   if(save){
     save.disabled=!pending;save.classList.toggle('dirty',pending);
-    save.dataset.tip=!wf?'先选择一条 LOOP':ro?flowReadOnlyReason(wf):pending?'有未保存的修改':'所有修改已保存';
+    save.dataset.tip=!wf?"Chọn LOOP trước":ro?flowReadOnlyReason(wf):pending?"Thay đổi chưa được lưu":"Đã lưu tất cả thay đổi";
   }
-  const label=$('#saveStateLabel');if(label)label.textContent=pending?'保存':'已保存';
-  const top=$('#saveState');if(top){top.textContent=state.workflowDirty?'有未保存更改':'已同步';top.style.color=state.workflowDirty?'#e59a24':''}
+  const label=$('#saveStateLabel');if(label)label.textContent=pending?"Lưu":"Đã lưu";
+  const top=$('#saveState');if(top){top.textContent=state.workflowDirty?"Thay đổi chưa được lưu":"Đã đồng bộ hóa";top.style.color=state.workflowDirty?'#e59a24':''}
   const publish=$('#publishWorkflow');
-  if(publish){publish.hidden=canCopy;publish.disabled=ro||workflowPublishing||!workflowNeedsPublish(wf);publish.dataset.tip=ro?flowReadOnlyReason(wf):workflowPublishing?'正在发布':!workflowNeedsPublish(wf)?'当前内容已发布，修改后可发布新版本':'发布为新版本';publish.setAttribute('aria-busy',String(workflowPublishing))}
+  if(publish){publish.hidden=canCopy;publish.disabled=ro||workflowPublishing||!workflowNeedsPublish(wf);publish.dataset.tip=ro?flowReadOnlyReason(wf):workflowPublishing?"Xuất bản":!workflowNeedsPublish(wf)?"Nội dung hiện tại đã được xuất bản. Một phiên bản mới có thể được xuất bản sau khi sửa đổi.":"Phát hành dưới dạng phiên bản mới";publish.setAttribute('aria-busy',String(workflowPublishing))}
   const quickSave=$('#flowSettingsQuickSave');if(quickSave)quickSave.disabled=ro;
   const discard=$('#discardWorkflow');if(discard)discard.hidden=!(wf&&state.workflowDirty);
   $('#flowView')?.classList.toggle('fd-readonly',!!wf&&ro);
@@ -277,14 +277,14 @@ function renderWorkflowMeta(){
   if(!wf){
     $('#workflowName').value='';$('#workflowDescription').value='';$('#workflowOwner').value='';$('#workflowSandbox').innerHTML='';
     $('#workflowStatus').value='draft';$('#workflowTags').value='';$('#workflowMetricCategory').value='';$('#workflowSOPLane').value='';
-    const pill=$('#flowSettingsPill');if(pill)pill.textContent='未选择流程';
+    const pill=$('#flowSettingsPill');if(pill)pill.textContent="Chưa chọn SOP";
     renderFlowHeader();
     if(typeof flowPalette!=='undefined')flowPalette.render();
     return;
   }
   normalizeWorkflowNotifications(wf);
  const notificationHost=$('#workflowNotificationEditor');if(notificationHost)mountNotificationEditor(notificationHost,wf.notifications,{sourceType:'run',kind:'sop',projectId:wf.projectId||state.projectFilter},()=>dirty());
- $('#workflowName').value=wf.name;$('#workflowDescription').value=wf.description||'';
+ $('#workflowName').value=window.lfTranslateExact?.(wf.name)||wf.name;$('#workflowDescription').value=window.lfTranslateExact?.(wf.description)||wf.description||'';
   $('#workflowOwner').value=wf.owner||'';$('#workflowStatus').value=wf.status||'draft';$('#workflowTags').value=(wf.tags||[]).join(', ');$('#workflowMetricCategory').value=wf.metricCategory||'';$('#workflowSOPLane').value=wf.sopLane||'';
   const previewOn=!!wf.preview?.enabled, hasPreviewNode=(wf.nodes||[]).some(n=>isPreviewBuildNode(n.id));
   if(previewOn!==hasPreviewNode)syncPreviewBuildGraph();
@@ -316,8 +316,8 @@ async function syncWorkflowFromServer(id,{applyIfClean=true}={}){
 async function switchFlowWorkflow(id){
   if(!id||id===state.workflow?.id)return false;
   const next=(state.data?.workflows||[]).find(w=>w.id===id);
-  if(!next){toast('LOOP 不存在或已删除');return false}
-  if(state.workflowDirty&&!(await afConfirm({title:'放弃修改并切换流程？',message:'当前流程有未保存修改。切换后将丢弃这些修改。',danger:true,confirmText:'放弃修改并切换',cancelText:'继续编辑'}))){renderWorkflowMeta();return false}
+  if(!next){toast("LOOP không tồn tại hoặc đã bị xóa");return false}
+  if(state.workflowDirty&&!(await afConfirm({title:"Từ bỏ sửa đổi và chuyển đổi quy trình?",message:"Có những sửa đổi chưa được lưu đối với quy trình hiện tại. Những sửa đổi này sẽ bị loại bỏ sau khi chuyển đổi.",danger:true,confirmText:"Từ bỏ sửa đổi và chuyển đổi",cancelText:"Tiếp tục chỉnh sửa"}))){renderWorkflowMeta();return false}
   state.workflow=clone(next);state.selectedNode=null;state.connectFrom=null;state.connectCursor=null;state.renamingNode=null;
   markWorkflowClean();flowHistory.clear();rememberOpenWorkflow();renderAll();refreshGenericWorkflowRoles();reloadMissingWorkflowRoles();
   void syncWorkflowFromServer(id);
@@ -337,25 +337,25 @@ function sopDeclaredArtifacts(wf){
   return out;
 }
 function addNode(type,opts={}){
-  if(!state.workflow)return toast('流程尚未加载');
+  if(!state.workflow)return toast("SOP chưa được tải");
   if(flowReadOnly())return toast(flowReadOnlyReason());
   const at=opts.at?{x:Math.round(opts.at.x/10)*10,y:Math.round(opts.at.y/10)*10}:flowViewport.freeSpot();
   if(type==='preview'){
     const existing=state.workflow.nodes.find(n=>isPreviewBuildNode(n.id));
-    if(existing){openNodeDrawer(existing.id);return toast('预览节点已存在，可拖拽连线调整它的位置')}
+    if(existing){openNodeDrawer(existing.id);return toast("Bước xem trước đã tồn tại. Kéo kết nối để định vị lại nó")}
     flowHistory.record();
     ensurePreviewContract();
-    state.workflow.nodes.push({id:PREVIEW_BUILD_NODE_ID,name:'构建静态站点',type:'agent',agentId:PREVIEW_BUILD_AGENT_ID,executorId:workflowPreviewExecutor(state.workflow),executionScope:'run',joinRule:'none_failed_min_one_success',onFailure:'fail',retryStrategy:'targeted_fix',maxAttempts:2,maxReworks:1,position:at,artifactOutputs:[{name:'frontend-preview',path:'dist/index.html',required:true}]});
+    state.workflow.nodes.push({id:PREVIEW_BUILD_NODE_ID,name:"Xây dựng trang web tĩnh",type:'agent',agentId:PREVIEW_BUILD_AGENT_ID,executorId:workflowPreviewExecutor(state.workflow),executionScope:'run',joinRule:'none_failed_min_one_success',onFailure:'fail',retryStrategy:'targeted_fix',maxAttempts:2,maxReworks:1,position:at,artifactOutputs:[{name:'frontend-preview',path:'dist/index.html',required:true}]});
     state.selectedNode=PREVIEW_BUILD_NODE_ID;
     dirty();openNodeDrawer(PREVIEW_BUILD_NODE_ID);
     return;
   }
   flowHistory.record();
-  const labels={agent:'新 Agent 节点',script:'脚本节点',approval:'人工门禁',sop:'LOOP 节点'};
+  const labels={agent:"Bước Agent mới",script:"Bước kịch bản",approval:"Bước phê duyệt",sop:"nút LOOP"};
   const firstSOP=type==='sop'?sopWorkflowChoices(state.workflow.id)[0]:null;
   const agentId=type==='agent'?(opts.agentId||workflowAgents()[0]?.id||''):'';
   const agent=agentId?workflowAgent(agentId):null;
-  const node={id:uid(type),name:firstSOP?.name||(opts.agentId&&agent?.name)||labels[type]||'新节点',type,agentId,sopWorkflowId:firstSOP?.id||'',scriptLanguage:type==='script'?'shell':'',script:type==='script'?"printf 'passed\\n'":'',executionScope:'run',artifactOutputs:firstSOP?sopDeclaredArtifacts(firstSOP):[],rejectTo:'',onFailure:'fail',retryStrategy:'targeted_fix',carryOver:['failed_checks','last_error','upstream_artifacts'],maxAttempts:1,maxReworks:3,position:at};
+  const node={id:uid(type),name:firstSOP?.name||(opts.agentId&&agent?.name)||labels[type]||"Bước tiến mới",type,agentId,sopWorkflowId:firstSOP?.id||'',scriptLanguage:type==='script'?'shell':'',script:type==='script'?"printf 'passed\\n'":'',executionScope:'run',artifactOutputs:firstSOP?sopDeclaredArtifacts(firstSOP):[],rejectTo:'',onFailure:'fail',retryStrategy:'targeted_fix',carryOver:['failed_checks','last_error','upstream_artifacts'],maxAttempts:1,maxReworks:3,position:at};
   state.workflow.nodes.push(node);
   dirty();openNodeDrawer(node.id);
 }
@@ -384,7 +384,7 @@ function removeNode(id){
   if(state.selectedNode===id)state.selectedNode=null;
   if(state.renamingNode===id)state.renamingNode=null;
   dirty();renderCanvas();renderProperties();
-  flowToast(`已删除「${n.name}」`,{undo:true});
+  flowToast(`Đã xóa "${n.name}」`,{undo:true});
   return true;
 }
 function deleteSelected(){if(state.selectedNode)removeNode(state.selectedNode)}
@@ -394,11 +394,11 @@ function duplicateNode(id){
   if(flowReadOnly()){toast(flowReadOnlyReason());return null}
   flowHistory.record();
   const copy=clone(n);
-  Object.assign(copy,{id:uid(n.type||'node'),name:`${n.name} 副本`,position:{x:(n.position?.x||0)+40,y:(n.position?.y||0)+40},rejectTo:''});
+  Object.assign(copy,{id:uid(n.type||'node'),name:`${n.name} Sao chép`,position:{x:(n.position?.x||0)+40,y:(n.position?.y||0)+40},rejectTo:''});
   if(copy.onFailure==='reject')copy.onFailure='fail';
   wf.nodes.push(copy);
   dirty();openNodeDrawer(copy.id);
-  flowToast('已复制（不含连线）',{undo:true});
+  flowToast("Đã sao chép (không bao gồm kết nối)",{undo:true});
   return copy;
 }
 let flowNeedsFitId=null;
@@ -446,7 +446,7 @@ function arrange(){
   }else{
     fitCanvasOrDefer();
   }
-  flowToast('已按依赖层级整理画布',{undo:moved});
+  flowToast("Canvas sắp xếp theo cấp độ phụ thuộc",{undo:moved});
 }
 // Layouts saved for the narrower legacy node, or templates on a 240px column
 // pitch, overlap the 244px node: the overlap hides the ports, so no reject
@@ -470,7 +470,7 @@ function spreadCrowdedNodes(wf){
   return true;
 }
 
-const FLOW_NODE_TYPES={agent:{icon:'bot',label:'Agent 步骤'},script:{icon:'terminal',label:'脚本步骤'},sop:{icon:'layers',label:'子 LOOP'},preview:{icon:'eye',label:'预览构建'},approval:{icon:'shield',label:'人工门禁'}};
+const FLOW_NODE_TYPES={agent:{icon:'bot',label:"Bước Agent"},script:{icon:'terminal',label:"Bước kịch bản"},sop:{icon:'layers',label:"LOOP phụ"},preview:{icon:'eye',label:"Bản xem trước"},approval:{icon:'shield',label:"Bước phê duyệt"}};
 function flowNodeKind(n){return isPreviewBuildNode(n.id)?'preview':(FLOW_NODE_TYPES[n.type]?n.type:'approval')}
 function flowNodeTint(n){
   const kind=flowNodeKind(n);
@@ -492,45 +492,45 @@ function nodeFollowsOwnerExecutor(n,agent){
   return roleIds.some(id=>id===agent.id||`${id}-${projectId}`===agent.id);
 }
 function nodeModelLabel(n,agent){
-  if(nodeFollowsOwnerExecutor(n,agent))return '跟随责任人';
+  if(nodeFollowsOwnerExecutor(n,agent))return "Đi theo người có trách nhiệm";
   const exec=(state.data.executors||[]).find(x=>x.id===(agent?.executorId||n.executorId));
   return agent?.model||exec?.model||exec?.name||'';
 }
 function nodeMeta(n){
   if(isPreviewBuildNode(n.id)){
     const model=workflowPreviewModel(state.workflow);
-    return {kind:'preview',subtitle:'静态站点构建',tags:model?[{text:model}]:[]};
+    return {kind:'preview',subtitle:"Xây dựng trang web tĩnh",tags:model?[{text:model}]:[]};
   }
   if(n.type==='agent'){
     const a=workflowAgent(n.agentId),generic=catalogGeneric(state.workflow);
     const roleCheck=copiedWorkflowRoleChecks.get(state.workflow?.id);
     const loading=workflowRolesLoading();
-    const roleMissing=roleCheck?.status==='failed'?lfT('检查角色绑定','Check role binding'):lfT('角色不可用','Role unavailable');
-    const subtitle=a?.name||(n.agentId?(loading?lfT('正在读取角色…','Loading role…'):generic?n.agentId:roleMissing):'未绑定角色');
+    const roleMissing=roleCheck?.status==='failed'?lfT('检查角色绑定','Check role binding'):lfT("Vai trò không có sẵn",'Role unavailable');
+    const subtitle=a?.name||(n.agentId?(loading?lfT('正在读取角色…','Loading role…'):generic?n.agentId:roleMissing):"Không có vai trò ràng buộc");
     const tags=[];
-    if(!n.agentId)tags.push({text:'未绑定角色',warn:true});
+    if(!n.agentId)tags.push({text:"Không có vai trò ràng buộc",warn:true});
     else if(!a){
-      if(!loading)tags.push({text:generic?'通用模板角色':roleMissing,warn:!generic});
+      if(!loading)tags.push({text:generic?"Mẫu chung Vai trò":roleMissing,warn:!generic});
     }
     else{
       const model=nodeModelLabel(n,a);
-      tags.push(model?{text:model}:{text:'未选模型',warn:!generic});
-      tags.push({text:`${effectiveNodeArtifacts(n,a).length} 产物`});
-      tags.push({text:a.loop?.enabled?`${a.loop.maxIterations||1} 轮 Loop`:'单轮'});
+      tags.push(model?{text:model}:{text:"Chưa chọn model",warn:!generic});
+      tags.push({text:`${effectiveNodeArtifacts(n,a).length} Hiện vật`});
+      tags.push({text:a.loop?.enabled?`${a.loop.maxIterations||1} vòng lặp`:"Vòng đơn"});
     }
     return {kind:'agent',subtitle,tags};
   }
   if(n.type==='script'){
     const line=(n.script||'').trim().split('\n')[0];
-    return {kind:'script',subtitle:n.scriptLanguage==='python'?'Python 脚本':'Shell 脚本',tags:[line?{text:line,mono:true}:{text:'未配置脚本',warn:true}]};
+    return {kind:'script',subtitle:n.scriptLanguage==='python'?"Tập lệnh Python":"Tập lệnh Shell",tags:[line?{text:line,mono:true}:{text:"Không có tập lệnh nào được cấu hình",warn:true}]};
   }
   if(n.type==='sop'){
     const wf=sopWorkflowChoices().find(w=>w.id===n.sopWorkflowId)||(state.data.workflows||[]).find(w=>w.id===n.sopWorkflowId);
     const arts=(n.artifactOutputs||[]).map(a=>a.name).filter(Boolean);
-    const tags=!n.sopWorkflowId?[{text:'未选择流程',warn:true}]:!wf?[{text:'流程不可用',warn:true}]:[{text:arts.length?`交给下一步：${arts.join('、')}`:'产物交给下一步'}];
-    return {kind:'sop',subtitle:wf?.name||(n.sopWorkflowId?'流程不可用':'未选择流程'),tags};
+    const tags=!n.sopWorkflowId?[{text:"Chưa chọn SOP",warn:true}]:!wf?[{text:"SOP không có sẵn",warn:true}]:[{text:arts.length?`Chuyển sang bước tiếp theo:${arts.join('、')}`:"Đầu ra được chuyển sang bước tiếp theo"}];
+    return {kind:'sop',subtitle:wf?.name||(n.sopWorkflowId?"SOP không có sẵn":"Chưa chọn SOP"),tags};
   }
-  return {kind:'approval',subtitle:'人工门禁',tags:[{text:approversDesignated(n.approvers)?`确认人：${approversText(n.approvers)}`:'等待人工确认'}]};
+  return {kind:'approval',subtitle:"Bước phê duyệt",tags:[{text:approversDesignated(n.approvers)?`确认人：${approversText(n.approvers)}`:"Đang chờ phê duyệt của con người"}]};
 }
 // Designation only narrows who decides, so offer the project's writers; LOOPs
 // without a member list (shared or open projects) offer every user.
@@ -571,8 +571,8 @@ function flowNodeHTML(n,run,ro){
   const title=state.renamingNode===n.id?`<input class="fd-rename" value="${escapeHTML(n.name)}" maxlength="120" aria-label="重命名步骤">`:escapeHTML(n.name);
   const cls=['flow-node','fd-node','t-'+kind,state.selectedNode===n.id?'sel':'',state.connectFrom===n.id?'connecting':'',status?'s-'+status:'',kind==='preview'?'preview-build':''].filter(Boolean).join(' ');
   const tags=m.tags.map(t=>`<span class="fd-tag${t.warn?' warn':''}${t.mono?' mono':''}" title="${escapeHTML(t.text)}">${escapeHTML(t.text)}</span>`).join('');
-  const outs=`<div class="fd-out ok">成功<span class="fd-port out" data-outlet="success" title="拖到下一步"></span></div>`+(kind==='preview'?'':`<div class="fd-out rj">失败打回<span class="fd-port out" data-outlet="reject" title="拖到失败时要打回的步骤"></span></div>`);
-  return `<div class="${cls}" data-id="${escapeHTML(n.id)}" style="left:${n.position.x}px;top:${n.position.y}px;--tint:${flowNodeTint(n)}"><span class="fd-port in" title="连到这里"></span><div class="fd-nh"><span class="fd-tile">${tile}</span><div class="fd-nt"><div class="node-title">${title}</div><div class="node-subtitle">${escapeHTML(m.subtitle)}</div></div>${status?`<span class="fd-status s-${escapeHTML(status)}">${statusText(status)||escapeHTML(status)}</span>`:''}${ro?'':`<button type="button" class="fd-more" data-node-menu aria-label="更多操作">${flowPalette.icon('more')}</button>`}</div><div class="fd-nbody">${tags}</div><div class="fd-outs">${outs}</div></div>`;
+  const outs=`<div class="fd-out ok">Thành công<span class="fd-port out" data-outlet="success" title="Kéo sang bước tiếp theo"></span></div>`+(kind==='preview'?'':`<div class="fd-out rj">Gửi lại khi thất bại<span class="fd-port out" data-outlet="reject" title="Kéo tới bước cần quay lại khi thất bại"></span></div>`);
+  return `<div class="${cls}" data-id="${escapeHTML(n.id)}" style="left:${n.position.x}px;top:${n.position.y}px;--tint:${flowNodeTint(n)}"><span class="fd-port in" title="Kết nối tại đây"></span><div class="fd-nh"><span class="fd-tile">${tile}</span><div class="fd-nt"><div class="node-title">${title}</div><div class="node-subtitle">${escapeHTML(m.subtitle)}</div></div>${status?`<span class="fd-status s-${escapeHTML(status)}">${statusText(status)||escapeHTML(status)}</span>`:''}${ro?'':`<button type="button" class="fd-more" data-node-menu aria-label="Thêm hành động">${flowPalette.icon('more')}</button>`}</div><div class="fd-nbody">${tags}</div><div class="fd-outs">${outs}</div></div>`;
 }
 function renderCanvas(){
   const nodes=$('#nodes');if(!nodes)return;
@@ -659,19 +659,19 @@ function flowDiagnostics(){
   const nodes=state.workflow.nodes||[],edges=state.workflow.edges||[],incoming=new Map(nodes.map(n=>[n.id,0])),items=[];edges.forEach(e=>incoming.has(e.target)&&incoming.set(e.target,incoming.get(e.target)+1));
   const starts=nodes.filter(n=>incoming.get(n.id)===0);
   const entryNames=starts.map(workflowStepLabel).join(lfT('、',', '));
-  const entryDetail=!nodes.length?lfT('至少添加一个节点','Add at least one step')
+  const entryDetail=!nodes.length?lfT("Thêm ít nhất một bước",'Add at least one step')
     :!starts.length?lfT('没有可启动的入口，请检查循环连接','No entry found. Check for circular dependencies.')
     :starts.length===1?lfT(`从「${entryNames}」开始`,`Starts with ${entryNames}`)
     :lfT(`流程从 ${entryNames} 并行启动，共 ${starts.length} 个入口。`,`Starts in parallel from ${entryNames} (${starts.length} entries).`);
-  items.push({level:!starts.length?'error':starts.length===1?'ok':'warn',title:lfT('流程入口','Workflow entry'),detail:entryDetail});
+  items.push({level:!starts.length?'error':starts.length===1?'ok':'warn',title:lfT("Điểm vào",'Workflow entry'),detail:entryDetail});
   const autoSandbox=state.workflow.autoSelectSandbox,sandboxID=state.workflow.sandboxProfileId;
-  items.push({level:autoSandbox||state.data.sandboxes?.some(s=>s.id===sandboxID)?'ok':'error',title:'运行沙箱',detail:autoSandbox?'运行时按项目和任务选择沙箱':sandboxID?`整条流程使用 ${sandboxID}`:'尚未选择运行沙箱'});
+  items.push({level:autoSandbox||state.data.sandboxes?.some(s=>s.id===sandboxID)?'ok':'error',title:"Chạy Sandbox",detail:autoSandbox?"Chọn sandbox theo dự án và tác vụ khi chạy":sandboxID?`Được sử dụng bởi toàn bộ LOOP ${sandboxID}`:"Chưa chọn sandbox để chạy"});
   for(const gate of nodes.filter(node=>node.type==='approval')){
     const connected=edges.some(edge=>edge.target===gate.id||edge.source===gate.id);
     items.push({level:connected?'ok':'warn',title:workflowStepLabel(gate),nodeId:gate.id,connections:flowGateConnections(gate,nodes,edges),
       detail:connected?'':lfT('此门禁独立启动。若要把关某一步，请把它接入对应前后步骤。','This gate starts independently. Connect it to the steps it should control.')});
   }
-  nodes.forEach(n=>{if(isPreviewBuildNode(n.id)){const inDeg=edges.filter(e=>e.target===n.id).length;items.push({level:inDeg?'ok':'warn',title:n.name,detail:inDeg?lfT(`插在流程中间：${workflowPreviewModel(state.workflow)} 构建静态站点，运行成功后归档预览`,`Inserted mid-workflow: ${workflowPreviewModel(state.workflow)} builds the static site and archives the preview on success`):'还没有前序依赖，会作为流程入口直接运行；请从上游节点连线到此'});return}if(n.type==='agent'){const missing=[];const agent=workflowAgent(n.agentId);const generic=catalogGeneric(state.workflow);if(!n.agentId)missing.push('角色');else if(!agent)missing.push(generic?'通用模板角色未加载':'角色不属于当前项目或未共享');else if(!generic&&!(agent.executorId||n.executorId)&&!nodeFollowsOwnerExecutor(n,agent))missing.push('角色未选模型');if(!(n.artifactOutputs||[]).length&&!(agent?.artifactOutputs||[]).length)missing.push('角色产物契约');items.push({level:missing.length?'warn':'ok',title:n.name,detail:missing.length?`尚未配置：${missing.join('、')}`:generic?'已绑定通用模板角色；任务书与门禁在角色定义中':'已绑定角色；任务书与门禁在角色定义中'})}if(n.type==='sop'){const missing=[];const wf=sopWorkflowChoices(state.workflow.id).find(w=>w.id===n.sopWorkflowId)||(state.data.workflows||[]).find(w=>w.id===n.sopWorkflowId);if(!n.sopWorkflowId)missing.push('要跑的 LOOP');else if(!wf)missing.push('引用的 LOOP 不存在');if(n.sopWorkflowId===state.workflow.id)missing.push('不能引用自己');items.push({level:missing.length?'error':'ok',title:n.name,detail:missing.length?`尚未配置：${missing.join('、')}`:`引用「${wf.name}」，产物交给下一步`})}if(n.rejectTo&&!nodes.some(x=>x.id===n.rejectTo))items.push({level:'error',title:n.name,detail:'失败打回目标不存在'});else if(n.rejectTo&&!flowRejectTargetOK(n.id,n.rejectTo))items.push({level:'error',title:n.name,detail:n.rejectTo===n.id?'不能打回到自己':lfT(`失败只能打回到上游节点，「${nodes.find(x=>x.id===n.rejectTo)?.name||n.rejectTo}」不在它的上游`,`Failures can only reject to an upstream step; “${nodes.find(x=>x.id===n.rejectTo)?.name||n.rejectTo}” is not upstream`)})});
+  nodes.forEach(n=>{if(isPreviewBuildNode(n.id)){const inDeg=edges.filter(e=>e.target===n.id).length;items.push({level:inDeg?'ok':'warn',title:n.name,detail:inDeg?lfT(`Chèn vào giữa tiến trình:${workflowPreviewModel(state.workflow)} Xây dựng trang web tĩnh và lưu trữ bản xem trước thành công`,`Inserted mid-workflow: ${workflowPreviewModel(state.workflow)} builds the static site and archives the preview on success`):"Không có phụ thuộc ngược dòng; chạy như một điểm vào. Kết nối từ bước thượng nguồn"});return}if(n.type==='agent'){const missing=[];const agent=workflowAgent(n.agentId);const generic=catalogGeneric(state.workflow);if(!n.agentId)missing.push("Vai trò");else if(!agent)missing.push(generic?"Mẫu chung Vai trò không được tải":"Vai trò không có trong dự án này hoặc không được chia sẻ");else if(!generic&&!(agent.executorId||n.executorId)&&!nodeFollowsOwnerExecutor(n,agent))missing.push("Vai trò chưa có mô hình nào được chọn");if(!(n.artifactOutputs||[]).length&&!(agent?.artifactOutputs||[]).length)missing.push("Hợp đồng đầu ra vai trò");items.push({level:missing.length?'warn':'ok',title:n.name,detail:missing.length?`Chưa được cấu hình:${missing.join('、')}`:generic?"Bị ràng buộc với một vai trò mẫu chung; ngắn gọn và các cổng nằm trong định nghĩa Vai trò":"Ràng buộc vai trò; ngắn gọn và các cổng nằm trong định nghĩa Vai trò"})}if(n.type==='sop'){const missing=[];const wf=sopWorkflowChoices(state.workflow.id).find(w=>w.id===n.sopWorkflowId)||(state.data.workflows||[]).find(w=>w.id===n.sopWorkflowId);if(!n.sopWorkflowId)missing.push("LOOP để chạy");else if(!wf)missing.push("LOOP được tham chiếu không tồn tại");if(n.sopWorkflowId===state.workflow.id)missing.push("Không thể tự tham chiếu");items.push({level:missing.length?'error':'ok',title:n.name,detail:missing.length?`Chưa được cấu hình:${missing.join('、')}`:`Tài liệu tham khảo “${wf.name}", sản phẩm được bàn giao sang bước tiếp theo`})}if(n.rejectTo&&!nodes.some(x=>x.id===n.rejectTo))items.push({level:'error',title:n.name,detail:"Mục tiêu gửi lại khi lỗi không tồn tại"});else if(n.rejectTo&&!flowRejectTargetOK(n.id,n.rejectTo))items.push({level:'error',title:n.name,detail:n.rejectTo===n.id?"Không thể trở lại là chính mình":lfT(`失败只能打回到上游节点，「${nodes.find(x=>x.id===n.rejectTo)?.name||n.rejectTo}」不在它的上游`,`Failures can only reject to an upstream step; “${nodes.find(x=>x.id===n.rejectTo)?.name||n.rejectTo}” is not upstream`)})});
   nodes.forEach(n=>{if((incoming.get(n.id)||0)>1&&(!n.joinRule||n.joinRule==='all_success')&&flowHasConditionalAncestor(n.id,edges))items.push({level:'warn',title:n.name,detail:'此节点汇合条件分支；全部上游成功规则会在上游跳过时跳过本节点。'})});
   return items;
 }
@@ -705,9 +705,9 @@ function setFlowView(mode){
 function setThemePreference(preference){if(!['light','dark','system'].includes(preference))return;try{localStorage.setItem(THEME_KEY,preference)}catch{}applyTheme(preference)}
 // The profile card is visibility:hidden while closed, so callers re-run this with snap when it opens.
 function renderThemeSegment({snap=false}={}){const preference=typeof activeThemePreference==='string'?activeThemePreference:readThemePreference();document.querySelectorAll('.upp-theme-seg').forEach(seg=>{seg.querySelectorAll('[data-theme-pref]').forEach(button=>{const on=button.dataset.themePref===preference;button.classList.toggle('active',on);if(button.getAttribute('aria-checked')!==String(on))button.setAttribute('aria-checked',String(on));button.tabIndex=on?0:-1});const tabs=window.AgentFlowSlidingTabs;if(!tabs)return;const indicator=seg.querySelector(':scope > [data-sliding-indicator]');if(snap&&indicator)indicator.style.transition='none';tabs.mount(seg,{activeSelector:'.active',auto:true,compact:true,cacheKey:'upp-theme-seg'}).refresh();if(snap&&indicator){indicator.getBoundingClientRect();requestAnimationFrame(()=>{indicator.style.transition=''})}})}
-function renderThemeToggle(){renderThemeSegment();const light=document.documentElement.dataset.theme==='light',button=$('#themeToggle');if(!button)return;window.AgentFlowHarnessIcons?.render(button.querySelector('span'),light?'moon':'sun');button.querySelector('b').textContent=light?'深色':'亮色';button.title=light?'切换到深色主题':'切换到亮色主题'}
+function renderThemeToggle(){renderThemeSegment();const light=document.documentElement.dataset.theme==='light',button=$('#themeToggle');if(!button)return;window.AgentFlowHarnessIcons?.render(button.querySelector('span'),light?'moon':'sun');button.querySelector('b').textContent=light?"Tối":"Sáng";button.title=light?"Chuyển sang chủ đề tối":"Chuyển sang giao diện sáng"}
 function toggleTheme(){const theme=document.documentElement.dataset.theme==='light'?'dark':'light';try{localStorage.setItem(THEME_KEY,theme)}catch{}applyTheme(theme)}
-function statusText(s){return ({pending:'待执行',running:'运行中',succeeded:'已完成',skipped:'已跳过',failed:'失败',waiting_approval:'待确认',cancelled:'已取消'}[s]||'')}
+function statusText(s){return ({pending:"Đang chờ xử lý",running:"Đang chạy",succeeded:"Đã hoàn thành",skipped:'已跳过',failed:"Thất bại",waiting_approval:"Cần xem xét lại",cancelled:"Đã hủy"}[s]||'')}
 function canvasPoint(e){return flowViewport.toWorld(e.clientX,e.clientY)}
 function flowReaches(from,to){
   const seen=new Set([from]),queue=[from];
@@ -719,10 +719,10 @@ function flowReaches(from,to){
 function flowRejectTargetOK(nodeId,targetId){return !!targetId&&targetId!==nodeId&&flowReaches(targetId,nodeId)}
 function flowRejectTargets(n){return (state.workflow?.nodes||[]).filter(x=>flowRejectTargetOK(n.id,x.id))}
 function flowConnectCheck(src,tgt,outlet){
-  if(!tgt||tgt.id===src.id)return {ok:false,why:outlet==='reject'?'不能打回到自己':'不能连到自己'};
-  if(outlet==='reject')return isPreviewBuildNode(src.id)?{ok:false,why:'预览构建节点没有失败出口'}:flowRejectTargetOK(src.id,tgt.id)?{ok:true}:{ok:false,why:'失败只能打回到上游节点'};
-  if(state.workflow.edges.some(e=>e.source===src.id&&e.target===tgt.id))return {ok:false,why:'依赖已经存在'};
-  if(flowReaches(tgt.id,src.id))return {ok:false,why:'会形成循环依赖；返工请用「失败打回」'};
+  if(!tgt||tgt.id===src.id)return {ok:false,why:outlet==='reject'?"Không thể trở lại là chính mình":"Không thể kết nối với chính mình"};
+  if(outlet==='reject')return isPreviewBuildNode(src.id)?{ok:false,why:"Nút xây dựng xem trước không có lỗi thoát"}:flowRejectTargetOK(src.id,tgt.id)?{ok:true}:{ok:false,why:'失败只能打回到上游节点'};
+  if(state.workflow.edges.some(e=>e.source===src.id&&e.target===tgt.id))return {ok:false,why:"Sự phụ thuộc đã tồn tại"};
+  if(flowReaches(tgt.id,src.id))return {ok:false,why:"Sự phụ thuộc vòng tròn sẽ được hình thành; vui lòng sử dụng \"trả lại lỗi\" để làm lại."};
   return {ok:true};
 }
 function startFlowConnect(e,src,outlet){
@@ -748,7 +748,7 @@ function startFlowConnect(e,src,outlet){
   const up=()=>{
     port.removeEventListener('pointermove',move);port.removeEventListener('pointerup',up);port.removeEventListener('pointercancel',up);
     clearMarks();
-    if(!moved){state.connectCursor=null;renderEdges();flowToast(outlet==='reject'?'点一下失败时要打回的步骤，Esc 取消':'点一下下一步，Esc 取消');return}
+    if(!moved){state.connectCursor=null;renderEdges();flowToast(outlet==='reject'?"Nhấn bước này để quay lại nếu không thành công, Esc để hủy":"Nhấn Next, Esc để hủy");return}
     if(hover)completeFlowConnect(hover);else cancelFlowConnect();
   };
   port.addEventListener('pointermove',move);port.addEventListener('pointerup',up);port.addEventListener('pointercancel',up);
@@ -762,7 +762,7 @@ function completeFlowConnect(target){
   if(outlet!=='reject')return connect(src.id,target.id);
   const prev=state.workflow.nodes.find(x=>x.id===src.rejectTo);
   if(!setRejectTo(src.id,target.id)){renderCanvas();return false}
-  flowToast(prev&&prev.id!==target.id?lfT(`「${src.name}」的打回目标已从「${prev.name}」改为「${target.name}」`,`Send-back target for “${src.name}” changed from “${prev.name}” to “${target.name}”`):lfT(`「${src.name}」失败时打回到「${target.name}」`,`“${src.name}” now sends back to “${target.name}” on failure`),{undo:true});
+  flowToast(prev&&prev.id!==target.id?lfT(`「${src.name}Mục tiêu gọi lại của " đã bị xóa khỏi "${prev.name}"Đã đổi thành"${target.name}」`,`Send-back target for “${src.name}” changed from “${prev.name}” to “${target.name}”`):lfT(`「${src.name}"Gọi lại khi thất bại"${target.name}」`,`“${src.name}” now sends back to “${target.name}” on failure`),{undo:true});
   return true;
 }
 function cancelFlowConnect(){
@@ -772,13 +772,13 @@ function cancelFlowConnect(){
 }
 function connect(source,target){
   if(source===target)return false;
-  if(state.workflow.edges.some(e=>e.source===source&&e.target===target)){toast('依赖已经存在');renderCanvas();return false}
-  if(flowReaches(target,source)){toast('不能形成循环依赖；返工请使用「失败打回」');renderCanvas();return false}
+  if(state.workflow.edges.some(e=>e.source===source&&e.target===target)){toast("Sự phụ thuộc đã tồn tại");renderCanvas();return false}
+  if(flowReaches(target,source)){toast("Không thể hình thành sự phụ thuộc vòng tròn; vui lòng sử dụng \"gọi lại khi lỗi\" để làm lại.");renderCanvas();return false}
   flowHistory.record();
   state.workflow.edges.push({id:uid('edge'),source,target,when:'success'});
   dirty();renderCanvas();renderProperties();
   const a=state.workflow.nodes.find(n=>n.id===source),b=state.workflow.nodes.find(n=>n.id===target);
-  flowToast(`已连接「${a?.name||source}」→「${b?.name||target}」`,{undo:true});
+  flowToast(`Đã kết nối${a?.name||source}」→「${b?.name||target}」`,{undo:true});
   return true;
 }
 // Sets the single reject route of a node; an empty target clears it.
@@ -786,8 +786,8 @@ function setRejectTo(nodeId,targetId){
   const wf=state.workflow,n=wf?.nodes.find(x=>x.id===nodeId);
   if(!n)return false;
   targetId=targetId||'';
-  if(targetId&&isPreviewBuildNode(nodeId)){toast('预览构建节点没有失败出口');return false}
-  if(targetId===nodeId){toast('不能打回到自己');return false}
+  if(targetId&&isPreviewBuildNode(nodeId)){toast("Nút xây dựng xem trước không có lỗi thoát");return false}
+  if(targetId===nodeId){toast("Không thể trở lại là chính mình");return false}
   if(targetId&&!wf.nodes.some(x=>x.id===targetId))return false;
   if(targetId&&!flowRejectTargetOK(nodeId,targetId)){toast('失败只能打回到上游节点');return false}
   const onFailure=targetId?'reject':'fail';
@@ -836,13 +836,13 @@ async function deleteEdgeById(id,source,index){
   flowHistory.record();
   state.workflow.edges=state.workflow.edges.filter(x=>x!==edge);
   clearInvalidDefaultTargets(state.workflow);
-  dirty();renderCanvas();renderProperties();flowToast('已删除连线',{undo:true});
+  dirty();renderCanvas();renderProperties();flowToast("Đã xóa kết nối",{undo:true});
 }
 async function deleteRejectEdgeByNodeId(nodeId){
   const node=state.workflow?.nodes.find(n=>n.id===nodeId);
   if(!node||!node.rejectTo)return;
   if(flowReadOnly())return toast(flowReadOnlyReason());
-  if(setRejectTo(nodeId,''))flowToast('已取消失败打回',{undo:true});
+  if(setRejectTo(nodeId,''))flowToast("Đã xóa gửi lại",{undo:true});
 }
 function renderEdges(){
   const svg=$('#edges');if(!svg)return;
@@ -853,14 +853,14 @@ function renderEdges(){
     wf.edges.forEach((e,edgeIndex)=>{
       const a=byId.get(e.source),b=byId.get(e.target);if(!a||!b)return;
       const p=flowPortPoint(a,'success'),q=flowPortPoint(b,'in'),d=flowCurve(p,q);
-      const label=a.defaultTarget===e.target?'默认':e.condition?.type==='route'?`route: ${(e.condition.values||[]).join(', ')}`:e.condition?.type==='artifact'?`${e.condition.artifact}${e.condition.pointer||''} = ${JSON.stringify(e.condition.equals)}`:'';
+      const label=a.defaultTarget===e.target?"Mặc định":e.condition?.type==='route'?`route: ${(e.condition.values||[]).join(', ')}`:e.condition?.type==='artifact'?`${e.condition.artifact}${e.condition.pointer||''} = ${JSON.stringify(e.condition.equals)}`:'';
       const mx=(p.x+q.x)/2,my=(p.y+q.y)/2;
       html+=`<g class="fd-e" data-edge="${escapeHTML(e.id)}" data-edge-index="${wf.edges.slice(0,edgeIndex).filter(x=>x.source===e.source).length}" data-edge-source="${escapeHTML(e.source)}"><path class="fd-e-hit" d="${d}"/><path class="edge fd-e-path" d="${d}"/>${label?`<g class="fd-e-label" transform="translate(${mx} ${my})"><rect x="-65" y="-10" width="130" height="20" rx="10"/><text text-anchor="middle" y="3.5">${escapeHTML(label.length>24?label.slice(0,24)+'…':label)}</text></g>`:''}${del(mx+75,my)}<title>${escapeHTML(a.name)} → ${escapeHTML(b.name)} · 点击配置条件</title></g>`;
     });
     wf.nodes.forEach(n=>{
       const t=n.rejectTo&&byId.get(n.rejectTo);if(!t)return;
       const {d,mx,my}=flowRejectPath(n,t);
-      html+=`<g class="fd-e rj" data-reject-from="${escapeHTML(n.id)}"><path class="fd-e-hit" d="${d}"/><path class="edge fd-e-path reject-edge" d="${d}"/><g class="fd-e-label" transform="translate(${mx} ${my})"><rect x="-30" y="-10" width="60" height="20" rx="10"/><text text-anchor="middle" y="3.5">失败打回</text></g>${del(mx+42,my)}<title>${escapeHTML(n.name)} 失败打回到 ${escapeHTML(t.name)} · 点击取消</title></g>`;
+      html+=`<g class="fd-e rj" data-reject-from="${escapeHTML(n.id)}"><path class="fd-e-hit" d="${d}"/><path class="edge fd-e-path reject-edge" d="${d}"/><g class="fd-e-label" transform="translate(${mx} ${my})"><rect x="-30" y="-10" width="60" height="20" rx="10"/><text text-anchor="middle" y="3.5">Gửi lại khi thất bại</text></g>${del(mx+42,my)}<title>${escapeHTML(n.name)} Gửi lại khi thất bại tới ${escapeHTML(t.name)} · Bấm Hủy</title></g>`;
     });
     const src=state.connectFrom&&byId.get(state.connectFrom);
     if(src&&state.connectCursor){
@@ -886,7 +886,7 @@ function openNodeMenu(id,anchor){
   const wrap=$('#flowStageWrap');if(!wrap||flowReadOnly())return;
   const menu=document.createElement('div'),ic=name=>flowPalette.icon(name,15);
   menu.className='fd-menu';menu.id='flowNodeMenu';menu.setAttribute('role','menu');menu.dataset.node=id;
-  menu.innerHTML=`<button type="button" role="menuitem" data-a="edit">${ic('pencil')}编辑属性</button><button type="button" role="menuitem" data-a="rename">${ic('type')}重命名<kbd>F2</kbd></button><button type="button" role="menuitem" data-a="dup" ${isPreviewBuildNode(id)?'disabled':''}>${ic('copy')}复制<kbd>⌘D</kbd></button><hr><button type="button" role="menuitem" data-a="del" class="danger">${ic('trash')}删除<kbd>Del</kbd></button>`;
+  menu.innerHTML=`<button type="button" role="menuitem" data-a="edit">${ic('pencil')}Chỉnh sửa thuộc tính</button><button type="button" role="menuitem" data-a="rename">${ic('type')}Đổi tên<kbd>F2</kbd></button><button type="button" role="menuitem" data-a="dup" ${isPreviewBuildNode(id)?'disabled':''}>${ic('copy')}Sao chép<kbd>⌘D</kbd></button><hr><button type="button" role="menuitem" data-a="del" class="danger">${ic('trash')}Xóa<kbd>Del</kbd></button>`;
   const r=anchor.getBoundingClientRect(),wr=wrap.getBoundingClientRect();
   menu.style.left=Math.max(8,r.right-wr.left-180)+'px';menu.style.top=(r.bottom-wr.top+6)+'px';
   wrap.appendChild(menu);
@@ -904,7 +904,7 @@ function flowToast(message,opts={}){
   $('#flowToastMsg').textContent=message;
   const withUndo=!!opts.undo&&flowHistory.canUndo(),at=flowHistory.current();
   box.classList.toggle('noact',!withUndo);
-  $('#flowToastAction').onclick=()=>{box.classList.remove('on');if(flowHistory.current()!==at)return flowToast('之后又有修改，请用工具条或 ⌘Z 撤销');if(flowHistory.undo())flowToast('已撤销')};
+  $('#flowToastAction').onclick=()=>{box.classList.remove('on');if(flowHistory.current()!==at)return flowToast("Nếu sau này có bất kỳ thay đổi nào, vui lòng sử dụng thanh công cụ hoặc ⌘Z để hoàn tác.");if(flowHistory.undo())flowToast("Bị thu hồi")};
   box.classList.add('on');
   clearTimeout(flowToast.timer);flowToast.timer=setTimeout(()=>box.classList.remove('on'),withUndo?4200:2400);
 }
@@ -939,8 +939,8 @@ function bindFlowDesigner(){
   if(bindFlowDesigner.done)return;bindFlowDesigner.done=true;
   flowViewport.bind({onBlankClick:()=>{closeNodeMenu();if(!cancelFlowConnect())closeNodeDrawer()}});
   flowPalette.bind();
-  $('#canvasUndo')?.addEventListener('click',()=>{if(flowHistory.undo())flowToast('已撤销')});
-  $('#canvasRedo')?.addEventListener('click',()=>{if(flowHistory.redo())flowToast('已重做')});
+  $('#canvasUndo')?.addEventListener('click',()=>{if(flowHistory.undo())flowToast("Bị thu hồi")});
+  $('#canvasRedo')?.addEventListener('click',()=>{if(flowHistory.redo())flowToast("Làm lại")});
   $('#canvasArrange')?.addEventListener('click',arrange);
   document.addEventListener('pointerdown',e=>{if(!e.target.closest('#flowNodeMenu,[data-node-menu]'))closeNodeMenu()});
   document.addEventListener('keydown',e=>{
@@ -948,8 +948,8 @@ function bindFlowDesigner(){
     const mod=e.metaKey||e.ctrlKey,key=(e.key||'').toLowerCase(),blocked=!!$('.modal.open, dialog:modal')||$('#commandPalette')?.hidden===false;
     if(mod&&key==='s'){e.preventDefault();if(!blocked&&!$('#saveWorkflow')?.disabled)saveWorkflow().catch(()=>{});return}
     if(blocked||e.target.closest?.('input,textarea,select,[contenteditable="true"],[contenteditable=""]'))return;
-    if(mod&&key==='z'){e.preventDefault();if(e.shiftKey?flowHistory.redo():flowHistory.undo())flowToast(e.shiftKey?'已重做':'已撤销');return}
-    if(mod&&key==='y'){e.preventDefault();if(flowHistory.redo())flowToast('已重做');return}
+    if(mod&&key==='z'){e.preventDefault();if(e.shiftKey?flowHistory.redo():flowHistory.undo())flowToast(e.shiftKey?"Làm lại":"Bị thu hồi");return}
+    if(mod&&key==='y'){e.preventDefault();if(flowHistory.redo())flowToast("Làm lại");return}
     if(mod&&(key==='='||key==='+')){e.preventDefault();flowViewport.zoomBy(1.2);return}
     if(mod&&key==='-'){e.preventDefault();flowViewport.zoomBy(1/1.2);return}
     const id=state.selectedNode;
@@ -991,7 +991,7 @@ function artifactRowsHTML(n){
       <input data-ak="path" value="${escapeHTML(a.path||'')}" placeholder="相对路径，如 checkers-report.md 或 prototype.html">
       <footer>${artifactMediaTypeSelectHTML(a.mediaType)}
         <label class="toggle-mini"><input type="checkbox" data-ak="required" ${a.required?'checked':''}> 必需</label></footer>
-    </article>`).join('')||'<p class="empty-inline">还没有产物。点下面添加一项即可。</p>';
+    </article>`).join('')||"<p class=\"empty-inline\">Chưa có đầu ra. Nhấp vào bên dưới để thêm một.</p>";
 }
 function bindArtifactRows(host,n){
   const box=host.querySelector('#artifactContractRows');if(!box)return;
@@ -1030,7 +1030,7 @@ function bindListEditor(host, selector, getItems, setItems, placeholder){
   if(add)add.onclick=()=>remount(read().concat(['']));
 }
 function ensureAgentDraft(a){
-  if(!state.agentDraft||state.agentDraft.id!==a.id)state.agentDraft=JSON.parse(JSON.stringify(a||{}));
+  if(!state.agentDraft||state.agentDraft.id!==a.id)state.agentDraft=JSON.parse(JSON.stringify(window.lfLocalizeDefinition?.(a)||a||{}));
   state.agentDraft.prompt=state.agentDraft.prompt||'';
   state.agentDraft.artifactOutputs=state.agentDraft.artifactOutputs||[];
   state.agentDraft.verification=(state.agentDraft.verification||[]).filter(x=>x.mode!=='manual'&&x.mode!=='submit');
@@ -1062,8 +1062,8 @@ function renderAgentPresets(){
   host.dataset.ready='1';
   const current=state.agentCreatePreset||'blank';
   const card=(id,icon,name,desc)=>`<button type="button" class="as-preset ${id===current?'active':''}" data-agent-preset="${id}" aria-pressed="${id===current?'true':'false'}"><span class="as-preset-icon">${icon}</span><b>${name}</b><small>${desc}</small></button>`;
-  const presetIcon=p=>({developer:lfT('码','Code'),reviewer:lfT('审','Review'),tester:lfT('测','Test'),coordinator:lfT('交','Ship')})[p.id]||lfT('角','Role');
-  const blank=card('blank',lfT('空','Blank'),lfT('空白','Blank'),lfT('只填名称和模型，其余创建后再补','Enter a name and model to start. Add other details after creating the role.'));
+  const presetIcon=p=>({developer:lfT("Mã số",'Code'),reviewer:lfT("Đánh giá",'Review'),tester:lfT("Kiểm tra",'Test'),coordinator:lfT("Tàu",'Ship')})[p.id]||lfT("góc",'Role');
+  const blank=card('blank',lfT('空','Blank'),lfT("trống",'Blank'),lfT('只填名称和模型，其余创建后再补','Enter a name and model to start. Add other details after creating the role.'));
   host.innerHTML=`<div class="as-presets agent-start-grid">${blank}${agentPresets.map(agentPresetCopy).map(p=>card(p.id,presetIcon(p),p.name,p.desc)).join('')}</div>`;
   host.querySelectorAll('[data-agent-preset]').forEach(button=>button.onclick=()=>applyAgentPreset(button.dataset.agentPreset));
 }
@@ -1082,14 +1082,14 @@ function insertAgentPlaceholder(host, token){
 // Placeholders the engine replaces when it renders a node's task brief
 // (internal/engine/prompt.go applyPromptPlaceholders, node_execute.go).
 const AGENT_PROMPT_PLACEHOLDERS=[
-  {t:'{{input}}',l:'任务输入',en:'Task input',d:'本次运行的输入；不写时自动附在末尾',enD:'Input for this run; appended automatically if omitted'},
-  {t:'{{artifacts}}',l:'上游产物',en:'Upstream outputs',d:'上游节点交付的产物清单；不写时自动附在末尾',enD:'List of artifacts produced by upstream steps; appended automatically if omitted'},
-  {t:'{{upstream}}',l:'上游结论',en:'Upstream conclusion',d:'直接上游节点的输出；不写时自动附在末尾',enD:'Output from direct upstream steps; appended automatically if omitted'},
-  {t:'{{feedback}}',l:'打回反馈',en:'Send-back notes',d:'本节点上一轮被打回或门禁失败的原因，首轮为空',enD:'Reason this step was sent back or failed its gate on the previous round; empty on the first round'},
-  {t:'{{rejectTo}}',l:'打回节点',en:'Send back to',d:'失败时打回的节点，未配置时为「上游实现节点」',enD:'Target step when sent back on failure; defaults to the upstream implementation step'},
-  {t:'{{repository}}',l:'仓库',en:'Repository',d:'仓库名、工蜂项目、基线与本次工作分支',enD:'Repository name, project, baseline, and work branch for this run'},
-  {t:'{{existingMR}}',l:'已有 MR',en:'Existing MR',d:'本轮是否沿用已有分支与 MR 的说明',enD:'Instructions on whether to reuse an existing branch and PR/MR in this run'},
-  {t:'{{pipelineUrl}}',l:'流水线',en:'Pipeline',d:'仓库绑定的流水线地址',enD:'Pipeline URL bound to the repository'},
+  {t:'{{input}}',l:"Nhập tác vụ",en:'Task input',d:"Đầu vào cho lần chạy này; tự động thêm vào cuối nếu không được viết",enD:'Input for this run; appended automatically if omitted'},
+  {t:'{{artifacts}}',l:"Đầu ra ngược dòng",en:'Upstream outputs',d:"Danh sách sản phẩm được phân phối bởi nút thượng nguồn; tự động thêm vào cuối nếu không được viết",enD:'List of artifacts produced by upstream steps; appended automatically if omitted'},
+  {t:'{{upstream}}',l:"Kết luận ngược dòng",en:'Upstream conclusion',d:"Đầu ra của nút ngược dòng trực tiếp; tự động thêm vào cuối khi không được viết",enD:'Output from direct upstream steps; appended automatically if omitted'},
+  {t:'{{feedback}}',l:"Gửi phản hồi",en:'Send-back notes',d:"Lý do tại sao nút này bị từ chối hoặc kiểm soát truy cập không thành công ở vòng trước. Vòng đầu tiên trống rỗng.",enD:'Reason this step was sent back or failed its gate on the previous round; empty on the first round'},
+  {t:'{{rejectTo}}',l:"Trả lại nút",en:'Send back to',d:"Nút được trả về trong trường hợp lỗi. Nếu không được định cấu hình thì đó là \"nút triển khai ngược dòng\".",enD:'Target step when sent back on failure; defaults to the upstream implementation step'},
+  {t:'{{repository}}',l:"Kho mã nguồn",en:'Repository',d:"Tên kho, dự án Gongfeng, đường cơ sở và nhánh công việc này",enD:'Repository name, project, baseline, and work branch for this run'},
+  {t:'{{existingMR}}',l:"Đã có MR",en:'Existing MR',d:"Mô tả về việc có nên sử dụng các nhánh và MR hiện có trong vòng này hay không",enD:'Instructions on whether to reuse an existing branch and PR/MR in this run'},
+  {t:'{{pipelineUrl}}',l:"Dây chuyền lắp ráp",en:'Pipeline',d:"Địa chỉ đường dẫn đến kho",enD:'Pipeline URL bound to the repository'},
 ];
 function renderAgentTaskBook(a){
   const host=$('#agentTaskBookPanel');if(!host)return;
@@ -1145,7 +1145,7 @@ function renderAgentArtifactEditors(d){
   const host=$('#agentArtifactPanel');if(!host)return;
   const arts=d.artifactOutputs||[];
   host.innerHTML=arts.length?arts.map((a,i)=>`<article class="as-artifact" data-artifact-row="${i}"><div class="as-artifact-head"><span class="as-file-icon">📄</span><input data-ak="name" value="${escapeHTML(a.name||'')}" placeholder="给文件起个名字，例如 根因报告 或 交互原型"><button type="button" data-remove-artifact="${i}" title="删除">×</button></div><label>写到哪个文件</label><input data-ak="path" type="text" value="${escapeHTML(a.path||'')}" placeholder="fix-plan.md 或 prototype.html"><div class="as-artifact-foot">${artifactMediaTypeSelectHTML(a.mediaType)}<label><input type="checkbox" data-ak="required" ${a.required?'checked':''}> 必须交</label></div></article>`).join(''):'<div class="as-empty">还没有要交的文件。一般至少加一份结论，比如 <code>fix-plan.md</code> 或 <code>prototype.html</code>。</div>';
-  host.insertAdjacentHTML('beforeend','<button type="button" class="as-add" id="agentAddArtifact">+ 添加要交的文件</button>');
+  host.insertAdjacentHTML('beforeend',"<button type=\"button\" class=\"as-add\" id=\"agentAddArtifact\">+ Thêm hồ sơ cần nộp</button>");
   const touch=()=>renderAgentSummary();
   host.querySelectorAll('[data-artifact-row]').forEach(row=>row.querySelectorAll('[data-ak]').forEach(el=>el.oninput=el.onchange=()=>{
     const art=d.artifactOutputs[Number(row.dataset.artifactRow)];
@@ -1166,9 +1166,9 @@ function renderAgentArtifactEditors(d){
 }
 function gateFailureSelect(g,noScope){
   const v=['loop','reject','fail','human'].includes(g.onFailure)?g.onFailure:'loop',scope=g.executionScope==='repositories'?'repositories':'run';
-  const failure=`<label>失败后怎么走</label><select data-gk="onFailure"><option value="loop" ${v==='loop'?'selected':''}>本节点自修正</option><option value="reject" ${v==='reject'?'selected':''}>打回上游</option><option value="fail" ${v==='fail'?'selected':''}>本节点失败</option><option value="human" ${v==='human'?'selected':''}>转人工确认</option></select>`;
+  const failure=`<label>Bị lỗi</label><select data-gk="onFailure"><option value="loop" ${v==='loop'?'selected':''}>本节点自修正</option><option value="reject" ${v==='reject'?'selected':''}>打回上游</option><option value="fail" ${v==='fail'?'selected':''}>本节点失败</option><option value="human" ${v==='human'?'selected':''}>转人工确认</option></select>`;
   if(noScope)return failure;
-  return `<label>检查范围</label><select data-gk="executionScope"><option value="run" ${scope==='run'?'selected':''}>Run工作区（校验产物等场景）</option><option value="repositories" ${scope==='repositories'?'selected':''}>每个代码仓库</option></select><label>失败后怎么走</label><select data-gk="onFailure"><option value="loop" ${v==='loop'?'selected':''}>本节点自修正</option><option value="reject" ${v==='reject'?'selected':''}>打回上游</option><option value="fail" ${v==='fail'?'selected':''}>本节点失败</option><option value="human" ${v==='human'?'selected':''}>转人工确认</option></select><p class="prop-hint">范围必须显式选择。Run 工作区适合报告和产物；每个代码仓库适合测试和 Git 检查。保存后按所选范围执行，不会再根据命令是否以 git 开头自动切换目录。</p>`;
+  return `<label>Kiểm tra phạm vi</label><select data-gk="executionScope"><option value="run" ${scope==='run'?'selected':''}>Run工作区（校验产物等场景）</option><option value="repositories" ${scope==='repositories'?'selected':''}>每个代码仓库</option></select><label>Bị lỗi</label><select data-gk="onFailure"><option value="loop" ${v==='loop'?'selected':''}>本节点自修正</option><option value="reject" ${v==='reject'?'selected':''}>打回上游</option><option value="fail" ${v==='fail'?'selected':''}>本节点失败</option><option value="human" ${v==='human'?'selected':''}>转人工确认</option></select><p class="prop-hint">Phạm vi phải được chọn rõ ràng. Chạy các báo cáo và kết quả phù hợp với không gian làm việc; mỗi kho lưu trữ phù hợp với các bài kiểm tra và kiểm tra Git. Các lệnh chạy trong phạm vi đã chọn và không còn chuyển đổi thư mục dựa trên việc chúng có bắt đầu bằng git hay không.</p>`;
 }
 function applyGateField(gate,el){
   if(el.dataset.gk==='name')gate.name=el.value;
@@ -1180,13 +1180,13 @@ function renderAgentGateEditors(d){
   const host=$('#agentGatePanel');if(!host)return;
   const gates=d.verification||[];
   host.innerHTML=gates.length?gates.map((g,i)=>{
-    if(g.mode==='mr')return `<article class="as-gate" data-gate-row="${i}"><div class="as-gate-head"><span class="as-file-icon">⌘</span><input data-gk="name" value="${escapeHTML(g.name||'')}" placeholder="例如：MR 已创建"><button type="button" data-remove-gate="${i}" title="删除">×</button></div><p class="prop-hint">由平台到代码托管平台核验，无需编写命令：本轮推送了新提交的每个仓库，都必须有从本轮工作分支到目标分支、且未关闭的 MR/PR。无法自动查询的平台会转人工确认。</p>${gateFailureSelect(g,true)}</article>`;
+    if(g.mode==='mr')return `<article class="as-gate" data-gate-row="${i}"><div class="as-gate-head"><span class="as-file-icon">⌘</span><input data-gk="name" value="${escapeHTML(g.name||'')}" placeholder="例如：MR 已创建"><button type="button" data-remove-gate="${i}" title="删除">×</button></div><p class="prop-hint">Xác minh từ nền tảng đến nền tảng lưu trữ mã, không cần viết lệnh: mỗi kho đã gửi một bản đệ trình mới trong vòng này phải có MR/PR không được tiết lộ từ nhánh làm việc của vòng này đến nhánh mục tiêu. Các nền tảng không thể truy vấn tự động sẽ được xác nhận theo cách thủ công.</p>${gateFailureSelect(g,true)}</article>`;
     const cmds=(g.commands||[]).filter(Boolean);
-    const countText=cmds.length?`已配置 ${cmds.length} 条验收命令`:'未配置 (点击编写)';
+    const countText=cmds.length?`Đã định cấu hình ${cmds.length} lệnh chấp nhận`:"Chưa được cấu hình (click để chỉnh sửa)";
     const preview=cmds.length?`<div class="script-snippet-preview" data-editor-agent-gate="${i}" title="点击在代码编辑器中修改"><code>${escapeHTML(cmds.join(' && '))}</code></div>`:'';
-    return `<article class="as-gate" data-gate-row="${i}"><div class="as-gate-head"><span class="as-file-icon">⌘</span><input data-gk="name" value="${escapeHTML(g.name||'')}" placeholder="例如：文件必须存在"><button type="button" data-remove-gate="${i}" title="删除">×</button></div><div class="gate-script-trigger-wrap"><label style="font-size:11px;color:var(--muted);font-weight:600">验收命令</label><button type="button" class="script-editor-launch-btn btn-open-code-editor" data-editor-agent-gate="${i}"><span>⛶ 打开代码编辑器编写命令</span><span class="script-btn-badge">${countText}</span></button>${preview}</div>${gateFailureSelect(g)}</article>`;
-  }).join(''):'<div class="as-empty">还没有验收命令。可以先加一条检查文件在不在，例如 <code>test -f fix-plan.md</code>。</div>';
-  host.insertAdjacentHTML('beforeend',`<button type="button" class="as-add" id="agentAddGate">+ 添加验收命令</button>`);
+    return `<article class="as-gate" data-gate-row="${i}"><div class="as-gate-head"><span class="as-file-icon">⌘</span><input data-gk="name" value="${escapeHTML(g.name||'')}" placeholder="例如：文件必须存在"><button type="button" data-remove-gate="${i}" title="删除">×</button></div><div class="gate-script-trigger-wrap"><label style="font-size:11px;color:var(--muted);font-weight:600">Lệnh chấp nhận</label><button type="button" class="script-editor-launch-btn btn-open-code-editor" data-editor-agent-gate="${i}"><span>⛶ Mở trình soạn thảo mã để viết lệnh</span><span class="script-btn-badge">${countText}</span></button>${preview}</div>${gateFailureSelect(g)}</article>`;
+  }).join(''):"<div class=\"as-empty\">Chưa có lệnh chấp nhận. Bắt đầu bằng cách kiểm tra sự tồn tại của tệp, ví dụ: <code>test -f fix-plan.md</code>。</div>";
+  host.insertAdjacentHTML('beforeend',`<button type="button" class="as-add" id="agentAddGate">+ Thêm lệnh chấp nhận</button>`);
   const touch=()=>renderAgentSummary();
   host.querySelectorAll('[data-gate-row]').forEach(row=>row.querySelectorAll('[data-gk]').forEach(el=>el.oninput=el.onchange=()=>{applyGateField(d.verification[Number(row.dataset.gateRow)],el);touch();dirty()}));
   host.querySelectorAll('[data-remove-gate]').forEach(el=>el.onclick=()=>{d.verification.splice(Number(el.dataset.removeGate),1);renderAgentGovernance(d);touch();dirty()});
@@ -1197,8 +1197,8 @@ function renderAgentGateEditors(d){
       const gate=d.verification[idx];
       if(!gate)return;
       openCodeEditorModal({
-        title:`验收命令 · ${gate.name||'门禁 '+(idx+1)}`,
-        subtitle:'Shell 验证脚本，支持多行控制流（if/for/函数等），整体作为一个脚本执行',
+        title:`Lệnh chấp nhận · ${gate.name||"Cổng "+(idx+1)}`,
+        subtitle:"Tập lệnh xác minh Shell, hỗ trợ luồng điều khiển nhiều dòng (if/for/function, v.v.) và được thực thi dưới dạng toàn bộ tập lệnh",
         language:'shell',
         value:(gate.commands||[]).join('\n'),
         onSave:(newVal)=>{
@@ -1226,7 +1226,7 @@ function roleGates(agent){
 function boundRoleLink(agent,validation=false){
   if(!agent)return '';
   const id=validation?'openBoundAgentValidation':'openBoundAgent';
-  const label=validation?'去角色定义编辑校验清单':'角色配置';
+  const label=validation?"Chỉnh sửa danh sách kiểm tra trong định nghĩa Vai trò":"Cấu hình vai trò";
   if(catalogGeneric(state.workflow))return `<button type="button" class="fd-btn ghost sm" id="${id}">${label}</button>`;
   const href='#/agents/'+encodeURIComponent(agent.id)+(validation?'/gov':'');
   return `<a class="fd-btn ghost sm" id="${id}" href="${escapeHTML(href)}">${label}</a>`;
@@ -1236,18 +1236,18 @@ function nodeGatePane(n){
   const artifacts=effectiveNodeArtifacts(n,agent);
   const gates=roleGates(agent);
   const step=(i,title,sub,body)=>`<li class="fd-tl-step"><span class="fd-tl-n">${i}</span><div class="fd-tl-c"><div class="fd-tl-h"><b>${title}</b><small>${sub}</small></div>${body}</div></li>`;
-  const artifactRows=artifacts.length?artifacts.map(a=>`<div class="fd-tl-row"><span class="fd-tl-ic">${flowPalette.icon('file',13)}</span><span class="fd-tl-main"><b>${escapeHTML(a.name||a.path||'未命名产物')}</b><code>${escapeHTML(a.path||'未设置路径')}</code></span><span class="fd-tag${a.required?'':' soft'}">${a.required?'必须交':'可选'}</span></div>`).join(''):'<div class="fd-tl-none">这个节点没有声明需要校验的产物。</div>';
-  const gateRows=gates.length?gates.map(g=>{const cmds=(g.commands||[]).filter(Boolean);return `<div class="fd-tl-row"><span class="fd-tl-ic">${flowPalette.icon('terminal',13)}</span><span class="fd-tl-main"><b>${escapeHTML(g.name||g.id||'未命名门禁')}</b><code>${escapeHTML(cmds.join(' && ')||lfT('人工确认','Human approval'))}</code><small>${g.executionScope==='repositories'?'每个代码仓库':'Run 工作区'} · 失败后 ${escapeHTML({loop:'本节点自修正',reject:'打回上游',human:'转人工确认',fail:'本节点失败'}[g.onFailure]||'按节点策略')}</small></span></div>`}).join(''):'<div class="fd-tl-none">这个节点没有额外门禁命令。</div>';
-  const terminal=n.type==='agent'?step(1,'先提交结构化终态','平台内建',`<div class="fd-tl-row"><span class="fd-tl-ic">${flowPalette.icon('check',13)}</span><span class="fd-tl-main"><code>pass | rework | fail | human</code><small>Agent 完成任务后必须先调用 submit_gate_result 提交终态；缺失时自动恢复同一会话重试。</small></span></div>`):'';
+  const artifactRows=artifacts.length?artifacts.map(a=>`<div class="fd-tl-row"><span class="fd-tl-ic">${flowPalette.icon('file',13)}</span><span class="fd-tl-main"><b>${escapeHTML(a.name||a.path||"Đầu ra không có tiêu đề")}</b><code>${escapeHTML(a.path||"Chưa đặt đường dẫn")}</code></span><span class="fd-tag${a.required?'':' soft'}">${a.required?"Bắt buộc":"Tùy chọn"}</span></div>`).join(''):"<div class=\"fd-tl-none\">Bước này tuyên bố không có đầu ra nào để kiểm tra.</div>";
+  const gateRows=gates.length?gates.map(g=>{const cmds=(g.commands||[]).filter(Boolean);return `<div class="fd-tl-row"><span class="fd-tl-ic">${flowPalette.icon('terminal',13)}</span><span class="fd-tl-main"><b>${escapeHTML(g.name||g.id||'未命名门禁')}</b><code>${escapeHTML(cmds.join(' && ')||lfT('人工确认','Human approval'))}</code><small>${g.executionScope==='repositories'?'每个代码仓库':'Run 工作区'} · 失败后 ${escapeHTML({loop:'本节点自修正',reject:'打回上游',human:'转人工确认',fail:'本节点失败'}[g.onFailure]||'按节点策略')}</small></span></div>`}).join(''):"<div class=\"fd-tl-none\">Bước này không có lệnh cổng bổ sung.</div>";
+  const terminal=n.type==='agent'?step(1,"Gửi trạng thái cuối cùng có cấu trúc trước","Được tích hợp vào nền tảng",`<div class="fd-tl-row"><span class="fd-tl-ic">${flowPalette.icon('check',13)}</span><span class="fd-tl-main"><code>pass | rework | fail | human</code><small>Sau khi Agent hoàn thành nhiệm vụ, trước tiên Agent phải gọi submit_gate_result để gửi trạng thái cuối cùng; nếu thiếu, nó sẽ tự động khôi phục phiên tương tự và thử lại.</small></span></div>`):'';
   const base=n.type==='agent'?1:0;
-  return `<p class="prop-hint">执行时 Agent 节点先提交结构化终态，随后校验产物，最后执行可选门禁命令。</p><ol class="fd-tl">${terminal}${step(base+1,'再校验产物',`${artifacts.length} 项`,artifactRows)}${step(base+2,'最后触发额外门禁',`${gates.length} 项`,gateRows)}</ol>${boundRoleLink(agent,true)}`;
+  return `<p class="prop-hint">Trong thời gian chạy, các bước Agent gửi trạng thái cuối cùng có cấu trúc, sau đó các đầu ra được kiểm tra, sau đó các lệnh cổng tùy chọn sẽ chạy.</p><ol class="fd-tl">${terminal}${step(base+1,"Sau đó kiểm tra đầu ra",`${artifacts.length} vật phẩm`,artifactRows)}${step(base+2,"Cuối cùng chạy thêm cổng phụ",`${gates.length} vật phẩm`,gateRows)}</ol>${boundRoleLink(agent,true)}`;
 }
 
 function renderAgentAssetsPanel(a){
   const host=$('#agentAssetsPanel');if(!host)return;
   const d=ensureAgentDraft(a);
   const generic=catalogGeneric(state.workflow);
-  const col=(title,sub,name,items,selected)=>{const vis=name==='mcpServers'?(generic?(items||[]):visibleMCPAssets(items)):(name==='rules'||name==='skills'?(items||[]).filter(item=>catalogVisible(item.projectId,item.shared)):visibleAssets(items));const picked=vis.filter(item=>name==='mcpServers'&&generic?genericMCPChecked(item.id,selected):(selected||[]).includes(item.id)).length;const empty=name==='mcpServers'?(generic?'通用模板绑定市场别名（如 github），运行时落到当前项目已安装的 MCP':'这个项目或你的个人范围还没有 MCP，先到「MCP 管理」里添加'):name==='rules'?'这个项目还没有可用规则，先到「规则管理」里添加或共享':name==='skills'?'这个项目还没有可用技能，先到「技能管理」里添加或共享':'这个项目还没有此类配置，先到「沙箱管理」里添加';return `<div class="as-asset-col"><div class="as-asset-col-head"><b>${title}</b><span>${sub}${picked?` · 已选 ${picked}`:''}</span></div><div class="as-asset-search"><span>⌕</span><input type="search" data-asset-filter="${name}" placeholder="搜索名称…"></div><div class="as-asset-list" data-asset-list="${name}">${vis.map(x=>`<label class="as-asset-item"><input type="checkbox" name="${name}" value="${escapeHTML(x.id)}" ${(name==='mcpServers'&&generic?genericMCPChecked(x.id,selected):(selected||[]).includes(x.id))?'checked':''}><div><b>${escapeHTML(x.name)}</b><small>${escapeHTML(x.description||x.id)}${x.shared&&x.projectId!==state.projectFilter?' · 共享':''}</small></div></label>`).join('')||`<div class="as-empty">${empty}</div>`}</div></div>`};
+  const col=(title,sub,name,items,selected)=>{const vis=name==='mcpServers'?(generic?(items||[]):visibleMCPAssets(items)):(name==='rules'||name==='skills'?(items||[]).filter(item=>catalogVisible(item.projectId,item.shared)):visibleAssets(items));const picked=vis.filter(item=>name==='mcpServers'&&generic?genericMCPChecked(item.id,selected):(selected||[]).includes(item.id)).length;const empty=name==='mcpServers'?(generic?"Các mẫu chung liên kết các bí danh thị trường (ví dụ: github), được giải quyết trong thời gian chạy để MCP được cài đặt trong dự án hiện tại":"Chưa có MCP trong dự án này hoặc phạm vi cá nhân của bạn. Thêm một cái vào “MCP”"):name==='rules'?"Chưa có Quy tắc nào trong dự án này. Thêm hoặc chia sẻ một trong “Quy tắc”":name==='skills'?"Chưa có Kỹ năng nào trong dự án này. Thêm hoặc chia sẻ một trong “Kỹ năng”":"Chưa có cấu hình như vậy trong dự án này. Thêm một cái vào “Sandbox”";return `<div class="as-asset-col"><div class="as-asset-col-head"><b>${title}</b><span>${sub}${picked?` · 已选 ${picked}`:''}</span></div><div class="as-asset-search"><span>⌕</span><input type="search" data-asset-filter="${name}" placeholder="搜索名称…"></div><div class="as-asset-list" data-asset-list="${name}">${vis.map(x=>`<label class="as-asset-item"><input type="checkbox" name="${name}" value="${escapeHTML(x.id)}" ${(name==='mcpServers'&&generic?genericMCPChecked(x.id,selected):(selected||[]).includes(x.id))?'checked':''}><div><b>${escapeHTML(x.name)}</b><small>${escapeHTML(x.description||x.id)}${x.shared&&x.projectId!==state.projectFilter?" · Chia sẻ":''}</small></div></label>`).join('')||`<div class="as-empty">${empty}</div>`}</div></div>`};
   host.innerHTML=`<section class="as-section-block as-platform-mcp-section"><div class="as-section-head"><b>平台能力</b><small>独立开关，不占用 MCP 列表</small></div><label class="as-switch-row"><span><b>接入平台 MCP（LoopForge）</b><small>${lfT('开启后，这个角色运行时通过平台 MCP（agentflow-platform）直接调用平台侧功能：需求、任务、运行、项目等平台操作。','Lets this role work with requirements, tasks, runs, and projects through platform MCP (agentflow-platform).')}</small></span><input type="checkbox" name="platformMcp" ${d.platformMcp?'checked':''} role="switch"></label><label class="as-switch-row"><span><b>接入我的知识库</b><small>开启后，在 SOP 节点运行或对话 @角色 时自动挂载当前执行人已启用的个人知识库连接器作为默认保底（只读检索并标注引用来源），若节点同时关联了知识库则自动取并集。</small></span><input type="checkbox" name="knowledgeBase" ${d.knowledgeBase?'checked':''} role="switch"></label></section><div class="as-assets">${col('必须遵守','规则','rules',state.data.rules,d.rules)}${col('怎么干活','技能','skills',state.data.skills,d.skills)}${col('外部工具','MCP','mcpServers',generic?genericTemplateMCPOptions(d.mcpServers):state.data.mcpServers,d.mcpServers)}</div><section class="as-section-block as-hook-section"><div class="as-section-head"><b>运行时 Hook</b><small>在工具调用前后插一段脚本，比如拦危险命令。一般可以先不配。</small></div><div id="agentHookPanel"></div></section>`;
   host.querySelectorAll('[data-asset-filter]').forEach(input=>input.oninput=()=>{const q=input.value.trim().toLowerCase();input.closest('.as-asset-col').querySelectorAll('.as-asset-item').forEach(row=>row.hidden=!!q&&!row.textContent.toLowerCase().includes(q))});
   const mcpHead=host.querySelector('[data-asset-list="mcpServers"]')?.closest('.as-asset-col')?.querySelector('.as-asset-col-head');
@@ -1267,11 +1267,11 @@ function renderAgentHookEditors(d){
   host.innerHTML=hooks.length?hooks.map((h,i)=>{
     const sc=(h.script||'').trim();
     const lineCount=sc?sc.split('\n').length:0;
-    const countText=lineCount?`已编写 ${lineCount} 行 (${h.language==='python'?'Python':'Shell'})`:'未配置 (点击编写)';
+    const countText=lineCount?`Đã viết ${lineCount} dòng (${h.language==='python'?'Python':'Shell'})`:"Chưa được cấu hình (click để chỉnh sửa)";
     const preview=lineCount?`<div class="script-snippet-preview" data-editor-hook="${i}" title="点击在代码编辑器中修改"><code>${escapeHTML(sc.slice(0, 120))}${sc.length>120?'…':''}</code></div>`:'';
-    return `<article class="as-hook" data-hook-row="${i}"><div class="as-hook-head"><input data-hk="name" value="${escapeHTML(h.name||'')}" placeholder="Hook 名称"><input data-hk="id" value="${escapeHTML(h.id||'')}" placeholder="hook-id"><button type="button" data-remove-hook="${i}" title="删除">×</button></div><div class="as-hook-grid"><label>触发事件<select data-hk="event">${events.map(v=>`<option value="${v}" ${h.event===v?'selected':''}>${v}</option>`).join('')}</select></label><label>执行范围<select data-hk="executionScope"><option value="run" ${h.executionScope!=='repositories'?'selected':''}>Run工作区（校验产物等场景）</option><option value="repositories" ${h.executionScope==='repositories'?'selected':''}>每个代码仓库</option></select></label><label>语言<select data-hk="language"><option value="shell" ${h.language!=='python'?'selected':''}>Shell</option><option value="python" ${h.language==='python'?'selected':''}>Python</option></select></label><label>超时（秒）<input type="number" min="1" max="600" data-hk="timeoutSec" value="${Number(h.timeoutSec)||10}"></label><label>Matcher（可选）<input data-hk="matcher" value="${escapeHTML(h.matcher||'')}" placeholder="Bash|Edit"></label></div><div class="gate-script-trigger-wrap"><label style="font-size:11px;color:var(--muted);font-weight:600">Hook 脚本</label><button type="button" class="script-editor-launch-btn btn-open-code-editor" data-editor-hook="${i}"><span>⛶ 打开代码编辑器编写脚本</span><span class="script-btn-badge">${countText}</span></button>${preview}</div></article>`;
-  }).join(''):'<div class="as-empty">没有自定义 Hook。系统观测 Hook 不受这里影响。</div>';
-  host.insertAdjacentHTML('beforeend','<button type="button" class="as-add" id="agentAddHook">+ 添加 Hook</button>');
+    return `<article class="as-hook" data-hook-row="${i}"><div class="as-hook-head"><input data-hk="name" value="${escapeHTML(h.name||'')}" placeholder="Hook 名称"><input data-hk="id" value="${escapeHTML(h.id||'')}" placeholder="hook-id"><button type="button" data-remove-hook="${i}" title="删除">×</button></div><div class="as-hook-grid"><label>Sự kiện kích hoạt<select data-hk="event">${events.map(v=>`<option value="${v}" ${h.event===v?'selected':''}>${v}</option>`).join('')}</select></label><label>Phạm vi<select data-hk="executionScope"><option value="run" ${h.executionScope!=='repositories'?'selected':''}>Run工作区（校验产物等场景）</option><option value="repositories" ${h.executionScope==='repositories'?'selected':''}>每个代码仓库</option></select></label><label>Ngôn ngữ<select data-hk="language"><option value="shell" ${h.language!=='python'?'selected':''}>Shell</option><option value="python" ${h.language==='python'?'selected':''}>Python</option></select></label><label>超时（秒）<input type="number" min="1" max="600" data-hk="timeoutSec" value="${Number(h.timeoutSec)||10}"></label><label>Matcher（可选）<input data-hk="matcher" value="${escapeHTML(h.matcher||'')}" placeholder="Bash|Edit"></label></div><div class="gate-script-trigger-wrap"><label style="font-size:11px;color:var(--muted);font-weight:600">Kịch bản hook</label><button type="button" class="script-editor-launch-btn btn-open-code-editor" data-editor-hook="${i}"><span>⛶ Mở trình soạn thảo mã để viết script</span><span class="script-btn-badge">${countText}</span></button>${preview}</div></article>`;
+  }).join(''):"<div class=\"as-empty\">Không có móc tùy chỉnh. Khả năng quan sát của hệ thống Hook không bị ảnh hưởng.</div>";
+  host.insertAdjacentHTML('beforeend',"<button type=\"button\" class=\"as-add\" id=\"agentAddHook\">+ Thêm móc</button>");
   host.querySelectorAll('[data-hook-row]').forEach(row=>row.querySelectorAll('[data-hk]').forEach(el=>el.oninput=el.onchange=()=>{const hook=d.hooks[Number(row.dataset.hookRow)];hook[el.dataset.hk]=el.type==='number'?Number(el.value):el.value;renderAgentSummary()}));
   host.querySelectorAll('[data-remove-hook]').forEach(el=>el.onclick=()=>{d.hooks.splice(Number(el.dataset.removeHook),1);renderAgentAssetsPanel(d);renderAgentSummary()});
   host.querySelector('#agentAddHook')?.addEventListener('click',()=>{const index=d.hooks.length+1;d.hooks.push({id:`hook-${index}`,name:`Hook ${index}`,event:'PreToolUse',matcher:'',language:'shell',script:'',timeoutSec:10,executionScope:'run'});renderAgentAssetsPanel(d);renderAgentSummary()});
@@ -1282,8 +1282,8 @@ function renderAgentHookEditors(d){
       if(!hook)return;
       const lang=hook.language==='python'?'python':'shell';
       openCodeEditorModal({
-        title:`Hook 脚本 · ${hook.name||'Hook '+(idx+1)}`,
-        subtitle:`触发事件: ${hook.event} · 语言: ${lang}`,
+        title:`Kịch bản hook · ${hook.name||'Hook '+(idx+1)}`,
+        subtitle:`Sự kiện kích hoạt: ${hook.event} · Ngôn ngữ: ${lang}`,
         language:lang,
         value:hook.script||'',
         onSave:(newVal, newLang)=>{
@@ -1302,7 +1302,7 @@ function renderAgentHookEditors(d){
 function renderAgentSummary(){
   const f=$('#agentForm'),d=state.agentDraft||{};
   const exec=(state.data.executors||[]).find(x=>x.id===(f?.elements?.executorId?.value||d.executorId));
-  const chosen=agentEffectiveModel(f),model=chosen||(exec?.model?`${exec.model}（默认）`:'默认模型');
+  const chosen=agentEffectiveModel(f),model=chosen||(exec?.model?`${exec.model}(mặc định)`:"Mô hình mặc định");
   const effort=(f?.elements?.effort?.value||'').trim();
   const meta=$('#agentRuntimeMeta');
   if(meta)meta.textContent=[exec?.name,effort?`${model} · ${effort}`:model].filter(Boolean).join(' · ');
@@ -1311,11 +1311,11 @@ function renderAgentSummary(){
   const loopOn=f?.elements?.loopEnabled?.checked??d.loop?.enabled;
   const note=$('#agentPromptNote');
   if(note){
-    const parts=['角色名'],partsEn=['role name'],tries=f?.elements?.loopMaxIterations?.value||d.loop?.maxIterations||3;
-    if(arts){parts.push(`${arts} 个产物`);partsEn.push(`${arts} artifact${arts===1?'':'s'}`)}
-    if(gates){parts.push(`${gates} 条门禁`);partsEn.push(`${gates} gate${gates===1?'':'s'}`)}
-    parts.push(loopOn?`最多 ${tries} 轮重试`:'重试策略');partsEn.push(loopOn?`up to ${tries} retries`:'retry policy');
-    note.textContent=lfT(`运行时自动附上：${parts.join('、')}`,`Added at run time: ${partsEn.join(', ')}`);
+    const parts=["Tên nhân vật"],partsEn=['role name'],tries=f?.elements?.loopMaxIterations?.value||d.loop?.maxIterations||3;
+    if(arts){parts.push(`${arts} sản phẩm`);partsEn.push(`${arts} artifact${arts===1?'':'s'}`)}
+    if(gates){parts.push(`${gates} Kiểm soát truy cập`);partsEn.push(`${gates} gate${gates===1?'':'s'}`)}
+    parts.push(loopOn?`最多 ${tries} 轮重试`:"Thử lại chiến lược");partsEn.push(loopOn?`up to ${tries} retries`:'retry policy');
+    note.textContent=lfT(`Tự động được đính kèm khi chạy:${parts.join('、')}`,`Added at run time: ${partsEn.join(', ')}`);
   }
   const desc=f?.elements?.description,count=$('#agentDescCount');
   if(desc&&count)count.textContent=`${desc.value.length}/${desc.maxLength>0?desc.maxLength:160}`;
@@ -1332,7 +1332,7 @@ function readAgentDraft(f){
   return {prompt:String(d.prompt||'').trim()?d.prompt:'',artifactOutputs:d.artifactOutputs||[],verification:d.verification||[],hooks:d.hooks||[]};
 }
 function sectionHead(title,hint,count,unit){
-  const label=count==null?'':`${count} ${unit||'条'}`;
+  const label=count==null?'':`${count} ${unit||"mục"}`;
   return `<div class="prop-section-head"><div><b>${title}</b>${hint?`<small>${hint}</small>`:''}</div>${count!=null?`<em>${label}</em>`:''}</div>`;
 }
 function agentBindCard(n){
@@ -1348,20 +1348,20 @@ function agentBindCard(n){
   const grouped=generic
     ?(available.length?`<optgroup label="通用模板角色 · ${available.length} 个">${options(available)}</optgroup>`:'')
     :(owned.length?`<optgroup label="本项目角色 · ${owned.length} 个">${options(owned)}</optgroup>`:'')+(shared.length?`<optgroup label="共享角色 · ${shared.length} 个">${options(shared)}</optgroup>`:'');
-  const opts=(invalid+grouped)||(generic?'<option value="">该模板还没有打包角色</option>':'<option value="">当前项目暂无可用角色</option>');
-  const hint=generic?'这些角色打包在通用模板里，和当前项目目录无关。改任务书只影响平台模板，所有项目下次运行生效。':`本项目 ${owned.length} 个 · 共享 ${shared.length} 个；其他项目私有角色已隐藏。`;
-  if(!agent)return `<div class="fd-field"><label>这个步骤用哪个角色</label><select class="select" data-p="agentId">${opts}</select><p class="prop-hint">${hint}</p><p class="prop-hint">先选一个已定义的角色。画布只编排顺序和打回，不改编排角色内部的任务。</p></div>`;
+  const opts=(invalid+grouped)||(generic?"<option value=\"\">Mẫu này chưa có Vai trò đi kèm</option>":"<option value=\"\">Không có vai trò nào trong dự án này</option>");
+  const hint=generic?"Các Vai trò này được gói trong mẫu chung, độc lập với dự án này. Việc chỉnh sửa bản tóm tắt chỉ ảnh hưởng đến mẫu nền tảng và áp dụng cho tất cả các dự án trong lần chạy tiếp theo.":`Dự án này ${owned.length} · chia sẻ ${shared.length} ; Vai trò riêng tư từ các dự án khác bị ẩn.`;
+  if(!agent)return `<div class="fd-field"><label>Vai trò của bước này</label><select class="select" data-p="agentId">${opts}</select><p class="prop-hint">${hint}</p><p class="prop-hint">Chọn Vai trò đã xác định trước. Canvas chỉ sắp xếp thứ tự và gửi lại chứ không phải nhiệm vụ nội bộ của Vai trò.</p></div>`;
   const arts=effectiveNodeArtifacts(n,agent),gates=roleGates(agent);
-  const duty=String(agent.description||'').trim(),taskHint=duty?(duty.length>48?`${duty.slice(0,48)}…`:duty):'还没写职责，可在角色定义里补';
-  const model=nodeModelLabel(n,agent)||'未选模型';
-  return `<div class="fd-field"><label>这个步骤用哪个角色</label><select class="select" data-p="agentId">${opts}</select><p class="prop-hint">${hint}</p></div>
-    <div class="fd-role"><div class="fd-role-h"><span class="fd-tile" style="--tint:${flowPalette.roleTint(agent.id)}">${escapeHTML(flowPalette.initial(agent.name))}</span><span class="fd-role-t"><b>${escapeHTML(agent.name)}</b><small>${escapeHTML(taskHint)}</small></span>${boundRoleLink(agent)}</div><div class="fd-stats"><div title="${escapeHTML(model)}"><b class="txt">${escapeHTML(model)}</b><small>模型</small></div><div><b>${arts.length}</b><small>产物</small></div><div><b>${gates.length}</b><small>门禁</small></div><div><b>${agent.loop?.enabled?`${agent.loop.maxIterations||1} 轮`:'单轮'}</b><small>Loop</small></div></div></div>`;
+  const duty=String(agent.description||'').trim(),taskHint=duty?(duty.length>48?`${duty.slice(0,48)}…`:duty):"Trách nhiệm vẫn chưa được viết ra. Bạn có thể điền chúng vào phần định nghĩa vai trò.";
+  const model=nodeModelLabel(n,agent)||"Chưa chọn model";
+  return `<div class="fd-field"><label>Vai trò của bước này</label><select class="select" data-p="agentId">${opts}</select><p class="prop-hint">${hint}</p></div>
+    <div class="fd-role"><div class="fd-role-h"><span class="fd-tile" style="--tint:${flowPalette.roleTint(agent.id)}">${escapeHTML(flowPalette.initial(agent.name))}</span><span class="fd-role-t"><b>${escapeHTML(agent.name)}</b><small>${escapeHTML(taskHint)}</small></span>${boundRoleLink(agent)}</div><div class="fd-stats"><div title="${escapeHTML(model)}"><b class="txt">${escapeHTML(model)}</b><small>Mô hình</small></div><div><b>${arts.length}</b><small>Hiện vật</small></div><div><b>${gates.length}</b><small>Cổng</small></div><div><b>${agent.loop?.enabled?`${agent.loop.maxIterations||1} vòng`:"Vòng đơn"}</b><small>Loop</small></div></div></div>`;
 }
 function flowDrawerHead(n,kind,label){
   const agent=kind==='agent'?workflowAgent(n.agentId):null;
   const tile=agent?escapeHTML(flowPalette.initial(agent.name)):flowPalette.icon(FLOW_NODE_TYPES[kind].icon,16);
   const title=kind==='preview'?`<h3>${escapeHTML(n.name)}</h3>`:`<input class="fd-dh-name" data-p="name" value="${escapeHTML(n.name)}" maxlength="120" aria-label="步骤名称" spellcheck="false">`;
-  return `<div class="fd-dh"><span class="fd-tile" style="--tint:${flowNodeTint(n)}">${tile}</span><div class="fd-dh-t">${title}<small title="${escapeHTML(n.id)}">${label} · ${escapeHTML(n.id)}</small></div><button type="button" class="fd-icon-btn danger" id="deletePropertyNode" aria-label="删除步骤" data-tip="${kind==='preview'?'移除预览节点':'删除 Del'}">${flowPalette.icon('trash')}</button><button type="button" class="fd-icon-btn" id="closeNodeDrawer" aria-label="关闭" data-tip="关闭 Esc">${flowPalette.icon('x')}</button></div>`;
+  return `<div class="fd-dh"><span class="fd-tile" style="--tint:${flowNodeTint(n)}">${tile}</span><div class="fd-dh-t">${title}<small title="${escapeHTML(n.id)}">${label} · ${escapeHTML(n.id)}</small></div><button type="button" class="fd-icon-btn danger" id="deletePropertyNode" aria-label="Xóa bước" data-tip="${kind==='preview'?"Xóa bước xem trước":"Xóa Del"}">${flowPalette.icon('trash')}</button><button type="button" class="fd-icon-btn" id="closeNodeDrawer" aria-label="Đóng" data-tip="Đóng Esc">${flowPalette.icon('x')}</button></div>`;
 }
 function flowFold(id,title,sub,body,defaultOpen){
   const folds=state.flowFolds||(state.flowFolds={});
@@ -1372,20 +1372,20 @@ function renderPreviewBuildProperties(host,n){
   const spa=state.workflow.preview?.spaFallback!==false;
   const refreshModels=loadExecutorModelCatalogs();
   const modelUser=state.currentUser?.id;
-  host.innerHTML=`${flowDrawerHead(n,'preview','系统步骤 · 前端预览')}
+  host.innerHTML=`${flowDrawerHead(n,'preview',"Bước hệ thống · Xem trước giao diện người dùng")}
     <div class="fd-db">
       <section class="fd-sec"><div class="fd-sec-h"><span class="fd-sec-t">主配置</span></div><div class="fd-sec-b">
         <p class="prop-hint">使用所选模型构建各前端仓库的静态站点。构建通过后归档，多个绑定仓库可在运行详情中按站点打开。</p>
         <div class="fd-field">
-          <label for="previewNodeExecutor">执行器</label>
+          <label for="previewNodeExecutor">Trình thực thi</label>
           <select class="select" id="previewNodeExecutor" aria-describedby="previewNodeExecutorStatus"></select>
           <p class="prop-hint" id="previewNodeExecutorStatus" hidden></p>
         </div>
-        <div class="fd-field"><label for="previewNodeModel">模型</label><select class="select" id="previewNodeModel"></select></div>
-        <label class="fd-check"><input type="checkbox" id="previewNodeSpa" ${spa?'checked':''}><span>单页应用回退（找不到路径时返回入口 HTML）</span></label>
+        <div class="fd-field"><label for="previewNodeModel">Mô hình</label><select class="select" id="previewNodeModel"></select></div>
+        <label class="fd-check"><input type="checkbox" id="previewNodeSpa" ${spa?'checked':''}><span>Dự phòng SPA (cung cấp HTML mục nhập cho các đường dẫn không xác định)</span></label>
       </div></section>
     </div>
-    <div class="fd-df"><span class="fd-df-hint">从左侧「成功」出口连到下一步；预览节点没有失败出口</span></div>`;
+    <div class="fd-df"><span class="fd-df-hint">Kết nối với bước tiếp theo từ lối ra "thành công" ở bên trái; không có lối thoát thất bại cho nút xem trước</span></div>`;
   const executor=$('#previewNodeExecutor'),sel=$('#previewNodeModel');
   paintExecutorSelect(executor,workflowPreviewExecutor(state.workflow),flowReadOnly());
   const fill=()=>{
@@ -1474,11 +1474,11 @@ function renderProperties(){
   else{
     ensureNodeDefaults(n);
     const sopChoices=sopWorkflowChoices(state.workflow.id);
-    const sopSelect=n.type==='sop'?`<div class="fd-field"><label>要跑的 LOOP</label><select class="select" data-p="sopWorkflowId"><option value="">选择一条已有流程</option>${sopChoices.map(w=>`<option value="${escapeHTML(w.id)}" ${w.id===n.sopWorkflowId?'selected':''} data-i18n-skip>${escapeHTML(w.name)}</option>`).join('')}</select><p class="prop-hint">${escapeHTML((sopChoices.find(w=>w.id===n.sopWorkflowId)||{}).description||'这条 LOOP 会作为子流程跑完，声明的产物交给下一步。')}</p></div><div class="fd-field"><label>交给下一步的产物</label><p class="prop-hint">子 LOOP 成功后，下列文件会出现在本节点，供下一步读取。留空则收下子流程交出的全部产物。</p><div id="artifactContractRows">${artifactRowsHTML(n)}</div><button type="button" class="fd-btn ghost sm" id="addSOPHandoff">${flowPalette.icon('plus',13)}<span>增加下游产物</span></button></div>`:'';
+    const sopSelect=n.type==='sop'?`<div class="fd-field"><label>LOOP để chạy</label><select class="select" data-p="sopWorkflowId"><option value="">Chọn LOOP hiện có</option>${sopChoices.map(w=>`<option value="${escapeHTML(w.id)}" ${w.id===n.sopWorkflowId?'selected':''} data-i18n-skip>${escapeHTML(w.name)}</option>`).join('')}</select><p class="prop-hint">${escapeHTML((sopChoices.find(w=>w.id===n.sopWorkflowId)||{}).description||"LOOP này chạy dưới dạng LOOP phụ; kết quả đầu ra được khai báo của nó chuyển sang bước tiếp theo.")}</p></div><div class="fd-field"><label>Bàn giao sản phẩm tiếp theo</label><p class="prop-hint">Sau khi LOOP phụ thành công, các tệp này sẽ xuất hiện ở bước này để bước tiếp theo đọc. Để trống để nhận tất cả đầu ra từ LOOP phụ.</p><div id="artifactContractRows">${artifactRowsHTML(n)}</div><button type="button" class="fd-btn ghost sm" id="addSOPHandoff">${flowPalette.icon('plus',13)}<span>Thêm đầu ra xuôi dòng</span></button></div>`:'';
     const scriptLines=(n.script||'').trim()?n.script.trim().split('\n').length:0;
-    const scriptCountText=scriptLines?`已编写 ${scriptLines} 行 (${n.scriptLanguage==='python'?'Python':'Shell'})`:'未配置 (点击编写)';
-    const scriptPreview=scriptLines?`<div class="script-snippet-preview" id="previewScriptNodeEditor" title="点击在代码编辑器中修改"><code>${escapeHTML(n.script.slice(0, 120))}${n.script.length>120?'…':''}</code></div>`:'';
-    const scriptPane=n.type==='script'?`<div class="fd-row2"><div class="fd-field"><label>脚本语言</label><select class="select" data-p="scriptLanguage"><option value="shell" ${n.scriptLanguage!=='python'?'selected':''}>Shell</option><option value="python" ${n.scriptLanguage==='python'?'selected':''}>Python</option></select></div><div class="fd-field"><label>执行范围</label><select class="select" data-p="executionScope"><option value="run" ${n.executionScope!=='repositories'?'selected':''}>Run 工作区</option><option value="repositories" ${n.executionScope==='repositories'?'selected':''}>每个代码仓库</option></select></div></div><div class="fd-field"><label>脚本内容</label><button type="button" class="script-editor-launch-btn btn-open-code-editor" id="openScriptNodeEditor"><span>${flowPalette.icon('code',14)} 打开代码编辑器编写脚本</span><span class="script-btn-badge">${scriptCountText}</span></button>${scriptPreview}<p class="prop-hint">逐仓库执行时会自动进入每个仓库根目录，无需手写 cd。</p></div>`:'';
+    const scriptCountText=scriptLines?`Đã viết ${scriptLines} dòng (${n.scriptLanguage==='python'?'Python':'Shell'})`:"Chưa được cấu hình (click để chỉnh sửa)";
+    const scriptPreview=scriptLines?`<div class="script-snippet-preview" id="previewScriptNodeEditor" title="Bấm để chỉnh sửa trong trình soạn thảo mã"><code>${escapeHTML(n.script.slice(0, 120))}${n.script.length>120?'…':''}</code></div>`:'';
+    const scriptPane=n.type==='script'?`<div class="fd-row2"><div class="fd-field"><label>Ngôn ngữ chữ viết</label><select class="select" data-p="scriptLanguage"><option value="shell" ${n.scriptLanguage!=='python'?'selected':''}>Shell</option><option value="python" ${n.scriptLanguage==='python'?'selected':''}>Python</option></select></div><div class="fd-field"><label>Phạm vi</label><select class="select" data-p="executionScope"><option value="run" ${n.executionScope!=='repositories'?'selected':''}>Run 工作区</option><option value="repositories" ${n.executionScope==='repositories'?'selected':''}>每个代码仓库</option></select></div></div><div class="fd-field"><label>Nội dung kịch bản</label><button type="button" class="script-editor-launch-btn btn-open-code-editor" id="openScriptNodeEditor"><span>${flowPalette.icon('code',14)} Mở trình soạn thảo code để viết script</span><span class="script-btn-badge">${scriptCountText}</span></button>${scriptPreview}<p class="prop-hint">Mỗi kho lưu trữ tự động chạy cd vào từng thư mục gốc của kho lưu trữ.</p></div>`:'';
     const approvalPane=n.type==='approval'?`${flowApproverPane(n)}<div class="fd-field"><label>需要确认什么（可选）</label><textarea class="input" rows="4" data-p="taskPrompt" placeholder="例如：检查 MR 的改动范围和测试结果，确认可以上线">${escapeHTML(n.taskPrompt||'')}</textarea><p class="prop-hint">确认步骤会停在「待我确认」，批准后才继续；这段说明会和上下游一起展示给确认人。</p></div><div class="fd-field"><label>${lfT('当前连接','Current connections')}</label>${flowGateConnectionList(flowGateConnections(n))}<p class="prop-hint">${lfT('若希望门禁控制某一步，请在画布上把门禁连到对应的前后步骤。','Connect the gate to the appropriate steps to control when they run.')}</p></div>`:'';
     const nodePromptPane=n.type==='agent'?flowFold('nodePrompt','节点提示词','本节点额外要求',`<div class="fd-field"><label>${lfT('本节点补充提示词（可选）','Additional prompt for this step (optional)')}</label><textarea class="input" rows="4" data-p="nodePrompt" placeholder="${escapeHTML(lfT('例如：只检查登录限流相关代码，并补充边界测试','Example: Only check login rate-limiting code and add boundary tests'))}">${escapeHTML(n.nodePrompt||'')}</textarea><p class="prop-hint">${lfT('执行时会追加到角色 Prompt 后面；同一个角色可以在不同节点使用不同要求。','Appended after the role prompt at runtime; the same role can use different instructions on different steps.')}</p></div>`,false):'';
     const scriptArtifacts=n.type==='script'?`<div class="fd-field"><label>本节点产物契约</label><div id="artifactContractRows">${artifactRowsHTML(n)}</div><button type="button" class="fd-btn ghost sm" id="addSOPHandoff">${flowPalette.icon('plus',13)}<span>增加产物</span></button></div>`:'';
@@ -1486,15 +1486,15 @@ function renderProperties(){
     const runnerProjectId=!catalogGeneric(state.workflow)?state.workflow.projectId:'';
     // Folded after the failure section so name, role and on-failure stay in the first screen.
     const runnerPane=runnerProjectId&&['agent','script','command','sop'].includes(n.type)
-      ?flowFold('runner',lfT('执行机器','Execution machine'),n.executionRunnerId?lfT('已指定','Set'):(n.type==='agent'?lfT('跟随角色或项目','Follows role or project'):lfT('跟随项目','Follows project')),`<div class="fd-field"><label for="flowExecutionRunner">${lfT('执行机器','Execution machine')}</label><select class="select" id="flowExecutionRunner" data-p="executionRunnerId" aria-describedby="flowExecutionRunnerHint"></select><p class="prop-hint" id="flowExecutionRunnerHint">${lfT('整条 LOOP（含子 LOOP）都在这台机器上运行；需求上指定的机器优先于这里。','The whole LOOP, including nested LOOPs, runs on this machine. A machine set on the requirement takes precedence.')}</p><p class="prop-hint" id="flowExecutionRunnerWarning" role="alert" style="color:var(--red)" hidden></p></div>`,!!n.executionRunnerId):'';
+      ?flowFold('runner',lfT("Máy thực thi",'Execution machine'),n.executionRunnerId?lfT('已指定','Set'):(n.type==='agent'?lfT('跟随角色或项目','Follows role or project'):lfT('跟随项目','Follows project')),`<div class="fd-field"><label for="flowExecutionRunner">${lfT('执行机器','Execution machine')}</label><select class="select" id="flowExecutionRunner" data-p="executionRunnerId" aria-describedby="flowExecutionRunnerHint"></select><p class="prop-hint" id="flowExecutionRunnerHint">${lfT('整条 LOOP（含子 LOOP）都在这台机器上运行；需求上指定的机器优先于这里。','The whole LOOP, including nested LOOPs, runs on this machine. A machine set on the requirement takes precedence.')}</p><p class="prop-hint" id="flowExecutionRunnerWarning" role="alert" style="color:var(--red)" hidden></p></div>`,!!n.executionRunnerId):'';
     const main=`<section class="fd-sec"><div class="fd-sec-h"><span class="fd-sec-t">主配置</span></div><div class="fd-sec-b">${n.type==='agent'?agentBindCard(n)+knowledgeBtn:''}${sopSelect}${scriptPane}${approvalPane}${nodePromptPane}${scriptArtifacts}</div></section>`;
-    const gates=n.type==='agent'?flowFold('gates','校验顺序',`${effectiveNodeArtifacts(n,workflowAgent(n.agentId)).length} 产物 · ${roleGates(workflowAgent(n.agentId)).length} 门禁`,nodeGatePane(n),false):'';
+    const gates=n.type==='agent'?flowFold('gates',"Trình tự xác minh",`${effectiveNodeArtifacts(n,workflowAgent(n.agentId)).length} Sản phẩm · ${roleGates(workflowAgent(n.agentId)).length} Cổng`,nodeGatePane(n),false):'';
     const wantReject=state.flowWantReject??(n.onFailure==='reject');
     const stale=n.rejectTo&&!flowRejectTargetOK(n.id,n.rejectTo)?state.workflow.nodes.find(x=>x.id===n.rejectTo):null;
     const targets=flowRejectTargets(n).map(x=>`<option value="${escapeHTML(x.id)}" ${x.id===n.rejectTo?'selected':''} data-i18n-skip>${escapeHTML(x.name)}</option>`).join('')+(stale?`<option value="${escapeHTML(stale.id)}" selected disabled data-i18n-skip>${escapeHTML(stale.name)}${lfT('（不在上游，请改选）',' (not upstream, choose another)')}</option>`:'');
-    const fail=`<section class="fd-sec"><div class="fd-sec-h"><span class="fd-sec-t">失败后</span></div><div class="fd-sec-b"><div class="fd-seg fd-seg-full" role="radiogroup" aria-label="失败后"><button type="button" role="radio" data-fail="fail" class="${wantReject?'':'active'}" aria-checked="${!wantReject}">${flowPalette.icon('stop',13)}<span>停下来</span></button><button type="button" role="radio" data-fail="reject" class="${wantReject?'active':''}" aria-checked="${wantReject}">${flowPalette.icon('rotate',13)}<span>打回重做</span></button></div>${wantReject?`<div class="fd-field"><label>打回到</label><select id="rejectTarget" class="select"><option value="">${flowRejectTargets(n).length?'请选择上游步骤':'没有可打回的上游步骤'}</option>${targets}</select><p class="prop-hint">只能打回到上游步骤：重置目标步骤及其下游后重跑。也可以从节点的「失败打回」出口直接拖线。</p></div>`:'<p class="prop-hint">重试用尽后标记失败；运行页可以人工通过该节点继续下游。</p>'}</div></section>`;
-    const metric=n.type==='sop'?'<p class="prop-hint">子 LOOP 容器不重复计入阶段耗时；请在子流程的实际执行节点上标注统计阶段。</p>':`<div class="fd-field"><label>效能统计阶段</label><select class="select" data-p="metricStage"><option value="" ${!n.metricStage?'selected':''}>未标注（旧流程兼容推断）</option><option value="clarification" ${n.metricStage==='clarification'?'selected':''}>需求澄清</option><option value="development" ${n.metricStage==='development'?'selected':''}>研发</option><option value="testing" ${n.metricStage==='testing'?'selected':''}>测试</option><option value="none" ${n.metricStage==='none'?'selected':''}>不计入阶段耗时</option></select><p class="prop-hint">保存后的新 Run 会冻结此标记；历史 Run 不会被新配置改写。</p></div>`;
-    const adv=flowFold('adv','高级','重试 · 返工 · 统计',`<div class="fd-row2"><div class="fd-field"><label>单轮最多试几次</label><input class="input" type="number" min="1" max="9" data-p="maxAttempts" value="${n.maxAttempts||1}"></div><div class="fd-field"><label>最多返工几轮</label><input class="input" type="number" min="1" max="20" data-p="maxReworks" value="${n.maxReworks||3}"></div></div><div class="fd-field"><label>返工策略</label><select class="select" data-p="retryStrategy"><option value="targeted_fix" ${n.retryStrategy!=='full_redo'?'selected':''}>只修失败项</option><option value="full_redo" ${n.retryStrategy==='full_redo'?'selected':''}>整步重做</option></select></div>${n.type==='script'?`<label class="fd-check"><input type="checkbox" data-p="runOnWorkspaceRebuild" ${n.runOnWorkspaceRebuild?'checked':''}><span>工作区重建时先执行（脚本需可重复执行）</span></label>`:''}${metric}`,false);
+    const fail=`<section class="fd-sec"><div class="fd-sec-h"><span class="fd-sec-t">Bị lỗi</span></div><div class="fd-sec-b"><div class="fd-seg fd-seg-full" role="radiogroup" aria-label="Bị lỗi"><button type="button" role="radio" data-fail="fail" class="${wantReject?'':'active'}" aria-checked="${!wantReject}">${flowPalette.icon('stop',13)}<span>Dừng lại</span></button><button type="button" role="radio" data-fail="reject" class="${wantReject?'active':''}" aria-checked="${wantReject}">${flowPalette.icon('rotate',13)}<span>Gửi lại để làm lại</span></button></div>${wantReject?`<div class="fd-field"><label>打回到</label><select id="rejectTarget" class="select"><option value="">${flowRejectTargets(n).length?'请选择上游步骤':'没有可打回的上游步骤'}</option>${targets}</select><p class="prop-hint">只能打回到上游步骤：重置目标步骤及其下游后重跑。也可以从节点的「失败打回」出口直接拖线。</p></div>`:"<p class=\"prop-hint\">Đánh dấu không thành công sau khi hết số lần thử lại; trang đang chạy có thể tiếp tục xuôi dòng theo cách thủ công thông qua nút này.</p>"}</div></section>`;
+    const metric=n.type==='sop'?"<p class=\"prop-hint\">Vùng chứa Sub-LOOP không được tính vào thời gian giai đoạn; gắn thẻ các giai đoạn trên các bước thực hiện thực tế của sub-LOOP.</p>":`<div class="fd-field"><label>Giai đoạn đo lường</label><select class="select" data-p="metricStage"><option value="" ${!n.metricStage?'selected':''}>未标注（旧流程兼容推断）</option><option value="clarification" ${n.metricStage==='clarification'?'selected':''}>需求澄清</option><option value="development" ${n.metricStage==='development'?'selected':''}>研发</option><option value="testing" ${n.metricStage==='testing'?'selected':''}>测试</option><option value="none" ${n.metricStage==='none'?'selected':''}>不计入阶段耗时</option></select><p class="prop-hint">Lần chạy mới đóng băng thẻ này khi lưu; Các lần chạy trước đây không được viết lại.</p></div>`;
+    const adv=flowFold('adv',"Nâng cao","Thử lại · Làm lại · Thống kê",`<div class="fd-row2"><div class="fd-field"><label>Số lần thử tối đa mỗi vòng</label><input class="input" type="number" min="1" max="9" data-p="maxAttempts" value="${n.maxAttempts||1}"></div><div class="fd-field"><label>Số lần làm lại tối đa</label><input class="input" type="number" min="1" max="20" data-p="maxReworks" value="${n.maxReworks||3}"></div></div><div class="fd-field"><label>Chiến lược làm lại</label><select class="select" data-p="retryStrategy"><option value="targeted_fix" ${n.retryStrategy!=='full_redo'?'selected':''}>只修失败项</option><option value="full_redo" ${n.retryStrategy==='full_redo'?'selected':''}>整步重做</option></select></div>${n.type==='script'?`<label class="fd-check"><input type="checkbox" data-p="runOnWorkspaceRebuild" ${n.runOnWorkspaceRebuild?'checked':''}><span>工作区重建时先执行（脚本需可重复执行）</span></label>`:''}${metric}`,false);
     host.innerHTML=`${flowDrawerHead(n,kind,FLOW_NODE_TYPES[kind].label)}<div class="fd-db">${main}${gates}${fail}${runnerPane}${flowRoutingPane(n)}${adv}</div><div class="fd-df"><span class="fd-df-hint"><kbd>F2</kbd> 重命名 · <kbd>⌘D</kbd> 复制 · <kbd>Del</kbd> 删除 · <kbd>⌘Z</kbd> 撤销</span></div>`;
     bindNodeProperties(host,n);
     if(n.type==='approval')bindFlowApproverPane(host,n);
@@ -1595,7 +1595,7 @@ function bindNodeProperties(host,n){
     n.sopWorkflowId=sopSel.value;
     const wf=choices.find(w=>w.id===n.sopWorkflowId);
     if(wf&&(!(n.artifactOutputs||[]).length||(prev&&artifactKey(n.artifactOutputs)===artifactKey(sopDeclaredArtifacts(prev)))))n.artifactOutputs=sopDeclaredArtifacts(wf);
-    if(wf&&(!n.name||n.name==='LOOP 节点'||n.name==='SOP 节点'||n.name===prev?.name))n.name=wf.name;
+    if(wf&&(!n.name||n.name==="nút LOOP"||n.name==="nút SOP"||n.name===prev?.name))n.name=wf.name;
     dirty();renderProperties();renderCanvas();
   };
   host.querySelector('#addSOPHandoff')?.addEventListener('click',()=>{flowHistory.record();n.artifactOutputs=n.artifactOutputs||[];n.artifactOutputs.push({name:'',path:'',mediaType:'text/markdown',required:true});renderProperties();dirty()});
@@ -1613,8 +1613,8 @@ function bindNodeProperties(host,n){
   const triggerScriptEditor=()=>{
     const lang=n.scriptLanguage==='python'?'python':'shell';
     openCodeEditorModal({
-      title:`步骤脚本 · ${n.name||'脚本节点'}`,
-      subtitle:`节点执行脚本 (${lang==='python'?'Python 3':'Shell'})`,
+      title:`Kịch bản bước · ${n.name||"Bước kịch bản"}`,
+      subtitle:`Tập lệnh bước (${lang==='python'?'Python 3':'Shell'})`,
       language:lang,
       value:n.script||'',
       onSave:(newVal, newLang)=>{
@@ -1636,8 +1636,8 @@ function dirty(){
 function markWorkflowClean(){state.workflowDirty=false;state.workflowSaved=clone(state.workflow);renderFlowHeader();rememberOpenWorkflow()}
 async function discardWorkflow(){
   if(!state.workflowDirty||!state.workflowSaved)return;
-  if(!(await afConfirm({title:'放弃修改',message:'放弃未保存的修改，恢复到上次保存？',danger:true,confirmText:'放弃修改'})))return;
-  state.workflow=clone(state.workflowSaved);state.selectedNode=null;state.connectFrom=null;state.connectCursor=null;state.renamingNode=null;markWorkflowClean();flowHistory.clear();renderAll();toast('已取消修改');
+  if(!(await afConfirm({title:"Hủy thay đổi",message:"Hủy các thay đổi chưa được lưu và hoàn nguyên về lần lưu cuối cùng?",danger:true,confirmText:"Hủy thay đổi"})))return;
+  state.workflow=clone(state.workflowSaved);state.selectedNode=null;state.connectFrom=null;state.connectCursor=null;state.renamingNode=null;markWorkflowClean();flowHistory.clear();renderAll();toast("Thay đổi bị loại bỏ");
 }
 async function saveWorkflow(){
   if(catalogGeneric(state.workflow)&&!isPlatformAdmin()){toast(flowReadOnlyReason());throw new Error('generic LOOP is read-only')}
@@ -1651,12 +1651,12 @@ async function saveWorkflow(){
   if(state.workflow?.preview?.enabled&&workflowPreviewExecutor(state.workflow)&&state.workflow.preview.model===''){
     const workflow=state.workflow;
     await loadExecutorModelCatalogs();
-    if(state.workflow!==workflow)throw new Error('LOOP 已切换，请重新保存');
+    if(state.workflow!==workflow)throw new Error("LOOP đã được chuyển, vui lòng lưu lại");
     const executorId=workflowPreviewExecutor(workflow);
     if(executorConfigured(executorId)&&!workflow.preview.model){
       const model=defaultPreviewModel(executorId);
       if(!model){
-        const message='请选择构建静态站点的模型';
+        const message="Vui lòng chọn model để xây dựng trang web tĩnh";
         toast(message);
         throw new Error(message);
       }
@@ -1664,7 +1664,7 @@ async function saveWorkflow(){
     }
   }
   const arranged=typeof arrangeBeforeCommit==='function'&&arrangeBeforeCommit();
-  try{const saved=await api('/api/workflows',{method:'PUT',body:JSON.stringify(state.workflow)});state.workflow=clone(saved);const i=state.data.workflows.findIndex(w=>w.id===saved.id);if(i>=0)state.data.workflows[i]=clone(saved);else state.data.workflows.unshift(clone(saved));markWorkflowClean();renderWorkflowMeta();renderSOPCatalog();renderCanvas();renderProperties();toast('LOOP 草稿已保存');return saved}catch(e){if(arranged&&typeof dirty==='function')dirty();if(e.message.includes('revision conflict')){if(state.workflow?.id)void syncWorkflowFromServer(state.workflow.id,{applyIfClean:false});toast('保存冲突：其他人已更新该 LOOP，请重新选择后合并')}else toast(e.message);throw e}}
+  try{const saved=await api('/api/workflows',{method:'PUT',body:JSON.stringify(state.workflow)});state.workflow=clone(saved);const i=state.data.workflows.findIndex(w=>w.id===saved.id);if(i>=0)state.data.workflows[i]=clone(saved);else state.data.workflows.unshift(clone(saved));markWorkflowClean();renderWorkflowMeta();renderSOPCatalog();renderCanvas();renderProperties();toast("Đã lưu bản nháp LOOP");return saved}catch(e){if(arranged&&typeof dirty==='function')dirty();if(e.message.includes('revision conflict')){if(state.workflow?.id)void syncWorkflowFromServer(state.workflow.id,{applyIfClean:false});toast("Lưu xung đột: ai đó đã cập nhật LOOP này. Chọn lại và hợp nhất")}else toast(e.message);throw e}}
 function sopSandboxChoices(){
   return (state.data.sandboxes||[]).filter(s=>s.id&&catalogVisible(s.projectId,s.shared));
 }
@@ -1685,18 +1685,18 @@ function syncSOPSandboxSelection(){
   let selected;
   if(sameSource||template?.autoSelectSandbox)selected=options.find(s=>s.id===(sameSource?select.value:SOP_AUTO_SANDBOX));
   else if(!missingTemplateSandbox)selected=defaultSOPSandbox(choices,template?.sandboxProfileId);
-  select.innerHTML=`<option value="">${escapeHTML(lfT('请选择运行沙箱','Select a sandbox'))}</option>`+sopSandboxOptionsHTML(options);
+  select.innerHTML=`<option value="">${escapeHTML(lfT("Hãy chọn chạy sandbox",'Select a sandbox'))}</option>`+sopSandboxOptionsHTML(options);
   select.value=selected?.id||'';
   select.dataset.source=state.sopTemplate;select.dataset.project=state.projectFilter;
   select.disabled=!choices.length;
   select.onchange=()=>syncSOPSandboxSelection();
   $('#sopFinish').disabled=!selected;
   $('#sopSandboxHint').textContent=!choices.length
-    ?lfT('当前项目没有可用的运行沙箱，请先配置或请管理员共享一个沙箱，再点击「刷新沙箱」。','No sandbox is available for this project. Configure one or ask an administrator to share one, then refresh sandboxes.')
-    :!selected&&missingTemplateSandbox?lfT('模板原有沙箱不可用，请重新选择运行沙箱。','The template sandbox is unavailable. Select a replacement sandbox.')
+    ?lfT("Không có sandbox đang chạy cho dự án hiện tại. Vui lòng định cấu hình hoặc yêu cầu quản trị viên chia sẻ sandbox trước, sau đó nhấp vào \"Làm mới sandbox\".",'No sandbox is available for this project. Configure one or ask an administrator to share one, then refresh sandboxes.')
+    :!selected&&missingTemplateSandbox?lfT("Sandbox ban đầu của mẫu không có sẵn, vui lòng chọn chạy lại sandbox.",'The template sandbox is unavailable. Select a replacement sandbox.')
     :!selected?lfT('请选择运行沙箱。','Select a sandbox.')
-    :selected.id===SOP_AUTO_SANDBOX?lfT('每次运行时按项目和任务选择沙箱。','Choose a sandbox for the project and task at run time.')
-    :lfT('选择此 LOOP 使用的运行环境，创建后仍可在流程设置中修改。','Choose the execution environment for this LOOP. You can change it in LOOP settings later.');
+    :selected.id===SOP_AUTO_SANDBOX?lfT("Chọn sandbox theo dự án và tác vụ trong mỗi lượt chạy.",'Choose a sandbox for the project and task at run time.')
+    :lfT("Chọn môi trường chạy được LOOP này sử dụng. Nó vẫn có thể được sửa đổi trong cài đặt quy trình sau khi tạo.",'Choose the execution environment for this LOOP. You can change it in LOOP settings later.');
 }
 async function refreshSOPSandboxes(){
   const button=$('#sopRefreshSandboxes');button.disabled=true;
@@ -1711,7 +1711,7 @@ async function refreshSOPSandboxes(){
 function newWorkflow(){
   const sandbox=defaultSOPSandbox();
   if(!sandbox)return openSOPWizard();
-  state.workflow={id:uid('sop'),name:'未命名 LOOP',version:1,revision:0,status:'draft',projectId:state.projectFilter||'',shared:false,owner:'',tags:[],description:'',sandboxProfileId:sandbox.id,nodes:[],edges:[]};state.selectedNode=null;rememberOpenWorkflow();renderAll();dirty();
+  state.workflow={id:uid('sop'),name:"LOOP không có tiêu đề",version:1,revision:0,status:'draft',projectId:state.projectFilter||'',shared:false,owner:'',tags:[],description:'',sandboxProfileId:sandbox.id,nodes:[],edges:[]};state.selectedNode=null;rememberOpenWorkflow();renderAll();dirty();
 }
 function openSOPWizard(){
   if(!issueProjectWritable(state.projectFilter))return toast(lfT('此项目仅可查看','Read-only access to this project'));
@@ -1741,22 +1741,22 @@ function openSOPWizard(){
       <p ${catalogGeneric(w)?'data-i18n-data':'data-i18n-skip'}>${escapeHTML(w.description||lfT('复制生产模板','Copy the production template'))}</p>
       <small>${catalogGeneric(w)?lfT('通用 · 所有项目可用 · ','General · Available to all projects · '):''}${lfT('推荐','Recommended')} · ${sopWizardStepCount(w.nodes?.length||0)}</small>
     </div>
-  </label>`).join('')+`<label class="template-choice ${choices.length?'':'active'}"><input type="radio" name="template" value="blank" ${choices.length?'':'checked'}><span class="template-icon blank">＋</span><div><b>从空白开始</b><p>仅适合需要完全自定义的流程</p><small>高级方式 · 0 个节点</small></div></label>`;
+  </label>`).join('')+`<label class="template-choice ${choices.length?'':'active'}"><input type="radio" name="template" value="blank" ${choices.length?'':'checked'}><span class="template-icon blank">＋</span><div><b>Bắt đầu từ chỗ trống</b><p>Chỉ dành cho các SOP tùy chỉnh hoàn toàn</p><small>Nâng cao · 0 bước</small></div></label>`;
   $('#sopTemplateChoices').querySelectorAll('input').forEach(input=>input.onchange=()=>{$$('#sopTemplateChoices .template-choice').forEach(x=>x.classList.toggle('active',x.contains(input)));state.sopTemplate=input.value;syncSOPSandboxSelection()});
   setSOPWizardStep(1);$('#sopCreateModal').classList.add('open');setTimeout(()=>f.elements.name.focus(),0)}
 function setSOPWizardStep(step){
   const f=$('#sopCreateForm');
   syncSOPSandboxSelection();
-  if(step>1&&state.sopWizardStep===1&&!f.elements.name.value.trim())return toast('先填写一个便于团队识别的流程名称');
+  if(step>1&&state.sopWizardStep===1&&!f.elements.name.value.trim())return toast("Đặt tên cho SOP mà nhóm của bạn sẽ nhận ra");
   state.sopWizardStep=Math.max(1,Math.min(3,step));
   f.querySelectorAll('.wizard-pane').forEach(p=>p.classList.toggle('active',Number(p.dataset.step)===state.sopWizardStep));
   f.querySelectorAll('[data-step-target]').forEach(b=>b.classList.toggle('active',Number(b.dataset.stepTarget)<=state.sopWizardStep));
   $('#sopPrev').disabled=state.sopWizardStep===1;
   $('#sopNext').hidden=state.sopWizardStep===3;
-  $('#sopNext').textContent=state.sopWizardStep===1?'选择流程模板':'查看创建摘要';
+  $('#sopNext').textContent=state.sopWizardStep===1?"Chọn mẫu SOP":"Tóm tắt đánh giá";
   $('#sopFinish').hidden=state.sopWizardStep===1;
-  $('#sopFinish').textContent=state.sopWizardStep===2?'使用此模板创建':'创建并进入设计器';
-  $('#sopStepHint').textContent=state.sopWizardStep===1?'填写基本信息即可开始':state.sopWizardStep===2?'选择最接近的模板，后续仍可修改':'确认后进入可视化设计器';
+  $('#sopFinish').textContent=state.sopWizardStep===2?"Sử dụng mẫu này":"Tạo và mở trình thiết kế";
+  $('#sopStepHint').textContent=state.sopWizardStep===1?"Điền thông tin cơ bản để bắt đầu":state.sopWizardStep===2?"Chọn mẫu gần nhất; bạn có thể thay đổi nó sau":"Mở trình thiết kế hình ảnh sau khi xác nhận";
   if(state.sopWizardStep!==3)return;
   const template=state.data.workflows.find(w=>w.id===state.sopTemplate);
   const sandbox=sopSandboxOptions().find(s=>s.id===f.elements.sandboxProfileId.value);
@@ -1787,7 +1787,7 @@ async function createSOPFromWizard(e){
     if(catalogGeneric(template)){
       // A generic template brings its own roles, so it must be adopted through
       // the clone endpoint instead of being written as a bare workflow.
-      if(!state.projectFilter)return toast('请先在顶部选择一个项目');
+      if(!state.projectFilter)return toast("Chọn dự án ở trên cùng trước");
       const request={id:uid('sop'),name,owner,projectId:state.projectFilter};
       setSOPSandboxChoice(request,sandboxId);
       saved=await api(`/api/workflows/${encodeURIComponent(template.id)}/clone`,{method:'POST',body:JSON.stringify(request)});
@@ -1808,28 +1808,28 @@ async function createSOPFromWizard(e){
     state.workflow=clone(saved);state.selectedNode=null;markWorkflowClean();
     $('#sopCreateModal').classList.remove('open');renderAll();switchView('flow');
     if(generic)notifyWorkflowCopy(await reloadCopiedWorkflowRoles(saved),saved);
-    else toast('LOOP 草稿已创建，请继续设计节点','ok');
+    else toast("Bản dự thảo LOOP đã được tạo, vui lòng tiếp tục thiết kế các nút",'ok');
   }catch(err){
     toast(/sandbox profile.*not found/i.test(err.message)
-      ?lfT('所选运行沙箱已不可用，请点击「刷新沙箱」后重新选择。','The selected sandbox is no longer available. Refresh sandboxes and select another one.')
+      ?lfT("Sandbox đang chạy đã chọn không còn tồn tại, vui lòng nhấp vào \"Refresh Sandbox\" và chọn lại.",'The selected sandbox is no longer available. Refresh sandboxes and select another one.')
       :err.message);
   }}
 async function cloneWorkflow(id){
   const src=id?(state.data.workflows||[]).find(w=>w.id===id):state.workflow;
-  if(!src?.id)return toast('先选择一条 LOOP');
+  if(!src?.id)return toast("Chọn LOOP trước");
   const projectId=state.projectFilter;
   if(!projectId)return toast(lfT('请先在顶部选择目标项目','Select the destination project at the top of the page first'));
   if(!issueProjectWritable(projectId))return toast(lfT('此项目仅可查看','Read-only access to this project'));
   const project=(state.data.projects||[]).find(item=>item.id===projectId);
   const destination=project?.name||projectId;
   const name=await afPrompt({
-    title:lfT('复制 LOOP','Copy LOOP'),
+    title:lfT("Sao chép LOOP",'Copy LOOP'),
     message:lfT(`副本将保存到「${destination}」，仅该项目可见，可以独立编辑。请输入副本名称。`,`This creates an independently editable copy visible to the “${destination}” project. Enter a name for the copy.`),
     messageData:true,
     defaultValue:`${src.name} - ${lfT('副本','copy')}`
   });
   if(!name)return;
-  const owner=await afPrompt({title:lfT('LOOP 负责人','LOOP maintainer'),message:lfT('请输入负责人（可留空）','Enter a maintainer (optional)'),defaultValue:src.owner||''});
+  const owner=await afPrompt({title:lfT("Người phụ trách LOOP",'LOOP maintainer'),message:lfT('请输入负责人（可留空）','Enter a maintainer (optional)'),defaultValue:src.owner||''});
   if(owner===null)return;
   try{
     const copied=await api(`/api/workflows/${encodeURIComponent(src.id)}/clone`,{method:'POST',body:JSON.stringify({id:uid('sop'),name,owner:owner||'',projectId})});
@@ -1842,15 +1842,15 @@ async function cloneWorkflow(id){
 
 async function deleteWorkflow(id){
   const w=(state.data.workflows||[]).find(x=>x.id===id);
-  if(!w)return toast('LOOP 不存在或已删除');
-  if(!await afConfirm({title:'删除 LOOP 确认',message:`确认删除 LOOP「${w.name}」？此操作不可恢复，关联的运行记录会保留但流程定义将移除。`,confirmText:'确认删除',isDanger:true}))return;
+  if(!w)return toast("LOOP không tồn tại hoặc đã bị xóa");
+  if(!await afConfirm({title:"Xác nhận xóa LOOP",message:`Xóa LOOP “${w.name}"? Thao tác này không thể đảo ngược, các bản ghi lần chạy liên quan sẽ được giữ lại nhưng định nghĩa quy trình sẽ bị xóa.`,confirmText:"Xóa",isDanger:true}))return;
   try{
     await api(`/api/workflows/${encodeURIComponent(id)}`,{method:'DELETE'});
     state.data.workflows=state.data.workflows.filter(x=>x.id!==id);
     if(state.workflow?.id===id){state.workflow=null;state.selectedNode=null;markWorkflowClean()}
     renderSOPCatalog();renderWorkflowMeta();
-    toast('LOOP 已删除')
-  }catch(e){toast(e.message||'删除失败')}}
+    toast("LOOP đã bị xóa")
+  }catch(e){toast(e.message||"Xóa không thành công")}}
 async function publishWorkflow(){
   if(workflowPublishing||!workflowNeedsPublish())return;
   if(flowReadOnly())return toast(flowReadOnlyReason());
@@ -1863,7 +1863,7 @@ async function publishWorkflow(){
     const published=await api(`/api/workflows/${encodeURIComponent(id)}/publish`,{method:'POST',body:'{}'});
     const i=state.data.workflows.findIndex(w=>w.id===published.id);if(i>=0)state.data.workflows[i]=clone(published);
     if(state.workflow?.id===id){state.workflow=clone(published);markWorkflowClean();renderWorkflowMeta();renderCanvas()}
-    renderSOPCatalog();toast(`已发布 v${published.version}`);
+    renderSOPCatalog();toast(`Đã xuất bản v${published.version}`);
   }catch(e){if(arranged&&state.workflow?.id===id&&!state.workflowDirty&&typeof dirty==='function')dirty();if(!e.message.includes('revision conflict'))toast(e.message)}
   finally{workflowPublishing=false;renderFlowHeader()}
 }

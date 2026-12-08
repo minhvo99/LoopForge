@@ -20,7 +20,7 @@ def cam_policy(selection: Selection) -> dict[str, Any]:
         if resources:
             statements.append(
                 {
-                    "_comment": "cynosdb 资源六段式填集群 ID，资源类型名是 instance。",
+                    "_comment": "Điền ID cụm vào định dạng tài nguyên cynosdb gồm sáu phần; tên loại tài nguyên là instance.",
                     "effect": "allow",
                     "action": [
                         "cynosdb:DescribeClusterDatabases",
@@ -39,7 +39,7 @@ def cam_policy(selection: Selection) -> dict[str, Any]:
             ]
             statements.append(
                 {
-                    "_comment": "DBBrain 资源级接口，填实例 ID。",
+                    "_comment": "API DBBrain cấp tài nguyên, điền ID phiên bản.",
                     "effect": "allow",
                     "action": [
                         "dbbrain:DescribeMySqlProcessList",
@@ -53,7 +53,7 @@ def cam_policy(selection: Selection) -> dict[str, Any]:
             )
             statements.append(
                 {
-                    "_comment": "DBBrain 操作级接口，resource 只能是 *。",
+                    "_comment": "API DBBrain cấp thao tác, resource chỉ được là *.",
                     "effect": "allow",
                     "action": [
                         "dbbrain:DescribeDiagDBInstances",
@@ -172,7 +172,7 @@ def cam_policy(selection: Selection) -> dict[str, Any]:
         if resources:
             statements.append(
                 {
-                    "_comment": "COS 桶名须包含 APPID；只授权列对象、检查桶和读取对象元数据。",
+                    "_comment": "Tên bucket COS phải chứa APPID; chỉ cấp quyền liệt kê đối tượng, kiểm tra bucket và đọc siêu dữ liệu đối tượng.",
                     "effect": "allow",
                     "action": [
                         "cos:HeadBucket",

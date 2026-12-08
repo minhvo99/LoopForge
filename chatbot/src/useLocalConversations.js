@@ -10,12 +10,12 @@ const timestamp = () => new Date().toISOString();
 
 function localReply(text, title) {
   if (/什么模型|哪个模型|什么AI|什么 AI|你是谁/i.test(text))
-    return "这是保存在浏览器里的本地示例会话。这里的回复由前端生成，方便体验完整的会话操作；新建对话会使用你实际选择的模型。";
+    return "Đây là cuộc trò chuyện mẫu được lưu trong trình duyệt. Các câu trả lời tại đây được tạo ở giao diện để bạn trải nghiệm các thao tác trò chuyện. Cuộc trò chuyện mới sẽ dùng mô hình bạn chọn.";
   if (/总结|汇总|清单|列出来/.test(text))
-    return `围绕「${title}」，可以把下一步整理成三项：\n\n1. 确认这次补充涉及的范围与目标\n2. 列出具体调整和需要确认的问题\n3. 检查完成标准，保留后续跟进记录\n\n你刚才的补充已保存在这条本地会话中。`;
+    return `Với “${title}”, có thể chia bước tiếp theo thành ba việc:\n\n1. Xác nhận phạm vi và mục tiêu của phần bổ sung\n2. Liệt kê các điều chỉnh cụ thể và vấn đề cần xác nhận\n3. Kiểm tra tiêu chí hoàn thành và lưu các việc cần theo dõi\n\nNội dung bổ sung của bạn đã được lưu trong cuộc trò chuyện cục bộ này.`;
   if (/颜色|hover|动效|动画/.test(text))
-    return "可以继续按浅灰、深灰的层级统一交互：悬停用轻微的灰色扩散，选中保持固定浅灰底，图标播放自身动效。\n\n按钮本身保持位置稳定，鼠标移开后颜色自然收回。";
-  return `已记下这条补充。我们继续围绕「${title}」推进：\n\n- 先确认这次调整的具体目标\n- 保留现有流程，列出需要修改的细节\n- 用清晰的验收项检查结果\n\n你可以继续补充要求，或把希望优先处理的部分告诉我。`;
+    return "Có thể thống nhất tương tác bằng các cấp màu xám sáng và xám đậm: khi di chuột, dùng hiệu ứng lan màu xám nhẹ; mục được chọn giữ nền xám sáng ổn định; biểu tượng phát hoạt ảnh riêng.\n\nNút giữ nguyên vị trí, màu trở về tự nhiên khi con trỏ rời đi.";
+  return `Đã ghi nhận nội dung bổ sung. Tiếp tục với “${title}”:\n\n- Xác nhận mục tiêu cụ thể của lần điều chỉnh này\n- Giữ quy trình hiện tại và liệt kê các chi tiết cần sửa\n- Kiểm tra kết quả theo các tiêu chí nghiệm thu rõ ràng\n\nBạn có thể bổ sung yêu cầu hoặc cho biết phần cần ưu tiên.`;
 }
 
 /** Use the normal conversation UI with browser-local fixtures when the server is empty.
@@ -62,7 +62,7 @@ export function useLocalConversations(real) {
     try {
       if (next.key) localStorage.setItem(next.key, JSON.stringify(sessions));
     } catch {
-      setLocalError("浏览器存储空间不足，当前内容仍保留在页面中；移除较大的附件后可以继续保存。");
+      setLocalError("Trình duyệt không đủ dung lượng lưu trữ và nội dung hiện tại vẫn còn trên trang; bạn có thể tiếp tục lưu sau khi xóa các tệp đính kèm lớn hơn.");
     }
     return sessions;
   }, []);
@@ -90,7 +90,7 @@ export function useLocalConversations(real) {
     try {
       localStorage.setItem(key, JSON.stringify(sessions));
     } catch {
-      setLocalError("浏览器存储空间不足，当前内容仍保留在页面中；移除较大的附件后可以继续保存。");
+      setLocalError("Trình duyệt không đủ dung lượng lưu trữ và nội dung hiện tại vẫn còn trên trang; bạn có thể tiếp tục lưu sau khi xóa các tệp đính kèm lớn hơn.");
     }
     if (available) {
       try {
@@ -144,7 +144,7 @@ export function useLocalConversations(real) {
     const id = stored.id;
     const running = generationsRef.current[id];
     if (running?.status === "running") {
-      setLocalError("当前回复仍在生成，可以先停止再发送。");
+      setLocalError("Phản hồi hiện tại vẫn đang được tạo và có thể dừng trước khi gửi.");
       return false;
     }
     const startedAt = timestamp();
@@ -155,7 +155,7 @@ export function useLocalConversations(real) {
     const timer = setTimeout(() => {
       timers.current.delete(id);
       const finishedAt = timestamp();
-      const activity = [{ kind: "status", text: "整理当前会话", at: startedAt }];
+      const activity = [{ kind: "status", text: "Sắp xếp cuộc trò chuyện hiện tại", at: startedAt }];
       update(id, (row) => ({ ...row, generationStatus: "completed", messages: [...row.messages, { role: "assistant", content: response, createdAt: finishedAt, startedAt, activity }] }));
       setGeneration(id, { ...generation, status: "completed", updatedAt: finishedAt });
     }, 650);
@@ -238,11 +238,11 @@ export function useLocalConversations(real) {
       if (!current) return isLocalConversation(localIdRef.current) ? false : real.send(options);
       if (!options.text.trim() && !options.attachments?.length) return false;
       if (generationsRef.current[current.id]?.status === "running") {
-        setLocalError("当前回复仍在生成，可以先停止再发送。");
+        setLocalError("Phản hồi hiện tại vẫn đang được tạo và có thể dừng trước khi gửi.");
         return false;
       }
       setLocalError("");
-      const message = { role: "user", content: options.text.trim() || "请阅读本轮附件并回答。", authorId: real.user?.id, authorName: real.user?.chineseName || real.user?.loginName, createdAt: timestamp(), ...(options.attachments?.length ? { attachments: options.attachments } : {}), ...(options.references?.length ? { references: options.references } : {}) };
+      const message = { role: "user", content: options.text.trim() || "Vui lòng đọc file đính kèm của vòng này và trả lời.", authorId: real.user?.id, authorName: real.user?.chineseName || real.user?.loginName, createdAt: timestamp(), ...(options.attachments?.length ? { attachments: options.attachments } : {}), ...(options.references?.length ? { references: options.references } : {}) };
       const stored = update(current.id, (row) => ({ ...row, messages: [...(options.messagesOverride || row.messages), message] }));
       return complete(stored, message.content);
     },
@@ -280,7 +280,7 @@ export function useLocalConversations(real) {
       const messages = current.messages.slice(0, index + 1).map((message, messageIndex) => messageIndex === index ? { ...message, content: content.trim() } : message);
       if (!fork) return update(current.id, (row) => ({ ...row, messages, generationStatus: "completed" }));
       const id = newLocalId("local-preview");
-      const forked = { ...current, id, title: `${current.title}（分支）`, messages, generationStatus: "completed", createdAt: timestamp(), updatedAt: timestamp() };
+      const forked = { ...current, id, title: `${current.title}(nhánh)`, messages, generationStatus: "completed", createdAt: timestamp(), updatedAt: timestamp() };
       save((sessions) => [forked, ...sessions]);
       selectLocal(id);
       return forked;
@@ -304,7 +304,7 @@ export function useLocalConversations(real) {
     },
     async applyDraft(...args) {
       if (!selected() && !isLocalConversation(localIdRef.current)) return real.applyDraft(...args);
-      throw Error("当前本地会话中没有待保存的配置草稿。");
+      throw Error("Không có bản nháp cấu hình nào được lưu trong phiên cục bộ hiện tại.");
     },
     async refresh() {
       if (!selected()) return real.refresh();

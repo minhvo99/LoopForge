@@ -59,7 +59,7 @@ func ClarifyActionLabel(lang locale.Language, key string) string {
 	case ClarifyActionSaveStart:
 		return lang.Text("保存并启动 LOOP", "Save and start LOOP")
 	case ClarifyActionYes:
-		return lang.Text("是", "Yes")
+		return lang.Text("Có", "Yes")
 	case ClarifyActionNo:
 		return lang.Text("不是", "No")
 	}
@@ -255,6 +255,6 @@ func (s *Service) SendChatPost(ctx context.Context, bot domain.NotificationBot, 
 	if err := s.Store.RequeueBotCard(item.ID); err != nil {
 		return err
 	}
-	_, err := s.waitSent(ctx, item.ID, "消息")
+	_, err := s.waitSent(ctx, item.ID, "Tin nhắn")
 	return err
 }

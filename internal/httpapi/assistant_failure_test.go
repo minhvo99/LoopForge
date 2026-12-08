@@ -172,7 +172,7 @@ func TestAssistantWorkspaceBindFailuresStaySpecific(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			status, message := assistantGenerationFailure(context.Background(), tc.err)
-			if status != http.StatusServiceUnavailable || !strings.Contains(message, "工作区") || strings.Contains(message, "诊断信息") {
+			if status != http.StatusServiceUnavailable || !strings.Contains(message, "Không gian làm việc") || strings.Contains(message, "Thông tin chẩn đoán") {
 				t.Fatalf("status=%d message=%q", status, message)
 			}
 			failure := classifyAssistantFailure(context.Background(), tc.err)

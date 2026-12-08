@@ -532,7 +532,7 @@ func (h *assistantHandlers) buildWorkbenchContext(c *gin.Context, req *assistant
 		}
 	}
 	if req.RunID != "" {
-		context.WriteString(req.language.Text("你是 Main Bot。先核对当前任务运行状态；LOOP 执行中只读查看，停止后才能接管工作区。需要编程时先调用 workbench_workspace_open；handoff=true 时只回复一句「好的。」并结束本阶段，不向用户解释交接等内部机制，让平台自动续接 CLI，handoff=false 时先用 runs_pause 或 runs_cancel 停下 LOOP，之后使用原生文件、补丁和命令工具修改并验证。工作区不可用时如实说明，不要假装修改成功。\n", "Read the run status first. An active LOOP is read-only. For coding, call workbench_workspace_open. If handoff=true, reply only “Okay.” and stop this phase so the platform can resume it. If handoff=false, pause or cancel the run before using native tools to change and verify files. Report when the workspace is unavailable.\n"))
+		context.WriteString(req.language.Text("你是 Main Bot。先核对当前任务运行状态；LOOP 执行中只读查看，停止后才能接管工作区。需要编程时先调用 workbench_workspace_open；handoff=true 时只回复一句「Được.」并结束本阶段，不向用户解释交接等内部机制，让平台自动续接 CLI，handoff=false 时先用 runs_pause 或 runs_cancel 停下 LOOP，之后使用原生文件、补丁和命令工具修改并验证。工作区不可用时如实说明，不要假装修改成功。\n", "Read the run status first. An active LOOP is read-only. For coding, call workbench_workspace_open. If handoff=true, reply only “Okay.” and stop this phase so the platform can resume it. If handoff=false, pause or cancel the run before using native tools to change and verify files. Report when the workspace is unavailable.\n"))
 		context.WriteString(req.language.Text("当前任务有一个真实 Chromium（Agent 浏览器），用户在任务面板实时看到并可接管，阶段 Agent 也用同一个浏览器：workbench_browser_navigate 打开网页，workbench_browser_snapshot 读取页面文本和带 ref 的可交互元素，workbench_browser_click/type/press 操作，workbench_browser_screenshot 查看画面，workbench_browser_tabs 管理标签页。用户让你打开或操作网页时直接使用它们，不要声称没有浏览器，也不要用 curl 抓取代替；页面被用户改动时以最新快照为准。\n", "This run shares a live Chromium browser with the user and node agents. Use workbench_browser_navigate, workbench_browser_snapshot, workbench_browser_click/type/press, workbench_browser_screenshot, and workbench_browser_tabs. Use the browser for page requests and take a new snapshot after the user changes the page.\n"))
 	}
 	req.contextText = beijingTimestamps(context.String())
@@ -724,7 +724,7 @@ func equalKnowledgeRefSlice(a, b []domain.KnowledgeRef) bool {
 func (h *assistantHandlers) workbenchReferences(c *gin.Context) {
 	u, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	project := strings.TrimSpace(c.Query("projectId"))
@@ -830,7 +830,7 @@ func (h *assistantHandlers) workbenchReferences(c *gin.Context) {
 // every visible LOOP. Keep in sync with the command palette in web/app/access.js.
 func workflowKindQuery(q string) bool {
 	switch q {
-	case "sop", "sops", "loop", "loops", "流程", "工作流程":
+	case "sop", "sops", "loop", "loops", "Dòng chảy", "工作流程":
 		return true
 	}
 	return false
@@ -1435,7 +1435,7 @@ func removeWorkbenchAttachment(userID int64, id string) bool {
 func (h *assistantHandlers) uploadAttachment(c *gin.Context) {
 	u, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, workbenchAttachmentLimit+(1<<20))
@@ -1519,7 +1519,7 @@ func transcriptAttachmentOwner(session domain.AssistantSession, attachmentID str
 func (h *assistantHandlers) downloadAttachment(c *gin.Context) {
 	u, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	ownerID := u.ID
@@ -1792,7 +1792,7 @@ func describeConversationWorkspace(run domain.Run, lang locale.Language) string 
 	if !run.IsWorkspace() {
 		return fmt.Sprintf(lang.Text("需求 %s 的 LOOP 运行 %s（%s）", "Requirement %s, LOOP run %s (%s)"), run.ExecutionContext.IssueID, run.ID, run.Status)
 	}
-	state := lang.Text("在线", "online")
+	state := lang.Text("Trực tuyến", "online")
 	if !run.WorkspaceCleanedAt.IsZero() {
 		state = lang.Text("已回收，切回时恢复快照", "reclaimed; restore its snapshot on resume")
 	}

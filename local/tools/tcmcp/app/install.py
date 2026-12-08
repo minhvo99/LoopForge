@@ -35,25 +35,25 @@ def store_dir() -> Path:
 
 def package_path(token: str) -> Path:
     if not TOKEN.fullmatch(token):
-        raise HTTPException(404, "安装 ID 无效，请在页面重新生成")
+        raise HTTPException(404, "ID cài đặt không hợp lệ, hãy tạo lại trên trang")
     path = store_dir() / f"{token}.zip"
     try:
         expired = time.time() - path.stat().st_mtime >= TTL
     except FileNotFoundError:
-        raise HTTPException(404, "安装链接不存在或已过期，请在页面重新生成")
+        raise HTTPException(404, "Liên kết cài đặt không tồn tại hoặc đã hết hạn, hãy tạo lại trên trang")
     if expired:
         path.unlink(missing_ok=True)
-        raise HTTPException(410, "安装链接已过期，请在页面重新生成")
+        raise HTTPException(410, "Liên kết cài đặt đã hết hạn, hãy tạo lại trên trang")
     return path
 
 
 @router.post("/api/installations")
 def create_installation(selection: Selection):
     if not selection.products:
-        raise HTTPException(400, "至少选择一个产品")
+        raise HTTPException(400, "Chọn ít nhất một sản phẩm")
     data = build_zip(selection)
     if len(data) > 10 * 1024 * 1024:
-        raise HTTPException(413, "项目过大，请减少资源数量")
+        raise HTTPException(413, "Dự án quá lớn, hãy giảm số tài nguyên")
     directory = store_dir()
     with (directory / ".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -62,7 +62,7 @@ def create_installation(selection: Selection):
             if now - path.stat().st_mtime >= TTL:
                 path.unlink(missing_ok=True)
         if len(list(directory.glob("*.zip"))) >= MAX_PACKAGES:
-            raise HTTPException(503, "安装包存储已满，请稍后重试或联系管理员")
+            raise HTTPException(503, "Bộ nhớ lưu gói cài đặt đã đầy, hãy thử lại sau hoặc liên hệ quản trị viên")
         token = secrets.token_hex(16)
         path = directory / f"{token}.zip"
         with path.open("xb") as output:
@@ -90,8 +90,8 @@ set -euo pipefail
 tcmcp_install() {{
   umask 077
   local tcmcp_python="${{TCMCP_PYTHON:-python3}}"
-  command -v "$tcmcp_python" >/dev/null 2>&1 || {{ echo '需要 Python 3.11+，可通过 TCMCP_PYTHON 指定路径。' >&2; return 1; }}
-  "$tcmcp_python" -c 'import sys; raise SystemExit(sys.version_info < (3, 11))' || {{ echo '需要 Python 3.11+。' >&2; return 1; }}
+  command -v "$tcmcp_python" >/dev/null 2>&1 || {{ echo 'Cần Python 3.11+, có thể chỉ định đường dẫn bằng TCMCP_PYTHON.' >&2; return 1; }}
+  "$tcmcp_python" -c 'import sys; raise SystemExit(sys.version_info < (3, 11))' || {{ echo 'Cần Python 3.11+.' >&2; return 1; }}
   tcmcp_tmp="$(mktemp -d)"
   trap 'if [[ -n "${{tcmcp_tmp:-}}" ]]; then rm -rf -- "$tcmcp_tmp"; fi' EXIT
   cat > "$tcmcp_tmp/installer.py" <<'TCMCP_INSTALLER_PY'

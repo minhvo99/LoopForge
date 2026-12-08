@@ -98,7 +98,7 @@ func TestSocketChatDiscoveryDedupeResetAndCardCallbacks(t *testing.T) {
 			t.Error("wrong action scope")
 		}
 		actionCalled <- struct{}{}
-		return "已通过", nil
+		return "Đạt", nil
 	}
 	ctx, cancel := context.WithCancel(context.Background())
 	service.Start(ctx)
@@ -172,7 +172,7 @@ func TestNormalizeAndCommands(t *testing.T) {
 	if _, _, _, ok := normalizeIncoming(bot, Frame{Body: raw}); ok {
 		t.Fatal("accepted foreign Bot")
 	}
-	for _, cmd := range []string{"/new", "开启新会话", "新会话", "@Bot /new", "@Bot\n开启新会话"} {
+	for _, cmd := range []string{"/new", "开启新会话", "Phiên mới", "@Bot /new", "@Bot\n开启新会话"} {
 		if !newConversationCommand(cmd) {
 			t.Fatal(cmd)
 		}

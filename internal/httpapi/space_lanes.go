@@ -469,7 +469,7 @@ func (h *spacesHandlers) saveFlow(c *gin.Context) {
 	} else if old, ok := h.repo.SpaceArtifact(room.ID, art.ID); ok {
 		base = old.Version
 	} else {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "产物不存在"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Sản phẩm không tồn tại"})
 		return
 	}
 	saved, err := h.repo.PutSpaceArtifact(art, base)

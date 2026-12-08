@@ -33,7 +33,7 @@ def test_cos_cam_is_scoped_to_selected_bucket():
     policy = cam_policy(sel)
     assert policy["statement"] == [
         {
-            "_comment": "COS 桶名须包含 APPID；只授权列对象、检查桶和读取对象元数据。",
+            "_comment": "Tên bucket COS phải chứa APPID; chỉ cấp quyền liệt kê đối tượng, kiểm tra bucket và đọc siêu dữ liệu đối tượng.",
             "effect": "allow",
             "action": ["cos:HeadBucket", "cos:GetBucket", "cos:HeadObject"],
             "resource": ["qcs::cos:ap-guangzhou:uid/1250000000:assets-1250000000/*"],

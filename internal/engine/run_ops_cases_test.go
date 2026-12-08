@@ -169,7 +169,7 @@ func TestRunOpsPassResumePausedRefreshAndHelpers(t *testing.T) {
 	if resumed, err := resumeUnpausedGraph(&waiting); err != nil || resumed {
 		t.Fatalf("human gate resumed = %v %v", resumed, err)
 	}
-	if !isUserPausedNode(&domain.NodeRun{Status: "waiting_approval", Activity: "用户暂停"}) || isUserPausedNode(nil) {
+	if !isUserPausedNode(&domain.NodeRun{Status: "waiting_approval", Activity: "Người dùng tạm dừng"}) || isUserPausedNode(nil) {
 		t.Fatal("paused-node helper")
 	}
 	children := childRunIDs(domain.Run{Nodes: map[string]*domain.NodeRun{"b": {ChildRunID: "two"}, "a": {ChildRunID: "one"}, "nil": nil}})

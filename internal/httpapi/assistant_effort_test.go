@@ -35,7 +35,7 @@ func TestAssistantEffortReachesNativeCLIAndPersists(t *testing.T) {
 		if !ok || saved.Effort != effort {
 			t.Fatalf("effort was not saved: %+v", saved)
 		}
-		messages = append(saved.Messages, assistantMessage{Role: "user", Content: "继续"})
+		messages = append(saved.Messages, assistantMessage{Role: "user", Content: "cho"})
 	}
 	if got := calls(); got[1].flag("--resume") == "" {
 		t.Fatal("effort change lost conversation continuation")
@@ -111,7 +111,7 @@ func TestAssistantEffortSessionRenameAfterCatalogChange(t *testing.T) {
 
 	body, _ := json.Marshal(assistantRequest{
 		SessionID: sessionID, Model: model, Effort: "low",
-		Messages: []assistantMessage{{Role: "user", Content: "继续"}},
+		Messages: []assistantMessage{{Role: "user", Content: "cho"}},
 	})
 	c, rec := workbenchContext(user, http.MethodPost, "/api/assistant/generations", bytes.NewBuffer(body))
 	h.startGeneration(c)

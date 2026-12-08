@@ -67,12 +67,12 @@ function DraftNote({ draft, onPlace, onConfigureRole }) {
       ) : null}
       {onConfigureRole ? (
         <button type="button" className="sop-designer-place" onClick={() => onConfigureRole(draft)}>
-          配置并创建角色
+          Cấu hình và tạo vai trò
         </button>
       ) : null}
       {onPlace ? (
         <button type="button" className="sop-designer-place" onClick={() => onPlace(draft)}>
-          重新放到画布
+          Đưa lại vào canvas
         </button>
       ) : null}
     </div>
@@ -275,7 +275,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
           setError(g.error);
           setText((value) => value || pendingText.current);
         }
-        postToCanvas(END, { error: failed ? g.error || "生成失败" : "" }, canvas);
+        postToCanvas(END, { error: failed ? g.error || "Thế hệ thất bại" : "" }, canvas);
       }
     };
     const connect = () => {
@@ -337,7 +337,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
     const content = value.trim();
     if (!content || busy) return;
     if (!context.projectId) {
-      setError("先在顶栏选择项目");
+      setError("Chọn dự án ở thanh trên cùng trước");
       return;
     }
     if (!modelAvailable || !engineChoice) {
@@ -360,7 +360,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
       canvasRequested = true;
       const begun = await beginOnCanvas(canvas);
       if (currentContext.current !== context) return;
-      if (!begun.ok) throw new Error(begun.error || sopText("画布暂时不能编排", "Canvas is not ready for editing"));
+      if (!begun.ok) throw new Error(begun.error || sopText("Không thể sắp xếp canvas tạm thời.", "Canvas is not ready for editing"));
       // A conversation stays on one CLI; another CLI starts a new one and
       // keeps the canvas.
       const locked = stored ? conversationEngine(stored.messages, catalog.models, stored.executor) : "";
@@ -415,11 +415,11 @@ export default function SopDesigner({ search = location.search, canvas = window.
       <div className="sop-designer-scroll" ref={scroll}>
         {!messages.length && !running ? (
           <div className="sop-designer-intro">
-            <h3>您好，我是 <em>AI 编排助手</em></h3>
-            <p>描述要创建的流程，或指出现有流程中需要调整的步骤。</p>
+            <h3>Xin chào, tôi là <em>Trợ lý luồng AI</em></h3>
+            <p>Mô tả quy trình sẽ được tạo hoặc chỉ ra các bước trong quy trình hiện có cần được điều chỉnh.</p>
             <div className="sop-designer-suggest-head">
-              <span>可以试试这些场景：</span>
-              <button type="button" onClick={() => setPage((n) => n + 1)}>换一批</button>
+              <span>Hãy thử một trong những cách sau:</span>
+              <button type="button" onClick={() => setPage((n) => n + 1)}>Trộn bài</button>
             </div>
             <div className="sop-designer-suggest">
               {scenarioPage(page).map(([label, prompt]) => (
@@ -459,8 +459,8 @@ export default function SopDesigner({ search = location.search, canvas = window.
             ref={input}
             rows={3}
             maxLength={2000}
-            aria-label="描述要编排的流程"
-            placeholder={messages.length ? "直接说要改哪里，例如：在实现后面加一个人工评审" : "告诉我你的目标，我来搞定…"}
+            aria-label="Mô tả quy trình làm việc soạn thảo"
+            placeholder={messages.length ? "Nêu trực tiếp những gì cần thay đổi, ví dụ: thêm đánh giá thủ công sau khi thực hiện" : "Hãy nói cho tôi biết mục tiêu của bạn, tôi sẽ giải quyết nó…"}
             value={text}
             onChange={(e) => setText(e.target.value)}
             onKeyDown={(e) => {
@@ -483,7 +483,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
                   disabled: !available,
                   icon: "terminal",
                   label: item.name,
-                  detail: available ? (item.executionMachine ? sopText(`${item.executionMachine} · 本机账号模型`, `${item.executionMachine} · Local account models`) : sopText(`使用 ${item.name} 模型`, `Use ${item.name} models`))
+                  detail: available ? (item.executionMachine ? sopText(`${item.executionMachine} · 本机账号模型`, `${item.executionMachine} · Local account models`) : sopText(`sử dụng ${item.name} Mô hình`, `Use ${item.name} models`))
                     : item.unavailableReason || sopText("没有可用的模型，去个人配置添加。", "No models available. Add credentials in Personal settings."),
                   glyph: hasProviderLogo(brand) ? <ModelProviderIcon brand={brand} size={16} /> : null,
                 };
@@ -496,7 +496,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
             {models.length ? <ModelPicker
               models={models}
               value={model}
-              label={models.find((m) => m.id === model)?.name || "模型"}
+              label={models.find((m) => m.id === model)?.name || "Mô hình"}
               disabled={busy}
               open={menu === "model"}
               onOpenChange={(open) => setMenu(open && !busy ? "model" : null)}
@@ -508,11 +508,11 @@ export default function SopDesigner({ search = location.search, canvas = window.
             /> : null}
             <span className="toolbar-spacer" />
             {running ? (
-              <button type="button" className="send-button stop" aria-label="停止生成" disabled={generation.cancelRequested} onClick={stop}>
+              <button type="button" className="send-button stop" aria-label="Dừng tạo" disabled={generation.cancelRequested} onClick={stop}>
                 <HarnessIcon name="chat-stop" size={14} />
               </button>
             ) : (
-              <button type="submit" className="send-button" aria-label="发送编排要求" disabled={busy || !text.trim() || !modelAvailable}>
+              <button type="submit" className="send-button" aria-label="Gửi yêu cầu điều phối" disabled={busy || !text.trim() || !modelAvailable}>
                 <HarnessIcon name="chat-send" size={20} />
               </button>
             )}
@@ -520,7 +520,7 @@ export default function SopDesigner({ search = location.search, canvas = window.
         </div>
         <small>
           {catalogState.loading ? "正在读取可用模型…" : catalogState.error ? <span role="alert">{catalogState.error} <button type="button" className="sop-designer-place" onClick={() => setCatalogRefresh((n) => n + 1)}>重试</button></span>
-            : !context.projectId ? "先在顶栏选择项目" : !engineList.length ? <span>当前没有可用模型。<a href={configPath} target="_blank" rel="noopener noreferrer">去添加模型</a> · <button type="button" className="sop-designer-place" onClick={() => setCatalogRefresh((n) => n + 1)}>刷新模型</button></span>
+            : !context.projectId ? "Chọn dự án ở thanh trên cùng trước" : !engineList.length ? <span>当前没有可用模型。<a href={configPath} target="_blank" rel="noopener noreferrer">去添加模型</a> · <button type="button" className="sop-designer-place" onClick={() => setCatalogRefresh((n) => n + 1)}>刷新模型</button></span>
               : <span>{engineChoice?.executionMachine ? sopText(`${engineChoice.executionMachine} · 本机账号 · `, `${engineChoice.executionMachine} · Local account · `) : ""}
                   仅生成草稿，确认后在画布上保存
                   {catalog.engines.length > engineList.length ? <> · <a href={configPath} target="_blank" rel="noopener noreferrer">配置执行器</a></> : null}

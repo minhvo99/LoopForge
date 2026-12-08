@@ -32,7 +32,7 @@ func (h *catalogHandlers) canManageProjectRepositories(c *gin.Context, projectID
 	}
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return false
 	}
 	if h.isPlatformAdmin(c.Request) {
@@ -400,7 +400,7 @@ func (h *catalogHandlers) agents(c *gin.Context) {
 					return
 				}
 			} else if err := domain.ValidateResourceID(v.ID); err != nil {
-				c.JSON(http.StatusBadRequest, map[string]string{"error": lang.Text("角色", "Role ") + err.Error()})
+				c.JSON(http.StatusBadRequest, map[string]string{"error": lang.Text("Vai trò", "Role ") + err.Error()})
 				return
 			}
 			if v.ProjectID == "" {
@@ -519,7 +519,7 @@ func (h *catalogHandlers) agent(c *gin.Context) {
 		if c.Request.Method == http.MethodDelete {
 			v, _ := h.repo.Agent(id)
 			if v.Shared {
-				c.JSON(http.StatusConflict, map[string]string{"error": "共享状态的角色不能删除，请先取消共享"})
+				c.JSON(http.StatusConflict, map[string]string{"error": "Không thể xóa vai trò được chia sẻ. Trước tiên hãy hủy chia sẻ nó"})
 				return
 			}
 			if referencing := h.repo.WorkflowNamesUsingAgent(v); len(referencing) > 0 {
@@ -775,10 +775,10 @@ func (h *catalogHandlers) rules(c *gin.Context) {
 		return
 	}
 	if c.Request.Method == http.MethodDelete {
-		h.deleteCatalogAsset(c, "规则", "rule not found", func(id string) (bool, bool) {
+		h.deleteCatalogAsset(c, "Quy tắc", "rule not found", func(id string) (bool, bool) {
 			item, ok := h.repo.Rule(id)
 			return item.Shared, ok
-		}, func(id string) []string { return h.agentNamesReferencing("rule", id) }, "角色", h.repo.DeleteRule)
+		}, func(id string) []string { return h.agentNamesReferencing("rule", id) }, "Vai trò", h.repo.DeleteRule)
 		return
 	}
 	if c.Request.Method == http.MethodPut {
@@ -835,10 +835,10 @@ func (h *catalogHandlers) skills(c *gin.Context) {
 		return
 	}
 	if c.Request.Method == http.MethodDelete {
-		h.deleteCatalogAsset(c, "技能", "skill not found", func(id string) (bool, bool) {
+		h.deleteCatalogAsset(c, "Kỹ năng", "skill not found", func(id string) (bool, bool) {
 			item, ok := h.repo.Skill(id)
 			return item.Shared, ok
-		}, func(id string) []string { return h.agentNamesReferencing("skill", id) }, "角色", h.repo.DeleteSkill)
+		}, func(id string) []string { return h.agentNamesReferencing("skill", id) }, "Vai trò", h.repo.DeleteSkill)
 		return
 	}
 	if c.Request.Method == http.MethodPut {
@@ -937,16 +937,16 @@ func (h *catalogHandlers) blockSharedScheduleUnshare(c *gin.Context, kind, id, c
 
 func catalogAssetKindLabel(kind string, lang locale.Language) string {
 	switch kind {
-	case "沙箱":
-		return lang.Text("沙箱", "sandbox")
-	case "规则":
-		return lang.Text("规则", "rule")
-	case "技能":
-		return lang.Text("技能", "skill")
-	case "角色":
-		return lang.Text("角色", "role")
-	case "流程":
-		return lang.Text("流程", "LOOP")
+	case "沙箱", "Sandbox":
+		return lang.Text("Sandbox", "sandbox")
+	case "规则", "Quy tắc":
+		return lang.Text("Quy tắc", "rule")
+	case "技能", "Kỹ năng":
+		return lang.Text("Kỹ năng", "skill")
+	case "角色", "Vai trò":
+		return lang.Text("Vai trò", "role")
+	case "流程", "Dòng chảy":
+		return lang.Text("Dòng chảy", "LOOP")
 	default:
 		return kind
 	}
@@ -964,7 +964,7 @@ func (h *catalogHandlers) deleteCatalogAsset(c *gin.Context, kind, notFound stri
 		c.JSON(http.StatusNotFound, map[string]string{"error": notFound})
 		return
 	}
-	if kind == "沙箱" && (strings.EqualFold(id, "local") || strings.EqualFold(id, repo.GenericDockerSandboxID)) {
+	if (kind == "Sandbox" || kind == "沙箱") && (strings.EqualFold(id, "local") || strings.EqualFold(id, repo.GenericDockerSandboxID)) {
 		c.JSON(http.StatusConflict, map[string]string{"error": fmt.Sprintf(lang.Text("内置沙箱 %s 不能删除", "Built-in sandbox %s cannot be deleted."), id)})
 		return
 	}
@@ -1033,10 +1033,10 @@ func (h *catalogHandlers) sandboxes(c *gin.Context) {
 		return
 	}
 	if c.Request.Method == http.MethodDelete {
-		h.deleteCatalogAsset(c, "沙箱", "sandbox not found", func(id string) (bool, bool) {
+		h.deleteCatalogAsset(c, "Sandbox", "sandbox not found", func(id string) (bool, bool) {
 			item, ok := h.repo.Sandbox(id)
 			return item.Shared, ok
-		}, func(id string) []string { return h.workflowNamesReferencingSandbox(id) }, "流程", h.repo.DeleteSandbox)
+		}, func(id string) []string { return h.workflowNamesReferencingSandbox(id) }, "Dòng chảy", h.repo.DeleteSandbox)
 		return
 	}
 	if c.Request.Method == http.MethodPut {
@@ -1054,7 +1054,7 @@ func (h *catalogHandlers) sandboxes(c *gin.Context) {
 				if v.ProjectID == "" {
 					v.ProjectID = existing.ProjectID
 				}
-			} else if err := h.validateEnvironmentAsset(v.ID, v.Name, v.ProjectID, "沙箱"); err != nil {
+			} else if err := h.validateEnvironmentAsset(v.ID, v.Name, v.ProjectID, "Sandbox"); err != nil {
 				respond(c, err)
 				return
 			}
@@ -1565,7 +1565,7 @@ func (h *catalogHandlers) workflow(c *gin.Context) {
 			return
 		}
 		if !h.isPlatformAdmin(c.Request) {
-			c.JSON(http.StatusConflict, map[string]string{"error": locale.Request(c.Request).Text("只有平台管理员可以编辑通用模板角色", "Only platform administrators can edit built-in template roles.")})
+			c.JSON(http.StatusConflict, map[string]string{"error": locale.Request(c.Request).Text("Chỉ quản trị viên nền tảng mới có thể chỉnh sửa mẫu chung", "Only platform administrators can edit built-in template roles.")})
 			return
 		}
 		var agent domain.AgentDefinition

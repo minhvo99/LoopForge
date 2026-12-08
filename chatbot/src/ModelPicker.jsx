@@ -23,7 +23,7 @@ export default function ModelPicker({ models, value, label, open: requestedOpen,
   const [position, setPosition] = useState({ top: 0, left: 0, width: menuWidth, maxHeight: 420, placement: "top" });
   const manual = !!onCustomModel && !models.length;
   const customID = query.trim();
-  const searchLabel = manual ? "模型 ID" : "搜索模型";
+  const searchLabel = manual ? "模型 ID" : "Tìm kiếm model";
   const current = models.find((model) => model.id === value);
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase();
@@ -170,7 +170,7 @@ export default function ModelPicker({ models, value, label, open: requestedOpen,
         ref={trigger}
         type="button"
         className="model-picker grasp-model-picker"
-        aria-label="选择模型"
+        aria-label="Chọn model"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-controls={presence.mounted ? identity : undefined}
@@ -184,7 +184,7 @@ export default function ModelPicker({ models, value, label, open: requestedOpen,
         }}
       >
         <ModelProviderIcon model={current || value} size={20} />
-        <span className="model-picker-label">{manual && !value ? "输入模型 ID" : label || current?.name || "模型"}</span>
+        <span className="model-picker-label">{manual && !value ? "输入模型 ID" : label || current?.name || "Mô hình"}</span>
         <HarnessIcon name="chevron-down" size={12} />
       </button>
       {presence.mounted ? createPortal(
@@ -193,7 +193,7 @@ export default function ModelPicker({ models, value, label, open: requestedOpen,
           id={identity}
           className="grasp-model-menu"
           role="menu"
-          aria-label="模型"
+          aria-label="Mô hình"
           aria-hidden={!open || undefined}
           inert={!open}
           data-phase={presence.phase}
@@ -204,7 +204,7 @@ export default function ModelPicker({ models, value, label, open: requestedOpen,
           <label className="grasp-model-search" data-icon-motion-host="">
             <HarnessIcon name="search" size={16} />
             <input ref={search} type="text" aria-label={searchLabel} placeholder={searchLabel} value={query} onChange={(event) => setQuery(event.target.value)} />
-            {query ? <button type="button" className="model-search-clear" aria-label={manual ? "清空模型 ID" : "清空搜索"} onClick={() => { setQuery(""); search.current?.focus(); }}><HarnessIcon name="close" size={13} /></button> : null}
+            {query ? <button type="button" className="model-search-clear" aria-label={manual ? "清空模型 ID" : "Xóa tìm kiếm"} onClick={() => { setQuery(""); search.current?.focus(); }}><HarnessIcon name="close" size={13} /></button> : null}
           </label>
           <div className="grasp-model-options">
             {manual ? (

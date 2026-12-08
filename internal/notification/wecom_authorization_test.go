@@ -13,8 +13,8 @@ import (
 func TestWeComAuthorizationFailuresAreActionable(t *testing.T) {
 	for code, want := range map[int]string{
 		850002: "授权管理",
-		850003: "重新授权",
-		851009: "审批",
+		850003: "Ủy quyền lại",
+		851009: "Phê duyệt",
 		853004: "重新验证",
 	} {
 		err := failure(code)

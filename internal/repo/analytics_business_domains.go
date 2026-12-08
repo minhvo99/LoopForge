@@ -72,7 +72,7 @@ func newBusinessDomainGroups(domains []domain.BusinessDomain) (map[string]*domai
 		groups[d.ID] = &domain.BusinessDomainUsage{ID: d.ID, Name: d.Name, Active: d.Active, CostKnown: true}
 		order = append(order, d.ID)
 	}
-	groups[""] = &domain.BusinessDomainUsage{ID: "", Name: "未分类", Active: true, CostKnown: true}
+	groups[""] = &domain.BusinessDomainUsage{ID: "", Name: "Chưa được phân loại", Active: true, CostKnown: true}
 	order = append(order, "")
 	return groups, order
 }

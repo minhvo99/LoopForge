@@ -66,7 +66,7 @@ func TestPrepareClarifyCommandSubmitOnlyDisallowsRead(t *testing.T) {
 }
 
 func TestPrepareClarifyCommandResumeUsesResumeFlag(t *testing.T) {
-	command, err := prepareClarifyCommand("codebuddy", clarifyDefaultModel, "继续", "clarify-test", "af1", true)
+	command, err := prepareClarifyCommand("codebuddy", clarifyDefaultModel, "cho", "clarify-test", "af1", true)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -230,7 +230,7 @@ func TestClarifyMCPInstructionsRequireTAPDComments(t *testing.T) {
 	if strings.Contains(empty, "comments_get") {
 		t.Fatalf("local issue should not require TAPD comments:\n%s", empty)
 	}
-	draft := domain.Issue{ProjectID: "platform", Title: "新建", Description: "参考 https://tapd.example.com/tapd_fe/10000000/story/detail/1010000000100000555"}
+	draft := domain.Issue{ProjectID: "platform", Title: "Mới", Description: "参考 https://tapd.example.com/tapd_fe/10000000/story/detail/1010000000100000555"}
 	hydrateClarifyIssueFromText(&draft)
 	draftPrompt := h.clarifyMCPInstructions(locale.Chinese, draft, user, false)
 	for _, want := range []string{"stories_get", "comments_get", "1010000000100000555"} {
@@ -368,7 +368,7 @@ func TestDispatchClarifyMCPCallReadOnlyTAPD(t *testing.T) {
 	}
 	if _, err := h.dispatchClarifyMCPCall(asst, user, "platform", assistantMCPCall{
 		Server: "tapd-p", Tool: "comments_create", Arguments: map[string]any{"description": "nope"},
-	}, nil); err == nil || !strings.Contains(err.Error(), "只读") {
+	}, nil); err == nil || !strings.Contains(err.Error(), "Chỉ đọc") {
 		t.Fatalf("write should be rejected: %v", err)
 	}
 }

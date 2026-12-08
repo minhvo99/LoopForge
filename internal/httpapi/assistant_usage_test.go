@@ -25,8 +25,8 @@ JSON
 	}
 	t.Setenv("AGENTFLOW_CODEBUDDY_BIN", bin)
 	var got []domain.TokenUsage
-	raw, _, err := runAssistantCLI(context.Background(), assistantCLIRequest{Prompt: "检查", SessionRoot: dir, OnUsage: func(u domain.TokenUsage) { got = append(got, u) }}, domain.User{ID: 1, CodeBuddyAPIKey: "test-key"}, nil)
-	if err != nil || raw != "完成" {
+	raw, _, err := runAssistantCLI(context.Background(), assistantCLIRequest{Prompt: "Kiểm tra", SessionRoot: dir, OnUsage: func(u domain.TokenUsage) { got = append(got, u) }}, domain.User{ID: 1, CodeBuddyAPIKey: "test-key"}, nil)
+	if err != nil || raw != "Xong" {
 		t.Fatalf("raw=%q err=%v", raw, err)
 	}
 	if len(got) != 1 {
@@ -50,7 +50,7 @@ func TestAssistantCLISkipsUsageWithoutTokens(t *testing.T) {
 	}
 	t.Setenv("AGENTFLOW_CODEBUDDY_BIN", bin)
 	called := false
-	if _, _, err := runAssistantCLI(context.Background(), assistantCLIRequest{Prompt: "检查", SessionRoot: dir, OnUsage: func(domain.TokenUsage) { called = true }}, domain.User{ID: 1, CodeBuddyAPIKey: "test-key"}, nil); err != nil {
+	if _, _, err := runAssistantCLI(context.Background(), assistantCLIRequest{Prompt: "Kiểm tra", SessionRoot: dir, OnUsage: func(domain.TokenUsage) { called = true }}, domain.User{ID: 1, CodeBuddyAPIKey: "test-key"}, nil); err != nil {
 		t.Fatal(err)
 	}
 	if called {

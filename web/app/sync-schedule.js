@@ -6,7 +6,7 @@ let scheduleAssistantReferences=[];
 let schedulePromptEditor=null;
 let scheduleSharedPrompt='';
 // --- Sync Panel (embedded in Issues view) ---
-function sourceBadge(issue){if(!issue.source||issue.source==='local')return '<span class="sync-badge local">本地</span>';if(issue.source==='github')return '<span class="sync-badge local">GitHub</span>';if(issue.source==='gongfeng')return '<span class="sync-badge gongfeng">工蜂</span>';if(issue.source==='tapd')return '<span class="sync-badge tapd">TAPD</span>';return ''}
+function sourceBadge(issue){if(!issue.source||issue.source==='local')return "<span class=\"sync-badge local\">Cục bộ</span>";if(issue.source==='github')return '<span class="sync-badge local">GitHub</span>';if(issue.source==='gongfeng')return "<span class=\"sync-badge gongfeng\">Gongfeng</span>";if(issue.source==='tapd')return '<span class="sync-badge tapd">TAPD</span>';return ''}
 function externalLink(issue){if(!issue.externalRef)return '';return `<a href="${escapeHTML(safeURL(issue.externalRef.externalUrl))}" target="_blank" rel="noopener noreferrer" class="ext-link" title="${escapeHTML(issue.externalRef.externalUrl)}">↗</a>`}
 function renderSync(){
   const cfg=state.data.syncConfig||{};const logs=state.data.syncLogs||[];
@@ -15,7 +15,7 @@ function renderSync(){
   const gfCount=projectIssues.filter(i=>i.source==='gongfeng').length;
   const tapdCount=projectIssues.filter(i=>i.source==='tapd').length;
   const githubCount=projectIssues.filter(i=>i.source==='github').length;
-  const lastSync=knownTime(cfg.lastSyncAt)?.toLocaleString()||'从未同步';
+  const lastSync=knownTime(cfg.lastSyncAt)?.toLocaleString()||"Chưa bao giờ được đồng bộ hóa";
   // Scope logs to the current project (legacy entries without projectId stay
   // visible everywhere); diagnostics only reflect what the user can act on.
   const scopedLogs=logs.filter(l=>!state.projectFilter||!l.projectId||l.projectId===state.projectFilter);
@@ -25,16 +25,16 @@ function renderSync(){
   const recentBySource=['github','gongfeng','tapd'].map(source=>recentLogs.find(l=>l.source===source)).filter(Boolean);
   const scopedFails=recentBySource.filter(l=>l.status==='failed');
   const badge=$('#syncBadge');
-  if(syncing){badge.className='sync-badge live';badge.textContent='同步中'}
-  else if(scopedFails.length){badge.className='sync-badge failed';badge.textContent='同步失败'}
-  else if(scopedLogs.some(l=>l.status==='success')||cfg.lastSyncStatus==='success'){badge.className='sync-badge success';badge.textContent='已同步'}
-  else{badge.className='sync-badge live';badge.textContent='未配置'}
+  if(syncing){badge.className='sync-badge live';badge.textContent="Đồng bộ hóa"}
+  else if(scopedFails.length){badge.className='sync-badge failed';badge.textContent="Đồng bộ hóa không thành công"}
+  else if(scopedLogs.some(l=>l.status==='success')||cfg.lastSyncStatus==='success'){badge.className='sync-badge success';badge.textContent="Đã đồng bộ hóa"}
+  else{badge.className='sync-badge live';badge.textContent="Chưa cấu hình"}
   const more=$('#issueHeadingMore');
-  if(more){const failed=!syncing&&scopedFails.length>0;more.classList.toggle('has-alert',failed);more.title=failed?'外部同步失败':''}
+  if(more){const failed=!syncing&&scopedFails.length>0;more.classList.toggle('has-alert',failed);more.title=failed?"Đồng bộ hóa bên ngoài không thành công":''}
   const latestBySource=['github','gongfeng','tapd'].map(source=>scopedLogs.find(l=>l.source===source)).filter(Boolean);
   const diag=[...new Set(scopedFails.flatMap(l=>String(l.message||'').split(/[；;]/)).map(s=>s.trim()).filter(Boolean))];
   const diagText=diag.join('；');
-  $('#syncPanelSummary').innerHTML=`<span class="sync-stat"><b>${githubCount}</b>GitHub</span>${gfCount?`<span class="sync-stat"><b>${gfCount}</b>工蜂</span>`:''}${tapdCount?`<span class="sync-stat"><b>${tapdCount}</b>TAPD</span>`:''}<span class="sync-stat">最近：${lastSync}</span>${latestBySource.map(l=>`<span class="sync-stat ${l.status==='failed'?'danger':'success'}"><b>${l.status==='failed'?'!':'✓'}</b>${l.source==='github'?'GitHub':l.source==='gongfeng'?'工蜂':'TAPD'} ${l.status==='failed'?'异常':'正常'}</span>`).join('')}${diagText?`<span class="sync-stat danger sync-error-detail" title="${escapeHTML(diagText)}"><b>诊断</b>${escapeHTML(diagText)}</span>`:''}`;
+  $('#syncPanelSummary').innerHTML=`<span class="sync-stat"><b>${githubCount}</b>GitHub</span>${gfCount?`<span class="sync-stat"><b>${gfCount}</b>Gongfeng</span>`:''}${tapdCount?`<span class="sync-stat"><b>${tapdCount}</b>TAPD</span>`:''}<span class="sync-stat">Cuối cùng:${lastSync}</span>${latestBySource.map(l=>`<span class="sync-stat ${l.status==='failed'?'danger':'success'}"><b>${l.status==='failed'?'!':'✓'}</b>${l.source==='github'?'GitHub':l.source==='gongfeng'?"Gongfeng":'TAPD'} ${l.status==='failed'?"Lỗi":"Khỏe mạnh"}</span>`).join('')}${diagText?`<span class="sync-stat danger sync-error-detail" title="${escapeHTML(diagText)}"><b>Chẩn đoán</b>${escapeHTML(diagText)}</span>`:''}`;
   const project=currentProject();
   // POST /api/sync/now and PUT /api/sync/config are platform-wide (every
   // project's repositories), so only platform admins may use them once login
@@ -46,8 +46,8 @@ function renderSync(){
   const repoHost=$('#syncGongfengRepos');
   if(repoHost){
     repoHost.innerHTML=repos.length
-      ? `<div class="sync-repo-head">当前项目 GitHub 仓库（${escapeHTML(project?.name||state.projectFilter||'—')}）</div>`+repos.map(r=>`<div class="sync-repo-item"><b>${escapeHTML(r.name)}</b><code>${escapeHTML(r.gongfengProjectId||'—')}</code>${project?.defaultRepositoryId===r.id?'<em>默认</em>':''}</div>`).join('')
-      : `<div class="sync-empty">当前项目还没有绑定 GitHub 仓库，去「项目配置」添加。</div>`;
+      ? `<div class="sync-repo-head">Kho lưu trữ dự án GitHub (${escapeHTML(project?.name||state.projectFilter||'—')}）</div>`+repos.map(r=>`<div class="sync-repo-item"><b>${escapeHTML(r.name)}</b><code>${escapeHTML(r.gongfengProjectId||'—')}</code>${project?.defaultRepositoryId===r.id?"<em>Mặc định</em>":''}</div>`).join('')
+      : `<div class="sync-empty">Chưa có kho GitHub nào bị ràng buộc với dự án này. Thêm một cái trong cài đặt Dự án.</div>`;
   }
   const configPanel=$('#syncPanelConfig'),editing=configPanel&&configPanel.contains(document.activeElement);
   if(!editing){
@@ -60,10 +60,10 @@ function renderSync(){
   }
   $('#syncAutoEnabledInline').checked=cfg.autoSyncEnabled||false;
   const repoNameOf=id=>{const r=(state.data.repositories||[]).find(x=>x.id===id);return r?r.name:''};
-  $('#syncPushIssue').innerHTML=projectIssues.filter(i=>!i.externalRef||i.source==='local').map(i=>{const rn=repoNameOf(i.repositoryId||(i.repositoryIds||[])[0]);return `<option value="${i.id}">${rn?escapeHTML(rn)+' · ':''}${escapeHTML((i.title||'').slice(0,40))}</option>`}).join('')||'<option value="">当前项目暂无可推送项</option>';
-  if(syncing){$('#syncNowBtn').textContent='⟳ 同步中…';$('#syncNowBtn').disabled=true}else{$('#syncNowBtn').textContent='⟳ 立即同步';$('#syncNowBtn').disabled=!canSync}
+  $('#syncPushIssue').innerHTML=projectIssues.filter(i=>!i.externalRef||i.source==='local').map(i=>{const rn=repoNameOf(i.repositoryId||(i.repositoryIds||[])[0]);return `<option value="${i.id}">${rn?escapeHTML(rn)+' · ':''}${escapeHTML((i.title||'').slice(0,40))}</option>`}).join('')||"<option value=\"\">Không có gì để thúc đẩy trong dự án này</option>";
+  if(syncing){$('#syncNowBtn').textContent="⟳ Đang đồng bộ hóa…";$('#syncNowBtn').disabled=true}else{$('#syncNowBtn').textContent="⟳ Đồng bộ ngay";$('#syncNowBtn').disabled=!canSync}
   $('#syncNowBtn').title=adminOnly;
-  $('#syncLogList').innerHTML=scopedLogs.length?scopedLogs.slice(0,20).map(l=>`<div class="sync-log-item"><span class="sync-log-direction ${l.direction}">${l.direction==='pull'?'拉取':'推送'}</span><span class="sync-log-source">${l.source}</span><span class="sync-log-message">${escapeHTML(l.message||l.action)}</span><span class="sync-log-status ${l.status}">${l.status==='success'?'成功':'失败'}</span><span class="sync-log-time">${new Date(l.startedAt).toLocaleTimeString()}</span></div>`).join(''):'<div class="sync-empty">暂无同步记录</div>';
+  $('#syncLogList').innerHTML=scopedLogs.length?scopedLogs.slice(0,20).map(l=>`<div class="sync-log-item"><span class="sync-log-direction ${l.direction}">${l.direction==='pull'?"Kéo":"Đẩy"}</span><span class="sync-log-source">${l.source}</span><span class="sync-log-message">${escapeHTML(l.message||l.action)}</span><span class="sync-log-status ${l.status}">${l.status==='success'?"Thành công":"Thất bại"}</span><span class="sync-log-time">${new Date(l.startedAt).toLocaleTimeString()}</span></div>`).join(''):"<div class=\"sync-empty\">Không có lịch sử đồng bộ</div>";
   renderScheduleJobs();
 }
 function scheduleJobRunning(job){return job?.lastStatus==='running'}
@@ -145,9 +145,9 @@ function renderScheduleLatestExecBar(job){
   };
 }
 function scheduleJobStatusText(job){
-  if(scheduleJobRunning(job))return '正在运行… 关闭页面不会中断';
-  if(job?.lastStatus==='waiting')return `待对齐基线：${job.lastError||''}`;
-  if(job?.lastStatus==='failed')return `失败：${job.lastError||''}`;
+  if(scheduleJobRunning(job))return "Đang chạy… đóng trang cũng không dừng được";
+  if(job?.lastStatus==='waiting')return `Đang chờ căn chỉnh đường cơ sở:${job.lastError||''}`;
+  if(job?.lastStatus==='failed')return `Thất bại:${job.lastError||''}`;
   return '';
 }
 // A task name is pure user data: data-i18n-skip never translates it, so a name
@@ -170,10 +170,10 @@ function scheduleRunningCount(jobs, projectId){
 }
 function scheduleIntervalLabel(sec){
   const n=Number(sec)||0;
-  if(n>=86400&&n%86400===0)return n===86400?lfT('每天','Daily'):lfT(`每 ${n/86400} 天`,`Every ${n/86400} days`);
-  if(n>=3600&&n%3600===0)return n===3600?lfT('每小时','Hourly'):lfT(`每 ${n/3600} 小时`,`Every ${n/3600} hours`);
-  if(n>=60&&n%60===0)return lfT(`每 ${n/60} 分钟`,n===60?'Every minute':`Every ${n/60} minutes`);
-  return n?lfT(`每 ${n} 秒`,n===1?'Every second':`Every ${n} seconds`):'';
+  if(n>=86400&&n%86400===0)return n===86400?lfT("Hàng ngày",'Daily'):lfT(`Mọi ${n/86400} d`,`Every ${n/86400} days`);
+  if(n>=3600&&n%3600===0)return n===3600?lfT("Hàng giờ",'Hourly'):lfT(`Mọi ${n/3600} giờ`,`Every ${n/3600} hours`);
+  if(n>=60&&n%60===0)return lfT(`Mọi ${n/60} phút`,n===60?'Every minute':`Every ${n/60} minutes`);
+  return n?lfT(`Mọi ${n} s`,n===1?'Every second':`Every ${n} seconds`):'';
 }
 function scheduleJobKind(job){
   return job?.skipDispatch?'assistant':'dispatch';
@@ -208,7 +208,7 @@ function scheduleNextRunHTML(job,now=new Date()){
   }else{
     const sameDay=(a,b)=>a.getFullYear()===b.getFullYear()&&a.getMonth()===b.getMonth()&&a.getDate()===b.getDate();
     const tomorrow=new Date(now.getFullYear(),now.getMonth(),now.getDate()+1);
-    const day=sameDay(at,now)?lfT('今天','Today')
+    const day=sameDay(at,now)?lfT("Hôm nay",'Today')
       :sameDay(at,tomorrow)?lfT('明天','Tomorrow')
       :at.getFullYear()===now.getFullYear()?`${p(at.getMonth()+1)}-${p(at.getDate())}`
       :datePart;
@@ -219,10 +219,10 @@ function scheduleNextRunHTML(job,now=new Date()){
 function scheduleNextRunSuffix(job){const next=scheduleNextRunHTML(job);return next?` · ${next}`:''}
 function scheduleSourceLabel(job){
   const source=String(job?.source||'').toLowerCase();
-  if(source==='github')return '只同步 GitHub';
-  if(source==='gongfeng')return '只同步工蜂';
-  if(source==='tapd')return '只同步 TAPD';
-  return '所有已配置来源';
+  if(source==='github')return "Chỉ đồng bộ hóa GitHub";
+  if(source==='gongfeng')return "Chỉ đồng bộ hóa Gongfeng";
+  if(source==='tapd')return "Chỉ đồng bộ hóa TAPD";
+  return "Tất cả các nguồn được cấu hình";
 }
 function scheduleIssueStatusValues(job){
   const raw=(Array.isArray(job?.issueStatuses)?job.issueStatuses:[]).map(v=>String(v||'').trim()).filter(Boolean);
@@ -248,8 +248,8 @@ function scheduleMissingReferences(job){
   return (Array.isArray(job?.references)?job.references:[]).filter(ref=>ref&&ref.missing);
 }
 function scheduleReferenceTypeLabel(type){
-  const map={agent:lfT('角色','Role'),skill:lfT('技能','Skill'),sop:'LOOP',issue:lfT('需求','Requirement'),run:lfT('运行','Run'),repository:lfT('仓库','Repository')};
-  return map[type]||type||lfT('资产','Asset');
+  const map={agent:lfT("Vai trò",'Role'),skill:lfT("Kỹ năng",'Skill'),sop:'LOOP',issue:lfT("Yêu cầu",'Requirement'),run:lfT("Lượt chạy",'Run'),repository:lfT("Kho mã nguồn",'Repository')};
+  return map[type]||type||lfT("Tài sản",'Asset');
 }
 function scheduleReferenceDisplayName(ref){
   const label=scheduleReferenceTypeLabel(ref?.type);
@@ -297,7 +297,7 @@ function syncSchedulePromptEditor(){
     if(!document.getElementById('schedulePromptEditorModule')){
       const script=document.createElement('script');script.id='schedulePromptEditorModule';
       script.type='module';script.src='/chatbot/prompt-editor.js';
-      script.onerror=()=>{script.remove();if($('#scheduleModal').classList.contains('open'))toast('项目资产输入组件加载失败，提示词仍可编辑；请重新打开任务重试','err')};
+      script.onerror=()=>{script.remove();if($('#scheduleModal').classList.contains('open'))toast("Không thể tải thành phần đầu vào tài sản dự án và vẫn có thể chỉnh sửa từ nhắc nhở; vui lòng mở lại tác vụ và thử lại.",'err')};
       document.head.append(script);
     }
     return;
@@ -362,14 +362,14 @@ function paintScheduleEngines(selected){
   select.replaceChildren(...list.map(e=>{
     const hasModel=e.id==='codebuddy'||scheduleEngineModels(e.id).length>0;
     const label=!e.configured
-      ?lfT(`${e.name}（缺少凭据）`,`${e.name} (credentials missing)`)
+      ?lfT(`${e.name}(thiếu thông tin đăng nhập)`,`${e.name} (credentials missing)`)
       :hasModel?e.name:lfT(`${e.name}（暂无可选模型）`,`${e.name} (no models available)`);
     const option=new Option(label,e.id);
     option.setAttribute('data-i18n-skip','');
     option.disabled=!e.configured||!hasModel;
     return option;
   }));
-  if(!list.length)select.add(new Option('暂无可用执行器',''));
+  if(!list.length)select.add(new Option("Chưa có người thi hành",''));
   select.value=list.some(item=>item.id===current)?current:list[0]?.id||'';
   select.disabled=![...select.options].some(option=>option.value&&!option.disabled);
 }
@@ -557,16 +557,16 @@ function syncScheduleJobKind(){
   f.elements.name.required=kind==='assistant';
   const assistant=kind==='assistant';
   f.elements.timeoutMinutes.disabled=!assistant;
-  $('#scheduleModalTitle').textContent=assistant?'AI 定时任务':'触发配置';
+  $('#scheduleModalTitle').textContent=assistant?"Nhiệm vụ theo lịch trình AI":"Cấu hình kích hoạt";
   $('#scheduleModalHint').textContent=assistant
-    ?'按计划以保存人的身份和完全权限执行提示词，可调用 LOOP、平台工具、工作区及浏览器。'
+    ?"Lời nhắc được thực thi theo lịch trình với đầy đủ quyền như trình tiết kiệm, có quyền truy cập vào LOOP, công cụ nền tảng, không gian làm việc và trình duyệt."
     :lfT(
-      '按计划扫描本项目选定状态、尚未跑过 LOOP 的需求，通过基线门禁后派发 LOOP。基线冲突会先由对齐 Agent 解决并合入，期间暂停派发。',
+      "Quét trạng thái đã chọn của dự án này theo kế hoạch và các yêu cầu chưa vượt qua LOOP. LOOP sẽ được gửi đi sau khi vượt qua kiểm soát truy cập cơ bản. Xung đột cơ bản trước tiên sẽ được giải quyết và hợp nhất bởi Agent liên kết, trong thời gian đó việc gửi đi sẽ bị tạm dừng.",
       'On schedule, scans this project for requirements in the selected statuses that have never run a LOOP. Dispatch starts after the baseline check passes. If the baseline conflicts, dispatch pauses while an alignment agent resolves and merges the conflict.'
     );
   $('#scheduleModal').querySelector('.schedule-head').hidden=assistant;
   $('#scheduleJobList').hidden=assistant||!projectTriggerJob();
-  f.querySelector('[type="submit"]').textContent=assistant?'仅保存':'保存触发配置';
+  f.querySelector('[type="submit"]').textContent=assistant?'仅保存':"Lưu cấu hình kích hoạt";
   const saveRun=$('#scheduleSaveAndRun');
   if(saveRun){saveRun.hidden=!assistant;saveRun.disabled=state.data.schedulerEnabled===false}
   const enabledField=f.elements.enabled?.closest('label');if(enabledField)enabledField.hidden=assistant;
@@ -590,10 +590,10 @@ function scheduleSessionModeHint(job){
   const fixed=f.elements.sessionMode.value==='fixed';
   const keepField=$('#scheduleSessionKeepField');if(keepField)keepField.hidden=fixed;
   const pinned=fixed&&job.sessionMode==='fixed'&&job.fixedSessionId&&job.projectId===state.projectFilter?job.fixedSessionId:'';
-  if(!fixed){hint.textContent='每次执行各开一个会话，可在执行记录里打开。';return}
+  if(!fixed){hint.textContent="Một phiên được mở cho mỗi lần thực thi, phiên này có thể được mở trong bản ghi thực thi.";return}
   hint.innerHTML=pinned
     ?`每次执行都接着同一个会话，带上之前的上下文。<a href="${escapeHTML(scheduleExecConversationURL({projectId:job.projectId,sessionId:pinned}))}" target="_blank" rel="noopener" data-open-fixed-session>打开当前会话 ↗</a>`
-    :'每次执行都接着同一个会话，带上之前的上下文。首次执行时创建这个会话；会话被删除后会重新创建。';
+    :"Mỗi lần thực thi tiếp tục phiên tương tự, với ngữ cảnh trước đó. Phiên này được tạo trong lần thực hiện đầu tiên; nó được tạo lại khi phiên bị xóa.";
 }
 function fillScheduleJobForm(job={}){
  resetSharedScheduleVersionEditor(job);
@@ -601,7 +601,7 @@ function fillScheduleJobForm(job={}){
  mountNotificationEditor($('#scheduleNotificationEditor'),scheduleNotificationBindings,{sourceType:'schedule_job',projectId:job.projectId||state.projectFilter});
   const f=$('#scheduleJobForm');
   f.elements.id.value=job.id||'';
-  f.elements.name.value=job.name||((job.id?scheduleJobKind(job):scheduleEditorKind)==='assistant'?'':lfT('触发配置','LOOP trigger'));
+  f.elements.name.value=job.name||((job.id?scheduleJobKind(job):scheduleEditorKind)==='assistant'?'':lfT("Cấu hình kích hoạt",'LOOP trigger'));
   const cron=String(job.cron||'').trim();
   f.elements.scheduleMode.value=cron?'cron':'interval';
   f.elements.cron.value=cron;
@@ -628,7 +628,7 @@ function fillScheduleJobForm(job={}){
   const sops=runnableWorkflowOptions();
   const preferred=job.workflowId||defaultSOPForIssue({source:'tapd',projectId:state.projectFilter})||'';
   const chosen=sops.some(w=>w.id===preferred)?preferred:(sops[0]&&sops[0].id)||'';
-  f.elements.workflowId.innerHTML=(sops.length?'':`<option value="">请选择默认 LOOP</option>`)+sops.map(w=>`<option value="${escapeHTML(w.id)}"${w.id===chosen?' selected':''} data-i18n-skip>${escapeHTML(w.name)}</option>`).join('');
+  f.elements.workflowId.innerHTML=(sops.length?'':`<option value="">Chọn LOOP mặc định</option>`)+sops.map(w=>`<option value="${escapeHTML(w.id)}"${w.id===chosen?' selected':''} data-i18n-skip>${escapeHTML(w.name)}</option>`).join('');
   f.elements.workflowId.value=chosen;
   syncScheduleJobTiming();
   syncScheduleJobKind();
@@ -656,7 +656,7 @@ function closeScheduleJobModal(){
   (replacement||versionButton||marketButton||(scheduleModalOpener?.isConnected?scheduleModalOpener:null)||$('#newAISchedule'))?.focus();
 }
 async function openScheduleJobModal(kind='dispatch',job){
-  if(!state.projectFilter)return toast('请先选择项目');
+  if(!state.projectFilter)return toast("Chọn dự án trước");
   const version=++scheduleModalVersion,projectId=state.projectFilter;
   schedulePromptEditor?.destroy();schedulePromptEditor=null;
   scheduleEditorKind=kind==='assistant'?'assistant':'dispatch';
@@ -702,7 +702,7 @@ async function refreshAISchedules(){
     renderScheduleJobs();
     refreshScheduleExecutions().catch(()=>{});
   }catch(err){
-    $('#aiScheduleRuntimeHint').textContent=`读取 AI 定时任务失败：${err.message}`;
+    $('#aiScheduleRuntimeHint').textContent=`Không đọc được tác vụ theo lịch trình của AI:${err.message}`;
     toast(err.message,'err');
   }
 }
@@ -710,26 +710,26 @@ function findAlignRun(runId){return (state.data.runs||[]).find(r=>r.id===runId)}
 function findAlignBlocks(runId){for(const j of state.data.scheduleJobs||[]){for(const b of j.blockers||[]){if(b.alignRunId===runId&&(b.conflictBlocks||[]).length)return b.conflictBlocks}}return []}
 function conflictBlockHTML(b,idx){
   const ours=(b.ours||'').trim(),theirs=(b.theirs||'').trim();
-  return `<div class="align-conflict-block"><div class="align-conflict-file">冲突块 ${idx+1} · <code>${escapeHTML(b.file)}</code></div><div class="align-conflict-sides"><div class="align-conflict-side ours"><b>集成分支侧（ours）</b><pre>${escapeHTML(ours||'（空）')}</pre></div><div class="align-conflict-side theirs"><b>默认分支侧（theirs）</b><pre>${escapeHTML(theirs||'（空）')}</pre></div></div></div>`;
+  return `<div class="align-conflict-block"><div class="align-conflict-file">Xung đột lớn ${idx+1} · <code>${escapeHTML(b.file)}</code></div><div class="align-conflict-sides"><div class="align-conflict-side ours"><b>Nhánh tích hợp (của chúng tôi)</b><pre>${escapeHTML(ours||"(trống)")}</pre></div><div class="align-conflict-side theirs"><b>Nhánh mặc định (của họ)</b><pre>${escapeHTML(theirs||"(trống)")}</pre></div></div></div>`;
 }
 function alignConflictPanelHTML(r){
   const blocks=findAlignBlocks(r.id);
   const resolveOut=r.nodes?.resolve?.output;
-  const action=r.status==='waiting'?`<button class="button primary small" data-realign-run="${escapeHTML(r.id)}">让 Agent 重新对齐</button>`:r.status==='running'?'<span class="align-hint">Agent 执行中…</span>':'';
+  const action=r.status==='waiting'?`<button class="button primary small" data-realign-run="${escapeHTML(r.id)}">让 Agent 重新对齐</button>`:r.status==='running'?"<span class=\"align-hint\">Agent đang thực thi...</span>":'';
   if(!blocks.length&&!resolveOut)return '';
-  return `<section class="align-conflicts"><div class="section-heading"><div><h3>基线冲突详情</h3><span>守卫提取的冲突块（左右对照）。Agent 解完并校验通过后会自动合入基线，不用人工确认</span></div>${action}</div>${blocks.map(conflictBlockHTML).join('')||''}${resolveOut?`<details class="align-resolve-out"><summary>Agent 的冲突处理说明（resolve 节点输出）</summary><pre>${escapeHTML(resolveOut)}</pre></details>`:''}</section>`;
+  return `<section class="align-conflicts"><div class="section-heading"><div><h3>Chi tiết xung đột cơ bản</h3><span>Các khối xung đột được bảo vệ trích xuất (cạnh nhau). Sau khi Agent giải quyết và xác minh chúng, chúng sẽ tự động hợp nhất vào đường cơ sở mà không cần phê duyệt</span></div>${action}</div>${blocks.map(conflictBlockHTML).join('')||''}${resolveOut?`<details class="align-resolve-out"><summary>Hướng dẫn xử lý xung đột của Agent (giải quyết đầu ra nút)</summary><pre>${escapeHTML(resolveOut)}</pre></details>`:''}</section>`;
 }
 async function realignBaseline(runId){
-  if(!await afConfirm({title:'基线对齐确认',message:'让 Agent 重新执行基线对齐？会重新合并默认分支并解决全部冲突（verify 校验不通过会自动打回重做），通过后自动合入基线。',confirmText:'开始对齐'}))return;
+  if(!await afConfirm({title:"Xác nhận căn chỉnh đường cơ sở",message:"Agent có chạy lại căn chỉnh đường cơ sở không? Nó hợp nhất lại nhánh mặc định và giải quyết tất cả các xung đột (xác minh không thành công sẽ tự động gửi lại), sau đó hợp nhất vào đường cơ sở.",confirmText:"Bắt đầu căn chỉnh"}))return;
   try{
     const run=findAlignRun(runId)||{};
     const waitingConfirm=run.nodes?.confirm?.status==='waiting_approval';
     if(waitingConfirm){
-      await api(`/api/runs/${encodeURIComponent(runId)}/reject`,{method:'POST',body:JSON.stringify({nodeId:'confirm',targetId:'resolve',reason:'人工触发重新对齐',context:'请直接执行 git merge origin/master 并逐块解决全部冲突后提交；verify 节点会校验 HEAD 必须是合并提交，只输出计划会被再次打回'})});
+      await api(`/api/runs/${encodeURIComponent(runId)}/reject`,{method:'POST',body:JSON.stringify({nodeId:'confirm',targetId:'resolve',reason:"Kích hoạt lại thủ công",context:"Chạy trực tiếp git merge Origin/master, giải quyết mọi xung đột và cam kết. Bước xác minh sẽ kiểm tra xem HEAD có phải là một cam kết hợp nhất hay không; chỉ xuất ra một kế hoạch sẽ được gửi lại."})});
     }else{
-      await api(`/api/runs/${encodeURIComponent(runId)}/retry`,{method:'POST',body:JSON.stringify({nodeId:'resolve',reason:'人工触发重新对齐',context:'请直接执行 git merge origin/master 并逐块解决全部冲突后提交；verify 节点会校验 HEAD 必须是合并提交，只输出计划会被再次打回'})});
+      await api(`/api/runs/${encodeURIComponent(runId)}/retry`,{method:'POST',body:JSON.stringify({nodeId:'resolve',reason:"Kích hoạt lại thủ công",context:"Chạy trực tiếp git merge Origin/master, giải quyết mọi xung đột và cam kết. Bước xác minh sẽ kiểm tra xem HEAD có phải là một cam kết hợp nhất hay không; chỉ xuất ra một kế hoạch sẽ được gửi lại."})});
     }
-    toast('已触发重新对齐，Agent 开始执行','ok');
+    toast("Kích hoạt sắp xếp lại; Agent đã bắt đầu",'ok');
     startLiveRun(runId);
     await refreshRuns();
   }catch(e){toast(e.message,'err')}
@@ -738,18 +738,18 @@ function scheduleBlockerHTML(j){
   const blockers=Array.isArray(j.blockers)?j.blockers:[];
   if(j.lastStatus!=='waiting'||!blockers.length)return '';
   const rows=blockers.map(b=>{
-    const since=b.since?` · 已暂停 ${relativeTime(b.since)}`:'';
+    const since=b.since?` · Đã tạm dừng ${relativeTime(b.since)}`:'';
     const files=Array.isArray(b.conflictFiles)?b.conflictFiles:[];
-    const branches=`${escapeHTML(b.defaultBranch||'默认分支')} → ${escapeHTML(b.integrateBranch||'集成分支')}`;
+    const branches=`${escapeHTML(b.defaultBranch||"Nhánh mặc định")} → ${escapeHTML(b.integrateBranch||"Nhánh tích hợp")}`;
     const blocks=Array.isArray(b.conflictBlocks)?b.conflictBlocks:[];
     const run=blockers&&b.alignRunId?findAlignRun(b.alignRunId):null;
-    const detail=blocks.length?`<details class="schedule-blocker-detail"><summary>展开 ${blocks.length} 个冲突块</summary>${blocks.map(conflictBlockHTML).join('')}</details>`:(files.length?`<small>冲突文件：${escapeHTML(files.slice(0,5).join('、'))}${files.length>5?' 等':''}</small>`:'');
+    const detail=blocks.length?`<details class="schedule-blocker-detail"><summary>Mở rộng ${blocks.length} khối xung đột</summary>${blocks.map(conflictBlockHTML).join('')}</details>`:(files.length?`<small>Các tập tin xung đột:${escapeHTML(files.slice(0,5).join('、'))}${files.length>5?" và những người khác":''}</small>`:'');
     let action='';
     if(b.alignRunId){
       if(run&&run.status==='waiting')action=`<button type="button" class="button primary small" data-realign-run="${escapeHTML(b.alignRunId)}">一键重新对齐</button>`;
-      else if(run&&run.status==='running')action='<span class="align-hint">Agent 执行中…</span>';
+      else if(run&&run.status==='running')action="<span class=\"align-hint\">Agent đang thực thi...</span>";
     }
-    return `<div class="schedule-blocker-row"><div class="schedule-blocker-text"><b>自动派发已暂停</b><span>${escapeHTML(b.repositoryName||b.repositoryId||'仓库')}（${branches}）${since}</span>${detail}</div><div class="schedule-blocker-actions">${action}${b.alignRunId?`<button type="button" class="button ghost small" data-open-align-run="${escapeHTML(b.alignRunId)}">查看对齐 Run</button>`:''}</div></div>`;
+    return `<div class="schedule-blocker-row"><div class="schedule-blocker-text"><b>Tự động gửi bị tạm dừng</b><span>${escapeHTML(b.repositoryName||b.repositoryId||"Kho mã nguồn")}（${branches}）${since}</span>${detail}</div><div class="schedule-blocker-actions">${action}${b.alignRunId?`<button type="button" class="button ghost small" data-open-align-run="${escapeHTML(b.alignRunId)}">查看对齐 Run</button>`:''}</div></div>`;
   }).join('');
   return `<div class="schedule-blocker-card">${rows}</div>`;
 }
@@ -757,15 +757,15 @@ function renderScheduleJobs(){
   const scoped=scheduleJobsInView(state.data.scheduleJobs,state.projectFilter);
   const dispatch=scoped.filter(j=>!j.skipDispatch),assistant=state.projectFilter?scoped.filter(j=>j.skipDispatch):[];
   const canRun=state.data.schedulerEnabled!==false,count=$('#scheduleJobCount');
-  if(count){count.textContent=!dispatch.length?'未配置':scheduleJobRunning(dispatch[0])?'运行中':dispatch[0].enabled?'已启用':'未启用';count.classList.toggle('is-running',dispatch.some(scheduleJobRunning))}
-  const disabled='本实例不执行定时任务；任务可在主实例自动运行。';
-  $('#scheduleRuntimeHint').textContent=canRun?'每个项目使用一份触发配置，修改后保存即可生效。立即运行在服务端执行，关闭页面不会中断。':disabled;
-  const triggerHint=$('#aiScheduleTriggerHint');if(triggerHint)triggerHint.textContent=canRun?'按计划扫描本项目选定状态、尚未跑过 LOOP 的需求，通过基线门禁后派发 LOOP。每个项目使用一份触发配置。':disabled;
-  $('#aiScheduleRuntimeHint').textContent=!state.projectFilter?'请先在顶栏选择项目，再管理 AI 定时任务。':canRun?'任务以最后保存人的身份和完全权限执行。关闭页面后，任务会继续运行。':disabled;
-  $('#aiScheduleProjectName').textContent=currentProject()?.name||'当前项目';
-  $('#aiScheduleCount').textContent=lfT(`${assistant.length} 个任务`,`${assistant.length} ${assistant.length===1?'task':'tasks'}`);
+  if(count){count.textContent=!dispatch.length?"Chưa cấu hình":scheduleJobRunning(dispatch[0])?"Đang chạy":dispatch[0].enabled?"Đã bật":"Vô hiệu hóa";count.classList.toggle('is-running',dispatch.some(scheduleJobRunning))}
+  const disabled="Phiên bản này không chạy các tác vụ theo lịch trình; chúng chạy tự động trên phiên bản chính.";
+  $('#scheduleRuntimeHint').textContent=canRun?"Mỗi dự án sử dụng cấu hình kích hoạt và nó sẽ có hiệu lực sau khi được sửa đổi và lưu. Nó chạy ngay lập tức ở phía máy chủ và sẽ không bị gián đoạn khi đóng trang.":disabled;
+  const triggerHint=$('#aiScheduleTriggerHint');if(triggerHint)triggerHint.textContent=canRun?"Quét trạng thái đã chọn của dự án này theo kế hoạch và các yêu cầu chưa vượt qua LOOP. LOOP sẽ được gửi đi sau khi vượt qua kiểm soát truy cập cơ bản. Sử dụng một cấu hình kích hoạt cho mỗi dự án.":disabled;
+  $('#aiScheduleRuntimeHint').textContent=!state.projectFilter?"Vui lòng chọn dự án ở thanh trên cùng trước, sau đó quản lý các tác vụ đã lên lịch của AI.":canRun?"Tác vụ được thực thi với danh tính và toàn quyền của trình lưu cuối cùng. Tác vụ sẽ tiếp tục chạy sau khi đóng trang.":disabled;
+  $('#aiScheduleProjectName').textContent=currentProject()?.name||"Dự án hiện tại";
+  $('#aiScheduleCount').textContent=lfT(`${assistant.length} nhiệm vụ`,`${assistant.length} ${assistant.length===1?'task':'tasks'}`);
   $('#newAISchedule').disabled=!state.projectFilter;
-  const editTrigger=$('#editScheduleTrigger');if(editTrigger){editTrigger.disabled=!state.projectFilter;editTrigger.lastChild.textContent=dispatch.length?'编辑触发配置':'配置触发'}
+  const editTrigger=$('#editScheduleTrigger');if(editTrigger){editTrigger.disabled=!state.projectFilter;editTrigger.lastChild.textContent=dispatch.length?"Chỉnh sửa trình kích hoạt":"Thiết lập kích hoạt"}
   const triggerList=$('#aiScheduleTriggerList');
   $('#scheduleJobList').hidden=$('#scheduleJobForm').elements.jobKind.value==='assistant'||!dispatch.length;
   renderScheduleJobList($('#scheduleJobList'),dispatch,'dispatch',canRun);
@@ -782,7 +782,7 @@ function renderScheduleJobs(){
 }
 // The schedule is started and stopped on the row, not in the editor.
 function scheduleEnabledSwitchHTML(j){
-  const on=!!j.enabled,label=on?'已启用':'已停用';
+  const on=!!j.enabled,label=on?"Đã bật":"Vô hiệu hóa";
   return `<label class="schedule-enabled" title="${on?lfT('点击停用：不再按计划执行，正在运行的这次不受影响','Click to disable: stop future scheduled runs without affecting the current run'):lfT('点击启用：按计划执行','Click to enable scheduled runs')}"><input type="checkbox" class="hui-switch" role="switch" data-toggle-schedule="${escapeHTML(j.id)}" aria-label="${escapeHTML(lfT(`启用 ${j.name}`,`Enable ${j.name}`))}" data-i18n-data ${on?'checked':''}><span data-schedule-enabled-label>${label}</span></label>`;
 }
 async function toggleScheduleJobEnabled(input){
@@ -875,7 +875,7 @@ function scheduleJobGroupHTML(g,rowHTML){
   const brokenRefs=g.jobs.filter(j=>scheduleMissingReferences(j).length>0).length;
   const timings=[...new Set(g.jobs.map(scheduleJobTimingLabel))];
   const last=g.jobs.map(j=>knownTime(j.lastRunAt)).filter(Boolean).sort((a,b)=>b-a)[0];
-  const summary=[timings.slice(0,3).join(lfT('、',', '))+(timings.length>3?lfT(` 等 ${timings.length} 种`,` and ${timings.length} schedules`):''),lfT(`已启用 ${enabled}/${g.jobs.length}`,`Enabled ${enabled}/${g.jobs.length}`),running?lfT(`${running} 个运行中`,`${running} running`):'',failed?lfT(`${failed} 个失败`,`${failed} failed`):'',brokenRefs?lfT(`${brokenRefs} 个引用失效`,`${brokenRefs} broken refs`):'',updates?lfT(`${updates} 个待升级`,`${updates} updates`):''].filter(Boolean).join(' · ');
+  const summary=[timings.slice(0,3).join(lfT('、',', '))+(timings.length>3?lfT(` và những người khác ${timings.length} loài`,` and ${timings.length} schedules`):''),lfT(`Đã bật ${enabled}/${g.jobs.length}`,`Enabled ${enabled}/${g.jobs.length}`),running?lfT(`${running} đang chạy`,`${running} running`):'',failed?lfT(`${failed} thất bại`,`${failed} failed`):'',brokenRefs?lfT(`${brokenRefs} 个引用失效`,`${brokenRefs} broken refs`):'',updates?lfT(`${updates} đang được nâng cấp`,`${updates} updates`):''].filter(Boolean).join(' · ');
   const key=escapeHTML(g.key),id=`schedule-group-${g.jobs[0].id}`;
   return `<div class="schedule-job-group${open?' is-open':''}${running?' is-running':''}${enabled?'':' is-paused'}" data-group-for="${key}"><button type="button" class="schedule-job-group-head" data-schedule-group="${key}" aria-expanded="${open}" aria-controls="${escapeHTML(id)}"><svg class="agent-icon harness-icon schedule-job-group-chevron" data-icon="chevron-right" width="16" height="16" aria-hidden="true" focusable="false"></svg><span class="schedule-job-group-text"><b><span class="schedule-kind-tag is-assistant">AI</span><span class="schedule-job-group-name" data-i18n-skip>${escapeHTML(g.name)}</span><span class="hui-badge" data-tone="neutral" data-size="sm">${lfT(`${g.jobs.length} 个`,`${g.jobs.length}`)}</span></b><span class="${running?'schedule-run-live':''}">${escapeHTML(summary)}</span><small>${last?lfT(`最近：${last.toLocaleString()}`,`Last: ${last.toLocaleString()}`):'尚未运行'}</small></span></button><div class="schedule-job-group-body" id="${escapeHTML(id)}" ${open?'':'hidden'}>${g.jobs.map(rowHTML).join('')}</div></div>`;
 }
@@ -889,22 +889,22 @@ function renderScheduleJobList(list,jobs,kind,canRun){
   const reopenId=openMenu?.dataset.menuFor||'',reopenFocus=!!openMenu?.contains(focused);
   if(kind==='dispatch'){
     const job=jobs[0];
-    list.innerHTML=job?`<div class="schedule-config-runtime"><div><b>${job.enabled?'已启用':'未启用'} · ${escapeHTML(scheduleJobTimingLabel(job))}</b><span>${escapeHTML(scheduleSourceLabel(job))} · ${scheduleIssueStatusValues(job).map(issueStatusLabel).join('、')}</span><small>${knownTime(job.lastRunAt)?`最近：${knownTime(job.lastRunAt).toLocaleString()} · 候选 ${job.lastPulled||0}，启动 ${job.lastDispatched||0}`:'尚未运行'}${scheduleJobStatusText(job)?` · ${scheduleJobStatusHTML(job)}`:''}${scheduleNextRunSuffix(job)}</small></div>${scheduleJobTraceActionsHTML(job)}<button type="button" class="button ghost small" data-run-schedule="${escapeHTML(job.id)}" ${scheduleJobRunning(job)||!canRun?'disabled':''}>${scheduleJobRunning(job)?'运行中…':'立即运行'}</button></div>${scheduleBlockerHTML(job)}`:'';
+    list.innerHTML=job?`<div class="schedule-config-runtime"><div><b>${job.enabled?'已启用':'未启用'} · ${escapeHTML(scheduleJobTimingLabel(job))}</b><span>${escapeHTML(scheduleSourceLabel(job))} · ${scheduleIssueStatusValues(job).map(issueStatusLabel).join('、')}</span><small>${knownTime(job.lastRunAt)?`最近：${knownTime(job.lastRunAt).toLocaleString()} · 候选 ${job.lastPulled||0}，启动 ${job.lastDispatched||0}`:"Không bao giờ chạy"}${scheduleJobStatusText(job)?` · ${scheduleJobStatusHTML(job)}`:''}${scheduleNextRunSuffix(job)}</small></div>${scheduleJobTraceActionsHTML(job)}<button type="button" class="button ghost small" data-run-schedule="${escapeHTML(job.id)}" ${scheduleJobRunning(job)||!canRun?'disabled':''}>${scheduleJobRunning(job)?'运行中…':'立即运行'}</button></div>${scheduleBlockerHTML(job)}`:'';
   }else{
   const rowHTML=j=>{
     const assistant=!!j.skipDispatch;
-    const kind=assistant?'AI':'触发';
+    const kind=assistant?'AI':"Kích hoạt";
     const running=scheduleJobRunning(j);
-    const extra=running?'':assistant?(j.lastAssistantMessage?`${lfT('，',', ')}${scheduleUserTextHTML(String(j.lastAssistantMessage).slice(0,80))}`:''):`，${scheduleSourceLabel(j)}，${scheduleIssueStatusValues(j).map(issueStatusLabel).join('、')}，候选 ${j.lastPulled||0}，启动 ${j.lastDispatched||0}`;
+    const extra=running?'':assistant?(j.lastAssistantMessage?`${lfT('，',', ')}${scheduleUserTextHTML(String(j.lastAssistantMessage).slice(0,80))}`:''):`，${scheduleSourceLabel(j)}，${scheduleIssueStatusValues(j).map(issueStatusLabel).join('、')}, ứng viên ${j.lastPulled||0}, bắt đầu ${j.lastDispatched||0}`;
     const status=scheduleJobStatusText(j)?`，${scheduleJobStatusHTML(j)}`:'';
     const runDisabled=running||!canRun;
-    const runTitle=running?lfT('任务正在服务端运行，关闭页面不会中断','Running on the server; closing this page will not interrupt it'):(canRun?'':lfT('本实例未启用 scheduler','Scheduler is disabled on this instance'));
-    const session=assistant&&j.sessionMode==='fixed'?' · 同一会话':'';
+    const runTitle=running?lfT("Tác vụ đang chạy trên máy chủ; đóng trang sẽ không dừng nó",'Running on the server; closing this page will not interrupt it'):(canRun?'':lfT("Bộ lập lịch không được bật trong trường hợp này",'Scheduler is disabled on this instance'));
+    const session=assistant&&j.sessionMode==='fixed'?" · Cùng phiên":'';
     const latestAction=assistant?scheduleLatestExecutionAction(j):null;
     const latestBtn=latestAction?`<button type="button" class="button ghost small schedule-latest-btn" data-tone="${escapeHTML(latestAction.tone)}" data-open-latest-schedule="${escapeHTML(j.id)}">${escapeHTML(latestAction.label)}</button>`:'';
-    return `<div class="schedule-job-item${running?' is-running':''}${assistant&&!j.enabled?' is-paused':''}"><div class="schedule-job-row"><button type="button" class="schedule-job-main" data-edit-schedule="${escapeHTML(j.id)}" title="${assistant?'编辑 AI 定时任务':'编辑触发配置'}"><b><span class="schedule-kind-tag ${assistant?'is-assistant':'is-dispatch'}">${kind}</span>${scheduleUserTextHTML(j.name)}${assistant?scheduleMissingReferencesBadgeHTML(j):''}</b>${sharedScheduleRowInfo(j)}<span>${escapeHTML(scheduleJobTimingLabel(j))}${assistant?'':` · ${j.enabled?'已启用':'已停用'}`}${assistant?session:` · 单次最多 ${escapeHTML(j.maxDispatch||10)} 个需求`}${running?' · 正在运行':''}</span><small class="${running?'schedule-run-live':''}">${(j.lastRunAt&&!String(j.lastRunAt).startsWith('0001-'))||running?`最近：${new Date(j.lastRunAt||Date.now()).toLocaleString()}${extra}${status}`:'尚未运行'}${scheduleNextRunSuffix(j)}</small></button>${sharedScheduleRowAction(j)}${latestBtn}${assistant?scheduleEnabledSwitchHTML(j):''}<button type="button" class="button ghost small" data-run-schedule="${escapeHTML(j.id)}" ${runDisabled?'disabled':''} ${runTitle?`title="${escapeHTML(runTitle)}"`:''}>${running?'运行中…':'立即运行'}</button>${scheduleRowMenuHTML(j)}</div>${assistant?'':scheduleBlockerHTML(j)}</div>`;
+    return `<div class="schedule-job-item${running?' is-running':''}${assistant&&!j.enabled?' is-paused':''}"><div class="schedule-job-row"><button type="button" class="schedule-job-main" data-edit-schedule="${escapeHTML(j.id)}" title="${assistant?'编辑 AI 定时任务':'编辑触发配置'}"><b><span class="schedule-kind-tag ${assistant?'is-assistant':'is-dispatch'}">${kind}</span>${scheduleUserTextHTML(j.name)}${assistant?scheduleMissingReferencesBadgeHTML(j):''}</b>${sharedScheduleRowInfo(j)}<span>${escapeHTML(scheduleJobTimingLabel(j))}${assistant?'':` · ${j.enabled?"Đã bật":"Vô hiệu hóa"}`}${assistant?session:` · 单次最多 ${escapeHTML(j.maxDispatch||10)} 个需求`}${running?' · 正在运行':''}</span><small class="${running?'schedule-run-live':''}">${(j.lastRunAt&&!String(j.lastRunAt).startsWith('0001-'))||running?`最近：${new Date(j.lastRunAt||Date.now()).toLocaleString()}${extra}${status}`:'尚未运行'}${scheduleNextRunSuffix(j)}</small></button>${sharedScheduleRowAction(j)}${latestBtn}${assistant?scheduleEnabledSwitchHTML(j):''}<button type="button" class="button ghost small" data-run-schedule="${escapeHTML(j.id)}" ${runDisabled?'disabled':''} ${runTitle?`title="${escapeHTML(runTitle)}"`:''}>${running?'运行中…':'立即运行'}</button>${scheduleRowMenuHTML(j)}</div>${assistant?'':scheduleBlockerHTML(j)}</div>`;
   };
-  list.innerHTML=scheduleJobGroups(jobs).map(g=>g.jobs.length>1?scheduleJobGroupHTML(g,rowHTML):rowHTML(g.jobs[0])).join('')||'<div class="sync-empty">当前项目还没有 AI 定时任务，点击右上角「新建 AI 定时任务」。</div>';
+  list.innerHTML=scheduleJobGroups(jobs).map(g=>g.jobs.length>1?scheduleJobGroupHTML(g,rowHTML):rowHTML(g.jobs[0])).join('')||"<div class=\"sync-empty\">Không có nhiệm vụ theo lịch trình AI nào trong dự án hiện tại. Nhấp vào \"Nhiệm vụ theo lịch trình AI mới\" ở góc trên bên phải.</div>";
   list.querySelectorAll('[data-schedule-group]').forEach(b=>b.onclick=()=>{
     const key=b.dataset.scheduleGroup;
     if(scheduleGroupExpanded.has(key))scheduleGroupExpanded.delete(key);else scheduleGroupExpanded.add(key);
@@ -944,7 +944,7 @@ async function saveScheduleJob(e,{runNow=false}={}){
   }
   const payload={
     id:f.elements.id.value,
-    name:f.elements.name.value.trim()||(assistant?'':lfT('触发配置','LOOP trigger')),
+    name:f.elements.name.value.trim()||(assistant?'':lfT("Cấu hình kích hoạt",'LOOP trigger')),
     projectId:state.projectFilter||'platform',
     skipDispatch:assistant,
     notifications:assistant?notificationPayload(scheduleNotificationBindings):[],
@@ -964,21 +964,21 @@ async function saveScheduleJob(e,{runNow=false}={}){
     enabled:assistant?scheduleSavedEnabled(f.elements.id.value):f.elements.enabled.checked
   };
   if(assistant&&typeof sharedScheduleFormPayload==='function')Object.assign(payload,sharedScheduleFormPayload(f));
-  if(!payload.name)return toast('请填写任务名称');
-  if(assistant&&!payload.assistantPrompt&&!payload.sharedTaskId){schedulePromptEditor?.focus();return toast('请填写 AI 定时任务的提示词')}
-  if(assistant&&payload.references.some(ref=>!['agent','skill','sop','issue','run','repository'].includes(ref.type)||!ref.id))return toast('AI 定时任务引用的项目资产无效，请重新选择后保存');
-  if(assistant&&payload.references.length>12)return toast('AI 定时任务最多引用 12 个项目资产');
-  if(assistant&&!payload.assistantPrompt&&!payload.sharedTaskId)return toast('请填写 AI 定时任务的提示词');
-  if(assistant&&!f.elements.timeoutMinutes.validity.valid)return toast('执行超时必须为 1–240 分钟');
-  if(!assistant&&!payload.workflowId)return toast('请选择默认 LOOP');
-  if(!assistant&&!payload.issueStatuses.length)return toast('请至少选择一个触发状态');
-  if(!assistant&&payload.maxDispatch!==undefined&&(!Number.isInteger(payload.maxDispatch)||payload.maxDispatch<1||payload.maxDispatch>10))return toast('单次最多触发需求数必须为 1–10，或留空使用默认值 10');
-  if(cron&&!payload.cron)return toast('请填写 Cron 表达式');
+  if(!payload.name)return toast("Nhập tên tác vụ");
+  if(assistant&&!payload.assistantPrompt&&!payload.sharedTaskId){schedulePromptEditor?.focus();return toast("Nhập lời nhắc cho tác vụ theo lịch trình AI")}
+  if(assistant&&payload.references.some(ref=>!['agent','skill','sop','issue','run','repository'].includes(ref.type)||!ref.id))return toast("Nội dung dự án được tham chiếu bởi tác vụ theo lịch trình AI không hợp lệ, vui lòng chọn lại và lưu.");
+  if(assistant&&payload.references.length>12)return toast("Nhiệm vụ theo lịch trình AI tham chiếu tối đa 12 nội dung dự án");
+  if(assistant&&!payload.assistantPrompt&&!payload.sharedTaskId)return toast("Nhập lời nhắc cho tác vụ theo lịch trình AI");
+  if(assistant&&!f.elements.timeoutMinutes.validity.valid)return toast("Thời gian chờ thực thi phải nằm trong khoảng từ 1 đến 240 phút");
+  if(!assistant&&!payload.workflowId)return toast("Chọn LOOP mặc định");
+  if(!assistant&&!payload.issueStatuses.length)return toast("Chọn ít nhất một trạng thái kích hoạt");
+  if(!assistant&&payload.maxDispatch!==undefined&&(!Number.isInteger(payload.maxDispatch)||payload.maxDispatch<1||payload.maxDispatch>10))return toast("Số lượng yêu cầu kích hoạt tối đa tại một thời điểm phải là 1–10 hoặc để trống để sử dụng giá trị mặc định là 10");
+  if(cron&&!payload.cron)return toast("Nhập biểu thức cron");
   const projectId=state.projectFilter,button=f.querySelector?.('[type="submit"]'),runButton=f.querySelector?.('#scheduleSaveAndRun'),label=button?.textContent,runLabel=runButton?.textContent;
   const openAfterRun=assistant&&!!f.elements?.openAfterRun?.checked;
   if(assistant&&typeof writeScheduleOpenAfterRun==='function')writeScheduleOpenAfterRun(openAfterRun);
   if(button?.disabled||runButton?.disabled)return;
-  if(button){button.disabled=true;if(!runNow)button.textContent='保存中…'}
+  if(button){button.disabled=true;if(!runNow)button.textContent="Đang lưu…"}
   if(runButton){runButton.disabled=true;if(runNow)runButton.textContent='保存并启动中…'}
   try{
     const saved=await api('/api/schedule-jobs',{method:payload.id?'PUT':'POST',body:JSON.stringify(payload)}),jobs=state.data.scheduleJobs||(state.data.scheduleJobs=[]),idx=jobs.findIndex(j=>j.id===saved.id);
@@ -993,7 +993,7 @@ async function saveScheduleJob(e,{runNow=false}={}){
       return;
     }
     if(version===scheduleModalVersion&&projectId===state.projectFilter){fillScheduleJobForm(saved);closeScheduleJobModal()}
-    toast(assistant?'AI 定时任务已保存':'触发配置已保存');
+    toast(assistant?"Nhiệm vụ theo lịch trình AI đã được lưu":"Đã lưu cấu hình kích hoạt");
   }catch(err){toast(err.message,'err')}
   finally{
     if(version===scheduleModalVersion){
@@ -1010,18 +1010,18 @@ function scheduleSavedEnabled(id){
 function scheduleJobOutcomeToast(job){
   if(!job)return;
   if(job.skipDispatch){
-    toast(job.lastStatus==='failed'?`失败：${job.lastError||''}`:'AI 定时任务已执行', job.lastStatus==='failed'?'err':'ok', 4200);
+    toast(job.lastStatus==='failed'?`Thất bại:${job.lastError||''}`:"Nhiệm vụ theo lịch trình AI đã được thực thi", job.lastStatus==='failed'?'err':'ok', 4200);
     return;
   }
   if(job.lastStatus==='waiting'){
-    toast(`待对齐基线：${job.lastError||'请先把默认分支合入集成分支'}`, 'info', 4200);
+    toast(`Đang chờ căn chỉnh đường cơ sở:${job.lastError||"Hợp nhất nhánh mặc định vào nhánh tích hợp trước"}`, 'info', 4200);
     return;
   }
   if(job.lastStatus==='failed'){
-    toast(`失败：${job.lastError||''}`, 'err', 4200);
+    toast(`Thất bại:${job.lastError||''}`, 'err', 4200);
     return;
   }
-  toast(`完成：候选 ${job.lastPulled||0}，启动 ${job.lastDispatched||0}`, 'ok', 4200);
+  toast(`Xong: ứng viên ${job.lastPulled||0}, bắt đầu ${job.lastDispatched||0}`, 'ok', 4200);
 }
 function noteScheduleJobOutcomes(prev, next){
   const prevMap=Object.fromEntries((prev||[]).map(j=>[j.id,j]));
@@ -1112,7 +1112,7 @@ async function runScheduleJob(id,{openAfterRun=false,stayInModal=false}={}){
         return;
       }
     }
-    toast(stayInModal&&saved?.lastSessionId?'已启动执行，可点击上方「查看实时执行 ↗」跳转':'已在服务端启动，关闭页面不会中断');
+    toast(stayInModal&&saved?.lastSessionId?'已启动执行，可点击上方「查看实时执行 ↗」跳转':"Bắt đầu trên máy chủ; đóng trang sẽ không dừng nó");
   }catch(err){
     pendingScheduleAutoOpen.delete(id);
     toast(err.message,'err');
@@ -1124,15 +1124,15 @@ async function deleteScheduleJob(id){
   const assistant=job?.skipDispatch;
   const title=assistant?lfT('删除 AI 定时任务','Delete scheduled AI task'):lfT('删除触发配置','Delete trigger configuration');
   const message=assistant?lfT('确定删除这条 AI 定时任务吗？此操作不可恢复。','Permanently delete this scheduled AI task?'):lfT('确定删除此触发配置吗？此操作不可恢复。','Permanently delete this trigger configuration?');
-  if(!await afConfirm({title,message,confirmText:'确认删除',danger:true}))return;
+  if(!await afConfirm({title,message,confirmText:"Xóa",danger:true}))return;
   try{
     await api(`/api/schedule-jobs/${encodeURIComponent(id)}`,{method:'DELETE'});
     state.data.scheduleJobs=(state.data.scheduleJobs||[]).filter(j=>j.id!==id);
     resetScheduleJobForm();renderScheduleJobs();toast(assistant?lfT('AI 定时任务已删除','Scheduled AI task deleted'):lfT('触发配置已删除','Trigger configuration deleted'));
   }catch(err){toast(err.message)}
 }
-async function refreshSyncStatus(){try{const wasSyncing=!!state.data.syncing,[status,jobs]=await Promise.all([api('/api/sync/status',{silent:true}),api('/api/schedule-jobs',{silent:true})]);state.data.syncLogs=status.logs||[];state.data.syncing=status.syncing||false;state.data.syncConfig=status.config||state.data.syncConfig;state.data.scheduleJobs=jobs||[];renderSync();if(wasSyncing&&!state.data.syncing)await refreshIssues()}catch(e){if(!state.data.syncing)$('#syncBadge').textContent='连接异常'}}
-async function syncNow(){try{$('#syncNowBtn').textContent='⟳ 同步中…';$('#syncNowBtn').disabled=true;state.data.syncing=true;renderSync();await api('/api/sync/now',{method:'POST',body:'{}'});toast('同步已启动…');let attempts=0,checking=false;const poll=setInterval(async()=>{if(checking)return;checking=true;attempts++;try{const status=await api('/api/sync/status');state.data.syncLogs=status.logs||[];state.data.syncing=status.syncing||false;state.data.syncConfig=status.config||state.data.syncConfig;if(!state.data.syncing){clearInterval(poll);await refreshIssues();renderSync();const listError=state.issueSnapshotError;const scoped=state.data.syncLogs.filter(l=>!state.projectFilter||!l.projectId||l.projectId===state.projectFilter);const failed=['github','gongfeng','tapd'].map(source=>scoped.find(l=>l.source===source)).filter(l=>l&&l.status==='failed');if(failed.length)toast(lfT(`同步未完全成功：${failed.map(l=>l.source==='github'?'GitHub':l.source==='gongfeng'?'工蜂':'TAPD').join('、')}，详见诊断`,`Sync completed with errors: ${failed.map(l=>l.source==='github'?'GitHub':l.source==='gongfeng'?'Gongfeng':'TAPD').join(', ')}. See diagnostics.`));if(listError)toast(lfT(`同步已结束，但需求列表刷新失败：${listError}`,`Sync finished, but the requirement list could not be refreshed: ${listError}`),'err');else if(!failed.length)toast(lfT('同步完成：已刷新外部工作项','Sync complete: external work items refreshed'))}else if(attempts>=80){clearInterval(poll);renderSync();toast('同步仍在后台执行，可稍后查看结果')}}catch(e){if(attempts>=80){clearInterval(poll);state.data.syncing=false;renderSync();toast(lfT(`同步状态检查失败：${e.message}`,`Sync status check failed: ${e.message}`))}}finally{checking=false}},1500)}catch(e){toast(e.message);state.data.syncing=false;renderSync()}}
+async function refreshSyncStatus(){try{const wasSyncing=!!state.data.syncing,[status,jobs]=await Promise.all([api('/api/sync/status',{silent:true}),api('/api/schedule-jobs',{silent:true})]);state.data.syncLogs=status.logs||[];state.data.syncing=status.syncing||false;state.data.syncConfig=status.config||state.data.syncConfig;state.data.scheduleJobs=jobs||[];renderSync();if(wasSyncing&&!state.data.syncing)await refreshIssues()}catch(e){if(!state.data.syncing)$('#syncBadge').textContent="Lỗi kết nối"}}
+async function syncNow(){try{$('#syncNowBtn').textContent="⟳ Đang đồng bộ hóa…";$('#syncNowBtn').disabled=true;state.data.syncing=true;renderSync();await api('/api/sync/now',{method:'POST',body:'{}'});toast("Đã bắt đầu đồng bộ hóa…");let attempts=0,checking=false;const poll=setInterval(async()=>{if(checking)return;checking=true;attempts++;try{const status=await api('/api/sync/status');state.data.syncLogs=status.logs||[];state.data.syncing=status.syncing||false;state.data.syncConfig=status.config||state.data.syncConfig;if(!state.data.syncing){clearInterval(poll);await refreshIssues();renderSync();const listError=state.issueSnapshotError;const scoped=state.data.syncLogs.filter(l=>!state.projectFilter||!l.projectId||l.projectId===state.projectFilter);const failed=['github','gongfeng','tapd'].map(source=>scoped.find(l=>l.source===source)).filter(l=>l&&l.status==='failed');if(failed.length)toast(lfT(`Đồng bộ hóa không thành công một phần:${failed.map(l=>l.source==='github'?'GitHub':l.source==='gongfeng'?"Gongfeng":'TAPD').join('、')}, xem Chẩn đoán để biết chi tiết`,`Sync completed with errors: ${failed.map(l=>l.source==='github'?'GitHub':l.source==='gongfeng'?'Gongfeng':'TAPD').join(', ')}. See diagnostics.`));if(listError)toast(lfT(`同步已结束，但需求列表刷新失败：${listError}`,`Sync finished, but the requirement list could not be refreshed: ${listError}`),'err');else if(!failed.length)toast(lfT('同步完成：已刷新外部工作项','Sync complete: external work items refreshed'))}else if(attempts>=80){clearInterval(poll);renderSync();toast("Đồng bộ vẫn chạy ở chế độ nền; kiểm tra lại sau")}}catch(e){if(attempts>=80){clearInterval(poll);state.data.syncing=false;renderSync();toast(lfT(`Kiểm tra trạng thái đồng bộ hóa không thành công:${e.message}`,`Sync status check failed: ${e.message}`))}}finally{checking=false}},1500)}catch(e){toast(e.message);state.data.syncing=false;renderSync()}}
 async function saveSyncConfig(){
   const project=currentProject();
   const tapdWs=$('#syncTAPDWorkspace').value.trim(),tapdIt=$('#syncTAPDIteration').value.trim();
@@ -1153,7 +1153,7 @@ async function saveSyncConfig(){
       if(idx>=0)state.data.projects[idx]=updated;
     }
     renderSync();
-    toast('同步配置已保存');
+    toast("Đã lưu cài đặt đồng bộ hóa");
   }catch(e){toast(e.message)}
 }
-async function pushIssue(target){const issueId=$('#syncPushIssue').value;if(!issueId)return toast('请先选择一个本地工作项');try{const updated=await api('/api/sync/create',{method:'POST',body:JSON.stringify({issueId,target})});const idx=state.data.issues.findIndex(i=>i.id===issueId);if(idx>=0)state.data.issues[idx]=updated;renderIssues();toast(target==='gongfeng'?lfT(`已在工蜂创建 Issue #${updated.externalRef?.externalIid}`,`Created Gongfeng issue #${updated.externalRef?.externalIid}`):lfT(`已在 TAPD 创建需求 ${updated.externalRef?.externalId}`,`Created TAPD requirement ${updated.externalRef?.externalId}`))}catch(e){toast(e.message)}}
+async function pushIssue(target){const issueId=$('#syncPushIssue').value;if(!issueId)return toast("Chọn mục công việc cục bộ trước");try{const updated=await api('/api/sync/create',{method:'POST',body:JSON.stringify({issueId,target})});const idx=state.data.issues.findIndex(i=>i.id===issueId);if(idx>=0)state.data.issues[idx]=updated;renderIssues();toast(target==='gongfeng'?lfT(`Sự cố # đã được tạo trên Gongfeng${updated.externalRef?.externalIid}`,`Created Gongfeng issue #${updated.externalRef?.externalIid}`):lfT(`Yêu cầu được tạo trong TAPD ${updated.externalRef?.externalId}`,`Created TAPD requirement ${updated.externalRef?.externalId}`))}catch(e){toast(e.message)}}

@@ -66,7 +66,7 @@ func TestBuildRequirementLanesNamesUnknownBindingByID(t *testing.T) {
 // frozen snapshot rather than being dropped.
 func TestBuildRequirementLanesKeepsRunSnapshotName(t *testing.T) {
 	now := time.Now().UTC()
-	frozen := domain.WorkflowDefinition{ID: "wf-frozen", Name: "冻结 LOOP", Nodes: []domain.WorkflowNode{{ID: "code", Name: "实现"}}}
+	frozen := domain.WorkflowDefinition{ID: "wf-frozen", Name: "冻结 LOOP", Nodes: []domain.WorkflowNode{{ID: "code", Name: "Thực hiện"}}}
 	runs := []domain.Run{{
 		ID: "run-frozen", WorkflowID: frozen.ID, WorkflowSnapshot: frozen, Status: "succeeded",
 		CreatedAt: now, UpdatedAt: now,

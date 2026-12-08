@@ -60,7 +60,7 @@ func sandboxTerminalCommandWithBinding(ctx context.Context, sandbox Sandbox, htt
 	}
 	workspace := sandbox.Workspace()
 	if info, err := os.Stat(workspace); err != nil || !info.IsDir() {
-		return nil, "", fmt.Errorf("工作区不可用")
+		return nil, "", fmt.Errorf("Không gian làm việc không khả dụng")
 	}
 	random := make([]byte, 16)
 	if _, err := rand.Read(random); err != nil {

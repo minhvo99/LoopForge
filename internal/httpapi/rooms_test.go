@@ -24,7 +24,7 @@ func TestRoomDispatchesGenericTemplate(t *testing.T) {
 	if err := s.PutGenericTemplate(repo.GenericTemplate{Workflow: domain.WorkflowDefinition{
 		ID: "room-generic", Name: "通用确认", Version: 1, Status: "published", Generic: true,
 		SandboxProfileID: "test-native",
-		Nodes:            []domain.WorkflowNode{{ID: "approval", Name: "人工确认", Type: "approval", MaxAttempts: 1}},
+		Nodes:            []domain.WorkflowNode{{ID: "approval", Name: "Sự chấp thuận của con người", Type: "approval", MaxAttempts: 1}},
 	}}); err != nil {
 		t.Fatal(err)
 	}
@@ -58,7 +58,7 @@ func TestRoomCreatesIssueAndDispatchesSOP(t *testing.T) {
 	if err := s.PutWorkflow(domain.WorkflowDefinition{
 		ID: "room-sop", Name: "群聊交付", Version: 1, ProjectID: "platform", Status: "published",
 		SandboxProfileID: "test-native",
-		Nodes:            []domain.WorkflowNode{{ID: "approval", Name: "人工确认", Type: "approval", MaxAttempts: 1}},
+		Nodes:            []domain.WorkflowNode{{ID: "approval", Name: "Sự chấp thuận của con người", Type: "approval", MaxAttempts: 1}},
 	}); err != nil {
 		t.Fatal(err)
 	}
@@ -98,7 +98,7 @@ func TestRoomCreatesIssueAndDispatchesSOP(t *testing.T) {
 	}, http.StatusBadRequest)
 
 	dispatched := requestJSONAuthed[roomIssueResult](t, h, owner, http.MethodPost, "/api/rooms/"+room.ID+"/issues", map[string]any{
-		"title": "按 LOOP 交付", "description": "走群聊派单", "workflowId": "room-sop", "agentId": "developer",
+		"title": "Cung cấp kèm theo LOOP", "description": "走群聊派单", "workflowId": "room-sop", "agentId": "developer",
 	}, http.StatusCreated)
 	if dispatched.Task == nil || dispatched.Task.RunID == "" || dispatched.Task.IssueID != dispatched.Issue.ID {
 		t.Fatalf("sop dispatch: %+v", dispatched)
@@ -147,7 +147,7 @@ func TestRoomCreatesIssueAndDispatchesSOP(t *testing.T) {
 	decision := requestJSONAuthed[domain.ChatMessage](t, h, owner, http.MethodPost, "/api/rooms/"+room.ID+"/decisions", map[string]any{
 		"runId": dispatched.Task.RunID, "nodeId": "approval", "action": "approve", "reason": "方案可以",
 	}, http.StatusOK)
-	if decision.Kind != domain.ChatKindDecision || decision.NodeName != "人工确认" {
+	if decision.Kind != domain.ChatKindDecision || decision.NodeName != "Sự chấp thuận của con người" {
 		t.Fatalf("decision: %+v", decision)
 	}
 	var final []domain.ChatMessage

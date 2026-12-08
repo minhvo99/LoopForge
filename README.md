@@ -38,6 +38,8 @@ https://github.com/user-attachments/assets/8af401d9-1aae-427c-b4bc-455c12d17beb
 
 Coding-agent CLIs do the work: CodeBuddy, Codex, Claude Code, OpenCode, Cursor CLI, Antigravity, Kimi Code, Pi, DeepSeek Harness and ZCode. LoopForge adds the roles, sandboxes, checkpoints and history around them, all on your own infrastructure under the MIT license.
 
+To use local interface changes, build the checkout with `./start.sh dev`. Restarting a published release container keeps the interface embedded in that release.
+
 ## Two ways to work
 
 | | **Chat with Main Bot** | **Run a LOOP** |
@@ -189,7 +191,7 @@ Each node declares its artifacts and dependencies, and the engine starts each st
 | **AI scheduled tasks** | Recurring agent tasks with full workspace, LOOP and MCP access; a shared market of versioned, parameterized task templates; automatic LOOP dispatch for new requirements. |
 | **Insights & cost** | Engineering metrics, business-domain reports with static HTML/SVG export, and token/cost accounting for LOOPs and conversations at public list prices. |
 | **Execution environments** | Platform workers, Docker sandboxes, or a connected local execution machine using your own tools and repositories. |
-| **Team-ready** | Password accounts, projects and members, light/dark/system themes, an OpenAPI-described HTTP and MCP API. Management pages are in English and Chinese; the chat workbench is Chinese for now. |
+| **Team-ready** | Password accounts, projects and members, light/dark/system themes, an OpenAPI-described HTTP and MCP API. Chinese, English and Vietnamese UI; choose **VI** on the login page, top bar, or in the avatar menu at the bottom left. The preference is saved in your browser and also applies to the chat workbench. |
 
 <p align="center">
   <img src="docs/assets/readme/sops-en.svg" alt="The Templates page listing the four built-in LOOPs: backend delivery, frontend delivery, product proposal and bug fix" width="100%">

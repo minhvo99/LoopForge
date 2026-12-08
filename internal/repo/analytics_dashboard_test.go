@@ -82,7 +82,7 @@ func TestAnalyticsDashboardCohorts(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	workflow := domain.WorkflowDefinition{ID: "dashboard-flow", Name: "交付", Nodes: []domain.WorkflowNode{{ID: "review", Name: "代码评审"}}}
+	workflow := domain.WorkflowDefinition{ID: "dashboard-flow", Name: "Bàn giao", Nodes: []domain.WorkflowNode{{ID: "review", Name: "代码评审"}}}
 	if err := s.PutWorkflow(workflow); err != nil {
 		t.Fatal(err)
 	}

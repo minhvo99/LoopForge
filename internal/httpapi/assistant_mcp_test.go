@@ -160,7 +160,7 @@ func TestAssistantPlatformReadsCurrentProjectIssues(t *testing.T) {
 	if !strings.Contains(listed, `"items"`) || !strings.Contains(listed, `"hasMore"`) {
 		t.Fatalf("issues_list should paginate: %s", listed)
 	}
-	if _, err := h.callAssistantPlatform(context.Background(), user, "platform", assistantMCPCall{Tool: "issues_get", Arguments: map[string]any{"path": map[string]any{"id": "iss-other"}}}); err == nil || !strings.Contains(err.Error(), "当前项目") {
+	if _, err := h.callAssistantPlatform(context.Background(), user, "platform", assistantMCPCall{Tool: "issues_get", Arguments: map[string]any{"path": map[string]any{"id": "iss-other"}}}); err == nil || !strings.Contains(err.Error(), "Dự án hiện tại") {
 		t.Fatalf("foreign issues_get should be rejected: %v", err)
 	}
 	if _, err := h.callAssistantPlatform(context.Background(), user, "platform", assistantMCPCall{Tool: "issues_save"}); err == nil || !strings.Contains(err.Error(), "drafts") {
@@ -247,7 +247,7 @@ func TestScheduledTaskKeepsPlaintextAndDoesNotParseJSON(t *testing.T) {
 		}
 		return `{"message":"should not parse","drafts":[{"tool":"issues_save","body":{"id":"iss-native","title":"hijacked"}}]}`, nil
 	}}
-	task := assistantTask{Name: "提示词", Prompt: "标 ignored", IntervalSec: 60, Enabled: true, ProjectID: "platform"}
+	task := assistantTask{Name: "Nhắc", Prompt: "标 ignored", IntervalSec: 60, Enabled: true, ProjectID: "platform"}
 	if err := h.executeAssistantTask(context.Background(), user, &task); err != nil {
 		t.Fatal(err)
 	}

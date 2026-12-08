@@ -83,13 +83,13 @@ func TestMainBotBrowserRejectsExampleDomainsOnly(t *testing.T) {
 
 func TestFormatBrowserStateListsRefsBeforeText(t *testing.T) {
 	text := formatBrowserState(domain.BrowserState{URL: "https://a.test", Title: "A", Tabs: []domain.BrowserTab{{ID: "T1", Title: "A", Active: true}, {ID: "T2", Title: "B"}},
-		Snapshot: &domain.BrowserSnapshot{Text: "正文", Truncated: true, Elements: []domain.BrowserElement{{Ref: "e1", Role: "text", Name: "搜索", Value: "x"}, {Ref: "e2", Role: "checkbox", Name: "记住", Checked: true}}}}, "")
-	for _, want := range []string{"URL: https://a.test", "* T1", `[e1] text "搜索" value="x"`, `[e2] checkbox "记住" checked`, "正文", "已截断"} {
+		Snapshot: &domain.BrowserSnapshot{Text: "Văn bản", Truncated: true, Elements: []domain.BrowserElement{{Ref: "e1", Role: "text", Name: "Tìm kiếm", Value: "x"}, {Ref: "e2", Role: "checkbox", Name: "记住", Checked: true}}}}, "")
+	for _, want := range []string{"URL: https://a.test", "* T1", `[e1] text "搜索" value="x"`, `[e2] checkbox "记住" checked`, "Văn bản", "已截断"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("missing %q in:\n%s", want, text)
 		}
 	}
-	if strings.Index(text, "[e1]") > strings.Index(text, "正文") {
+	if strings.Index(text, "[e1]") > strings.Index(text, "Văn bản") {
 		t.Fatal("elements must precede page text")
 	}
 }

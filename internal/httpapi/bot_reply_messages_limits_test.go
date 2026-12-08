@@ -12,12 +12,12 @@ import (
 // History replies are replayed through NotificationText just like history
 // content: capped at 2000 bytes and with credentials redacted.
 func TestBotReplyMessagesTruncatesAndRedactsHistoryReply(t *testing.T) {
-	longReply := strings.Repeat("答", 1000)
+	longReply := strings.Repeat("A", 1000)
 	history := []domain.BotInteraction{
 		{SenderID: "alice", Content: "长回复", Reply: longReply},
 		{SenderID: "bob", Content: "配置是 api_key=sk-content-1", Reply: "已设置 token: sk-reply-2"},
 	}
-	got := botReplyMessages(history, domain.BotInteraction{SenderID: "carol", Content: "继续"})
+	got := botReplyMessages(history, domain.BotInteraction{SenderID: "carol", Content: "cho"})
 	want := []assistantMessage{
 		{Role: "user", Content: "发送者 alice：长回复"},
 		{Role: "assistant", Content: domain.NotificationText(longReply, 2000)},
@@ -41,7 +41,7 @@ func TestBotReplyMessagesTruncatesAndRedactsHistoryReply(t *testing.T) {
 // Only history is capped; the current message and its quote reach the model
 // in full so the request being answered is never cut short.
 func TestBotReplyMessagesKeepsCurrentMessageAndQuoteInFull(t *testing.T) {
-	content := strings.Repeat("问", 1000)
+	content := strings.Repeat("Hỏi", 1000)
 	quote := strings.Repeat("引", 1000)
 	got := botReplyMessages([]domain.BotInteraction{{SenderID: "alice", Content: "早先", Reply: "好"}}, domain.BotInteraction{SenderID: "bob", Content: content, Quote: quote})
 	if len(got) != 3 {
@@ -71,7 +71,7 @@ func TestGenerateBotReplyOmitsBindingExchangesFromPrompt(t *testing.T) {
 		if session == nil {
 			t.Fatal("assistant session not opened")
 		}
-		session.commitFinal(AgentTerminalResult{Kind: AgentTerminalAssistant, Assistant: &assistantReply{Message: "已回复"}})
+		session.commitFinal(AgentTerminalResult{Kind: AgentTerminalAssistant, Assistant: &assistantReply{Message: "Đã trả lời"}})
 		return "", context.Canceled
 	}
 	history := []domain.BotInteraction{
@@ -81,7 +81,7 @@ func TestGenerateBotReplyOmitsBindingExchangesFromPrompt(t *testing.T) {
 		{SenderID: "bound-member", Content: "/unbind", Reply: "UNBIND-CMD-MARK 已解除"},
 	}
 	reply, err := h.generateBotReply(context.Background(), bot, domain.BotConversation{SessionID: "bind-history", ChatID: "group", ChatType: "group"}, history, domain.BotInteraction{SenderID: "new-wecom-user", Content: "当前问题标记"})
-	if err != nil || reply != "已回复" {
+	if err != nil || reply != "Đã trả lời" {
 		t.Fatal(reply, err)
 	}
 	for _, needle := range []string{"普通历史提问", "普通历史回复", "当前问题标记"} {

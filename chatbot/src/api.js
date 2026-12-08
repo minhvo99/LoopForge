@@ -23,7 +23,7 @@ export async function api(path, options = {}) {
         data?.error ||
           (lang === "en"
             ? `Request failed (HTTP ${response.status}).`
-            : `请求失败（${response.status}）`),
+            : `Yêu cầu không thành công (${response.status}）`),
       ),
       { status: response.status },
     );
@@ -47,7 +47,7 @@ export function elapsedSeconds(startedAt, finishedAt) {
 }
 export function formatElapsed(seconds) {
   const english = globalThis.document?.documentElement?.dataset?.lang === "en";
-  if (seconds < 1) return english ? "Less than 1s" : "不到1秒";
+  if (seconds < 1) return english ? "Less than 1s" : "dưới 1 giây";
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   const rest = seconds % 60;
@@ -118,12 +118,12 @@ export function messageOffset(session) {
 export function collectArtifacts(session, { language: locale = globalThis.document?.documentElement?.dataset?.lang } = {}) {
   if (!session) return [];
   const english = locale === "en";
-  const generatedSource = english ? "AI-generated" : "AI 生成";
-  const uploadedSource = english ? "Uploaded file" : "上传的文件";
+  const generatedSource = english ? "AI-generated" : "AI được tạo";
+  const uploadedSource = english ? "Uploaded file" : "Tệp đã tải lên";
   const referenceSource = english ? "Code reference" : "代码引用";
   const blockNames = english
     ? { svg: "image", mermaid: "diagram", html: "page", slides: "presentation", ppt: "presentation" }
-    : { svg: "图像", mermaid: "流程图", html: "网页", slides: "演示文稿", ppt: "演示文稿" };
+    : { svg: "图像", mermaid: "流程图", html: "网页", slides: "Trình bày", ppt: "Trình bày" };
   const artifacts = [];
   const seen = new Set();
   const offset = messageOffset(session);
@@ -151,7 +151,7 @@ export function collectArtifacts(session, { language: locale = globalThis.docume
         kind: asset.kind,
         asset,
         resourceKey: `${asset.kind}:${asset.id}`,
-        source: asset.status === "published" ? "已发布" : "已保存",
+        source: asset.status === "published" ? "Đã phát hành" : "Đã lưu",
         mimeType: "application/json",
       });
     }
@@ -186,10 +186,10 @@ export function collectArtifacts(session, { language: locale = globalThis.docume
         messageIndex,
         draftIndex: index,
         source: draft.saved
-          ? "已执行"
+          ? "Đã thực hiện"
           : draft.decision === "rejected"
-            ? "AI 已拒绝"
-            : "待确认",
+            ? "AI bị từ chối"
+            : "Cần xem xét lại",
       });
     }
     // PR/MR links the agent opened with its own git only appear in the reply
@@ -321,15 +321,15 @@ export function canManageProjectRepos(project, user) {
   if (String(user.platformRole || "").toLowerCase() === "admin") return true;
   return Boolean(project.ownerId) && Number(project.ownerId) === Number(user.id);
 }
-export const UNJOINED_PROJECTS_SECTION = "未加入的项目";
+export const UNJOINED_PROJECTS_SECTION = "Các mục chưa được thêm vào";
 // Pin the selected project if it is still available to the user.
 export function projectPickerOptions(projects, user, session, currentProjectId = session?.projectId) {
   const available = [];
   const unjoined = [];
   let currentProject;
   const effect = {
-    bind: "绑定当前会话到此项目",
-    new: "在此项目新开对话",
+    bind: "Liên kết phiên hiện tại với dự án này",
+    new: "Mở cuộc trò chuyện mới trong dự án này",
   };
   for (const p of projects || []) {
     if (canChatInProject(p, user)) {
@@ -353,7 +353,7 @@ export function projectPickerOptions(projects, user, session, currentProjectId =
   }
   return [
     ...(currentProject ? [currentProject] : []),
-    { id: "", label: "个人对话", description: "不绑定项目", icon: "user", system: true },
+    { id: "", label: "Trò chuyện riêng tư", description: "Không ràng buộc dự án", icon: "user", system: true },
     ...available,
     ...unjoined,
   ];
@@ -458,12 +458,16 @@ export function restoreStream(snapshot) {
 // Mirrors assistantProposalDeclinedText and assistantProposalExpiredText.
 // Conversations saved before the LOOP rename still hold the SOP wording.
 const PROPOSAL_DECLINED = [
-  "不走 LOOP，这件事由你直接完成。",
-  "不走 SOP，这件事由你直接完成。",
+  "Không có LOOP, việc này do bạn trực tiếp thực hiện.",
+  "Không có SOP, việc này do bạn trực tiếp thực hiện.",
+  "Không có LOOP, việc này do bạn trực tiếp thực hiện.",
+  "Không có SOP, việc này do bạn trực tiếp thực hiện.",
 ];
 const PROPOSAL_EXPIRED = [
-  "LOOP 建议超时未确认，这件事由你直接完成。",
-  "SOP 建议超时未确认，这件事由你直接完成。",
+  "Đã hết thời gian đề xuất LOOP và chưa được xác nhận, vấn đề này do bạn trực tiếp hoàn thành.",
+  "Đã hết thời gian đề xuất SOP và chưa được xác nhận, vấn đề này do bạn trực tiếp hoàn thành.",
+  "Đã hết thời gian đề xuất LOOP và chưa được xác nhận, vấn đề này do bạn trực tiếp hoàn thành.",
+  "Đã hết thời gian đề xuất SOP và chưa được xác nhận, vấn đề này do bạn trực tiếp hoàn thành.",
 ];
 // The card already says it timed out, so the turn that hands the work back
 // is not shown.
@@ -485,7 +489,7 @@ export function confirmationCaption(message, previous) {
     return (parseReply(previous).drafts || []).some(
       (d) => d.proposal && ["declined", "muted"].includes(d.decision),
     )
-      ? "不走 LOOP，让 AI 助手自己做"
+      ? "Đừng làm theo LOOP, hãy để trợ lý AI tự làm"
       : "";
   const match =
     /^已确认并执行 ([a-z_]+)。请核对这条草稿的保存回执，继续完成原始请求；不要重复刚才的写入，下一项需要确认时提交草稿，全部完成时总结实际结果。$/.exec(

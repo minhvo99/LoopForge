@@ -15,21 +15,21 @@ function authErrorMessage(status, payload, creating) {
   if (payload?.code === 'account_disabled') return DISABLED_MESSAGE();
   if (status === 429) return t('尝试次数过多，请一分钟后再试', 'Too many attempts. Try again in a minute.');
   if (!creating && status === 401) return t('用户名或密码错误', 'Invalid username or password');
-  return payload?.error || t('操作失败', 'Request failed');
+  return payload?.error || t("Thao tác thất bại", 'Request failed');
 }
 
 function render() {
   const creating = mode !== 'login';
-  $('loginSubtitle').textContent = mode === 'setup' ? t('创建管理员账号', 'Create the administrator account') : creating ? t('创建你的账号', 'Create your account') : t('登录你的交付工作台', 'Sign in to your delivery workspace');
+  $('loginSubtitle').textContent = mode === 'setup' ? t("Tạo tài khoản quản trị", 'Create the administrator account') : creating ? t("Tạo tài khoản của bạn", 'Create your account') : t("Đăng nhập vào không gian làm việc của bạn", 'Sign in to your delivery workspace');
   $('setupNotice').hidden = mode !== 'setup';
   $('confirmField').hidden = !creating;
   $('passwordRule').hidden = !creating;
   $('loginForm').elements.confirm.required = creating;
   $('loginForm').elements.password.autocomplete = creating ? 'new-password' : 'current-password';
-  $('loginSubmit').textContent = mode === 'setup' ? t('创建并进入', 'Create and continue') : creating ? t('注册并进入', 'Sign up') : t('登录', 'Sign in');
+  $('loginSubmit').textContent = mode === 'setup' ? t("Tạo và tiếp tục", 'Create and continue') : creating ? t("Đăng ký và nhập", 'Sign up') : t("Đăng nhập", 'Sign in');
   $('loginSwitch').hidden = mode === 'setup' || !signup;
-  $('switchText').textContent = creating ? t('已有账号？', 'Already have an account?') : t('还没有账号？', 'No account yet?');
-  $('switchMode').textContent = creating ? t('登录', 'Sign in') : t('注册', 'Sign up');
+  $('switchText').textContent = creating ? t("Đã có tài khoản?", 'Already have an account?') : t("Chưa có tài khoản?", 'No account yet?');
+  $('switchMode').textContent = creating ? t("Đăng nhập", 'Sign in') : t("Đăng ký", 'Sign up');
   $('loginContact').hidden = mode === 'setup' || signup;
   $('loginError').textContent = '';
 }
@@ -82,7 +82,7 @@ $('loginForm').onsubmit = async event => {
   const form = event.currentTarget, button = $('loginSubmit'), error = $('loginError');
   const creating = mode !== 'login';
   if (creating && form.elements.password.value !== form.elements.confirm.value) {
-    error.textContent = t('两次输入的密码不一致', 'Passwords do not match');
+    error.textContent = t("Mật khẩu không khớp", 'Passwords do not match');
     return;
   }
   button.disabled = true;

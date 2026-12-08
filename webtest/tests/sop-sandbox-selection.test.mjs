@@ -42,7 +42,7 @@ test('automatic sandbox selection saves and reopens in the LOOP designer', async
   const app=await loadApp();t.after(app.close);
   openBlank(app,[{id:'project-docker',name:'Project Docker',projectId:'project-1',driver:'docker'}]);
   const select=app.document.querySelector('#sopCreateSandbox');
-  const automatic=[...select.options].find(option=>option.textContent==='由 Agent 选择');
+  const automatic=[...select.options].find(option=>option.textContent==="Để Agent lựa chọn");
   assert.ok(automatic);
   select.value=automatic.value;
   select.dispatchEvent(new app.window.Event('change',{bubbles:true}));
@@ -54,7 +54,7 @@ test('automatic sandbox selection saves and reopens in the LOOP designer', async
   assert.equal(call.body.autoSelectSandbox,true);
   assert.equal(call.body.sandboxProfileId,'');
   const editor=app.document.querySelector('#workflowSandbox');
-  assert.equal(editor.selectedOptions[0].textContent,'由 Agent 选择');
+  assert.equal(editor.selectedOptions[0].textContent,"Để Agent lựa chọn");
   editor.value='project-docker';
   editor.dispatchEvent(new app.window.Event('change',{bubbles:true}));
   assert.equal(app.evaluate('state.workflow.sandboxProfileId'),'project-docker');
@@ -70,14 +70,14 @@ test('manual LOOP start shows sandbox selection while admission is pending', asy
   const button=app.document.querySelector('#confirmRun');
   const pending=app.evaluate('startRun()');
   assert.equal(button.disabled,true);
-  assert.equal(button.textContent,'正在选择沙箱…');
+  assert.equal(button.textContent,"Đang chọn sandbox…");
   const repeated=app.evaluate('startRun()');
   assert.equal(app.router.calls.filter(call=>call.method==='POST'&&call.path==='/api/runs').length,1);
   reply.resolve({status:400,body:{error:'Run could not start'}});
   await Promise.all([pending,repeated]);
   await settle();
   assert.equal(button.disabled,false);
-  assert.equal(button.textContent,'开始运行');
+  assert.equal(button.textContent,"Bắt đầu chạy");
 });
 
 test('issue dispatch shows sandbox selection until admission returns', async t=>{
@@ -87,7 +87,7 @@ test('issue dispatch shows sandbox selection until admission returns', async t=>
   app.router.post('/api/issues/issue-1/dispatch',()=>reply.promise);
   const pending=app.evaluate(`dispatchIssueById('issue-1')`);
   const notice=[...app.document.querySelectorAll('#toastContainer .toast-item')]
-    .find(item=>item.querySelector('.toast-item-msg')?.textContent==='正在选择沙箱…');
+    .find(item=>item.querySelector('.toast-item-msg')?.textContent==="Đang chọn sandbox…");
   assert.ok(notice);
   assert.equal(notice.classList.contains('leaving'),false);
   reply.resolve({status:400,body:{error:'Dispatch failed'}});

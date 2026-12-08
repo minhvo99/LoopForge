@@ -14,7 +14,7 @@ const previewBindings = [previewBackendLogic, ...['bindPreviewPane', 'syncPrevie
 
 async function testDownload({status = 200, type = 'application/zip', message = ''} = {}) {
   const calls = [], notifications = [], timers = [];
-  const caption = {textContent: '下载静态文件'};
+  const caption = {textContent: "Tải file tĩnh"};
   const button = {disabled: false, querySelector: () => caption};
   const anchor = {click() { calls.push(['click', this.href, this.download]); }, remove() { calls.push(['remove']); }};
   let release;
@@ -42,13 +42,13 @@ async function testDownload({status = 200, type = 'application/zip', message = '
   vm.runInContext(extract('downloadRunPreview'), context);
   const task = context.downloadRunPreview('run?test', button);
   assert.equal(button.disabled, true);
-  assert.equal(caption.textContent, '正在打包…');
+  assert.equal(caption.textContent, "Đóng gói...");
   await context.downloadRunPreview('run?test', button);
   assert.equal(calls.length, 1, 'repeated click must not start another request');
   release();
   await task;
   assert.equal(button.disabled, false);
-  assert.equal(caption.textContent, '下载静态文件');
+  assert.equal(caption.textContent, "Tải file tĩnh");
   assert.deepEqual(calls[0], ['fetch', '/api/runs/run%3Ftest/preview/download']);
   timers.forEach(callback => callback());
   return {calls, notifications};

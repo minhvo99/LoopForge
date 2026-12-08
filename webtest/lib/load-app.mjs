@@ -197,7 +197,7 @@ class ObserverStub {
   takeRecords() { return []; }
 }
 
-export async function loadApp({ routes = [], hash = '', dispatchReady = true, origin = 'http://127.0.0.1', lang = 'zh' } = {}) {
+export async function loadApp({ routes = [], hash = '', dispatchReady = true, origin = 'http://127.0.0.1', lang = 'zh', language = lang } = {}) {
   const html = await readFile(path.join(WEB_ROOT, 'index.html'), 'utf8');
   const dom = new JSDOM(html, {
     runScripts: 'outside-only',
@@ -206,7 +206,7 @@ export async function loadApp({ routes = [], hash = '', dispatchReady = true, or
   });
   const { window } = dom;
   // boot.js reads the saved language before the app scripts run.
-  if (lang) window.localStorage.setItem('loopforge.lang', lang);
+  if (language) window.localStorage.setItem('loopforge.lang', language);
   const router = createFetchRouter(routes);
 
   window.fetch = router.fetch;

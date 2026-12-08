@@ -51,7 +51,7 @@ async function openDeviceCode(t, { secure, execResult = true }) {
   await app.evaluate('hydrateGitHubConnections(document)');
   host.querySelector('[data-github-start]').click();
   await settle(5);
-  const copy = [...host.querySelectorAll('button')].find((button) => button.textContent === '复制授权码');
+  const copy = [...host.querySelectorAll('button')].find((button) => button.textContent === "Sao chép mã ủy quyền");
   const link = host.querySelector('a[href="https://github.com/login/device"]');
   link.addEventListener('click', (event) => event.preventDefault());
   return { app, host, copy, link, clipboardWrites, execCalls };
@@ -61,17 +61,17 @@ test('GitHub device code copies over plain HTTP where the Clipboard API is unava
   const { app, host, copy, link, clipboardWrites, execCalls } = await openDeviceCode(t, { secure: false });
   copy.click();
   await settle(3);
-  assert.equal(copy.textContent, '已复制');
+  assert.equal(copy.textContent, "Sao chép");
   assert.deepEqual(execCalls, [{ command: 'copy', value: 'ABCD-EFGH', selected: 'ABCD-EFGH', inStatus: true }]);
   assert.deepEqual(clipboardWrites, []);
   assert.equal(host.querySelector('textarea'), null);
   assert.equal(app.document.activeElement, copy);
-  copy.textContent = '复制授权码';
+  copy.textContent = "Sao chép mã ủy quyền";
   link.click();
   await settle(3);
   assert.equal(execCalls.length, 2);
   assert.equal(execCalls[1].value, 'ABCD-EFGH');
-  assert.equal(copy.textContent, '已复制');
+  assert.equal(copy.textContent, "Sao chép");
 });
 
 test('GitHub device code is selected for manual copy when the browser refuses to copy', async (t) => {
@@ -87,7 +87,7 @@ test('GitHub device code uses the Clipboard API in secure contexts', async (t) =
   const { copy, clipboardWrites, execCalls } = await openDeviceCode(t, { secure: true });
   copy.click();
   await settle(3);
-  assert.equal(copy.textContent, '已复制');
+  assert.equal(copy.textContent, "Sao chép");
   assert.deepEqual(clipboardWrites, ['ABCD-EFGH']);
   assert.deepEqual(execCalls, []);
 });

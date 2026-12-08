@@ -66,12 +66,12 @@ type browserStream struct {
 func (h *browserHandlers) stream(c *gin.Context) {
 	run, ok := h.repo.RunState(c.Param("id"))
 	if !ok {
-		c.JSON(404, gin.H{"error": "运行不存在"})
+		c.JSON(404, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return
 	}
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	control := h.canControl(c.Request, run, user.ID)
@@ -166,7 +166,7 @@ func (s *browserStream) execute(ctx context.Context, cancel context.CancelFunc, 
 			// An unchanged state is not re-sent, so a failed start must answer.
 			var state domain.BrowserState
 			_ = json.Unmarshal(payload, &state)
-			opErr = firstNonEmpty(state.Reason, "Agent 浏览器未能启动")
+			opErr = firstNonEmpty(state.Reason, "Trình duyệt Agent không khởi động được")
 		}
 		if opErr != "" && s.send(browserStreamMessage{Type: "error", Error: opErr}) != nil {
 			cancel()

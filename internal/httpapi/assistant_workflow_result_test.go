@@ -48,8 +48,8 @@ func TestWorkflowGetReturnsFullDefinition(t *testing.T) {
 		ID: "wf-large", Name: "大 LOOP", ProjectID: "platform", SandboxProfileID: "test-native",
 		Nodes: []domain.WorkflowNode{
 			{ID: "zg-index", Name: "索引", Type: "script", ScriptLanguage: "shell", Script: script},
-			{ID: "design", Name: "设计", Type: "script", ScriptLanguage: "shell", Script: script},
-			{ID: "env-prep", Name: "环境", Type: "script", ScriptLanguage: "shell", Script: script},
+			{ID: "design", Name: "Nhà thiết kế", Type: "script", ScriptLanguage: "shell", Script: script},
+			{ID: "env-prep", Name: "Môi trường", Type: "script", ScriptLanguage: "shell", Script: script},
 			{ID: "close", Name: "收尾", Type: "script", ScriptLanguage: "shell", Script: strings.Repeat("close-node\n", 400) + marker + " " + secret},
 		},
 		Edges: []domain.WorkflowEdge{

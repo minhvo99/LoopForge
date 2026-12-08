@@ -105,7 +105,7 @@ func TestBrowserAgentOperationsDriveRealChromium(t *testing.T) {
 	refs := map[string]string{}
 	for _, el := range state.Snapshot.Elements {
 		refs[el.Name] = el.Ref
-		if el.Name == "隐藏" {
+		if el.Name == "Ẩn" {
 			t.Fatalf("hidden element listed: %+v", state.Snapshot.Elements)
 		}
 	}

@@ -415,7 +415,7 @@ type assistantProposalFollowUp struct {
 func (h *assistantHandlers) decideProposal(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	id := strings.TrimSpace(c.Param("id"))
@@ -500,14 +500,14 @@ func (h *assistantHandlers) decideProposal(c *gin.Context) {
 	c.JSON(200, gin.H{"session": sanitizeAssistantSessionForViewer(stored, user.ID), "followUp": followUp})
 }
 
-const assistantProposalDeclinedText = "不走 LOOP，这件事由你直接完成。"
+const assistantProposalDeclinedText = "Không có LOOP, việc này do bạn trực tiếp thực hiện."
 
 // assistantProposalTimeout is how long a timing=start proposal blocks the
 // conversation before Main Bot does the work itself.
 const assistantProposalTimeout = 3 * time.Minute
 
 const (
-	assistantProposalExpiredText    = "LOOP 建议超时未确认，这件事由你直接完成。"
+	assistantProposalExpiredText    = "Đã hết thời gian đề xuất LOOP và chưa được xác nhận, vấn đề này do bạn trực tiếp hoàn thành."
 	assistantProposalTimeoutTrigger = "proposal_timeout"
 )
 

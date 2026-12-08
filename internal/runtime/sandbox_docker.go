@@ -1366,7 +1366,7 @@ func dockerBuildWatch(dockerfile domain.DockerfileDefinition) procwatch.Options 
 	if name == "" {
 		name = strings.TrimSpace(dockerfile.ID)
 	}
-	label := "构建沙箱镜像"
+	label := "Dựng ảnh sandbox"
 	if name != "" {
 		label += " " + name
 	}

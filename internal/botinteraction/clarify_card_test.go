@@ -43,7 +43,7 @@ func groupChatFixture(t *testing.T) (*repo.Store, *Service, domain.NotificationB
 	}
 	t.Cleanup(func() { store.Close() })
 	for id, name := range map[int64]string{42: "owner", 43: "member", 44: "maint", 45: "viewer", 46: "outsider"} {
-		store.PutUser(domain.User{ID: id, LoginName: name, ChineseName: "用户" + name})
+		store.PutUser(domain.User{ID: id, LoginName: name, ChineseName: "Người dùng" + name})
 	}
 	store.PutProject(domain.Project{ID: "p", Key: "LOOP", OwnerID: 42, Members: []domain.ProjectMember{{UserID: 43, Role: "member"}, {UserID: 44, Role: "maintainer"}, {UserID: 45, Role: "viewer"}}})
 	bot := domain.NotificationBot{ID: "cfg-group", Channel: domain.BotChannelFeishu, BotID: "cli_g", ProjectID: "p", OwnerID: 42, Enabled: true, InteractionEnabled: true, TenantKey: "tk", TenantState: domain.BotTenantLocked}
@@ -67,11 +67,11 @@ func cardClick(sender, action, delivery, option, id string) InboundEvent {
 func TestGroupNotificationCardClickByAnyMember(t *testing.T) {
 	store, svc, bot := groupChatFixture(t)
 	now := time.Now().UTC()
-	run := domain.Run{ID: "run-g", Status: "running", WorkflowSnapshot: domain.WorkflowDefinition{Name: "研发交付", Nodes: []domain.WorkflowNode{{ID: "n", Name: "需求定型", Type: "agent"}}}, ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "failed", Attempt: 1, Error: "模型调用失败"}}}
+	run := domain.Run{ID: "run-g", Status: "running", WorkflowSnapshot: domain.WorkflowDefinition{Name: "研发交付", Nodes: []domain.WorkflowNode{{ID: "n", Name: "Xác định yêu cầu", Type: "agent"}}}, ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, Nodes: map[string]*domain.NodeRun{"n": {NodeID: "n", Status: "failed", Attempt: 1, Error: "模型调用失败"}}}
 	if err := store.PutRun(run); err != nil {
 		t.Fatal(err)
 	}
-	delivery := domain.NotificationDelivery{ID: "d-group", ProjectID: "p", BotID: bot.ID, RunID: run.ID, NodeID: "n", SourceName: "需求定型", EventType: "failed", Attempt: 1, TargetID: "oc_group", TargetType: "group", Origin: domain.NotificationOriginChat, Content: "需求：登录优化", Status: "sent", CreatedAt: now, NextAttemptAt: now}
+	delivery := domain.NotificationDelivery{ID: "d-group", ProjectID: "p", BotID: bot.ID, RunID: run.ID, NodeID: "n", SourceName: "Xác định yêu cầu", EventType: "failed", Attempt: 1, TargetID: "oc_group", TargetType: "group", Origin: domain.NotificationOriginChat, Content: "需求：登录优化", Status: "sent", CreatedAt: now, NextAttemptAt: now}
 	if err := store.CreateNotificationDelivery(delivery); err != nil {
 		t.Fatal(err)
 	}
@@ -170,7 +170,7 @@ func TestClarifyCardButtonsAndPermissions(t *testing.T) {
 	if err != nil || ack.Accepted || !strings.Contains(ack.Toast, "只有需求负责人") {
 		t.Fatalf("member save = %+v %v", ack, err)
 	}
-	if ack, _ := svc.accept(context.Background(), bot, cardClick("ou_viewer", ClarifyActionSave, sess.ID, post.ID, "c2")); ack.Accepted || !strings.Contains(ack.Toast, "执行权限") {
+	if ack, _ := svc.accept(context.Background(), bot, cardClick("ou_viewer", ClarifyActionSave, sess.ID, post.ID, "c2")); ack.Accepted || !strings.Contains(ack.Toast, "Thực thi quyền") {
 		t.Fatalf("viewer = %+v", ack)
 	}
 	// Moving to another round is open to members, but only while answers

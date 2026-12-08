@@ -66,8 +66,8 @@ func TestSpaceAIPromptAndPureHelpers(t *testing.T) {
 		t.Fatal("apiError")
 	}
 	for status, want := range map[string]string{
-		"running": "运行中", "waiting_approval": "等待审批", "succeeded": "已完成", "failed": "失败",
-		"cancelled": "已取消", "pending": "排队中", "queued": "排队中", "custom": "custom",
+		"running": "Đang chạy", "waiting_approval": "Đang chờ phê duyệt", "succeeded": "Đã hoàn thành", "failed": "Thất bại",
+		"cancelled": "Đã hủy", "pending": "Đang xếp hàng", "queued": "Đang xếp hàng", "custom": "custom",
 	} {
 		if laneStatusText(status) != want {
 			t.Errorf("lane status %q", status)
@@ -159,7 +159,7 @@ func TestRoomRunProjectionCacheAndTargets(t *testing.T) {
 		}
 		return ""
 	})
-	if len(projected) != 3 || projected[0].Author != "Agent Name" || projected[2].Body != "运行失败" {
+	if len(projected) != 3 || projected[0].Author != "Agent Name" || projected[2].Body != "Chạy thất bại" {
 		t.Fatalf("projected: %#v", projected)
 	}
 	if roomProgressID("a") != roomProgressID("a") || roomTrim("abc", 2) != "ab…" ||

@@ -1,17 +1,17 @@
-# 执行汇总契约
+# Hợp đồng tổng hợp thực thi
 
-`POST {AGENTFLOW_URL}/api/insights/v1/ingest`，以环境变量中的数据源 Token 设置 Bearer Authorization。使用随包脚本发送，不手工展开 Token。
+`POST {AGENTFLOW_URL}/api/insights/v1/ingest`, đặt Bearer Authorization bằng Token nguồn dữ liệu trong biến môi trường. Dùng tập lệnh đi kèm để gửi, không tự mở rộng Token bằng tay.
 
-## 文件结构
+## Cấu trúc tệp
 
-以下是格式示例，不是真实用量。执行 ID、时间及计量值须由宿主提供：
+Ví dụ sau minh họa định dạng, không phải mức sử dụng thực tế. ID thực thi, thời gian và số đo phải do môi trường chủ cung cấp:
 
 ```json
 {
   "id": "build-123:completed",
   "type": "workflow_execution",
   "externalExecutionId": "build-123",
-  "workflow": {"id": "code-review", "name": "代码评审"},
+  "workflow": {"id": "code-review", "name": "Đánh giá mã"},
   "externalUserId": "zhangsan",
   "url": "https://ci.example.com/build/123",
   "startedAt": "2026-10-09T02:00:00Z",
@@ -32,15 +32,15 @@
 }
 ```
 
-- `id/externalExecutionId/workflow.id/workflow.name`：必填，每项最多 256 UTF-8 字节；一次重跑使用新的执行 ID，上报重试复用原 ID。
-- `type` 固定 `workflow_execution`。`status` 仅支持 `succeeded/failed/cancelled`。
-- 时间使用带时区 RFC3339，开始不早于 2000 年，结束不早于开始、不超过当前时间 5 分钟。按完成时间统计，接收时间由服务端生成。
-- `externalUserId` 可选（最多 128 字节），必须已在数据源中映射到项目成员；无责任人就省略。
-- `url` 可选（最多 2048 字节），为不含用户名/密码的 HTTP(S) 原系统执行链接。
-- `executionDurationMs` 可选，非负整数，最大 315360000000，是活跃节点耗时之和；未知时省略，不用墙钟时长代替。
-- `usage` 必须有 1–64 项，每个 provider/model 仅一项。来源和真实模型名称必填，各不超过 128 字节。同模型多次调用先汇总，避免累加供应商的累计快照。
-- 输入/输出 Token 必须有真实计量，非负整数，每项不超过 10^12。输入**包含**缓存读写，输出**包含**推理；总计由服务器计算为输入加输出。供应商输入若不含缓存，应先加回缓存；若已经包含，不能再加。缓存读写之和不得超过输入，推理不得超过输出。
-- 缓存/推理细分可省略，代表未提供，不影响真实输入/输出总量。金额统一 USD；`reported/estimated` 需真实上报或可追溯估算的非负金额，最高 10^9；`unknown` 使用 `costUsd: null`。费用不能通过缺失值假定为零。
-- 禁止填写 `projectId/sourceId/responsibleUserId/totalTokens`，归属与合计由服务器确定；不发送提示词、源码或完整日志。
+- `id/externalExecutionId/workflow.id/workflow.name`: bắt buộc, mỗi mục tối đa 256 byte UTF-8; một lượt chạy lại dùng ID thực thi mới, thử lại báo cáo dùng lại ID cũ.
+- `type` cố định là `workflow_execution`. `status` chỉ hỗ trợ `succeeded/failed/cancelled`.
+- Thời gian dùng RFC3339 kèm múi giờ; bắt đầu không trước năm 2000, kết thúc không trước bắt đầu và không vượt hiện tại quá 5 phút. Thống kê theo thời gian hoàn tất; máy chủ tạo thời gian nhận.
+- `externalUserId` tùy chọn (tối đa 128 byte), phải được ánh xạ sẵn tới thành viên dự án trong nguồn dữ liệu; không có người phụ trách thì bỏ qua.
+- `url` tùy chọn (tối đa 2048 byte), là liên kết thực thi HTTP(S) của hệ thống gốc, không chứa tên người dùng/mật khẩu.
+- `executionDurationMs` tùy chọn, số nguyên không âm, tối đa 315360000000, là tổng thời gian các nút hoạt động; không biết thì bỏ qua, không thay bằng thời gian theo đồng hồ.
+- `usage` phải có 1–64 mục, mỗi provider/model chỉ một mục. Nguồn và tên mô hình thực tế là bắt buộc, mỗi mục không quá 128 byte. Tổng hợp các lần gọi cùng mô hình trước, tránh cộng dồn snapshot lũy kế của nhà cung cấp.
+- Token đầu vào/đầu ra phải là số đo thực, số nguyên không âm, mỗi mục không quá 10^12. Đầu vào **bao gồm** đọc/ghi cache, đầu ra **bao gồm** suy luận; máy chủ tính tổng bằng đầu vào cộng đầu ra. Nếu đầu vào nhà cung cấp chưa gồm cache, cộng cache vào trước; đã gồm thì không cộng lại. Tổng đọc/ghi cache không vượt đầu vào, suy luận không vượt đầu ra.
+- Chi tiết cache/suy luận có thể bỏ qua, nghĩa là chưa cung cấp, không ảnh hưởng tổng đầu vào/đầu ra thực. Tiền đều tính bằng USD; `reported/estimated` cần số tiền không âm được báo cáo thực hoặc ước lượng có thể truy nguồn, tối đa 10^9; `unknown` dùng `costUsd: null`. Không mặc định chi phí bằng không khi thiếu giá trị.
+- Không điền `projectId/sourceId/responsibleUserId/totalTokens`; máy chủ xác định chủ sở hữu và tổng; không gửi prompt, mã nguồn hoặc nhật ký đầy đủ.
 
-文件最多 1 MiB。服务端按来源分别约束记录 ID 和执行 ID，已接收记录不可覆盖：201 accepted、200 duplicate 都成功；409 表示已有事实冲突，修正需人工核对，本版无覆盖 API。HTTP 4xx 不自动重试（429 除外）。
+Tệp tối đa 1 MiB. Máy chủ ràng buộc ID bản ghi và ID thực thi riêng theo nguồn; không ghi đè bản ghi đã nhận: 201 accepted và 200 duplicate đều thành công; 409 nghĩa là xung đột sự kiện đã có, cần người đối chiếu để sửa; phiên bản này không có API ghi đè. Không tự thử lại HTTP 4xx (trừ 429).

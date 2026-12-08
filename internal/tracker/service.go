@@ -169,7 +169,7 @@ func (s *Service) trackerClientForWriteBack(kind, projectID string, issue domain
 		if !ok {
 			return nil, "none", fmt.Errorf("需求责任人未关联有效用户，无法写回原单")
 		}
-		binding, err := bindProjectUserTrackerMCP(kind, s.cfg.Get(), s.projectAuth.MCPServers(), project.ID, user, "责任人")
+		binding, err := bindProjectUserTrackerMCP(kind, s.cfg.Get(), s.projectAuth.MCPServers(), project.ID, user, "Người phụ trách")
 		if err != nil {
 			return nil, binding.Source, err
 		}
@@ -329,7 +329,7 @@ func (s *Service) PullAll(store IssueStoreAdapter) error {
 		}
 		n, err := s.pullGongfengIssues(client, store, repo)
 		if err != nil {
-			lastErr = fmt.Errorf("%s", s.authError("工蜂", source, err))
+			lastErr = fmt.Errorf("%s", s.authError("Gongfeng", source, err))
 		}
 		syncCount += n
 	}
@@ -446,7 +446,7 @@ func (s *Service) pullGongfengIssues(client *MCPClient, store IssueStoreAdapter,
 			args := map[string]any{"project_id": repo.GongfengProjectID, "per_page": 100, "page": page, "state": state, "order_by": "updated_at", "sort": "desc"}
 			raw, err := client.CallTool("search_project_issues", args)
 			if err != nil {
-				s.addLog(domain.SyncLog{ID: fmt.Sprintf("sync-%d", started.UnixNano()), Direction: "pull", Source: "gongfeng", Action: "sync_issues", Status: "failed", Message: actionableAuthError("工蜂", err), ProjectID: repo.ProjectID, StartedAt: started, FinishedAt: time.Now().UTC()})
+				s.addLog(domain.SyncLog{ID: fmt.Sprintf("sync-%d", started.UnixNano()), Direction: "pull", Source: "gongfeng", Action: "sync_issues", Status: "failed", Message: actionableAuthError("Gongfeng", err), ProjectID: repo.ProjectID, StartedAt: started, FinishedAt: time.Now().UTC()})
 				return 0, err
 			}
 			pageIssues, err := parseGongfengIssues(raw)
@@ -579,7 +579,7 @@ func (s *Service) CreateGongfengIssue(store IssueStoreAdapter, issue domain.Issu
 	if err != nil {
 		s.addLog(domain.SyncLog{
 			ID: fmt.Sprintf("sync-%d", started.UnixNano()), Direction: "push", Source: "gongfeng",
-			Action: "create_issue", Status: "failed", Message: actionableAuthError("工蜂", err),
+			Action: "create_issue", Status: "failed", Message: actionableAuthError("Gongfeng", err),
 			StartedAt: started, FinishedAt: time.Now().UTC(),
 		})
 		return issue, err
@@ -1013,7 +1013,7 @@ func (s *Service) ResyncTAPDIssue(store IssueStoreAdapter, issue domain.Issue) (
 	}
 	ref := issue.ExternalRef
 	if issue.Source != "tapd" || ref == nil || strings.TrimSpace(ref.ExternalID) == "" {
-		return domain.Issue{}, fmt.Errorf("仅 TAPD 来源的需求支持重新同步")
+		return domain.Issue{}, fmt.Errorf("Chỉ các yêu cầu có nguồn gốc TAPD mới hỗ trợ đồng bộ lại")
 	}
 	kind := tapdExternalType(issue)
 	workspaceID := tapdWorkspaceFromURL(ref.ExternalURL)
@@ -1104,11 +1104,11 @@ func tapdReadTool(kind string) (string, string) {
 func tapdRecordLabel(kind string) string {
 	switch kind {
 	case "bug":
-		return "缺陷"
+		return "Bug"
 	case "task":
-		return "任务"
+		return "Nhiệm vụ"
 	default:
-		return "需求"
+		return "Yêu cầu"
 	}
 }
 
@@ -1614,17 +1614,17 @@ func gongfengPriority(p *int) string {
 
 func tapdStatusToStatus(status string) string {
 	switch strings.ToLower(strings.TrimSpace(status)) {
-	case "open", "开发中", "开发-中":
+	case "open", "开发中", "开发-中", "đang phát triển":
 		return "in_progress"
 	case "resolved", "已解决":
 		return "in_review"
-	case "closed", "已关闭":
+	case "closed", "已关闭", "đã đóng":
 		return "closed"
-	case "done", "status_4", "合入", "已合入", "已完成", "完成":
+	case "done", "status_4", "合入", "已合入", "已完成", "完成", "hợp nhất", "đã hoàn thành", "xong":
 		return "done"
 	case "rejected", "已拒绝":
 		return "cancelled"
-	case "planned", "规划中":
+	case "planned", "规划中", "kế hoạch":
 		return "todo"
 	default:
 		return "backlog"
@@ -1659,19 +1659,19 @@ func tapdTaskPriority(label string) string {
 // resolved / verified / closed / reopened / rejected ...) onto issue statuses.
 func tapdBugStatusToStatus(status string) string {
 	switch strings.ToLower(strings.TrimSpace(status)) {
-	case "new", "新建":
+	case "new", "Mới":
 		return "todo"
-	case "in_progress", "处理中", "修复中", "开发中":
+	case "in_progress", "Đang xử lý", "修复中", "Đang phát triển":
 		return "in_progress"
-	case "reopened", "重新打开":
+	case "reopened", "Mở lại":
 		return "in_progress"
 	case "resolved", "已解决":
 		return "in_review"
-	case "verified", "已验证":
+	case "verified", "Đã xác minh":
 		return "in_review"
-	case "closed", "已关闭":
+	case "closed", "Đã đóng":
 		return "closed"
-	case "rejected", "已拒绝", "invalid", "无效":
+	case "rejected", "已拒绝", "invalid", "Không hợp lệ":
 		return "cancelled"
 	case "postponed", "挂起", "推迟":
 		return "backlog"
@@ -1689,11 +1689,11 @@ func closeSourceForStatus(status string) string {
 
 func tapdPriority(p string) string {
 	switch strings.ToLower(p) {
-	case "high", "紧急":
+	case "high", "Khẩn cấp":
 		return "urgent"
-	case "middle", "中":
+	case "middle", "Trung bình":
 		return "medium"
-	case "low", "低":
+	case "low", "Thấp":
 		return "low"
 	default:
 		return "medium"

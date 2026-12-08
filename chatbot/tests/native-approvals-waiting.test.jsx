@@ -60,7 +60,7 @@ test("the waiting state and the card appear together within one poll", async () 
   apiMock.mockResolvedValueOnce([]).mockResolvedValue([item]);
   render(<Probe chat={chat} />);
   await settle();
-  expect(screen.getByTestId("status")).toHaveTextContent("正在回复");
+  expect(screen.getByTestId("status")).toHaveTextContent("Đang trả lời");
   expect(cardCount()).toBe(0);
 
   await advance(999);
@@ -68,7 +68,7 @@ test("the waiting state and the card appear together within one poll", async () 
   expect(screen.getByTestId("state")).toHaveTextContent("running");
 
   await advance(1);
-  expect(screen.getByTestId("status")).toHaveTextContent("待审批");
+  expect(screen.getByTestId("status")).toHaveTextContent("Chờ phê duyệt");
   expect(screen.getByTestId("state")).toHaveTextContent("waiting_approval");
   expect(cardCount()).toBe(1);
 });
@@ -92,13 +92,13 @@ test("approving sends one decision, then the card and the waiting state go toget
   await advance(1000);
   expect(cardCount()).toBe(1);
 
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
   await settle();
   expect(writeMock).toHaveBeenCalledWith("/api/assistant/sessions/chat1/native-approvals/a1", {
     decision: "allow",
   });
   expect(cardCount()).toBe(0);
-  expect(screen.getByTestId("status")).toHaveTextContent("正在回复");
+  expect(screen.getByTestId("status")).toHaveTextContent("Đang trả lời");
 });
 
 test("denying sends the deny decision for that item only", async () => {
@@ -107,7 +107,7 @@ test("denying sends the deny decision for that item only", async () => {
   render(<Probe chat={chat} />);
   await settle();
   await advance(1000);
-  fireEvent.click(screen.getAllByRole("button", { name: "拒绝" })[0]);
+  fireEvent.click(screen.getAllByRole("button", { name: "Từ chối" })[0]);
   await settle();
   expect(writeMock).toHaveBeenCalledWith("/api/assistant/sessions/chat1/native-approvals/a1", {
     decision: "deny",
@@ -118,42 +118,42 @@ test("denying sends the deny decision for that item only", async () => {
 
 test("a failed decision keeps the card and says why", async () => {
   apiMock.mockResolvedValue([item]);
-  writeMock.mockRejectedValueOnce(new Error("审批失败，请重试"));
+  writeMock.mockRejectedValueOnce(new Error("Phê duyệt thất bại, vui lòng thử lại"));
   render(<Probe chat={chat} />);
   await settle();
   await advance(1000);
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
   await settle();
-  expect(screen.getByRole("alert")).toHaveTextContent("审批失败，请重试");
+  expect(screen.getByRole("alert")).toHaveTextContent("Phê duyệt thất bại, vui lòng thử lại");
   expect(cardCount()).toBe(1);
-  expect(screen.getByRole("button", { name: "批准本次操作" })).toBeEnabled();
+  expect(screen.getByRole("button", { name: "Phê duyệt thao tác này" })).toBeEnabled();
 });
 
 test("an approval that expired with its turn is removed and reported", async () => {
   apiMock.mockResolvedValue([item]);
   writeMock.mockRejectedValueOnce(
-    Object.assign(new Error("本轮已结束，审批已失效"), { status: 409 }),
+    Object.assign(new Error("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực"), { status: 409 }),
   );
   render(<Probe chat={chat} />);
   await settle();
   await advance(1000);
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
   await settle();
-  expect(screen.getByRole("status")).toHaveTextContent("本轮已结束，审批已失效");
+  expect(screen.getByRole("status")).toHaveTextContent("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực");
   expect(cardCount()).toBe(0);
 });
 
 test("the expired notice ends with its turn and never shows beside a new card", async () => {
   apiMock.mockResolvedValue([item]);
   writeMock.mockRejectedValueOnce(
-    Object.assign(new Error("本轮已结束，审批已失效"), { status: 409 }),
+    Object.assign(new Error("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực"), { status: 409 }),
   );
   const view = render(<Probe chat={chat} />);
   await settle();
   await advance(1000);
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
   await settle();
-  expect(screen.getByRole("status")).toHaveTextContent("本轮已结束，审批已失效");
+  expect(screen.getByRole("status")).toHaveTextContent("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực");
 
   // 本轮结束后提示必须一起清掉，否则下一轮的新卡片会和上一轮的失效提示同屏。
   view.rerender(<Probe chat={{ ...chat, busy: false }} />);
@@ -166,26 +166,26 @@ test("the expired notice ends with its turn and never shows beside a new card", 
   await settle();
   await advance(1000);
   expect(screen.getByText("gh pr create")).toBeInTheDocument();
-  expect(screen.queryByText("本轮已结束，审批已失效")).toBeNull();
+  expect(screen.queryByText("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực")).toBeNull();
 });
 
 test("a new pending write clears the stale expired notice within the same turn", async () => {
   apiMock.mockResolvedValue([item]);
   writeMock.mockRejectedValueOnce(
-    Object.assign(new Error("本轮已结束，审批已失效"), { status: 409 }),
+    Object.assign(new Error("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực"), { status: 409 }),
   );
   render(<Probe chat={chat} />);
   await settle();
   await advance(1000);
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
   await settle();
-  expect(screen.getByRole("status")).toHaveTextContent("本轮已结束，审批已失效");
+  expect(screen.getByRole("status")).toHaveTextContent("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực");
 
   // 服务端已经把这一轮算作结束，但界面仍在 busy：新卡片出现时旧提示不能留着。
   apiMock.mockResolvedValue([{ ...item, id: "a2", input: { command: "gh pr create" } }]);
   await advance(1000);
   expect(screen.getByText("gh pr create")).toBeInTheDocument();
-  expect(screen.queryByText("本轮已结束，审批已失效")).toBeNull();
+  expect(screen.queryByText("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực")).toBeNull();
 });
 
 test("cards follow the order the writes were raised in", async () => {
@@ -218,7 +218,7 @@ test("a poll already in flight when the decision lands does not bring the card b
   await settle();
   await advance(1000);
   expect(cardCount()).toBe(1);
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
   await settle();
   expect(cardCount()).toBe(0);
   await act(async () => { hold([item]); await vi.advanceTimersByTimeAsync(0); });
@@ -234,7 +234,7 @@ test("the turn ending clears the cards and stops the poll", async () => {
   view.rerender(<Probe chat={{ ...chat, busy: false }} />);
   await settle();
   expect(cardCount()).toBe(0);
-  expect(screen.getByTestId("status")).toHaveTextContent("当前没有生成中的回复");
+  expect(screen.getByTestId("status")).toHaveTextContent("Hiện tại không có phản hồi nào được tạo ra.");
   expect(vi.getTimerCount()).toBe(0);
 });
 
@@ -268,18 +268,18 @@ test.each(["conversation", "generation"])("a late decision from the previous %s 
     .mockImplementationOnce(() => new Promise((resolve) => { finishCurrent = resolve; }));
   const view = render(<Probe chat={first} />);
   await settle();
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
 
   apiMock.mockResolvedValue([next]);
   view.rerender(<Probe chat={second} />);
   await settle();
   await advance(1000);
-  fireEvent.click(screen.getByRole("button", { name: "批准本次操作" }));
+  fireEvent.click(screen.getByRole("button", { name: "Phê duyệt thao tác này" }));
   await act(async () => {
     rejectPrevious(Object.assign(new Error("上一次审批已失效"), { status: 409 }));
   });
 
-  expect(screen.getByRole("button", { name: "批准本次操作" })).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Phê duyệt thao tác này" })).toBeDisabled();
   expect(screen.queryByText("上一次审批已失效")).toBeNull();
   expect(screen.getByText("git push origin next")).toBeInTheDocument();
   await act(async () => { finishCurrent({}); });

@@ -13,7 +13,7 @@ func loopRetroSignalRun() domain.Run {
 	executor := domain.TelemetrySource{Layer: "executor"}
 	return domain.Run{Telemetry: []domain.TelemetryEvent{
 		{NodeID: "node", Category: "process", Name: "process.finished", Source: executor, Message: "ok"},
-		{NodeID: "node", Category: "process", Name: "process.finished", Source: executor, Message: "执行失败"},
+		{NodeID: "node", Category: "process", Name: "process.finished", Source: executor, Message: "Thực thi không thành công"},
 		{NodeID: "node", Name: "agent.loop", Message: "第 1 轮"},
 		{NodeID: "node", Category: "tool", Name: "tool.call", Phase: "finish"},
 		{NodeID: "node", Category: "tool", Name: "tool.call", Phase: "start"},

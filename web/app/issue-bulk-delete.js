@@ -33,7 +33,7 @@ function issueSelectAllCheckbox(label,showLabel=false){
 function issueSelectionCheckbox(issue){
   if(!state.issueSelectionMode)return '';
   const allowed=issueCanDelete(issue),disabled=state.issueBulkDeleting||!allowed;
-  const hint=allowed?'选择此需求':issueDeletionBlock(issue).reason;
+  const hint=allowed?"Chọn yêu cầu này":issueDeletionBlock(issue).reason;
   return `<label class="issue-select-label" title="${escapeHTML(hint)}" draggable="false"><input type="checkbox" class="issue-select-checkbox" data-issue-select="${escapeHTML(issue.id)}" aria-label="选择需求 ${escapeHTML(issue.title||issue.id)}${allowed?'':`：${escapeHTML(hint)}`}"${state.issueSelection?.has(issue.id)?' checked':''}${disabled?' disabled':''}></label>`;
 }
 
@@ -44,10 +44,10 @@ function renderIssueBulkActions(visibleIssues){
   host.hidden=!state.issueSelectionMode;
   if(!state.issueSelectionMode){host.innerHTML='';return}
   const selected=state.issueSelection.size,busy=state.issueBulkDeleting,progress=state.issueBulkDeleteProgress,result=state.issueBulkDeleteResult;
-  const scope=state.issueView==='kanban'?'全选当前可删除需求':'全选本页可删除需求';
+  const scope=state.issueView==='kanban'?"Chọn tất cả các yêu cầu hiện tại có thể xóa được":"Chọn tất cả trên trang này để xóa yêu cầu";
   const force=(state.data.issues||[]).some(i=>state.issueSelection.has(i.id)&&i.deletionRequiresForce===true);
   const t=(zh,en)=>typeof lfT==='function'?lfT(zh,en):zh;
-  const buttonText=busy?(progress?t(`正在删除 ${progress.completed}/${progress.total}…`,`Deleting ${progress.completed}/${progress.total}…`):t('等待确认…','Waiting for confirmation…')):force?t('强制删除所选','Force delete selected'):t('删除所选','Delete selected');
+  const buttonText=busy?(progress?t(`Đang xóa ${progress.completed}/${progress.total}…`,`Deleting ${progress.completed}/${progress.total}…`):t("Đang chờ xác nhận…",'Waiting for confirmation…')):force?t("Đã chọn buộc xóa",'Force delete selected'):t("Xóa đã chọn",'Delete selected');
   const blocked=visibleIssues.filter(i=>!issueCanDelete(i));
   const reasonsOpen=host.querySelector('.issue-bulk-blocked')?.open;
   host.innerHTML=`<div class="issue-bulk-toolbar">
@@ -100,18 +100,18 @@ async function deleteSelectedIssues(){
   const filtered=filteredIssues();
   syncIssueSelection(filtered);
   const issues=filtered.filter(i=>state.issueSelection.has(i.id));
-  if(!issues.length)return toast('请先选择可删除的需求');
+  if(!issues.length)return toast("Hãy chọn những yêu cầu có thể xóa trước");
   const scope=issueSelectionFilterKey(),external=issues.some(i=>i.source==='tapd'||i.source==='gongfeng');
   const t=(zh,en)=>typeof lfT==='function'?lfT(zh,en):zh;
   const forceIDs=new Set(issues.filter(i=>i.deletionRequiresForce===true).map(i=>i.id));
-  const names=issues.slice(0,5).map(i=>t(`「${i.title||i.id}」`,`“${i.title||i.id}”`)).join(t('、',', '))+(issues.length>5?t('等',' and more'):'');
-  const forceNotice=forceIDs.size?t(`其中 ${forceIDs.size} 条已有执行记录或已完成，将强制删除。`,` ${forceIDs.size} already have runs or are completed and will be force-deleted.`):'';
+  const names=issues.slice(0,5).map(i=>t(`「${i.title||i.id}」`,`“${i.title||i.id}”`)).join(t('、',', '))+(issues.length>5?t("và những người khác",' and more'):'');
+  const forceNotice=forceIDs.size?t(`— ${forceIDs.size} Mục nhập đã được thực hiện hoặc đã hoàn thành và sẽ buộc bị xóa.`,` ${forceIDs.size} already have runs or are completed and will be force-deleted.`):'';
   state.issueBulkDeleting=true;
   renderIssues();
   try{
-    const action=forceIDs.size?t('确认强制删除','Force delete'):t('确认删除','Delete');
-    if(!await afConfirm({title:t('批量删除需求','Delete selected requirements'),message:t(`确定删除选中的 ${issues.length} 条需求（${names}）？${forceNotice}${issueDeletionWarning(forceIDs.size>0,external)}`,`Delete ${issues.length} selected ${issues.length===1?'requirement':'requirements'} (${names})?${forceNotice}${issueDeletionWarning(forceIDs.size>0,external)}`),danger:true,confirmText:t(`${action} ${issues.length} 条需求`,`${action} ${issues.length}`)}))return;
-    if(scope!==issueSelectionFilterKey())return toast('筛选条件已变化，请重新选择需求','info');
+    const action=forceIDs.size?t("Buộc xóa",'Force delete'):t("Xóa",'Delete');
+    if(!await afConfirm({title:t("Yêu cầu xóa hàng loạt",'Delete selected requirements'),message:t(`Xác nhận xóa mục đã chọn ${issues.length} Yêu cầu (${names}）？${forceNotice}${issueDeletionWarning(forceIDs.size>0,external)}`,`Delete ${issues.length} selected ${issues.length===1?'requirement':'requirements'} (${names})?${forceNotice}${issueDeletionWarning(forceIDs.size>0,external)}`),danger:true,confirmText:t(`${action} ${issues.length} yêu cầu`,`${action} ${issues.length}`)}))return;
+    if(scope!==issueSelectionFilterKey())return toast("Điều kiện lọc đã thay đổi, vui lòng chọn lại yêu cầu.",'info');
     const result={deleted:0,failures:[]};
     state.issueBulkDeleteResult=result;
     state.issueBulkDeleteProgress={completed:0,total:issues.length};
@@ -133,7 +133,7 @@ async function deleteSelectedIssues(){
     }
     await refreshRuns();
     if(!result.failures.length)state.issueSelectionMode=false;
-    toast(result.failures.length?t(`已删除 ${result.deleted} 条需求，${result.failures.length} 条未删除，请查看失败原因`,`Deleted ${result.deleted} requirements; ${result.failures.length} failed — check the error details`):t(`已删除 ${result.deleted} 条需求`,`Deleted ${result.deleted} ${result.deleted===1?'requirement':'requirements'}`),result.failures.length?'warn':'ok');
+    toast(result.failures.length?t(`Đã xóa ${result.deleted} yêu cầu,${result.failures.length} Mục chưa bị xóa, vui lòng kiểm tra nguyên nhân lỗi.`,`Deleted ${result.deleted} requirements; ${result.failures.length} failed — check the error details`):t(`Đã xóa ${result.deleted} yêu cầu`,`Deleted ${result.deleted} ${result.deleted===1?'requirement':'requirements'}`),result.failures.length?'warn':'ok');
   }catch(err){toast(err.message,'err')}
   finally{
     state.issueBulkDeleting=false;

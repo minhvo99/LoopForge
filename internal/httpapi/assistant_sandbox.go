@@ -11,7 +11,7 @@ import (
 func (h *assistantHandlers) sessionSandbox(c *gin.Context) {
 	u, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	ownerID, _, err := h.conversationScope(c, c.Param("id"), "", "", u.ID)

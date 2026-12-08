@@ -13,7 +13,7 @@ func TestApplyClarificationSubmissionDraftAndFinal(t *testing.T) {
 	issue := domain.Issue{ID: "i", ProjectID: "p", Kind: "requirement", Description: "原始描述"}
 
 	draft, err := applyClarificationSubmission(issue, clarificationSubmission{Summary: " 草稿 "})
-	if err != nil || draft.Clarification.Status != "in_progress" || draft.Clarification.Summary != "草稿" || draft.Description != "原始描述" {
+	if err != nil || draft.Clarification.Status != "in_progress" || draft.Clarification.Summary != "Bản nháp" || draft.Description != "原始描述" {
 		t.Fatalf("draft should only record progress: %+v %v", draft.Clarification, err)
 	}
 

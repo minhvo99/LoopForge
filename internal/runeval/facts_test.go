@@ -22,8 +22,8 @@ func TestBuildFactsDetectsReworkAndToolStorm(t *testing.T) {
 			ID:   "wf-fix",
 			Name: "Issue fix",
 			Nodes: []domain.WorkflowNode{
-				{ID: "fix", Name: "修复", Type: "agent", AgentID: "fixer", MaxAttempts: 1, MaxReworks: 0},
-				{ID: "verify", Name: "验证", Type: "script", MaxAttempts: 1},
+				{ID: "fix", Name: "Sửa", Type: "agent", AgentID: "fixer", MaxAttempts: 1, MaxReworks: 0},
+				{ID: "verify", Name: "Xác minh", Type: "script", MaxAttempts: 1},
 			},
 		},
 		Nodes: map[string]*domain.NodeRun{

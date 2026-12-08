@@ -14,7 +14,7 @@ function PromptEditor({ value, onChange, onError }) {
     editor = useRef(null);
   return (
     <div className="chat-shell schedule-prompt-shell">
-      <label htmlFor="schedule-prompt">提示词</label>
+      <label htmlFor="schedule-prompt">Nhắc</label>
       <div
         className="composer"
         onKeyDown={(event) => {
@@ -35,18 +35,18 @@ function PromptEditor({ value, onChange, onError }) {
           onError={onError}
           textareaProps={{
             id: "schedule-prompt",
-            "aria-label": "提示词",
+            "aria-label": "Nhắc",
             "aria-describedby": "schedule-prompt-hint",
             rows: 4,
             placeholder:
-              "到点后助手要做的事，原文执行。例如：给能确定仓库的 backlog 绑仓库；没把握的标 ignored。",
+              "Trợ lý nên làm gì khi đến hạn, thực hiện nguyên văn. ví dụ: Liên kết các kho lưu trữ với các mục tồn đọng trong đó kho lưu trữ rõ ràng; đánh dấu những điều không chắc chắn là bị bỏ qua.",
             readOnly: value.readOnly,
             required: !value.readOnly,
           }}
         />
         <footer className="prompt-toolbar">
           {value.readOnly ? (
-            <span>提示词和引用资产由共享任务版本维护</span>
+            <span>Lời nhắc và nội dung tham chiếu được duy trì bằng phiên bản tác vụ chung</span>
           ) : (
             <button
               type="button"
@@ -56,7 +56,7 @@ function PromptEditor({ value, onChange, onError }) {
                 editor.current.openReferences(event.currentTarget)
               }
             >
-              ＋ 引用项目资产
+              + Tham chiếu tài nguyên dự án
             </button>
           )}
         </footer>
@@ -82,7 +82,6 @@ export function mountPromptEditor(host, { value, onChange, onError }) {
     container = document.createElement("div");
   style.textContent = inputStyles + mentionStyles + iconStyles + styles;
   shadow.append(style, container);
-  window.lfTranslateRoot?.(shadow);
   const root = createRoot(container);
   let current = value,
     revision = 0,
@@ -102,6 +101,7 @@ export function mountPromptEditor(host, { value, onChange, onError }) {
     );
   }
   flushSync(paint);
+  const stopTranslating = window.lfObserveTranslations?.(container);
   return {
     setValue(next) {
       if (destroyed) return;
@@ -118,6 +118,7 @@ export function mountPromptEditor(host, { value, onChange, onError }) {
     },
     destroy() {
       destroyed = true;
+      stopTranslating?.();
       root.unmount();
       shadow.replaceChildren();
     },

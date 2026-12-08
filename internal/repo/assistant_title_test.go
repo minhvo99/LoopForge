@@ -56,7 +56,7 @@ func TestAssistantSessionListBackfillsBlankTitles(t *testing.T) {
 	}{
 		prefix + "-first-user": {[]domain.AssistantMessage{{Role: "assistant", Content: "欢迎"}, {Role: "user", Content: "  最近有哪些需求在推进？\n"}}, "最近有哪些需求在推进？"},
 		prefix + "-long":       {[]domain.AssistantMessage{{Role: "user", Content: long}}, strings.Repeat("长", 36) + "…"},
-		prefix + "-empty":      {nil, "新对话"},
+		prefix + "-empty":      {nil, "Cuộc trò chuyện mới"},
 	}
 	updated := map[string]time.Time{}
 	for id, tc := range cases {
@@ -102,7 +102,7 @@ func TestGeneratedTitleSurvivesPromptRewrite(t *testing.T) {
 	t.Cleanup(st.Close)
 	const owner = int64(93)
 	id := fmt.Sprintf("generated-title-%d", time.Now().UnixNano())
-	prompt := strings.Repeat("需", 20)
+	prompt := strings.Repeat("R", 20)
 	if err := st.PutAssistantSession(owner, domain.AssistantSession{ID: id, Title: prompt}); err != nil {
 		t.Fatal(err)
 	}

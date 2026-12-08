@@ -14,26 +14,26 @@ function issueCanDelete(issue){
 }
 function issueDeletionBlock(issue){
   if(!issueProjectWritable(issue?.projectId))return{code:'viewer',reason:lfT('此项目仅可查看','Read-only access to this project')};
-  if(issueClarifying(issue?.id))return{code:'clarifying',reason:'正在澄清，请先停止澄清后再删除'};
+  if(issueClarifying(issue?.id))return{code:'clarifying',reason:"Đang chạy quá trình làm rõ. Dừng lại trước khi xóa."};
   if(issueCanDelete(issue))return null;
-  return issue?.deletionBlock?.reason?issue.deletionBlock:{code:'unknown',reason:'暂时无法确认删除条件，请刷新后重试'};
+  return issue?.deletionBlock?.reason?issue.deletionBlock:{code:'unknown',reason:"Không thể xác nhận quy tắc xóa. Hãy làm mới và thử lại."};
 }
 function issueDeletePath(id,force){
   return `/api/issues/${encodeURIComponent(id)}${force?'?force=true':''}`;
 }
 function issueDeletionWarning(force,external){
-  return `需求、评论和澄清记录将被删除。${force?'关联的任务、运行记录、日志、产物和执行工作区将一并清理。':''}删除后无法恢复。${external?'外部原单会保留，后续同步可能重新导入。':''}`;
+  return `Yêu cầu, nhận xét và lịch sử làm rõ sẽ bị xóa.${force?"Các tác vụ, lượt chạy, nhật ký, kết quả đầu ra và không gian làm việc được liên kết cũng sẽ bị xóa.":''}Việc này không thể hoàn tác được.${external?"Bản ghi bên ngoài ban đầu được lưu giữ và lần đồng bộ hóa sau này có thể nhập lại bản ghi đó.":''}`;
 }
 function issueDeletionContextHTML(issue,{menu=false}={}){
   const block=issueDeletionBlock(issue);
   if(!block)return '';
-  const label=block.code==='clarifying'?'查看澄清':block.runId?'查看相关运行':block.code==='active'||block.code==='succeeded'?'查看任务与记录':'查看需求详情';
+  const label=block.code==='clarifying'?"Xem làm rõ":block.runId?"Xem lần chạy liên quan":block.code==='active'||block.code==='succeeded'?"Xem nhiệm vụ và lịch sử":"Xem yêu cầu";
   return `<button type="button" class="${menu?'issue-popover-item':'button ghost small'}" data-issue-deletion-context="${escapeHTML(issue.id)}" aria-label="${escapeHTML(`${label}：${issue.title||issue.id}，${block.reason}`)}">${menu?huiIcon('arrow-right','popover-icon'):''}${label}</button>`;
 }
 function issueDeleteControlHTML(issue,{menu=false}={}){
   const block=issueDeletionBlock(issue),cls=menu?'issue-popover-item':'button ghost small';
   const reasonId=`issue-delete-reason-${menu?'menu':'detail'}-${issue.id}`;
-  const label=!block&&issue.deletionRequiresForce?'强制删除':'删除需求';
+  const label=!block&&issue.deletionRequiresForce?"Buộc xóa":"Xóa yêu cầu";
   const button=`<button type="button" class="${cls}${block?'':' danger'}" ${menu?'data-action="delete"':`data-delete-issue="${escapeHTML(issue.id)}"`}${block?` disabled aria-describedby="${escapeHTML(reasonId)}"`:''}>${menu?huiIcon('trash','popover-icon'):''}${label}</button>`;
   if(!block)return button;
   return `<div class="issue-delete-control">${button}<p class="issue-delete-reason" id="${escapeHTML(reasonId)}">${escapeHTML(block.reason)}</p>${issueDeletionContextHTML(issue,{menu})}</div>`;
@@ -78,14 +78,14 @@ function issueExecution(i){
   const p=(state.data.projects||[]).find(x=>x.id===i.projectId),task=latestIssueTask(i),run=latestIssueRun(i,task)||(state.issueDetailData?.run?.id&&state.issueDetailData.issue?.id===i.id?state.issueDetailData.run:null),workflowId=i.workflowId||defaultSOPForIssue(i),w=(state.data.workflows||[]).find(x=>x.id===workflowId);
   return {project:p,task,run,workflow:w}
 }
-const SOP_LANES=[{id:'product',label:'产品'},{id:'frontend',label:'前端'},{id:'backend',label:'后端'},{id:'design',label:'设计'},{id:'repair',label:'修复'}];
+const SOP_LANES=[{id:'product',label:"Sản phẩm"},{id:'frontend',label:"Frontend"},{id:'backend',label:"Backend"},{id:'design',label:"Nhà thiết kế"},{id:'repair',label:"Sửa"}];
 function normalizeSOPLane(raw){
   const v=String(raw||'').trim().toLowerCase();
-  if(['product','产品','prd'].includes(v))return 'product';
-  if(['frontend','front','前端'].includes(v))return 'frontend';
-  if(['backend','back','后端'].includes(v))return 'backend';
-  if(['design','设计','uiux'].includes(v))return 'design';
-  if(['repair','fix','issue','bugfix','修复','缺陷'].includes(v))return 'repair';
+  if(['product',"Sản phẩm",'prd'].includes(v))return 'product';
+  if(['frontend','front',"Frontend"].includes(v))return 'frontend';
+  if(['backend','back',"Backend"].includes(v))return 'backend';
+  if(['design',"Nhà thiết kế",'uiux'].includes(v))return 'design';
+  if(['repair','fix','issue','bugfix',"Sửa","Bug"].includes(v))return 'repair';
   return 'other';
 }
 function inferSOPLane(wf){
@@ -99,8 +99,8 @@ function inferSOPLane(wf){
   if(/issue-fix|缺陷修复/.test(hay))return 'repair';
   return 'other';
 }
-function sopLaneLabel(lane){return ({product:'产品',frontend:'前端',backend:'后端',design:'设计',repair:'修复',other:'其他'})[lane]||'其他'}
-function laneStatusLabel(status){return ({not_started:'未开始',active:'进行中',waiting:'待确认',attention:'需要介入',succeeded:'已完成',closed:'已闭环'})[status]||status||'未开始'}
+function sopLaneLabel(lane){return ({product:"Sản phẩm",frontend:"Frontend",backend:"Backend",design:"Nhà thiết kế",repair:"Sửa",other:"Khác"})[lane]||"Khác"}
+function laneStatusLabel(status){return ({not_started:"Chưa bắt đầu",active:"Đang thực hiện",waiting:"Cần xem xét lại",attention:"Cần chú ý",succeeded:"Đã hoàn thành",closed:"Đã hoàn thành"})[status]||status||"Chưa bắt đầu"}
 function isRequirementWorkItem(issue){
   const kind=String(issue?.kind||'').toLowerCase();
   const source=String(issue?.source||'').toLowerCase();
@@ -121,7 +121,7 @@ function normalizePlaybookList(books){
     if(seen.has(id))return;
     seen.add(id);
     const bindings=(b.bindings||[]).filter(x=>String(x.workflowId||'').trim()).map((x,j)=>({workflowId:x.workflowId,order:j+1,assigneeUserId:Number(x.assigneeUserId)||0,handoff:x.handoff||[],dependsOn:x.dependsOn||[]}));
-    out.push({id,name:String(b.name||'').trim()||'未命名套餐',default:!!b.default,bindings});
+    out.push({id,name:String(b.name||'').trim()||"Gói không có tiêu đề",default:!!b.default,bindings});
   });
   if(out.length&&!out.some(b=>b.default))out[0].default=true;
   let found=false;
@@ -135,7 +135,7 @@ function projectPlaybooks(project){
   if(named.length)return named;
   const legacy=projectSOPBindings(project);
   if(!legacy.length)return [];
-  return [{id:'default',name:'默认流程',default:true,bindings:legacy}];
+  return [{id:'default',name:"SOP mặc định",default:true,bindings:legacy}];
 }
 function projectPlaybook(project,id){
   const books=projectPlaybooks(project);
@@ -161,7 +161,7 @@ function issueWithoutSOP(issue){
 }
 function openIssueInChatById(issueId){
   const issue=(state.data.issues||[]).find(i=>i.id===issueId)||(state.issueDetailData?.issue?.id===issueId?state.issueDetailData.issue:null);
-  if(!issue)return toast('未找到工作项');
+  if(!issue)return toast("Không tìm thấy mục công việc");
   openIssueInChat(issue);
 }
 function effectiveIssueSOPBindings(issue){
@@ -235,15 +235,15 @@ function collapseSingleSOPLane(bindings, by, runs, out){
 }
 function issueSOPLabel(issue){
   // 对话需求没有 LOOP；工作区记录清理后也不回落到建单时记下的默认 LOOP。
-  if(conversationWorkspaceIssue(issue))return '对话工作区';
-  if(issueWithoutSOP(issue))return '不使用 LOOP';
+  if(conversationWorkspaceIssue(issue))return "Không gian hội thoại";
+  if(issueWithoutSOP(issue))return "Không có LOOP";
   const lanes=clientIssueLanes(issue).filter(l=>!l.orphan);
   if(lanes.length===1){
     const name=String(lanes[0].workflowName||lanes[0].label||'').trim();
     if(name&&name!==lanes[0].workflowId)return name;
   }
   const w=(state.data.workflows||[]).find(x=>x.id===issue?.workflowId);
-  return w?.name||'未关联';
+  return w?.name||"Không liên kết";
 }
 function suggestedWorkflowForLane(lane,issue){
   const projectId=issue?.projectId||state.projectFilter;
@@ -271,7 +271,7 @@ function issueLaneDots(issue){
   return `<span class="issue-lane-dots">${lanes.map(l=>`<i class="lane-dot ${escapeHTML(l.status||'not_started')}" title="${escapeHTML(l.label||l.workflowName||l.lane)} · ${escapeHTML(laneStatusLabel(l.status))}"></i>`).join('')}</span>`;
 }
 function issueOwnerSummary(i){
-  const primary=issueAssigneeName(i)||'未指定';
+  const primary=issueAssigneeName(i)||"Chưa được chỉ định";
   const extra=[...new Set((i.sopBindings||[]).map(b=>Number(b.assigneeUserId)||0).filter(id=>id&&id!==Number(i.assigneeUserId)))];
   return extra.length?`${primary} · +${extra.length}`:primary;
 }
@@ -325,37 +325,37 @@ function currentRunNode(i){
   return {id:hit[0], nodeRun:hit[1], def:node, agent};
 }
 function issueActor(i){
-  if(issueExecution(i).run?.status==='queued')return{kind:'active',title:'排队中',sub:'获得项目名额后自动启动'};
+  if(issueExecution(i).run?.status==='queued')return{kind:'active',title:"Đang xếp hàng",sub:"Tự động bắt đầu sau khi đạt được hạn ngạch dự án"};
   const live=currentRunNode(i);
   const bound=(state.data.agents||[]).find(x=>x.id===i.assigneeId);
-  if(live?.nodeRun?.status==='waiting_approval')return{kind:'waiting',title:'待你审批',sub:live.def?.name||'人工门禁'};
-  if(live?.nodeRun?.status==='failed')return{kind:'attention',title:'需要介入',sub:`${live.def?.name||'当前节点'} · 门禁失败`};
-  if(live?.nodeRun?.status==='running')return{kind:'active',title:live.agent?.name||'Agent 执行中',sub:live.def?.name||'运行中'};
-  if(issueClarifying(i.id))return{kind:'active',title:'澄清分析中',sub:'关闭网页也不会中断'};
+  if(live?.nodeRun?.status==='waiting_approval')return{kind:'waiting',title:"Đang chờ phê duyệt của bạn",sub:live.def?.name||"Bước phê duyệt"};
+  if(live?.nodeRun?.status==='failed')return{kind:'attention',title:"Cần chú ý",sub:`${live.def?.name||"Bước hiện tại"} · Kiểm soát truy cập không thành công`};
+  if(live?.nodeRun?.status==='running')return{kind:'active',title:live.agent?.name||"Agent đang thực thi",sub:live.def?.name||"Đang chạy"};
+  if(issueClarifying(i.id))return{kind:'active',title:"Phân tích làm rõ",sub:"Đóng trang sẽ không làm gián đoạn trang"};
   const task=latestIssueTask(i);
-  if(task&&['queued','dispatched','running'].includes(task.status))return{kind:'active',title:'正在启动',sub:task.status==='queued'?'排队中':'调度中'};
-  if(issueRunHealth(i)==='attention')return{kind:'attention',title:'需要介入',sub:issueCurrentStage(i).hint||'运行失败或已中断'};
-  if(bound)return{kind:'bound',title:bound.name,sub:'已绑定 Agent'};
-  if(issueWithoutSOP(i))return{kind:'idle',title:'尚未开始',sub:'在对话里澄清和改代码'};
-  return{kind:'idle',title:'尚未执行',sub:'触发后由 LOOP 节点 Agent 接手'};
+  if(task&&['queued','dispatched','running'].includes(task.status))return{kind:'active',title:"Starting",sub:task.status==='queued'?"Đang xếp hàng":"Scheduling"};
+  if(issueRunHealth(i)==='attention')return{kind:'attention',title:"Cần chú ý",sub:issueCurrentStage(i).hint||"Chạy không thành công hoặc bị gián đoạn"};
+  if(bound)return{kind:'bound',title:bound.name,sub:"Agent bound"};
+  if(issueWithoutSOP(i))return{kind:'idle',title:"Chưa bắt đầu",sub:'在对话里澄清和改代码'};
+  return{kind:'idle',title:"Chưa bắt đầu",sub:"Agent bước LOOP tiếp quản sau khi kích hoạt"};
 }
 function issueOutcome(i){
   const health=issueRunHealth(i),stage=issueCurrentStage(i);
-  if(issueManuallyClosed(i))return{key:'closed',short:'已关闭',title:'需求已关闭',body:'该需求已在 LoopForge 中手动关闭。如需继续修改或执行，请先重新打开。'};
-  if(issueTrackerClosed(i)&&!issueMergedDelivery(i))return{key:'closed',short:'已关闭',title:gongfengIssueClosed(i)?'工蜂已关闭':'外部工作项已关闭',body:'请先在外部系统重新打开工作项，等待状态同步后再执行。'};
-  if(deliveryLocked(i)){const label=deliveryLockedLabel(i);const short=label==='MR 已合入'?'已合入':label==='已合入基线'?'已合入基线':label==='关闭'?'关闭':'已交付';return{key:'closed',short,title:label,body:label==='MR 已合入'?'关联 MR 已合入默认分支。如需继续修改，请用重新触发再开一条 LOOP。':label==='已合入基线'?'关联 MR 已合入集成分支，尚未进默认分支。如需继续修改，请用重新触发再开一条 LOOP。':label==='关闭'?'需求已关闭。如需继续修改或执行，请用重新触发再开一条 LOOP。':'LOOP 已全部通过。如需继续修改，请用重新触发再开一条 LOOP。'};}
-  if((i.status||'')==='done')return{key:'closed',short:stage.label==='交付闭环'?'已交付':'已完成',title:stage.label==='交付闭环'?'交付闭环':'需求已完成',body:stage.label==='交付闭环'?'LOOP 已全部通过。如需继续修改，请先重新打开后再触发新的 LOOP。':'需求已完成。'};
+  if(issueManuallyClosed(i))return{key:'closed',short:"Đã đóng",title:"Yêu cầu đã đóng",body:"Yêu cầu này được đóng thủ công trong LoopForge. Mở lại nó để tiếp tục chỉnh sửa hoặc chạy."};
+  if(issueTrackerClosed(i)&&!issueMergedDelivery(i))return{key:'closed',short:"Đã đóng",title:gongfengIssueClosed(i)?"Gongfeng đã ngừng hoạt động":"Hạng mục công việc bên ngoài đã đóng",body:"Mở lại hạng mục công việc ở hệ thống bên ngoài và đợi đồng bộ trạng thái trước khi chạy."};
+  if(deliveryLocked(i)){const label=deliveryLockedLabel(i);const short=label==="MR đã được sáp nhập"?"Hợp nhất":label==="Merged into base"?"Merged into base":label==="Đóng"?"Đóng":"đã bàn giao";return{key:'closed',short,title:label,body:label==="MR đã được sáp nhập"?"MR liên quan đã được hợp nhất vào nhánh mặc định. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác.":label==="Merged into base"?"MR liên quan đã được sáp nhập vào nhánh tích hợp, nhưng chưa vào nhánh mặc định. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác.":label==="Đóng"?"Yêu cầu đã đóng. Để tiếp tục thay đổi hoặc chạy nó, hãy kích hoạt lại để bắt đầu chạy LOOP mới.":"Tất cả các LOOP đều được thông qua. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác."};}
+  if((i.status||'')==='done')return{key:'closed',short:stage.label==="Đã bàn giao"?"đã bàn giao":"Đã hoàn thành",title:stage.label==="Đã bàn giao"?"Đã bàn giao":"Yêu cầu hoàn thành",body:stage.label==="Đã bàn giao"?"Tất cả các LOOP đều được thông qua. Nếu bạn cần tiếp tục sửa đổi, vui lòng mở lại nó trước khi kích hoạt LOOP mới.":"Yêu cầu hoàn thành."};
   if(clarificationNeedsConfirm(i)){
-    return{key:'confirm',short:'待确认',title:'请确认澄清结论并写回原单',body:'结论已追加到平台说明。确认写回原单（追加评论）后，即可开始触发需求执行 LOOP。'};
+    return{key:'confirm',short:"Cần xem xét lại",title:"Xác nhận tóm tắt làm rõ và ghi lại số ban đầu",body:"Tóm tắt được thêm vào ghi chú nền tảng. Sau khi xác nhận việc ghi lại vấn đề ban đầu (dưới dạng nhận xét), bạn có thể kích hoạt LOOP yêu cầu."};
   }
-  if(conversationWorkspaceIssue(i)){const c=conversationIssueStage(i);return{key:c.ended?'idle':c.key==='closed'?'closed':'active',short:c.short,title:`对话交付 · ${c.label}`,body:c.hint};}
-  if(normalizeRunStatus(latestIssueRun(i)?.status)==='cancelled')return{key:'idle',short:'已取消',title:'运行已取消',body:'这次运行已结束且工作区已清理，不能接着原记录重试。可以重新触发整条 LOOP。'};
-  if(health==='attention')return{key:'attention',short:'失败',title:'运行失败',body:`停在「${stage.label}」。可从失败节点重试，或整条重新触发。`};
-  if(stage.key==='waiting')return{key:'waiting',short:'待确认',title:'等待确认',body:`「${stage.label}」需要批准后才会继续。`};
-  if(health==='active')return{key:'active',short:'进行中',title:'进行中',body:`当前在「${stage.label}」。`};
-  if(health==='closed')return{key:'closed',short:'已完成',title:'已完成',body:'全部节点已通过。结果不对可以重新触发整条，或点某个节点从那里重跑。'};
-  if(issueWithoutSOP(i))return{key:'idle',short:'未开始',title:'尚未开始',body:'这条需求不使用 LOOP，在对话里澄清需求、直接改代码；定时任务不会自动认领它。'};
-  return{key:'idle',short:'未开始',title:'尚未执行',body:'触发后会按 LOOP 执行。未绑定仓库时会先确认绑定。'};
+  if(conversationWorkspaceIssue(i)){const c=conversationIssueStage(i);return{key:c.ended?'idle':c.key==='closed'?'closed':'active',short:c.short,title:`Giao tiếp đàm thoại · ${c.label}`,body:c.hint};}
+  if(normalizeRunStatus(latestIssueRun(i)?.status)==='cancelled')return{key:'idle',short:"Đã hủy",title:"Hủy chạy",body:"Quá trình chạy này đã kết thúc và không gian làm việc của nó đã được dọn sạch nên không thể thử lại từ bản ghi gốc. Bạn có thể kích hoạt lại toàn bộ LOOP."};
+  if(health==='attention')return{key:'attention',short:"Thất bại",title:"Chạy thất bại",body:`Dừng lại ở “${stage.label}". Bạn có thể thử lại từ nút bị lỗi hoặc kích hoạt lại toàn bộ dòng.`};
+  if(stage.key==='waiting')return{key:'waiting',short:"Cần xem xét lại",title:"Đang chờ phê duyệt",body:`「${stage.label}"Cần phê duyệt trước khi tiếp tục.`};
+  if(health==='active')return{key:'active',short:"Đang thực hiện",title:"Đang thực hiện",body:`Hiện đang ở “${stage.label}」。`};
+  if(health==='closed')return{key:'closed',short:"Đã hoàn thành",title:"Đã hoàn thành",body:"Tất cả các bước đã được thông qua. Nếu kết quả sai, hãy kích hoạt lại toàn bộ LOOP hoặc chạy lại từ một bước cụ thể."};
+  if(issueWithoutSOP(i))return{key:'idle',short:"Chưa bắt đầu",title:"Chưa bắt đầu",body:'这条需求不使用 LOOP，在对话里澄清需求、直接改代码；定时任务不会自动认领它。'};
+  return{key:'idle',short:"Chưa bắt đầu",title:"Chưa bắt đầu",body:"Chạy theo LOOP sau khi kích hoạt. Nếu không có kho lưu trữ nào bị ràng buộc, trước tiên bạn sẽ xác nhận ràng buộc."};
 }
 function issueIdForRun(runId){
   const run=(state.data.runs||[]).find(r=>r.id===runId)||(state.activeRun?.id===runId?state.activeRun:null);
@@ -371,14 +371,14 @@ function issueTrackerClosed(i){
   if(String(i?.status||'').toLowerCase()==='closed'&&String(i?.closeSource||'').toLowerCase()==='external')return true;
   if(gongfengIssueClosed(i))return true;
   const s=issueExternalState(i);
-  return s==='closed'||s==='已关闭';
+  return s==='closed'||s==="Đã đóng";
 }
 function issueInPlanning(i){
   const s=issueExternalState(i);
-  return s==='planned'||s==='规划中'||s==='planning';
+  return s==='planned'||s==="Kế hoạch"||s==='planning';
 }
 function issueExternallyDone(i){
-  return ['done','已完成','完成','合入','已合入'].includes(issueExternalState(i));
+  return ['done',"Đã hoàn thành","Xong","Hợp nhất","Hợp nhất"].includes(issueExternalState(i));
 }
 function deliveryMRLinked(i){return deliveryMRList(i).length>0}
 // 待处理 MR：已创建但还没合入的 MR（opened/reopened）。状态未知的历史 MR 不计入，避免数字虚高。
@@ -391,34 +391,34 @@ function deliveryMRList(i){
   const url=String(i?.deliveryMrUrl||'').trim();
   return url?[withRef({url,state:i?.deliveryMrState||''})]:[];
 }
-const deliveryMRStateText={merged:'已合入',integrated:'已合入基线',opened:'待合入',reopened:'待合入',closed:'已关闭'};
+const deliveryMRStateText={merged:"Hợp nhất",integrated:"Merged into base",opened:"Đang chờ hợp nhất",reopened:"Đang chờ hợp nhất",closed:"Đã đóng"};
 function deliveryMRButtons(issue,{cls='button ghost small'}={}){
   const list=deliveryMRList(issue);
   return list.map(mr=>{
     const iid=mr.iid||String(mr.url).match(/merge_requests\/(\d+)/)?.[1]||'';
     const repo=mr.repository||String(mr.project||'').split('/').pop();
-    const label=list.length>1?`打开 MR · ${repo||'仓库'}${iid?` !${iid}`:''}`:'打开 MR';
+    const label=list.length>1?`Mở MR · ${repo||"Kho mã nguồn"}${iid?` !${iid}`:''}`:"Mở MR";
     const st=deliveryMRStateText[String(mr.state||'').toLowerCase()];
     return `<a class="${cls}" href="${escapeHTML(safeURL(mr.url))}" target="_blank" rel="noopener noreferrer" title="${escapeHTML([mr.project,st].filter(Boolean).join(' · ')||mr.url)}">${escapeHTML(label)} ↗</a>`;
   }).join('');
 }
 function deliveryLockedLabel(i){
-  if(issueManuallyClosed(i))return '关闭';
+  if(issueManuallyClosed(i))return "Đóng";
   const state=String(i?.deliveryMrState||'').toLowerCase();
   // 旧版手动关闭会写入 deliveryState=merged、deliveryMrState=closed，但没有 MR 链接。
-  if(!deliveryMRLinked(i))return state==='closed'?'已关闭':'交付闭环';
+  if(!deliveryMRLinked(i))return state==='closed'?"Đã đóng":"Đã bàn giao";
   switch(state){
-    case 'merged':return 'MR 已合入';
-    case 'integrated':return '已合入基线';
-    case 'closed':return 'MR 已关闭';
-    default:return '交付闭环';
+    case 'merged':return "MR đã được sáp nhập";
+    case 'integrated':return "Merged into base";
+    case 'closed':return "MR đã đóng";
+    default:return "Đã bàn giao";
   }
 }
 // 工蜂合入 MR 后会把工单关掉。有真实合入结果时，展示以 MR 为准。
 function issueMergedDelivery(i){
   if(!deliveryLocked(i))return false;
   const label=deliveryLockedLabel(i);
-  return label==='MR 已合入'||label==='已合入基线';
+  return label==="MR đã được sáp nhập"||label==="Merged into base";
 }
 // 对话里直接改代码的需求：只在对话工作区里做，没有派发过 LOOP。对话工作区没有节点，
 // 状态按 MR 交付推进；会话删除后工作区记录可能已经不在，所以也认需求上记的来源会话。
@@ -432,15 +432,15 @@ function conversationWorkspaceIssue(i,run=issueExecution(i).run){
 function conversationIssueStage(i){
   const states=deliveryMRList(i).map(m=>String(m.state||'').toLowerCase());
   if(states.length){
-    if(states.every(s=>s==='merged'))return{key:'closed',label:'MR 已合入',short:'已合入',width:100,hint:'对话提交的 MR 已合入默认分支'};
-    if(states.every(s=>s==='merged'||s==='integrated'))return{key:'closed',label:'已合入基线',short:'已合入基线',width:100,hint:'对话提交的 MR 已合入集成分支，尚未进默认分支'};
-    if(states.every(s=>s==='closed'))return{key:'closed',ended:true,label:'MR 已关闭',short:'MR 已关闭',width:100,hint:'MR 没有合入就关闭了，需要继续时在对话里重新提交'};
-    return{key:'active',label:'MR 待合入',short:'待合入',width:60,hint:'对话已提交 MR，合入默认分支后需求自动完成'};
+    if(states.every(s=>s==='merged'))return{key:'closed',label:"MR đã được sáp nhập",short:"Hợp nhất",width:100,hint:"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh mặc định"};
+    if(states.every(s=>s==='merged'||s==='integrated'))return{key:'closed',label:"Merged into base",short:"Merged into base",width:100,hint:"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh tích hợp và chưa vào nhánh mặc định."};
+    if(states.every(s=>s==='closed'))return{key:'closed',ended:true,label:"MR đã đóng",short:"MR đã đóng",width:100,hint:"MR đã bị đóng mà không được sáp nhập. Vui lòng gửi lại trong cuộc trò chuyện nếu bạn cần tiếp tục."};
+    return{key:'active',label:"MR được sáp nhập",short:"Đang chờ hợp nhất",width:60,hint:"Cuộc hội thoại đã được gửi tới MR và các yêu cầu sẽ tự động được hoàn thành sau khi sáp nhập vào nhánh mặc định."};
   }
   const status=String(i?.status||'').toLowerCase();
-  if(status==='done')return{key:'closed',label:'已完成',short:'已完成',width:100,hint:'需求已完成'};
-  if(status==='in_review')return{key:'active',label:'已直推 · 待验收',short:'待验收',width:60,hint:'改动已直接推送到共享分支，没有 MR，验收后可关闭需求'};
-  return{key:'active',label:'对话开发中',short:'开发中',width:15,hint:'在对话工作区里直接改代码，提交 MR 后进入待合入'};
+  if(status==='done')return{key:'closed',label:"Đã hoàn thành",short:"Đã hoàn thành",width:100,hint:"Yêu cầu hoàn thành"};
+  if(status==='in_review')return{key:'active',label:"Đẩy trực tiếp · Đang chờ chấp nhận",short:"Đang chờ chấp nhận",width:60,hint:"Các thay đổi đã được đẩy trực tiếp tới nhánh chia sẻ mà không có MR. Yêu cầu có thể được đóng lại sau khi chấp nhận."};
+  return{key:'active',label:"Đối thoại đang được phát triển",short:"Đang phát triển",width:15,hint:"Thay đổi mã trực tiếp trong không gian làm việc hội thoại, gửi MR và nhập để được hợp nhất"};
 }
 // 对话需求没有 LOOP 节点，进度列按交付阶段显示文字；合入或关闭后沿用原来的显示。
 // MR 没合入就关闭（ended）不算交付完成，进度条置灰而不是绿色。
@@ -458,14 +458,14 @@ function issueConversationURL(issue,session){
   return url.href;
 }
 function deliveryBlockReason(i){
-  if(issueManuallyClosed(i))return'工作项已关闭，请先重新打开工作项再触发 LOOP';
+  if(issueManuallyClosed(i))return"Hạng mục công việc đã bị đóng. Mở lại nó trước khi kích hoạt LOOP";
   if(!deliveryLocked(i))return'';
   const label=deliveryLockedLabel(i);
-  if(label==='已关闭'||label==='关闭')return'工作项已关闭，请先重新打开工作项再触发 LOOP';
-  return label==='交付闭环'?'工作项已交付闭环，请先重新打开后再触发 LOOP':`${label}，请先重新打开工作项再触发 LOOP`;
+  if(label==="Đã đóng"||label==="Đóng")return"Hạng mục công việc đã bị đóng. Mở lại nó trước khi kích hoạt LOOP";
+  return label==="Đã bàn giao"?"Hạng mục công việc được bàn giao. Mở lại nó trước khi kích hoạt LOOP":`${label}, vui lòng mở lại hạng mục công việc trước khi kích hoạt LOOP`;
 }
 function issueExecutionBlocked(i){
-  if(issueTrackerClosed(i)&&!issueManuallyClosed(i))return'外部工作项已关闭，请先在外部系统重新打开';
+  if(issueTrackerClosed(i)&&!issueManuallyClosed(i))return"Hạng mục công việc bên ngoài đã bị đóng. Trước tiên hãy mở lại nó trong hệ thống bên ngoài";
   const blocked=deliveryBlockReason(i);
   if(blocked)return blocked;
   return'';
@@ -497,7 +497,7 @@ function prerequisiteWaitHint(issue){
   const reason=issuePrerequisiteBlockReason(issue);
   return `<span class="muted" title="${escapeHTML(reason)}">${escapeHTML(issue.autoDispatch?lfT('前置完成后自动启动','Starts once prerequisites finish'):lfT('等待前置需求完成','Waiting for prerequisites'))}</span>`;
 }
-function closedTrackerHint(issue){const label=issue?.source==='gongfeng'?'工蜂':'外部工作项';return `<span class="muted" title="${label}已关闭，不能触发 LOOP">${label}已关闭，不能触发</span>`}
+function closedTrackerHint(issue){const label=issue?.source==='gongfeng'?"Gongfeng":"Hạng mục công trình bên ngoài";return `<span class="muted" title="${label}已关闭，不能触发 LOOP">${label}đóng cửa; không thể kích hoạt</span>`}
 function deliveredHint(issue){const label=deliveryLockedLabel(issue);return `<span class="muted" title="${escapeHTML(label)}，请在详情中重新打开后才可触发">${escapeHTML(label)}</span>`}
 function reopenDeliveredButton(issue,{cls='button primary small'}={}){if(issueTrackerClosed(issue)||(!issueManuallyClosed(issue)&&!deliveryLocked(issue)))return'';return `<button type="button" class="${cls}" data-reopen-issue="${escapeHTML(issue.id)}">重新打开</button>`}
 function canRetriggerIssue(issue,run){
@@ -513,7 +513,7 @@ function retriggerButton(issue,run,{ghost=false,cls}={}){
   const klass=cls||(ghost?'button ghost small':'button primary small');
   return `<button type="button" class="${klass}" data-retrigger-issue="${escapeHTML(issue.id)}" title="整条 LOOP 从头再开一条新运行，旧记录保留">重新触发</button>`;
 }
-function triggerSOPButton(issue,{ghost=false,cls='button primary small',text='触发'}={}){
+function triggerSOPButton(issue,{ghost=false,cls='button primary small',text="Kích hoạt"}={}){
   if(!issueProjectWritable(issue.projectId))return '';
   if(issueWithoutSOP(issue))return `<button class="${ghost?'button ghost small':cls}" data-chat-issue="${escapeHTML(issue.id)}" title="这条需求不使用 LOOP">去对话处理</button>`;
   if(issueExecutionBlocked(issue))return issueTrackerClosed(issue)&&!issueManuallyClosed(issue)?closedTrackerHint(issue):deliveredHint(issue);
@@ -530,7 +530,7 @@ function issueActionButtons(i){
   if(issueManuallyClosed(i)||deliveryLocked(i)||issueTrackerClosed(i))return `${run?`<button type="button" class="issue-act" data-view-run="${escapeHTML(run.id)}">查看</button>`:''}${more}`;
   if(issueClarifying(i.id))return `<button type="button" class="issue-act" data-open-issue="${escapeHTML(i.id)}" data-dtab="clarify">查看分析</button>${more}`;
   if(clarificationNeedsConfirm(i))return `<button type="button" class="issue-act primary" data-open-issue="${escapeHTML(i.id)}" data-dtab="clarify">确认结论</button>${more}`;
-  if(stage.key==='waiting')return `<button type="button" class="issue-act primary" data-open-issue="${escapeHTML(i.id)}" data-dtab="sop">${run?.pauseRequested?'继续流程':'去确认'}</button>${more}`;
+  if(stage.key==='waiting')return `<button type="button" class="issue-act primary" data-open-issue="${escapeHTML(i.id)}" data-dtab="sop">${run?.pauseRequested?"Tiếp tục":"Đánh giá"}</button>${more}`;
   if(normalizeRunStatus(run?.status)==='cancelled')return `${run?`<button type="button" class="issue-act" data-view-run="${escapeHTML(run.id)}">查看</button>`:''}${more}`;
   if(run?.status==='failed'){
     return `<button type="button" class="issue-act danger" data-open-issue="${escapeHTML(i.id)}" data-dtab="sop" title="查看失败原因并选择恢复方式">处理失败</button>${more}`;
@@ -540,7 +540,7 @@ function issueActionButtons(i){
   if(issueWithoutSOP(i))return `<button type="button" class="issue-act primary" data-chat-issue="${escapeHTML(i.id)}" title="这条需求不使用 LOOP，在对话里澄清和改代码">去对话</button>${more}`;
   const waitingFor=!run&&issuePrerequisiteBlockReason(i);
   if(waitingFor)return `<button type="button" class="issue-act" data-open-issue="${escapeHTML(i.id)}" data-dtab="overview" title="${escapeHTML(waitingFor)}">${lfT('查看前置','View prerequisites')}</button>${more}`;
-  return `<button type="button" class="issue-act primary" data-trigger-issue="${escapeHTML(i.id)}" title="${i.workflowId?'整条 LOOP 从头执行':'尚未绑定 LOOP，触发时会先确认绑定'}">触发</button>${more}`;
+  return `<button type="button" class="issue-act primary" data-trigger-issue="${escapeHTML(i.id)}" title="${i.workflowId?"Chạy toàn bộ LOOP từ đầu":"Chưa có LOOP nào bị ràng buộc; bạn sẽ xác nhận ràng buộc khi kích hoạt"}">触发</button>${more}`;
 }
 function setIssueRunFilter(value,toggle=true){
   const next=toggle&&state.issueRunFilter===value?'':(value||'');
@@ -685,13 +685,13 @@ function issueLaneStage(i){
   const lanes=issueStatusLanes(i);
   if(lanes.length<2)return null;
   const attn=lanes.find(l=>l.status==='attention');
-  if(attn)return{key:'attention',label:lfT(`失败 · ${attn.label}`,`Failed · ${attn.label}`),hint:lfT(`${attn.label}需要介入`,`${attn.label} needs attention`)};
+  if(attn)return{key:'attention',label:lfT(`Thất bại · ${attn.label}`,`Failed · ${attn.label}`),hint:lfT(`${attn.label}Cần chú ý`,`${attn.label} needs attention`)};
   const wait=lanes.find(l=>l.status==='waiting');
-  if(wait)return{key:'waiting',label:lfT(`${wait.label}待确认`,`${wait.label} waiting`),hint:lfT(`${wait.label}等待人工判断`,`${wait.label} awaiting approval`)};
+  if(wait)return{key:'waiting',label:lfT(`${wait.label}Cần xem xét lại`,`${wait.label} waiting`),hint:lfT(`${wait.label}Đang chờ quyết định của con người`,`${wait.label} awaiting approval`)};
   const active=lanes.find(l=>l.status==='active');
-  if(active)return{key:'active',label:lfT(`${active.label}进行中`,`${active.label} running`),hint:lfT(`${active.label}正在执行`,`${active.label} is running`)};
-  if(lanes.every(l=>l.status==='succeeded'||l.status==='closed'))return{key:'closed',label:'交付闭环',hint:'已跑过的泳道均已通过'};
-  return{key:'active',label:lanes.map(l=>l.label).join(' / '),hint:'多条 LOOP 并行'};
+  if(active)return{key:'active',label:lfT(`${active.label}Đang thực hiện`,`${active.label} running`),hint:lfT(`${active.label}Đang chạy`,`${active.label} is running`)};
+  if(lanes.every(l=>l.status==='succeeded'||l.status==='closed'))return{key:'closed',label:"Đã bàn giao",hint:"Tất cả các làn chạy đã đi qua"};
+  return{key:'active',label:lanes.map(l=>l.label).join(' / '),hint:"Nhiều LOOP song song"};
 }
 // Nested LOOP approval must surface on the requirement banner too: the top run
 // only shows its LOOP node as "running", the waiting_approval lives in the
@@ -710,46 +710,46 @@ function issueNestedWaitingStage(i){
   for(const lane of snap.lanes||[]){
     if(!lane.started||lane.status!=='waiting')continue;
     const hit=findWait(lane.stages);
-    if(hit)return{key:'waiting',label:hit.name&&hit.name!==hit.nodeId?hit.name:'待确认',hint:'等待人工判断'};
+    if(hit)return{key:'waiting',label:hit.name&&hit.name!==hit.nodeId?hit.name:"Cần xem xét lại",hint:"Đang chờ quyết định của con người"};
   }
   return null;
 }
 function issueCurrentStage(i){
   const {task,run,workflow}=issueExecution(i);
-  if(issueManuallyClosed(i))return{key:'closed',label:'已关闭',hint:'需求已手动关闭，重新打开后才可再次触发 LOOP'};
-  if(issueTrackerClosed(i)&&!issueMergedDelivery(i))return{key:'closed',label:gongfengIssueClosed(i)?'工蜂已关闭':'已关闭',hint:'外部工作项已关闭'};
-  if(deliveryLocked(i))return{key:'closed',label:deliveryLockedLabel(i),hint:'重新打开后才可再次触发 LOOP'};
+  if(issueManuallyClosed(i))return{key:'closed',label:"Đã đóng",hint:"Yêu cầu đã được đóng thủ công. Mở lại nó để kích hoạt lại LOOP"};
+  if(issueTrackerClosed(i)&&!issueMergedDelivery(i))return{key:'closed',label:gongfengIssueClosed(i)?"Gongfeng đã ngừng hoạt động":"Đã đóng",hint:"Hạng mục công việc bên ngoài đã đóng"};
+  if(deliveryLocked(i))return{key:'closed',label:deliveryLockedLabel(i),hint:"Mở lại để kích hoạt lại LOOP"};
   if(conversationWorkspaceIssue(i,run))return conversationIssueStage(i);
   if(!run){
-    if(issueClarifying(i.id))return{key:'active',label:'澄清分析中',hint:'关闭网页也不会中断，完成后可回来查看'};
+    if(issueClarifying(i.id))return{key:'active',label:"Phân tích làm rõ",hint:"Đóng trang sẽ không làm gián đoạn trang; quay lại khi xong việc"};
     if(clarificationNeedsConfirm(i)){
-      return{key:'confirm',label:'待确认结论',hint:'确认写回原单（追加评论）后即可开始触发需求'};
+      return{key:'confirm',label:"Tóm tắt để xác nhận",hint:"Sau khi xác nhận việc viết lại vấn đề ban đầu (dưới dạng nhận xét), bạn có thể kích hoạt yêu cầu"};
     }
     if(task&&['queued','dispatched','running'].includes(task.status)){
-      return{key:'active',label:task.status==='queued'?'排队中':'运行中',hint:lfT('任务已调度，正在准备执行工作区与 Agent 环境','Task scheduled; preparing workspace and Agent environment')};
+      return{key:'active',label:task.status==='queued'?"Đang xếp hàng":"Đang chạy",hint:lfT("Lập lịch tác vụ; chuẩn bị không gian làm việc và môi trường Agent",'Task scheduled; preparing workspace and Agent environment')};
     }
-    if((i.status||'')==='done')return{key:'closed',label:'已完成',hint:'需求已完成'};
+    if((i.status||'')==='done')return{key:'closed',label:"Đã hoàn thành",hint:"Yêu cầu hoàn thành"};
     const waitingFor=issuePrerequisiteBlockReason(i);
     if(waitingFor)return{key:'prerequisites',label:lfT('等待前置需求','Waiting for prerequisites'),hint:i.autoDispatch?`${waitingFor}${lfT('。全部完成后自动启动 LOOP','. The LOOP starts automatically once they finish')}`:waitingFor};
     // Questions are waiting for answers. Informational only: it neither
     // counts as 需要介入 nor blocks triggering the LOOP.
     if(i.clarification?.status==='in_progress'&&(i.clarification.questions||[]).length){
-      return{key:'clarifying',label:'待澄清',hint:'澄清问题等待回答，不影响直接触发 LOOP'};
+      return{key:'clarifying',label:"Cần làm rõ",hint:"Câu hỏi làm rõ đang chờ câu trả lời và không chặn việc khởi động LOOP"};
     }
     if(i.kind==='requirement'){
       const ready=i.clarification?.status==='ready';
       const multi=issueLaneStage(i);
       if(multi)return multi;
-      return{key:'not_started',label:ready?'澄清已完成':'等待执行',hint:ready?'可以进入研发 LOOP':'尚未创建运行'};
+      return{key:'not_started',label:ready?"Làm rõ hoàn tất":"Đang chờ chạy",hint:ready?"Sẵn sàng phát triển LOOP":"Chưa chạy"};
     }
-    return{key:'not_started',label:'等待执行',hint:'尚未创建运行'};
+    return{key:'not_started',label:"Đang chờ chạy",hint:"Chưa chạy"};
   }
-  if(run.status==='queued')return{key:'active',label:'排队中',hint:'获得项目名额后自动启动'};
+  if(run.status==='queued')return{key:'active',label:"Đang xếp hàng",hint:"Tự động bắt đầu sau khi đạt được hạn ngạch dự án"};
   const multi=issueLaneStage(i);
   if(multi)return multi;
   if(run.status==='succeeded'){
-    if(String(i.deliveryState||'').toLowerCase()==='reopened')return{key:'active',label:issueStatusLabel(i.status),hint:'已重新打开，当前状态以需求状态为准'};
-    return{key:'closed',label:'交付闭环',hint:'全部节点已通过'};
+    if(String(i.deliveryState||'').toLowerCase()==='reopened')return{key:'active',label:issueStatusLabel(i.status),hint:"Mở lại; trạng thái hiện tại tuân theo trạng thái yêu cầu"};
+    return{key:'closed',label:"Đã bàn giao",hint:"Tất cả các bước đã được thông qua"};
   }
   const nestedWait=normalizeRunStatus(run.status)==='cancelled'?null:issueNestedWaitingStage(i);
   if(nestedWait)return nestedWait;
@@ -761,16 +761,16 @@ function issueCurrentStage(i){
     findStatus('failed')||findStatus('waiting_approval')||findStatus('running')||findStatus('pending_input')||findStatus('cancelled');
   if(current){
     const [id,node]=current,name=byID.get(id)?.name||id;
-    if(node.status==='failed')return{key:'attention',label:`失败 · ${name}`,hint:String(node.error||'门禁失败').slice(0,120)};
-    if(node.status==='waiting_approval')return{key:'waiting',label:name===id?'待确认':name,hint:'等待人工判断'};
-    if(node.status==='cancelled')return{key:'attention',label:`已取消 · ${name}`,hint:'可重新触发整条 LOOP，不能接着这次运行重试'};
+    if(node.status==='failed')return{key:'attention',label:`Thất bại · ${name}`,hint:String(node.error||"Gate failed").slice(0,120)};
+    if(node.status==='waiting_approval')return{key:'waiting',label:name===id?"Cần xem xét lại":name,hint:"Đang chờ quyết định của con người"};
+    if(node.status==='cancelled')return{key:'attention',label:`Đã hủy · ${name}`,hint:"Bạn có thể kích hoạt lại toàn bộ LOOP, nhưng không thể thử lại lần chạy này"};
     if(node.status==='running'||node.status==='pending_input'){
-      const hint=ghost?'运行状态已失效，但节点仍在执行，建议取消':String(node.activity||'Agent 正在执行');
+      const hint=ghost?"Trạng thái chạy đã cũ nhưng một bước vẫn đang chạy. Xem xét hủy bỏ":String(node.activity||"Agent đang thực thi");
       return{key:'active',label:name,hint};
     }
-    return{key:'active',label:name,hint:'Agent 正在执行'};
+    return{key:'active',label:name,hint:"Agent đang thực thi"};
   }
-  if(run.status==='failed')return{key:'attention',label:'运行失败',hint:'打开查看失败原因'};
-  if(normalizeRunStatus(run.status)==='cancelled')return{key:'attention',label:'运行已取消',hint:'可重新触发整条 LOOP，不能接着这次运行重试'};
-  const last=[...entries].reverse().find(([,n])=>n.status==='succeeded');return{key:'not_started',label:last?(byID.get(last[0])?.name||last[0]):'等待调度',hint:last?'等待下一节点':'尚未开始'}
+  if(run.status==='failed')return{key:'attention',label:"Chạy thất bại",hint:"Mở xem tại sao bị lỗi"};
+  if(normalizeRunStatus(run.status)==='cancelled')return{key:'attention',label:"Hủy chạy",hint:"Bạn có thể kích hoạt lại toàn bộ LOOP, nhưng không thể thử lại lần chạy này"};
+  const last=[...entries].reverse().find(([,n])=>n.status==='succeeded');return{key:'not_started',label:last?(byID.get(last[0])?.name||last[0]):"Đang chờ lên lịch",hint:last?"Chờ bước tiếp theo":"Chưa bắt đầu"}
 }

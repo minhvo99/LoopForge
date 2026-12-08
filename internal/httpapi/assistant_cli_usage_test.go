@@ -115,7 +115,7 @@ func TestCodeBuddyUsageSnapshotsSurviveErrors(t *testing.T) {
 			}
 			t.Setenv("AGENTFLOW_CODEBUDDY_BIN", bin)
 			var got []domain.TokenUsage
-			_, _, err := runAssistantCLI(context.Background(), assistantCLIRequest{Prompt: "检查", SessionRoot: dir, OnUsage: func(u domain.TokenUsage) { got = append(got, u) }}, domain.User{ID: 1, CodeBuddyAPIKey: "test"}, nil)
+			_, _, err := runAssistantCLI(context.Background(), assistantCLIRequest{Prompt: "Kiểm tra", SessionRoot: dir, OnUsage: func(u domain.TokenUsage) { got = append(got, u) }}, domain.User{ID: 1, CodeBuddyAPIKey: "test"}, nil)
 			if (err != nil) != tc.failed {
 				t.Fatalf("err=%v", err)
 			}

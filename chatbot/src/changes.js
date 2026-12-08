@@ -11,12 +11,12 @@ import "../../web/app/git-ssh.js";
 const HUNK = /^@@ -(\d+)(?:,\d+)? \+(\d+)(?:,\d+)? @@ ?(.*)$/;
 
 const STATUS = {
-  A: { code: "A", label: "新增" },
-  M: { code: "M", label: "修改" },
-  D: { code: "D", label: "删除" },
-  R: { code: "R", label: "重命名" },
-  C: { code: "C", label: "复制" },
-  U: { code: "U", label: "冲突" },
+  A: { code: "A", label: "Mới" },
+  M: { code: "M", label: "Chỉnh sửa" },
+  D: { code: "D", label: "Xóa" },
+  R: { code: "R", label: "Đổi tên" },
+  C: { code: "C", label: "Sao chép" },
+  U: { code: "U", label: "Xung đột" },
 };
 
 export function statusLabel(code) {

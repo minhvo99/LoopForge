@@ -19,7 +19,7 @@ func TestNativePromptsAreToolFirst(t *testing.T) {
 		agentToolInstructions(AgentToolClarify, locale.Chinese),
 		agentToolInstructions(AgentToolAssistant, locale.Chinese),
 		agentToolInstructions(AgentToolScheduled, locale.Chinese),
-		clarifyResumeTurnPrompt(locale.Chinese, "标题", "hello", 4),
+		clarifyResumeTurnPrompt(locale.Chinese, "Tiêu đề", "hello", 4),
 	}
 	forbidden := []string{
 		"不要再打印",

@@ -77,7 +77,7 @@ export function download(name, content, type = "text/plain") {
   a.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
-export function CopyButton({ value, label = uiText("复制", "Copy"), className = "" }) {
+export function CopyButton({ value, label = uiText("Sao chép", "Copy"), className = "" }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -101,8 +101,8 @@ export function CopyButton({ value, label = uiText("复制", "Copy"), className 
     <button
       className={`icon-button ${className}`}
       type="button"
-      aria-label={copied ? uiText("已复制", "Copied") : label}
-      title={copied ? uiText("已复制", "Copied") : label}
+      aria-label={copied ? uiText("Sao chép", "Copied") : label}
+      title={copied ? uiText("Sao chép", "Copied") : label}
       onClick={copy}
     >
       {copied ? <Check size={15} /> : <Copy size={15} />}
@@ -141,7 +141,7 @@ export function Diagram({ source }) {
         if (current)
           setResult({
             svg: "",
-            error: uiText("图表语法需要调整，原始定义保留在下方。", "The diagram syntax needs fixing. The original definition is below."),
+            error: uiText("Cú pháp biểu đồ cần điều chỉnh, định nghĩa ban đầu vẫn ở bên dưới.", "The diagram syntax needs fixing. The original definition is below."),
           });
       }
     })();
@@ -153,7 +153,7 @@ export function Diagram({ source }) {
     <div className="diagram" data-i18n-skip="" dangerouslySetInnerHTML={{ __html: result.svg }} />
   ) : (
     <div className="diagram-loading">
-      {result.error || uiText("正在绘制图表…", "Rendering diagram…")}
+      {result.error || uiText("Vẽ đồ thị…", "Rendering diagram…")}
       {result.error ? <pre data-i18n-skip="">{source}</pre> : null}
     </div>
   );
@@ -168,7 +168,7 @@ export function Slides({ source }) {
     <div className="slides">
       <div
         className={`slide ${currentPage === 0 ? "slide-cover" : ""}`}
-        aria-label={uiText(`幻灯片 ${currentPage + 1}`, `Slide ${currentPage + 1}`)}
+        aria-label={uiText(`Trình chiếu ${currentPage + 1}`, `Slide ${currentPage + 1}`)}
       >
         <div data-i18n-skip="">
           <div className="slide-eyebrow">{presentationTitle(source)}</div>
@@ -192,7 +192,7 @@ export function Slides({ source }) {
           disabled={currentPage === slides.length - 1}
           onClick={() => setPage(currentPage + 1)}
         >
-          {uiText("下一页", "Next slide")}
+          {uiText("Tiếp theo", "Next slide")}
         </button>
         <button
           className="slide-export"
@@ -203,14 +203,14 @@ export function Slides({ source }) {
             try {
               await exportPresentation(source);
             } catch {
-              setError(uiText("PPT 导出失败，请重试；内容已保留。", "PowerPoint export failed. Your content is still available. Try again."));
+              setError(uiText("Xuất PPT không thành công, vui lòng thử lại; nội dung đã được giữ lại.", "PowerPoint export failed. Your content is still available. Try again."));
             } finally {
               setExporting(false);
             }
           }}
         >
           <Download size={14} />
-          {exporting ? uiText("正在导出…", "Exporting…") : uiText("下载 PowerPoint", "Download PowerPoint")}
+          {exporting ? uiText("Đang xuất…", "Exporting…") : uiText("Tải xuống PowerPoint", "Download PowerPoint")}
         </button>
       </div>
       {error ? (
@@ -268,7 +268,7 @@ export function CodeBlock({
 
   const lineRange = formatLineRange(meta.startLine, meta.endLine);
   const pathParts = meta.filePath ? splitPathParts(meta.filePath) : null;
-  const languageLabel = meta.language || uiText("文本", "Text");
+  const languageLabel = meta.language || uiText("Văn bản", "Text");
   const fullTitle = meta.filePath
     ? `${meta.rawPath || meta.filePath}${lineRange ? `:${lineRange}` : ""}`
     : isHtml
@@ -304,10 +304,10 @@ export function CodeBlock({
           ) : null}
           {meta.visual ? (
             <button type="button" onClick={() => setPreview(!preview)}>
-              {preview ? uiText("查看源码", "View source") : uiText("预览", "Preview")}
+              {preview ? uiText("Xem mã nguồn", "View source") : uiText("Xem trước", "Preview")}
             </button>
           ) : null}
-          <CopyButton value={source} label={uiText("复制代码", "Copy code")} />
+          <CopyButton value={source} label={uiText("Sao chép mã", "Copy code")} />
         </div>
       </div>
       {preview && meta.language === "svg" ? (
@@ -319,7 +319,7 @@ export function CodeBlock({
         <Diagram source={source} />
       ) : preview && isHtml ? (
         <iframe
-          title={uiText("HTML 产物预览", "HTML artifact preview")}
+          title={uiText("xem trước sản phẩm HTML", "HTML artifact preview")}
           className="html-preview"
           sandbox="allow-scripts"
           key={source}
@@ -371,7 +371,7 @@ function AgentBrowserLink({ target, open, children }) {
       <button
         type="button"
         className="agent-browser-link"
-        title={uiText(`在 Agent 浏览器中打开 ${target}`, `Open ${target} in the agent browser`)}
+        title={uiText(`Mở trong trình duyệt Agent ${target}`, `Open ${target} in the agent browser`)}
         onClick={() => open(target)}
       >
         {children}
@@ -528,10 +528,10 @@ const markdownComponents = {
   },
   img: ({ src, alt }) =>
     src?.startsWith("/api/assistant/attachments/") ? (
-      <ZoomableImage src={src} alt={alt || uiText("图片", "Image")} />
+      <ZoomableImage src={src} alt={alt || uiText("Hình ảnh", "Image")} />
     ) : (
       <span className="unavailable-image">
-        {alt || uiText("图片", "Image")} · {uiText("请在产物中查看", "View in artifacts")}
+        {alt || uiText("Hình ảnh", "Image")} · {uiText("请在产物中查看", "View in artifacts")}
       </span>
     ),
   table: ({ children }) => (
@@ -540,6 +540,18 @@ const markdownComponents = {
     </div>
   ),
 };
+// Localize known platform prose before rendering; Markdown code nodes and URLs
+// retain their source text, including when a response is copied or downloaded.
+function remarkVietnameseProse() {
+  return tree => {
+    function visit(node) {
+      if (node.type === "text") node.value = window.lfTranslateExact?.(node.value) ?? node.value;
+      else node.children?.forEach(visit);
+    }
+    visit(tree);
+  };
+}
+
 const emptyAssets = [];
 export function RichContent({
   message,
@@ -629,7 +641,7 @@ export function RichContent({
   );
   return (
     <MarkdownAssets.Provider value={contextValue}>
-      <div className="markdown" data-i18n-skip="">{markdown}</div>
+      <div className="markdown" data-i18n-skip={globalThis.document?.documentElement?.dataset?.lang === "vi" ? undefined : ""}>{markdown}</div>
     </MarkdownAssets.Provider>
   );
 }
@@ -648,7 +660,7 @@ export function ImageLightbox({ src, alt, name = "", onClose }) {
       className="image-lightbox"
       role="dialog"
       aria-modal="true"
-      aria-label={uiText(`查看大图 ${alt || ""}`, `View full image ${alt || ""}`)}
+      aria-label={uiText(`Xem hình ảnh lớn hơn ${alt || ""}`, `View full image ${alt || ""}`)}
       onClick={onClose}
     >
       <img src={src} alt={alt} onClick={(e) => e.stopPropagation()} />
@@ -666,7 +678,7 @@ export function ImageLightbox({ src, alt, name = "", onClose }) {
         <button
           type="button"
           className="icon-button image-lightbox-action"
-          aria-label="关闭大图"
+          aria-label="Đóng ảnh lớn"
           onClick={onClose}
         >
           <X size={18} />
@@ -685,7 +697,7 @@ export function ZoomableImage({ src, fullSrc = src, alt, name, className }) {
         className={className}
         src={src}
         alt={alt}
-        title="双击查看大图"
+        title="Nhấp đúp để xem ảnh lớn hơn"
         onDoubleClick={() => setZoom(true)}
       />
       {zoom ? (
@@ -748,7 +760,7 @@ export function Attachment({ attachment, sessionId, onOpen, localPreviewURL }) {
         // The card shows no caption, so the hover title names the file.
         title={
           image
-            ? `${attachment.name}\n${failed ? "单击在产物栏打开" : "单击查看大图"}`
+            ? `${attachment.name}\n${failed ? "Bấm để mở trong thanh sản phẩm" : "Bấm vào để xem hình lớn hơn"}`
             : undefined
         }
         onClick={(e) => {
@@ -761,7 +773,7 @@ export function Attachment({ attachment, sessionId, onOpen, localPreviewURL }) {
             ...attachment,
             url,
             kind: "attachment",
-            source: "会话附件",
+            source: "Đính kèm phiên",
           });
         }}
       >
@@ -789,18 +801,18 @@ export function Attachment({ attachment, sessionId, onOpen, localPreviewURL }) {
             {shown === "loading" ? (
               <span className="message-image-placeholder">
                 <Spinner size={22} motion="busy" />
-                <span className="message-image-hidden-label">图片加载中</span>
+                <span className="message-image-hidden-label">Đang tải hình ảnh</span>
               </span>
             ) : null}
             {failed ? (
               <span className="message-image-placeholder">
                 <ImageOff size={22} />
-                <span>图片加载失败</span>
+                <span>Tải hình ảnh không thành công</span>
                 <span
                   className="message-image-retry"
                   role="button"
                   tabIndex={0}
-                  aria-label="重试加载图片"
+                  aria-label="Thử tải lại hình ảnh"
                   onClick={retry}
                   onDoubleClick={(e) => e.stopPropagation()}
                   onKeyDown={(e) => {
@@ -808,7 +820,7 @@ export function Attachment({ attachment, sessionId, onOpen, localPreviewURL }) {
                   }}
                 >
                   <Refresh size={14} />
-                  <span>重试</span>
+                  <span>Thử lại</span>
                 </span>
               </span>
             ) : null}
@@ -889,7 +901,7 @@ export function ArtifactPreview({ artifact, knowledgeReads = [], attempt }) {
         );
         setText(new TextDecoder().decode(bytes));
       } catch {
-        setError("文件读取失败");
+        setError("Đọc tệp không thành công");
       }
       return () => {
         current = false;
@@ -898,7 +910,7 @@ export function ArtifactPreview({ artifact, knowledgeReads = [], attempt }) {
     if (artifact?.url && readable && !oversized)
       fetch(artifact.url)
         .then((r) => {
-          if (!r.ok) throw Error("文件读取失败");
+          if (!r.ok) throw Error("Đọc tệp không thành công");
           return r.text();
         })
         .then((value) => {
@@ -963,11 +975,11 @@ export function ArtifactPreview({ artifact, knowledgeReads = [], attempt }) {
             ) : null}
           </div>
         </div>
-        <div className="artifact-preview-toolbar" aria-label="产物工具栏">
+        <div className="artifact-preview-toolbar" aria-label="Thanh công cụ sản phẩm">
           {canPreview ? (
             <SlidingTabs
               className="artifact-preview-view-options"
-              aria-label="产物显示方式"
+              aria-label="Chế độ hiển thị sản phẩm"
             >
               <button
                 type="button"
@@ -976,7 +988,7 @@ export function ArtifactPreview({ artifact, knowledgeReads = [], attempt }) {
                 aria-selected={mode === "preview"}
                 onClick={() => setMode("preview")}
               >
-                预览
+                Xem trước
               </button>
               <button
                 type="button"
@@ -985,27 +997,27 @@ export function ArtifactPreview({ artifact, knowledgeReads = [], attempt }) {
                 aria-selected={mode === "source"}
                 onClick={() => setMode("source")}
               >
-                源码
+                Nguồn
               </button>
             </SlidingTabs>
           ) : null}
           <div
             className="artifact-preview-actions"
             role="group"
-            aria-label="产物操作"
+            aria-label="Vận hành sản phẩm"
           >
             {hasSource ? (
               <CopyButton
                 className="artifact-preview-icon-action"
                 value={copyValue}
-                label="复制正文"
+                label="Sao chép văn bản"
               />
             ) : null}
             {artifact.url ? (
               <a
                 className="icon-button artifact-preview-icon-action"
-                aria-label="下载文件"
-                title="下载文件"
+                aria-label="Tải tập tin"
+                title="Tải tập tin"
                 href={artifact.url}
                 download={artifact.name}
               >
@@ -1015,8 +1027,8 @@ export function ArtifactPreview({ artifact, knowledgeReads = [], attempt }) {
               <button
                 type="button"
                 className="icon-button artifact-preview-icon-action"
-                aria-label="下载文件"
-                title="下载文件"
+                aria-label="Tải tập tin"
+                title="Tải tập tin"
                 onClick={() =>
                   ["slides", "ppt"].includes(artifact.kind)
                     ? exportPresentation(source)
@@ -1066,7 +1078,7 @@ export function ArtifactPreview({ artifact, knowledgeReads = [], attempt }) {
           <Diagram source={source} />
         ) : effectiveKind === "html" ? (
           <iframe
-            title="HTML 产物预览"
+            title="xem trước sản phẩm HTML"
             className="html-preview"
             sandbox="allow-scripts"
             key={source}

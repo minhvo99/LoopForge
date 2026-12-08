@@ -16,7 +16,7 @@ import (
 func (h *runsHandlers) workspaceRestore(c *gin.Context) {
 	run, err := h.repo.RunHeader(c.Param("id"))
 	if err != nil || run.ID == "" {
-		c.JSON(http.StatusNotFound, gin.H{"error": "运行不存在"})
+		c.JSON(http.StatusNotFound, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return
 	}
 	owner, ok := h.workspaceOwner(run)
@@ -106,7 +106,7 @@ func (h *runsHandlers) prepareWorkspaceRestore(c *gin.Context, id string) bool {
 func (h *runsHandlers) workspaceRestoreStatus(c *gin.Context) {
 	run, ok := h.repo.RunState(c.Param("id"))
 	if !ok {
-		c.JSON(404, gin.H{"error": "运行不存在"})
+		c.JSON(404, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return
 	}
 	if _, allowed := h.projectRunUser(c, run.ExecutionContext.ProjectID); !allowed {
@@ -165,7 +165,7 @@ func (h *runsHandlers) touchWorkspaceBrowse(c *gin.Context, run domain.Run) {
 func (h *runsHandlers) workspaceActivity(c *gin.Context) {
 	run, ok := h.repo.RunState(c.Param("id"))
 	if !ok {
-		c.JSON(404, gin.H{"error": "运行不存在"})
+		c.JSON(404, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return
 	}
 	if _, allowed := h.projectRunUser(c, run.ExecutionContext.ProjectID); !allowed {

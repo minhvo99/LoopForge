@@ -118,7 +118,7 @@ func TestAgentToolMCPProtocolAndSecurity(t *testing.T) {
 	}
 
 	status, body = call(session.Token, `{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"tapd__proxy_execute_tool","arguments":{"tool_name":"comments_create","tool_args":{"description":"x"}}}}`)
-	if status != http.StatusOK || !strings.Contains(body, "拒绝") && !strings.Contains(body, "不允许") && !strings.Contains(body, "只允许") && !strings.Contains(body, "allow") && !strings.Contains(body, "终态") && !strings.Contains(strings.ToLower(body), "error") {
+	if status != http.StatusOK || !strings.Contains(body, "Từ chối") && !strings.Contains(body, "不允许") && !strings.Contains(body, "只允许") && !strings.Contains(body, "allow") && !strings.Contains(body, "Trạng thái cuối cùng") && !strings.Contains(strings.ToLower(body), "error") {
 		t.Fatalf("write tapd call should fail: %d %s", status, body)
 	}
 

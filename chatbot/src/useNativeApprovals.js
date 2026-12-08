@@ -66,7 +66,7 @@ export function useNativeApprovals(chat) {
         setItems((old) => (isSame(old, mine) ? old : mine));
         setLoadError("");
       } catch (e) {
-        if (activeTurn.current === turn) setLoadError(e.message || "获取待审批操作失败");
+        if (activeTurn.current === turn) setLoadError(e.message || "Không thể lấy danh sách thao tác chờ phê duyệt");
       }
     }
     void refresh();
@@ -95,10 +95,10 @@ export function useNativeApprovals(chat) {
         if (e?.status === 409) {
           // The turn this card belonged to is over; the approval cannot apply.
           turn.decidedAt.set(item.id, Date.now());
-          setExpired(e.message || "本轮已结束，审批已失效");
+          setExpired(e.message || "Vòng này đã kết thúc, phê duyệt đã hết hiệu lực");
           setItems((old) => old.filter((row) => row.id !== item.id));
         } else {
-          setDecideError(e?.message || "审批失败，请重试");
+          setDecideError(e?.message || "Phê duyệt thất bại, vui lòng thử lại");
         }
       } finally {
         if (activeTurn.current === turn) {

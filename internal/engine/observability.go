@@ -183,7 +183,7 @@ func collectLoopRetroSignals(run domain.Run, nodeID string) loopRetroSignals {
 		switch {
 		case event.Name == "agent.completed":
 			s.completed++
-		case event.Category == "process" && event.Name == "process.finished" && event.Source.Layer == "executor" && !strings.Contains(event.Message, "失败"):
+		case event.Category == "process" && event.Name == "process.finished" && event.Source.Layer == "executor" && !strings.Contains(event.Message, "Thất bại"):
 			if s.completed == 0 {
 				s.missingResult++
 			}

@@ -87,7 +87,7 @@ func (h *runsHandlers) startRunEval(c *gin.Context) {
 		return
 	}
 	if !domain.TerminalRunStatus(run.Status) {
-		c.JSON(http.StatusConflict, map[string]string{"error": "请等 LOOP 跑完后再评测"})
+		c.JSON(http.StatusConflict, map[string]string{"error": "Đợi LOOP hoàn tất trước khi đánh giá"})
 		return
 	}
 	current, loggedIn := h.requestUser(c.Request, true)
@@ -97,7 +97,7 @@ func (h *runsHandlers) startRunEval(c *gin.Context) {
 	}
 	user, ok := h.repo.User(current.ID)
 	if !ok {
-		c.JSON(http.StatusBadRequest, map[string]string{"error": "当前用户不可用"})
+		c.JSON(http.StatusBadRequest, map[string]string{"error": "Người dùng hiện tại không khả dụng"})
 		return
 	}
 	var req struct {
@@ -129,13 +129,13 @@ func (h *runsHandlers) startRunEval(c *gin.Context) {
 		// Without a local job, a recent row may belong to another API process,
 		// as in streamRunEval. Starting again there would run a second evaluation.
 		return job != nil || time.Since(active.CreatedAt) < runEvalTimeout
-	}, "评测已中断，请重新评测。")
+	}, "Đánh giá đã bị gián đoạn. Vui lòng đánh giá lại.")
 	if err != nil {
 		respond(c, err)
 		return
 	}
 	if !started {
-		c.JSON(http.StatusConflict, map[string]string{"error": "这次运行已有评测在进行"})
+		c.JSON(http.StatusConflict, map[string]string{"error": "Lượt chạy này đang được đánh giá"})
 		return
 	}
 	h.launchRunEval(c.Request.Context(), rec, run, user)
@@ -184,7 +184,7 @@ func (h *runsHandlers) streamRunEval(c *gin.Context) {
 			// record is still active even when this process has no progress.
 			if rec.Status == domain.RunEvalRunning && time.Since(rec.CreatedAt) >= runEvalTimeout {
 				rec.Status = domain.RunEvalFailed
-				rec.Error = "评测已中断，请重新评测。"
+				rec.Error = "Đánh giá đã bị gián đoạn. Vui lòng đánh giá lại."
 			}
 			c.Header("Content-Type", "text/event-stream; charset=utf-8")
 			c.Status(http.StatusOK)

@@ -118,7 +118,7 @@ func TestObservabilityFilteringCoalescingAndFormattingBranches(t *testing.T) {
 			t.Fatalf("false completion: %q", message)
 		}
 	}
-	if !looksLikeToolName("mcp/tool-1") || looksLikeToolName(strings.Repeat("a", 65)) || looksLikeToolName("工具") {
+	if !looksLikeToolName("mcp/tool-1") || looksLikeToolName(strings.Repeat("a", 65)) || looksLikeToolName("Công cụ") {
 		t.Fatal("tool name validation")
 	}
 	long := strings.Repeat("x", 64*1024+1)
@@ -490,12 +490,12 @@ func TestPromptObservabilityAlignAndResumeRemainingBranches(t *testing.T) {
 		Nodes: map[string]*domain.NodeRun{"review": {Feedback: "fix"}},
 	}
 	prompt := applyPromptPlaceholders(nil, domain.WorkflowDefinition{ID: "issue-flow"}, node, role, run)
-	if !strings.Contains(prompt, "https://ci/current") || !strings.Contains(prompt, "人工补充上下文") {
+	if !strings.Contains(prompt, "https://ci/current") || !strings.Contains(prompt, "Ngữ cảnh do người vận hành bổ sung") {
 		t.Fatalf("prompt=%q", prompt)
 	}
 	run.Repository.PipelineURLPattern = ""
 	run.Repository.PipelineProjectID, run.Repository.PipelineDefID = 12, 34
-	if prompt = applyPromptPlaceholders(nil, domain.WorkflowDefinition{}, node, role, run); !strings.Contains(prompt, "未配置 Pipeline") {
+	if prompt = applyPromptPlaceholders(nil, domain.WorkflowDefinition{}, node, role, run); !strings.Contains(prompt, "Chưa cấu hình Pipeline") {
 		t.Fatalf("pipeline prompt=%q", prompt)
 	}
 	continued := domain.Run{

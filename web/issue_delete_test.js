@@ -33,7 +33,7 @@ async function run({confirm=true, busy=false, fail=false, batch=false, force=fal
   afConfirm:async opts=>{
    assert(opts.message.includes('后续同步可能重新导入'));
    assert.equal(opts.message.includes('任务、运行记录、日志、产物和执行工作区'),force);
-   assert.equal(opts.confirmText,force?'确认强制删除':'确认删除');
+   assert.equal(opts.confirmText,force?"Buộc xóa":"Xóa");
    if(historyChanged)issue.deletionRequiresForce=true;
    return confirm;
   },

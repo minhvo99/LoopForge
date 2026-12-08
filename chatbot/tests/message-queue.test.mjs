@@ -24,7 +24,7 @@ function memoryStorage() {
 
 describe("message queue", () => {
   test("keeps the approving account and requires confirmation when approval has no matching project", () => {
-    const message = queuedMessage({ text: "继续", approvalMode: "auto", approvalUserId: 1, approvalProjectId: "" });
+    const message = queuedMessage({ text: "cho", approvalMode: "auto", approvalUserId: 1, approvalProjectId: "" });
     expect(queuedApproval(message, 2, "")).toEqual({ approvalMode: "auto", approvalUserId: 1 });
     expect(queuedApproval(message, 1, "p1")).toEqual({ approvalMode: "confirm", approvalUserId: 1 });
     expect(queuedApproval({ approvalMode: "auto", approvalUserId: 1 }, 1, "")).toEqual({ approvalMode: "confirm", approvalUserId: 1 });
@@ -64,10 +64,10 @@ describe("message queue", () => {
 
   test("survives a reload but never sends behind the user's back", () => {
     const storage = memoryStorage();
-    const queues = enqueue({}, "s1", queuedMessage({ text: "继续" }));
+    const queues = enqueue({}, "s1", queuedMessage({ text: "cho" }));
     writeQueues(queues, storage);
     const restored = readQueues(storage);
-    expect(restored.s1.items[0].text).toBe("继续");
+    expect(restored.s1.items[0].text).toBe("cho");
     expect(restored.s1.held).toBe(true);
     writeQueues({}, storage);
     expect(storage.data.has(QUEUE_STORAGE_KEY)).toBe(false);

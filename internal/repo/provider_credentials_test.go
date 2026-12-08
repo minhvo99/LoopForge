@@ -77,7 +77,7 @@ func TestAgentCLICredentialsRoundTrip(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if err := st.PutUser(domain.User{ID: user.ID, LoginName: "agent-cli-owner", ChineseName: "刷新"}); err != nil {
+	if err := st.PutUser(domain.User{ID: user.ID, LoginName: "agent-cli-owner", ChineseName: "Làm mới"}); err != nil {
 		t.Fatal(err)
 	}
 	got, ok := st.User(user.ID)

@@ -328,7 +328,7 @@ func TestScheduledTAPDIssueIDsOnlyReturnsPulledStoriesInProject(t *testing.T) {
 }
 
 func TestActionableAuthError(t *testing.T) {
-	got := actionableAuthError("工蜂", assertError("backend HTTP 401"))
+	got := actionableAuthError("Gongfeng", assertError("backend HTTP 401"))
 	if got == "backend HTTP 401" {
 		t.Fatalf("expected actionable authentication error")
 	}
@@ -342,7 +342,7 @@ func TestTrackerClosedStatusMapping(t *testing.T) {
 	if got := gongfengStateToStatus("closed"); got != "closed" {
 		t.Fatalf("Gongfeng closed = %q", got)
 	}
-	for _, state := range []string{"closed", "已关闭"} {
+	for _, state := range []string{"closed", "Đã đóng"} {
 		if got := tapdStatusToStatus(state); got != "closed" {
 			t.Fatalf("TAPD story %q = %q", state, got)
 		}
@@ -350,8 +350,23 @@ func TestTrackerClosedStatusMapping(t *testing.T) {
 			t.Fatalf("TAPD bug %q = %q", state, got)
 		}
 	}
-	if got := tapdStatusToStatus("已完成"); got != "done" {
+	if got := tapdStatusToStatus("Đã hoàn thành"); got != "done" {
 		t.Fatalf("TAPD completion must remain done, got %q", got)
+	}
+}
+
+func TestTAPDStoryStatusAliases(t *testing.T) {
+	for want, states := range map[string][]string{
+		"in_progress": {"open", "开发中", "开发-中", "Đang phát triển"},
+		"closed":      {"closed", "已关闭", "Đã đóng"},
+		"done":        {"done", "status_4", "合入", "已合入", "已完成", "完成", "Hợp nhất", "Đã hoàn thành", "Xong"},
+		"todo":        {"planned", "规划中", "Kế hoạch"},
+	} {
+		for _, state := range states {
+			if got := tapdStatusToStatus(" " + state + " "); got != want {
+				t.Errorf("tapdStatusToStatus(%q) = %q, want %q", state, got, want)
+			}
+		}
 	}
 }
 

@@ -55,13 +55,13 @@ func pushFixture(t *testing.T, channel string) (*Service, *fakePushChannel, doma
 	}
 	t.Cleanup(func() { store.Close() })
 	store.PutUser(domain.User{ID: 42, LoginName: "owner"})
-	store.PutUser(domain.User{ID: 43, LoginName: "member", ChineseName: "成员"})
+	store.PutUser(domain.User{ID: 43, LoginName: "member", ChineseName: "Thành viên"})
 	store.PutProject(domain.Project{ID: "p", OwnerID: 42, Members: []domain.ProjectMember{{UserID: 43, Role: "member"}}})
 	svc := New(store)
 	svc.PublicURL = "https://platform.example"
 	fake := &fakePushChannel{kind: channel}
 	svc.Interactions.RegisterChannel(fake)
-	bot := domain.NotificationBot{ID: "cfg-" + channel, ProjectID: "p", OwnerID: 42, Name: "通知", Channel: channel, BotID: "app-" + channel, Enabled: true, TenantKey: "tenant", TenantState: domain.BotTenantLocked}
+	bot := domain.NotificationBot{ID: "cfg-" + channel, ProjectID: "p", OwnerID: 42, Name: "Thông báo", Channel: channel, BotID: "app-" + channel, Enabled: true, TenantKey: "tenant", TenantState: domain.BotTenantLocked}
 	if err = store.SaveNotificationBot(bot, "secret"); err != nil {
 		t.Fatal(err)
 	}
@@ -100,15 +100,15 @@ func verifyTarget(t *testing.T, svc *Service, bot domain.NotificationBot) domain
 func putPushRun(t *testing.T, svc *Service, bot domain.NotificationBot, events ...string) domain.Run {
 	t.Helper()
 	run := domain.Run{ID: "r", ExecutionContext: domain.TelemetryContext{ProjectID: "p"}, Status: "waiting", Nodes: map[string]*domain.NodeRun{}}
-	run.WorkflowSnapshot.Name = "交付"
-	run.WorkflowSnapshot.Notifications = []domain.NotificationBinding{{BotID: bot.ID, Scope: "run", Events: []string{"succeeded", "failed", "waiting"}, Template: "### {{status}}\nLOOP：**{{workflow}}**\n[查看详情]({{url}})"}}
+	run.WorkflowSnapshot.Name = "Bàn giao"
+	run.WorkflowSnapshot.Notifications = []domain.NotificationBinding{{BotID: bot.ID, Scope: "run", Events: []string{"succeeded", "failed", "waiting"}, Template: "### {{status}}\nSOP：**{{workflow}}**\n[查看详情]({{url}})"}}
 	for i, ev := range events {
 		id := string(rune('a' + i))
 		nodeID := id
 		if ev == "run.succeeded" {
 			nodeID = ""
 		} else {
-			run.WorkflowSnapshot.Nodes = append(run.WorkflowSnapshot.Nodes, domain.WorkflowNode{ID: id, Name: "节点" + id, Type: "agent"})
+			run.WorkflowSnapshot.Nodes = append(run.WorkflowSnapshot.Nodes, domain.WorkflowNode{ID: id, Name: "Bước" + id, Type: "agent"})
 			status := map[string]string{"gate.waiting": "waiting_approval", "node.failed": "failed"}[ev]
 			run.Nodes[id] = &domain.NodeRun{NodeID: id, Status: status, Attempt: 1}
 		}
@@ -157,7 +157,7 @@ func TestPushTargetRequiresBindingAndSuccessfulTrial(t *testing.T) {
 	if _, err := svc.VerifyPushTarget(context.Background(), bot, "stranger"); !errors.Is(err, ErrPushTargetUnverified) {
 		t.Fatalf("unbound target = %v", err)
 	}
-	fake.results = []botinteraction.SendResult{{Outcome: botinteraction.Unknown, SafeDetail: "未知"}}
+	fake.results = []botinteraction.SendResult{{Outcome: botinteraction.Unknown, SafeDetail: "Không rõ"}}
 	var trial *PushTargetError
 	if _, err := svc.VerifyPushTarget(context.Background(), bot, "member-im"); !errors.As(err, &trial) {
 		t.Fatalf("unknown trial verified: %v", err)

@@ -26,18 +26,18 @@ function replaceCatalogItem(kind,saved){
 async function toggleShare(kind,id,targetShared){
   const list=kind==='workflow'?state.data.workflows:state.data.agents;
   const item=list.find(x=>x.id===id);
-  if(!item||!catalogOwned(item.projectId))return toast('只能共享本项目的内容');
+  if(!item||!catalogOwned(item.projectId))return toast("Chỉ có thể chia sẻ nội dung của dự án này");
   if(kind==='workflow'&&state.workflow?.id===id&&state.workflowDirty)return toast(lfT('请先保存或放弃画布修改','Save or discard your canvas changes first'));
   try{
     const full=await catalogItemFull(kind,id);
-    if(!catalogOwned(full.projectId))return toast('只能共享本项目的内容');
+    if(!catalogOwned(full.projectId))return toast("Chỉ có thể chia sẻ nội dung của dự án này");
     if(targetShared!==undefined&&targetShared===Boolean(full.shared))return;
     if(kind==='workflow'&&!(await afConfirm({
       title:full.shared?lfT('撤回共享 LOOP','Unshare LOOP'):lfT('共享 LOOP','Share LOOP'),
       message:full.shared
         ?lfT('其他项目将不能再从团队共享里选择这条 LOOP。已经复制的版本由各自项目独立维护。','Other projects will lose access through Team shared. Existing copies remain independent.')
         :lfT('平台内其他项目将能在「流程模板 → 团队共享」查看、运行和复制这条 LOOP。你可以从本项目撤回共享，已经复制的版本由各自项目独立维护。','Other projects on this platform can find, run, and copy this LOOP under LOOP templates → Team shared. You can unshare it from this project. Existing copies remain independent.'),
-      confirmText:full.shared?lfT('取消共享','Unshare'):lfT('共享','Share')
+      confirmText:full.shared?lfT("Hủy chia sẻ",'Unshare'):lfT("Chia sẻ",'Share')
     })))return;
     if(kind==='agent'&&!full.shared&&(full.skills||[]).length)state.data.skills=await api('/api/skills',{silent:true});
     if(kind==='agent'&&!await confirmRoleSharing({...full,shared:!full.shared},full))return;
@@ -49,7 +49,7 @@ async function toggleShare(kind,id,targetShared){
     if(kind==='workflow'&&saved.shared){
       toast(lfT(`「${saved.name}」已共享。其他项目可在「流程模板 → 团队共享」中找到。`,`“${saved.name}” is available to other projects under LOOP templates → Team shared.`),'ok',10000,{data:true,action:{label:lfT('撤回共享','Unshare'),run:()=>toggleShare('workflow',id,false)}});
     }else{
-      toast(saved.shared?'已共享，其他项目可在共享页看到':lfT('已撤回共享','Unshared'));
+      toast(saved.shared?"Chia sẻ. Các dự án khác có thể xem trên trang Chia sẻ.":lfT('已撤回共享','Unshared'));
     }
   }catch(e){toast(e.message)}
 }
@@ -58,9 +58,9 @@ async function toggleShare(kind,id,targetShared){
 // Token to push and a 工蜂 MCP to create the merge
 // request, so the catalog surfaces that dependency before adoption.
 const GENERIC_REQUIREMENT_CHECKS={
-  'gongfeng-git-token':{label:'Git 访问令牌',fix:'settings',fixLabel:'配置个人凭证',check:()=>!!(userById(state.currentUser?.id)||{}).gitHttpCredentialsConfigured},
-  'gongfeng-mcp':{label:'工蜂 MCP',fix:'mcp',fixLabel:'去能力资产添加',check:()=>gongfengMCPInstalled()},
-  'tapd-mcp':{label:'TAPD MCP',fix:'mcp',fixLabel:'去能力资产添加',check:()=>tapdMCPInstalled()}
+  'gongfeng-git-token':{label:"Token truy cập Git",fix:'settings',fixLabel:'配置个人凭证',check:()=>!!(userById(state.currentUser?.id)||{}).gitHttpCredentialsConfigured},
+  'gongfeng-mcp':{label:"Gongfeng MCP",fix:'mcp',fixLabel:"Thêm tài sản năng lực",check:()=>gongfengMCPInstalled()},
+  'tapd-mcp':{label:'TAPD MCP',fix:'mcp',fixLabel:"Thêm tài sản năng lực",check:()=>tapdMCPInstalled()}
 };
 function genericRequirementEffect(key){
   switch(key){
@@ -96,7 +96,7 @@ function genericRequirementRows(w){
     const meta=GENERIC_REQUIREMENT_CHECKS[req.key]||{};
     let ok=false;
     try{ok=typeof meta.check==='function'?!!meta.check():false}catch(e){ok=false}
-    return {key:req.key,label:req.label||meta.label||req.key,hint:req.hint||'',effect:ok?'':genericRequirementEffect(req.key),nodeId:req.nodeId||'',ok,fix:meta.fix||'',fixLabel:meta.fixLabel||'去处理'};
+    return {key:req.key,label:req.label||meta.label||req.key,hint:req.hint||'',effect:ok?'':genericRequirementEffect(req.key),nodeId:req.nodeId||'',ok,fix:meta.fix||'',fixLabel:meta.fixLabel||"Giải quyết"};
   });
 }
 function workflowNodeName(w,id){return (w?.nodes||[]).find(n=>n.id===id)?.name||id}
@@ -110,9 +110,9 @@ function sopResourceRequirements(w){
   const driver=((state.data?.sandboxes||[]).find(sb=>sb.id===w?.sandboxProfileId)||{}).driver||(/docker/i.test(w?.sandboxProfileId||'')?'docker':'');
   const usesRepo=(catalogGeneric(w)||(w?.tags||[]).some(t=>String(t).startsWith('generic-source:')))&&!!project?.defaultRepositoryId;
   const rows=[];
-  if(usesRepo)rows.push({key:'run-repo',label:'GitHub 仓库（已绑定）',ok:true,hint:'使用项目已绑定的仓库。访问私有仓库或推送代码时需要在个人配置中配置 GitHub Token；未绑定仓库时可在任务工作区直接运行。'});
-  if(w?.autoSelectSandbox)rows.push({key:'run-sandbox',label:'由 Agent 选择沙箱',ok:true,hint:'启动时按项目和任务选择运行沙箱。'});
-  else if(driver==='docker')rows.push({key:'run-docker',label:'Docker',ok:state.data?.capabilities?.docker!==false,hint:state.data?.capabilities?.docker===false?'平台连不上 Docker，这个 LOOP 现在跑不了。重新运行 scripts/install.sh 会自动安装并挂载 Docker。':'在隔离的 Docker 沙箱里运行，首次运行会构建镜像，需要几分钟。'});
+  if(usesRepo)rows.push({key:'run-repo',label:"Kho lưu trữ GitHub (bị ràng buộc)",ok:true,hint:"Sử dụng các kho lưu trữ được liên kết với dự án. Các kho lưu trữ riêng tư và mã đẩy cần có token GitHub trong cài đặt Cá nhân; không có kho lưu trữ bị ràng buộc, quá trình chạy sẽ hoạt động trực tiếp trong không gian làm việc của tác vụ."});
+  if(w?.autoSelectSandbox)rows.push({key:'run-sandbox',label:'由 Agent 选择沙箱',ok:true,hint:"Chọn sandbox theo dự án và tác vụ khi khởi chạy."});
+  else if(driver==='docker')rows.push({key:'run-docker',label:'Docker',ok:state.data?.capabilities?.docker!==false,hint:state.data?.capabilities?.docker===false?"Nền tảng không thể tiếp cận Docker nên LOOP này chưa thể chạy được. Chạy lại scripts/install.sh để cài đặt và mount Docker.":"Chạy trong sandbox Docker bị cô lập; lần chạy đầu tiên sẽ xây dựng hình ảnh và mất vài phút."});
   return rows;
 }
 function sopRunRequirements(w){
@@ -135,21 +135,21 @@ function sopRunRequirements(w){
     const known={codebuddy:['CodeBuddy','codeBuddyApiKey','codeBuddyApiKeyConfigured'],codex:['Codex','codexApiKey','codexApiKeyConfigured'],'claude-code':['Claude Code','claudeCodeApiKey','claudeCodeApiKeyConfigured']}[kind];
     const [label,field,flag]=known||[agentLabels[kind]||kind,'agentCli.'+kind,'agentCliConfigured'];
     if(!known){
-      rows.push({key:'run-key-'+kind,field,fix:'settings',fixLabel:'配置个人凭证',label:label+' API Key',ok:!!user.agentCliCredentials?.[kind]?.apiKeyConfigured,hint:lfT('Agent 节点使用 '+label+'，请在个人配置里配置对应 API Key。','Agent nodes use '+label+'. Configure its API key in Settings.')});
+      rows.push({key:'run-key-'+kind,field,fix:'settings',fixLabel:'配置个人凭证',label:label+' API Key',ok:!!user.agentCliCredentials?.[kind]?.apiKeyConfigured,hint:lfT("Sử dụng nút Agent "+label+", vui lòng định cấu hình Khóa API tương ứng trong Cài đặt cá nhân.",'Agent nodes use '+label+'. Configure its API key in Settings.')});
       continue;
     }
-    rows.push({key:'run-key-'+kind,field,fix:'settings',fixLabel:'配置个人凭证',label:label+' API Key',ok:!!user[flag]||!!window.AgentFlowAssistantModels?.catalog().engines?.find(engine=>engine.id===kind&&engine.configured),hint:lfT('Agent 节点使用 '+label+'，请在个人配置里配置对应 API Key。','Agent nodes use '+label+'. Configure its API key in Settings.')});
+    rows.push({key:'run-key-'+kind,field,fix:'settings',fixLabel:'配置个人凭证',label:label+' API Key',ok:!!user[flag]||!!window.AgentFlowAssistantModels?.catalog().engines?.find(engine=>engine.id===kind&&engine.configured),hint:lfT("Sử dụng nút Agent "+label+", vui lòng định cấu hình Khóa API tương ứng trong Cài đặt cá nhân.",'Agent nodes use '+label+'. Configure its API key in Settings.')});
   }
   return [...rows,...resources];
 }
 function sopRunRequirementChips(w){
   const rows=sopRunRequirements(w);
   if(!rows.length)return '';
-  return `<div class="sop-requirements" aria-label="运行条件">${rows.map(r=>sopBadge((r.ok?'':'需要 ')+r.label,r.ok?'success':'warn',r.ok?'check':'alert',r.hint)).join('')}</div>`;
+  return `<div class="sop-requirements" aria-label="Yêu cầu để chạy">${rows.map(r=>sopBadge((r.ok?'':"bắt buộc ")+r.label,r.ok?'success':'warn',r.ok?'check':'alert',r.hint)).join('')}</div>`;
 }
 // --- 流程模板卡片 -------------------------------------------------------------
 // Each card exposes one primary action; the rest live in the ⋯ popover.
-const SOP_HEALTH_TONES={'运行中':{tone:'info',icon:'lamp'},'待确认':{tone:'warn',icon:'user-hold'},'有节点失败':{tone:'error',icon:'alert'},'已闭环':{tone:'success',icon:'check'},'有阻塞':{tone:'error',icon:'alert'},'未闭环':{tone:'error',icon:'alert'},'从未运行':{tone:'neutral',icon:'circle'}};
+const SOP_HEALTH_TONES={"Đang chạy":{tone:'info',icon:'lamp'},"Cần xem xét lại":{tone:'warn',icon:'user-hold'},'有节点失败':{tone:'error',icon:'alert'},"Đã hoàn thành":{tone:'success',icon:'check'},"Bị chặn":{tone:'error',icon:'alert'},"Chưa đóng":{tone:'error',icon:'alert'},"Chưa từng chạy":{tone:'neutral',icon:'circle'}};
 function sopHealthTone(health){return SOP_HEALTH_TONES[health?.label]||{tone:'neutral',icon:'circle'}}
 function sopBadge(label,tone,icon,title){
   const mark=icon==='lamp'?'<span class="sop-lamp" aria-hidden="true"><i></i></span>':icon?huiIcon(icon):'';
@@ -157,17 +157,17 @@ function sopBadge(label,tone,icon,title){
 }
 function sopHealthBadge(health){
   const {tone,icon}=sopHealthTone(health);
-  const english={'运行中':'Running','待确认':'Awaiting confirmation','有节点失败':'A step failed','已闭环':'Completed','有阻塞':'Blocked','未闭环':'Incomplete','从未运行':'Never run'};
+  const english={"Đang chạy":'Running',"Cần xem xét lại":'Awaiting confirmation','有节点失败':'A step failed',"Đã hoàn thành":'Completed',"Bị chặn":'Blocked',"Chưa đóng":'Incomplete',"Chưa từng chạy":'Never run'};
   return sopBadge(lfT(health.label,english[health.label]||health.label),tone,icon);
 }
 function workflowVersionLabel(w){
   return w.publishedRevision||w.status==='published' ? `v${w.version||1}` : '';
 }
 function sopStatusBadge(w){
-  if(catalogGeneric(w))return sopBadge('通用','accent','layers');
-  if(w?.status==='published')return sopBadge('已发布','success','check');
-  if(w?.status==='archived')return sopBadge('已归档','neutral','circle');
-  return sopBadge('草稿','neutral','edit');
+  if(catalogGeneric(w))return sopBadge("Tổng hợp",'accent','layers');
+  if(w?.status==='published')return sopBadge("Đã phát hành",'success','check');
+  if(w?.status==='archived')return sopBadge("Đã lưu trữ",'neutral','circle');
+  return sopBadge("Bản nháp",'neutral','edit');
 }
 function sopCardHead(left,hint,right){return `<div class="sop-card-head"><div>${left}<span class="sop-card-hint">${escapeHTML(hint||'')}</span></div>${right}</div>`}
 function sopCardTitle(w){return `<div class="sop-card-title"><span class="sop-card-tile">${huiIcon('workflow')}</span><h3 title="${escapeHTML(w.name)}">${escapeHTML(w.name)}</h3></div>`}
@@ -179,7 +179,7 @@ function sopRunCounts(runs){
   return counts;
 }
 function sopWaitingKpi(w,count){
-  const label=lfT('待确认','Awaiting confirmation');
+  const label=lfT("Cần xem xét lại",'Awaiting confirmation');
   return count
     ?`<button type="button" class="sop-kpi-link" data-sop-waiting="${escapeHTML(w.id)}" aria-label="${escapeHTML(lfT(`查看 ${w.name} 的 ${count} 条待确认运行`,`View ${count} runs awaiting confirmation for ${w.name}`))}"><b>${count}</b>${label}</button>`
     :`<span><b>0</b>${label}</span>`;
@@ -244,14 +244,14 @@ function workflowReadinessDetails(workflow,check){
   const rows=[
     [lfT('凭据核验身份','Credentials checked for'),check.responsibleUser||lfT('身份待核验','Identity to verify')],
     [lfT('执行位置','Execution location'),location],
-    [lfT('运行沙箱','Run sandbox'),sandbox],
-    [lfT('代码仓库','Repository'),repositories]
+    [lfT("Chạy Sandbox",'Run sandbox'),sandbox],
+    [lfT("Kho mã nguồn",'Repository'),repositories]
   ].filter(([,value])=>value);
   const warnings=check.warnings||[];
   const requirementKey=row=>`${row.key}:${row.nodeId||''}`;
   const statusByRequirement=new Map((check.requirementChecks||[]).map(row=>[requirementKey(row),row.status]));
   const requirements=genericRequirementRows(workflow).map(row=>({...row,status:statusByRequirement.get(requirementKey(row))||'pending'}));
-  const configuredText=lfT('已配置','Configured'),missingText=lfT('未配置','Missing'),pendingText=lfT('待核验','To verify');
+  const configuredText=lfT("Đã định cấu hình",'Configured'),missingText=lfT("Chưa cấu hình",'Missing'),pendingText=lfT('待核验','To verify');
   const credentialLabel=ex=>({
     personal:lfT('个人凭据','Personal credentials'),
     platform_shared:lfT('平台共享 CodeBuddy Key','Platform CodeBuddy key'),
@@ -345,7 +345,7 @@ function openWorkflowDependencies(id,context={}){openRunModal(id,{...context,dep
 function sopDesignerLabel(w){return escapeHTML(lfT(`打开流程设计器：${w.name}`,`Open LOOP designer: ${w.name}`))}
 function projectSOPCard(w,m={},counts={active:0,waiting:0,failing:0}){
   const recent=formatTimestamp(m.lastRunAt);
-  const meta=[w.owner||'未分配负责人',workflowVersionLabel(w),recent?`最近 ${recent}`:'尚未运行'].filter(Boolean).join(' · ');
+  const meta=[w.owner||"Không có chủ sở hữu",workflowVersionLabel(w),recent?`Cuối cùng ${recent}`:"Không bao giờ chạy"].filter(Boolean).join(' · ');
   const copied=(w.tags||[]).some(tag=>tag.startsWith('generic-source:'));
   const recovery=copied?`<button type="button" class="sop-status-link sop-dependency-link" data-workflow-dependencies="${escapeHTML(w.id)}">${lfT('查看运行依赖','View run dependencies')}</button>`:'';
   const shared=w.shared&&issueProjectWritable(w.projectId)?`<button type="button" class="sop-status-link sop-dependency-link" data-revoke-sop-share="${escapeHTML(w.id)}" data-i18n-data>${lfT('已共享 · 撤回','Shared · Unshare')}</button>`:'';
@@ -353,7 +353,7 @@ function projectSOPCard(w,m={},counts={active:0,waiting:0,failing:0}){
 }
 function sharedSOPCard(w,m={},counts={active:0,waiting:0,failing:0}){
   const source=w.sourceProjectName||(state.data.projects||[]).find(p=>p.id===w.projectId)?.name||w.projectId;
-  const from=source?lfT(`来自 ${source}`,`From ${source}`):lfT('平台','Platform');
+  const from=source?lfT(`来自 ${source}`,`From ${source}`):lfT("Nền tảng",'Platform');
   const maintainer=w.owner?lfT(`维护人 ${w.owner}`,`Maintainer ${w.owner}`):lfT('未分配维护人','Maintainer unassigned');
   const sharer=w.sharing?.by?lfT(`由 ${w.sharing.by} 分享`,`Shared by ${w.sharing.by}`):lfT('分享者未记录','Sharer unrecorded');
   const sharedAt=formatTimestamp(w.sharing?.at);
@@ -378,14 +378,14 @@ function genericSOPCard(w,m={},counts={active:0,waiting:0,failing:0}){
   const copy=genericProjectCopy(w);
   const writable=issueProjectWritable(state.projectFilter);
   const primary=copy
-    ?sopCardPrimary('data-open-sop',copy.id,'查看项目副本','eye')
+    ?sopCardPrimary('data-open-sop',copy.id,"Xem bản sao dự án",'eye')
     :writable
-      ?sopCardPrimary('data-adopt-generic',w.id,'复制到本项目','copy','复制后归本项目所有、可自由修改，不再跟随平台更新')
+      ?sopCardPrimary('data-adopt-generic',w.id,"Sao chép vào dự án này",'copy',"Sau khi sao chép, nó thuộc về dự án và có thể được sửa đổi tự do và sẽ không tuân theo các bản cập nhật nền tảng nữa.")
       :sopCardPrimary('data-view-generic',w.id,lfT('查看模板','View template'),'eye');
   const label=writable
     ?lfT(`使用通用模板：${w.name}`,`Use built-in template: ${w.name}`)
     :lfT(`查看通用模板：${w.name}`,`View built-in template: ${w.name}`);
-  const tags=(w.tags||[]).filter(t=>!t.startsWith('generic-source:')).join(' · ')||'通用模板';
+  const tags=(w.tags||[]).filter(t=>!t.startsWith('generic-source:')).join(' · ')||"Mẫu khởi đầu";
   const versions=genericVersionComparison(w,copy);
   const maintainer=w.owner||lfT('平台维护','Platform maintained');
   const description=w.description||lfT('平台提供的通用流程模板','Built-in workflow template');
@@ -412,16 +412,16 @@ function sopCardMenuItems(w){
   if(!w)return [];
   if(catalogGeneric(w)){
     if(!issueProjectWritable(state.projectFilter))return [];
-    return [{action:'run',label:'直接运行',icon:'play'},...(isPlatformAdmin()?[{action:'edit',label:'编辑模板',icon:'edit'}]:[])];
+    return [{action:'run',label:"Chạy ngay",icon:'play'},...(isPlatformAdmin()?[{action:'edit',label:"Chỉnh sửa mẫu",icon:'edit'}]:[])];
   }
   if(!catalogOwned(w.projectId))return [];
   const actions=[{action:'dependencies',label:lfT('查看运行依赖','View run dependencies'),icon:'check'}];
   if(!issueProjectWritable(w.projectId))return actions;
   if(w.status==='archived')actions.push({action:'restore',label:lfT('恢复为草稿','Restore as draft'),icon:'refresh'});
   else actions.push(
-    {action:'share',label:w.shared?'取消共享':'共享给其他项目',icon:w.shared?'close':'arrow-up'},
+    {action:'share',label:w.shared?"Hủy chia sẻ":"Chia sẻ với các dự án khác",icon:w.shared?'close':'arrow-up'},
     {action:'archive',label:lfT('归档','Archive'),icon:'layers'});
-  return [...actions,'-',{action:'delete',label:'删除',icon:'trash',danger:true}];
+  return [...actions,'-',{action:'delete',label:"Xóa",icon:'trash',danger:true}];
 }
 async function changeWorkflowArchive(id,archive){
   if(state.workflow?.id===id&&state.workflowDirty)return toast(lfT('请先保存或放弃画布修改','Save or discard your canvas changes first'));
@@ -452,7 +452,7 @@ function ensureSOPMenuPopover(){
   menu.id='sopActionPopover';
   menu.className='issue-action-popover sop-action-popover';
   menu.setAttribute('role','menu');
-  menu.setAttribute('aria-label','LOOP 更多操作');
+  menu.setAttribute('aria-label',"LOOP Hoạt động khác");
   menu.hidden=true;
   document.body.appendChild(menu);
   menu.addEventListener('click',e=>{
@@ -621,7 +621,7 @@ function restoreSOPCatalogFocus(root,focus){
   (card&&focus.part?card.querySelector(focus.part):card)?.focus({preventScroll:true});
 }
 function liveSOPCards(root){return [...root.querySelectorAll('.sop-card:not(.is-leaving)')]}
-function openSOPDesigner(id,missing='LOOP 不存在或已删除'){
+function openSOPDesigner(id,missing="LOOP không tồn tại hoặc đã bị xóa"){
   const wf=(state.data.workflows||[]).find(x=>x.id===id);
   if(!wf){toast(missing);return false}
   if(state.workflow?.id!==id){
@@ -653,7 +653,7 @@ function bindSOPCatalogEvents(root){
       e.stopPropagation();
       if(btn.dataset.sopMenu)return showSOPCardMenu(btn);
       hideSOPCardMenu();
-      if(btn.dataset.openSop)openSOPDesigner(btn.dataset.openSop,'项目副本不存在或已删除');
+      if(btn.dataset.openSop)openSOPDesigner(btn.dataset.openSop,"Bản sao dự án không tồn tại hoặc đã bị xóa");
       else if(btn.dataset.sopWaiting)openScopedRunList('waiting',btn.dataset.sopWaiting);
       else if(btn.dataset.sopFailing)openScopedRunList('failedstep',btn.dataset.sopFailing);
       else if(btn.dataset.workflowDependencies)openWorkflowDependencies(btn.dataset.workflowDependencies);
@@ -674,20 +674,20 @@ function bindSOPCatalogEvents(root){
 }
 async function openGenericTemplateEditor(id){
   const w=(state.data?.workflows||[]).find(x=>x.id===id&&catalogGeneric(x));
-  if(!w)return toast('通用模板不存在或已下架');
-  if(!isPlatformAdmin())return toast('只有平台管理员可以编辑通用模板');
+  if(!w)return toast("Mẫu không tồn tại hoặc đã bị xóa");
+  if(!isPlatformAdmin())return toast("Chỉ quản trị viên nền tảng mới có thể chỉnh sửa các mẫu chung");
   if(await openSOPDesigner(id))await refreshGenericWorkflowRoles();
 }
 async function openGenericTemplateModal(id){
   const w=(state.data?.workflows||[]).find(x=>x.id===id&&catalogGeneric(x));
-  if(!w)return toast('通用模板不存在或已下架');
+  if(!w)return toast("Mẫu không tồn tại hoặc đã bị xóa");
   state.genericTemplateId=id;
   const writable=issueProjectWritable(state.projectFilter);
   $('#confirmGenericTemplate').hidden=!writable;
   $('#runGenericTemplateDirect').hidden=!writable;
   $('#genericTemplateActionHint').hidden=!writable;
   $('#genericTemplateTitle').textContent=writable
-    ?lfT(`使用「${w.name}」`,`Use "${w.name}"`)
+    ?lfT(`Sử dụng “${w.name}」`,`Use "${w.name}"`)
     :lfT(`查看「${w.name}」`,`View "${w.name}"`);
   $('#genericTemplateIntro').textContent=w.description||lfT('平台提供的通用流程模板。','Built-in workflow template.');
   const nodes=w.nodes||[],agentCount=nodes.filter(n=>n.type==='agent').length,gates=nodes.filter(n=>n.type==='approval').length;
@@ -708,18 +708,18 @@ function openGenericRequirementTarget(key){
     state.mcpScope='project';state.mcpQuery=query;
     const input=$('#mcpMarketSearch');if(input)input.value=query;
     switchView('mcp');
-    toast(query==='tapd'?'在「能力资产 › MCP」添加 TAPD MCP，添加后回到通用模板查看状态':'在「能力资产 › MCP」添加 Gongfeng MCP，添加后回到通用模板查看状态');
+    toast(query==='tapd'?"Thêm TAPD MCP trong \"Nội dung khả năng > MCP\" và quay lại trạng thái xem mẫu chung sau khi thêm.":"Thêm Gongfeng MCP trong \"Tài sản khả năng > MCP\" và quay lại trạng thái xem mẫu chung sau khi thêm");
     return;
   }
   switchView('settings');
-  toast('在「个人凭证」中配置后，重新打开通用模板即可看到最新状态');
+  toast("Sau khi định cấu hình trong \"Thông tin xác thực cá nhân\", hãy mở lại mẫu chung để xem trạng thái mới nhất");
 }
 async function adoptGenericTemplate(){
   const src=(state.data?.workflows||[]).find(w=>w.id===state.genericTemplateId&&catalogGeneric(w));
-  if(!src)return toast('通用模板不存在或已下架');
-  if(!state.projectFilter)return toast('请先在顶部选择一个项目');
+  if(!src)return toast("Mẫu không tồn tại hoặc đã bị xóa");
+  if(!state.projectFilter)return toast("Chọn dự án ở trên cùng trước");
   if(!issueProjectWritable(state.projectFilter))return toast(lfT('此项目仅可查看','Read-only access to this project'));
-  const button=$('#confirmGenericTemplate');button.disabled=true;button.textContent='复制中…';
+  const button=$('#confirmGenericTemplate');button.disabled=true;button.textContent="Đang sao chép…";
   try{
     const copied=await api(`/api/workflows/${encodeURIComponent(src.id)}/clone`,{method:'POST',body:JSON.stringify({id:uid('sop'),name:src.name.replace(/^通用/,''),owner:src.owner||'',projectId:state.projectFilter})});
     prepareWorkflowCopy(copied,true);
@@ -727,8 +727,8 @@ async function adoptGenericTemplate(){
     $('#genericTemplateModal').classList.remove('open');
     renderAll();switchView('flow');
     notifyWorkflowCopy(await reloadCopiedWorkflowRoles(copied),copied);
-  }catch(e){toast(e.message||'复制通用模板失败')}
-  finally{button.disabled=false;button.textContent='复制到本项目'}
+  }catch(e){toast(e.message||"Không thể sao chép mẫu")}
+  finally{button.disabled=false;button.textContent="Sao chép vào dự án này"}
 }
 function sopCatalogEmptyMessage(scope, writable, hasDefault){
   if(scope==='generic')return lfT('通用模板暂时不可用。','Built-in templates are temporarily unavailable.');
@@ -741,7 +741,7 @@ function sopCatalogEmptyMessage(scope, writable, hasDefault){
   }
   return hasDefault
     ?lfT('本项目还没有自建或复制的 LOOP。可以使用上方默认 LOOP，也可以复制一个模板开始。','This project has no custom LOOPs. Use the default above or copy a template to get started.')
-    :lfT('当前项目还没有 LOOP。可以新建，或从共享模板 / 通用模板复制一份。','Create a LOOP or copy a shared or built-in template to get started.');
+    :lfT("Chưa có LOOP nào trong dự án này. Tạo một hoặc sao chép từ các mẫu được chia sẻ/chung.",'Create a LOOP or copy a shared or built-in template to get started.');
 }
 function renderSOPCatalog(){
   const writable=issueProjectWritable(state.projectFilter);
@@ -752,7 +752,7 @@ function renderSOPCatalog(){
   const live=liveRuns();
   const all=[...metrics.values()],totalRuns=all.reduce((n,m)=>n+(m.totalRuns||0),0),succeeded=all.reduce((n,m)=>n+(m.succeededRuns||0),0),failed=all.reduce((n,m)=>n+(m.failedRuns||0),0),tokens=all.reduce((n,m)=>n+(m.totalTokens||0),0);
   const {active,waiting,failing}=sopRunCounts(live);
-  const scopeLabels={project:['项目','project'],shared:['共享','shared'],generic:['通用','built-in'],archived:['已归档','archived']};
+  const scopeLabels={project:["Dự án",'project'],shared:["Chia sẻ",'shared'],generic:["Tổng hợp",'built-in'],archived:["Đã lưu trữ",'archived']};
   const [scopeZh,scopeEn]=scopeLabels[state.sopScope]||scopeLabels.project;
   const scopeCount=workflows.length;
   const scopeSummary=lfT(`${scopeCount} 条${scopeZh} LOOP`,`${scopeCount} ${scopeEn} ${scopeCount===1?'LOOP':'LOOPs'}`);
@@ -766,7 +766,7 @@ function renderSOPCatalog(){
     return metricHealth(metrics.get(w.id),counts.active,counts.waiting,counts.failing).key===filter;
   });
   workflows.sort((a,b)=>{const x=metrics.get(a.id)||{},y=metrics.get(b.id)||{};if(sort==='runs')return (y.totalRuns||0)-(x.totalRuns||0);if(sort==='closure')return (y.closureRate||0)-(x.closureRate||0);if(sort==='failures')return (y.failedRuns||0)-(x.failedRuns||0);return new Date(y.lastRunAt||0)-new Date(x.lastRunAt||0)});
-  $('#sopStats').innerHTML=`<span class="issue-stat">${workflows.length} LOOPs</span><span class="issue-stat">${workflows.filter(w=>w.status==='published').length} 已发布</span><span class="issue-stat">${new Set(workflows.map(w=>w.owner).filter(Boolean)).size} 负责人</span>`;
+  $('#sopStats').innerHTML=`<span class="issue-stat">${workflows.length} LOOPs</span><span class="issue-stat">${workflows.filter(w=>w.status==='published').length} Đã phát hành</span><span class="issue-stat">${new Set(workflows.map(w=>w.owner).filter(Boolean)).size} Người phụ trách</span>`;
   const defaultHost=$('#sopProjectDefault');
   const project=(state.data?.projects||[]).find(p=>p.id===state.projectFilter);
   const projectDefault=(state.data?.workflows||[]).find(w=>w.id===project?.workflowId);
@@ -776,7 +776,7 @@ function renderSOPCatalog(){
     defaultHost.onclick=()=>catalogGeneric(projectDefault)?openGenericTemplateModal(projectDefault.id):openSOPDesigner(projectDefault.id);
   }
   const empty=sopCatalogEmptyMessage(state.sopScope, writable, !!projectDefault);
-  const emptyText=filter!=='all'&&scopedWorkflows().length?'当前筛选下没有 LOOP。可以切换健康状态查看全部。':empty;
+  const emptyText=filter!=='all'&&scopedWorkflows().length?"Không có LOOP trong bộ lọc hiện tại. Bạn có thể chuyển đổi trạng thái sức khỏe để xem tất cả.":empty;
   const sopCatalog=$('#sopCatalog');
   bindSOPCatalogEvents(sopCatalog);
   const before=sopCatalogMotion.snapshot(sopCatalog),focus=sopCatalogFocus(sopCatalog);

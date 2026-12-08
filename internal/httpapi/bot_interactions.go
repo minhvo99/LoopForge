@@ -53,11 +53,11 @@ func (h *assistantHandlers) botExecutionUser(bot domain.NotificationBot, senderI
 func botChannelName(bot domain.NotificationBot) string {
 	switch bot.ChannelKind() {
 	case domain.BotChannelFeishu:
-		return "飞书"
+		return "Phi Thư"
 	case domain.BotChannelDingTalk:
-		return "钉钉"
+		return "DingTalk"
 	default:
-		return "企业微信"
+		return "WeChat doanh nghiệp"
 	}
 }
 
@@ -310,7 +310,7 @@ func (h *assistantHandlers) handleBotCardAction(ctx context.Context, bot domain.
 	if err != nil {
 		return "操作未完成，请在平台查看当前运行状态。", nil
 	}
-	done := fmt.Sprintf("「%s」操作已完成：%s。", delivery.SourceName, map[string]string{"approve": "确认通过，继续流程", "retry": "重试当前节点", "pass": "手动通过节点", "decline": "不再重试", "resume": "继续运行", "reject": "退回上游"}[item.Action])
+	done := fmt.Sprintf("「%s」操作已完成：%s。", delivery.SourceName, map[string]string{"approve": "确认通过，继续流程", "retry": "重试当前节点", "pass": "手动通过节点", "decline": "不再重试", "resume": "Tiếp tục chạy", "reject": "退回上游"}[item.Action])
 	if conv.ChatType == "group" {
 		done += "操作人：" + botinteraction.DisplayName(user) + "。"
 	}

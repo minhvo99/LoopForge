@@ -97,7 +97,7 @@ func (h *authHandlers) authRegister(c *gin.Context) {
 	}
 	input.Login = strings.TrimSpace(input.Login)
 	if !loginPattern.MatchString(input.Login) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "用户名需 2–64 位，以字母或数字开头，只能包含字母、数字、_ . -"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Tên người dùng phải dài từ 2–64 ký tự, bắt đầu bằng chữ cái hoặc số và chỉ được chứa chữ cái, số, _ . -"})
 		return
 	}
 	if len(input.Password) < repo.MinPasswordLength || len(input.Password) > repo.MaxPasswordLength {

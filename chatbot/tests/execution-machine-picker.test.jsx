@@ -6,7 +6,7 @@ import ExecutionMachinePicker from "../src/ExecutionMachinePicker";
 
 function fixture(overrides = {}) {
   const machines = [
-    { id: "mac", name: "开发 Mac", status: "online" },
+    { id: "mac", name: "Mac phát triển", status: "online" },
     { id: "linux", name: "测试 Linux", status: "offline" },
   ];
   return {
@@ -47,7 +47,7 @@ describe("execution machine picker", () => {
     const chat = fixture();
     render(<ExecutionMachinePicker chat={chat} />);
     const { trigger, user } = await openPicker();
-    expect(trigger).toHaveTextContent("开发 Mac");
+    expect(trigger).toHaveTextContent("Mac phát triển");
     expect(trigger.querySelector(".connection-dot")).toHaveClass("online");
     expect(chat.refreshMachines).toHaveBeenCalledOnce();
     expect(screen.getByRole("option", { name: /开发 Mac/ })).toHaveAttribute(
@@ -60,7 +60,7 @@ describe("execution machine picker", () => {
     ).not.toBeInTheDocument();
     await user.clear(screen.getByRole("combobox"));
     await user.type(screen.getByRole("combobox"), "没有这台机器");
-    expect(screen.getByText("没有匹配的执行机器")).toBeInTheDocument();
+    expect(screen.getByText("Không có máy thực thi phù hợp")).toBeInTheDocument();
     await user.clear(screen.getByRole("combobox"));
     await user.type(screen.getByRole("combobox"), "Linux");
     await user.click(screen.getByRole("option", { name: /测试 Linux 离线/ }));
@@ -76,7 +76,7 @@ describe("execution machine picker", () => {
     await user.click(screen.getByRole("option", { name: /LoopForge 云端/ }));
     expect(chat.selectMachine).toHaveBeenCalledWith("");
     await openPicker();
-    await user.click(screen.getByRole("option", { name: "管理执行机器" }));
+    await user.click(screen.getByRole("option", { name: "Quản lý máy thực thi" }));
     expect(manage).toHaveBeenCalledOnce();
   });
 
@@ -104,7 +104,7 @@ describe("execution machine picker", () => {
         })}
       />,
     );
-    expect(screen.getByText("开发 Mac")).toBeInTheDocument();
+    expect(screen.getByText("Mac phát triển")).toBeInTheDocument();
     expect(screen.queryByText("测试 Linux")).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /^执行机器：/ }),
@@ -124,8 +124,8 @@ describe("execution machine picker", () => {
         })}
       />,
     );
-    expect(screen.getByText("LoopForge 云端")).toBeInTheDocument();
-    expect(screen.queryByText("开发 Mac")).not.toBeInTheDocument();
+    expect(screen.getByText("Đám mây LoopForge")).toBeInTheDocument();
+    expect(screen.queryByText("Mac phát triển")).not.toBeInTheDocument();
   });
 
   test("shows an SVG and ID for the actual sandbox as a non-clickable status label", async () => {
@@ -144,7 +144,7 @@ describe("execution machine picker", () => {
     expect(screen.queryByRole("button", { name: /工作区沙箱/ })).not.toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(native);
-    expect(screen.queryByRole("dialog", { name: "工作区沙箱" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: "Sandbox không gian làm việc" })).not.toBeInTheDocument();
 
     rerender(<ExecutionMachinePicker chat={{ ...chat, workspaceSandbox: { id: "generic-docker", driver: "docker" } }} />);
     const docker = container.querySelector(".machine-sandbox");
@@ -168,14 +168,14 @@ describe("execution machine picker", () => {
   );
 
   test("reports a failed load and offers retry without pretending cloud is selected", async () => {
-    const chat = fixture({ machinesReady: false, machineError: "连接失败" });
+    const chat = fixture({ machinesReady: false, machineError: "Kết nối thất bại" });
     render(<ExecutionMachinePicker chat={chat} />);
     const { user, trigger } = await openPicker();
-    expect(trigger).toHaveTextContent("执行机器加载失败");
+    expect(trigger).toHaveTextContent("Không thực hiện được việc tải máy");
     expect(
       screen.queryByRole("option", { name: /LoopForge 云端/ }),
     ).not.toBeInTheDocument();
-    await user.click(screen.getByRole("option", { name: "重新加载" }));
+    await user.click(screen.getByRole("option", { name: "Tải lại" }));
     expect(chat.refreshMachines).toHaveBeenCalledTimes(2);
   });
 

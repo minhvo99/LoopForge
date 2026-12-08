@@ -651,7 +651,7 @@ func discoverAssistantEngineModelsWithClient(ctx context.Context, client *http.C
 		endpoint += "/models"
 	}
 	if !strings.HasPrefix(endpoint, "https://") && !strings.HasPrefix(endpoint, "http://") {
-		return nil, fmt.Errorf("Base URL 必须以 http:// 或 https:// 开头")
+		return nil, fmt.Errorf("URL cơ sở phải bắt đầu bằng http:// hoặc https://")
 	}
 	schemes := []string{"bearer"}
 	switch {

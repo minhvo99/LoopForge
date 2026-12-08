@@ -11,7 +11,7 @@ import (
 
 var ErrIssueBusy = errors.New("需求正在澄清或执行 LOOP，请先停止后再删除")
 var ErrIssueSucceeded = errors.New("需求已有成功运行记录，不允许删除")
-var ErrIssueForceRequired = errors.New("需求已有执行记录或已完成，请确认强制删除")
+var ErrIssueForceRequired = errors.New("Yêu cầu này có lịch sử thực hiện hoặc đã được hoàn thành. Xác nhận buộc xóa.")
 var ErrIssueNotFound = errors.New("issue not found")
 
 type IssueDeletionMode int
@@ -132,7 +132,7 @@ func (r *IssuesRepo) issueDeletionStates(db *gorm.DB, issues []domain.Issue) (ma
 		ids = append(ids, issue.ID)
 		state := &IssueDeletionState{successful: issue.Status == "done"}
 		if issue.Clarification.Status == "analyzing" {
-			state.Block = &IssueDeletionBlock{Code: "clarifying", Reason: "正在澄清，请先停止澄清后再删除"}
+			state.Block = &IssueDeletionBlock{Code: "clarifying", Reason: "Đang chạy quá trình làm rõ. Dừng lại trước khi xóa."}
 		}
 		states[issue.ID] = state
 	}
@@ -198,7 +198,7 @@ func (s *IssueDeletionState) addTask(taskID, status string) {
 	case "failed", "cancelled":
 	default:
 		if s.Block == nil {
-			s.Block = &IssueDeletionBlock{Code: "active", Reason: "仍有未结束的任务，请先处理或停止后再删除", TaskID: taskID}
+			s.Block = &IssueDeletionBlock{Code: "active", Reason: "Một tác vụ vẫn đang mở. Hoàn thành hoặc dừng nó trước khi xóa.", TaskID: taskID}
 		}
 	}
 }
@@ -213,7 +213,7 @@ func (s *IssueDeletionState) addRun(run issueDeletionRun) {
 	}
 	// Prefer linking to the active run when the earlier reason was a task.
 	if s.Block == nil || (s.Block.Code == "active" && s.Block.RunID == "") {
-		s.Block = &IssueDeletionBlock{Code: "active", Reason: "仍有未结束的运行，请先处理或停止后再删除", RunID: run.ID}
+		s.Block = &IssueDeletionBlock{Code: "active", Reason: "Một đường chạy vẫn đang mở. Hoàn thành hoặc dừng nó trước khi xóa.", RunID: run.ID}
 	}
 }
 

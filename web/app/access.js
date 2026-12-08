@@ -77,7 +77,7 @@ function gotoCredential(name,sshRemote){
 }
 // Personal credential fields and the errors they cause. Keep the rules in
 // sync with chatbot/src/credentials.js.
-const CREDENTIAL_FIELDS={executors:'执行器',codeBuddyApiKey:'CodeBuddy API Key',codexApiKey:'Codex API Key',claudeCodeApiKey:'Claude Code API Key',gitToken:'GitHub Git Token',gitSshKey:'Git SSH 密钥',gitHttpCredentials:'Git 访问令牌'};
+const CREDENTIAL_FIELDS={executors:"Trình thực thi",codeBuddyApiKey:'CodeBuddy API Key',codexApiKey:'Codex API Key',claudeCodeApiKey:'Claude Code API Key',gitToken:'GitHub Git Token',gitSshKey:"Khóa SSH Git",gitHttpCredentials:"Token truy cập Git"};
 const CREDENTIAL_RULES=[
   ['executors',/配置至少一个 CLI 的凭据|选择已配置个人凭据的执行器/],
   ['codexApiKey',/Codex[^。\n]{0,64}(?:API Key|\b40[13]\b)|\b40[13]\b[^。\n]{0,64}Codex/i],
@@ -98,7 +98,7 @@ function credentialHint(text){
 function credentialActionHTML(text){
   const hint=credentialHint(text);
   if(!hint)return '';
-  return `<div class="credential-action"><button type="button" class="button ghost small" data-goto-credential="${hint.field}">去配置 ${escapeHTML(hint.label)} →</button>${hint.owner?'<small>需由责任人本人在个人配置中配置</small>':''}</div>`;
+  return `<div class="credential-action"><button type="button" class="button ghost small" data-goto-credential="${hint.field}">去配置 ${escapeHTML(hint.label)} →</button>${hint.owner?"<small>Chủ sở hữu phải đặt cài đặt này trong cài đặt Cá nhân của riêng họ</small>":''}</div>`;
 }
 document.addEventListener('click',e=>{
   const button=e.target.closest?.('[data-goto-credential]');
@@ -117,7 +117,7 @@ async function loadAccessTokens(){
     state.accessTokens=Array.isArray(list)?list:[];
     state.accessTokensStatus='ready';
   }catch(e){
-    state.accessTokens=[];state.accessTokensStatus='error';state.accessTokensError=e.message||'加载失败';
+    state.accessTokens=[];state.accessTokensStatus='error';state.accessTokensError=e.message||"Không tải được";
   }
   if(accessViewActive())renderAccessTokens();
 }
@@ -307,7 +307,7 @@ function bindAccessTokenSetup(panel,base,token,selectedId){
     });
   }
   const copyRaw = panel.querySelector('[data-copy-revealed]');
-  if(copyRaw) copyRaw.onclick = () => copyText(token,'访问密钥已复制');
+  if(copyRaw) copyRaw.onclick = () => copyText(token,"Đã sao chép khóa truy cập");
   const closeRevealed = panel.querySelector('[data-close-revealed]');
   if(closeRevealed) closeRevealed.onclick = () => {
     state.revealedToken = '';
@@ -321,14 +321,14 @@ function renderAccessTokens(openCreate=false){
   const body=$('#accessBody'),user=state.currentUser,isGuest=!user||user.isGuest;
   if(isGuest){
     state.revealedToken='';state.revealedTokenId='';state.selectedMcpTokenId='';resetAccessViewDraft();
-    body.innerHTML=`<div class="access-card access-tokens"><div class="token-empty"><b>请先登录</b><p>访问密钥必须绑定到登录用户。</p><button type="button" class="button primary" data-access-login>登录后申请</button></div></div>`;
+    body.innerHTML=`<div class="access-card access-tokens"><div class="token-empty"><b>Đăng nhập trước</b><p>Khóa truy cập phải thuộc về người dùng đã đăng nhập.</p><button type="button" class="button primary" data-access-login>Đăng nhập để yêu cầu</button></div></div>`;
     body.querySelector('[data-access-login]').onclick=()=>{if(state.loginUrl)location.href=state.loginUrl};
     return;
   }
   if(state.accessTokensStatus==='idle'){loadAccessTokens()}
-  if(state.accessTokensStatus==='loading'){body.innerHTML='<div class="access-card access-tokens"><div class="token-empty">正在加载访问密钥…</div></div>';return}
+  if(state.accessTokensStatus==='loading'){body.innerHTML="<div class=\"access-card access-tokens\"><div class=\"token-empty\">Đang tải khóa truy cập…</div></div>";return}
   if(state.accessTokensStatus==='error'){
-    body.innerHTML=`<div class="access-card access-tokens"><div class="token-empty"><b>访问密钥列表加载失败</b><p>${escapeHTML(state.accessTokensError)}</p><div style="display:flex;gap:8px;justify-content:center"><button type="button" class="button primary small" data-retry-tokens>重试</button><button type="button" class="button ghost small" data-access-login>重新登录</button></div></div></div>`;
+    body.innerHTML=`<div class="access-card access-tokens"><div class="token-empty"><b>Không thể tải khóa truy cập</b><p>${escapeHTML(state.accessTokensError)}</p><div style="display:flex;gap:8px;justify-content:center"><button type="button" class="button primary small" data-retry-tokens>Thử lại</button><button type="button" class="button ghost small" data-access-login>Đăng nhập lại</button></div></div></div>`;
     body.querySelector('[data-retry-tokens]').onclick=()=>{state.accessTokensStatus='idle';renderAccessTokens()};
     body.querySelector('[data-access-login]').onclick=()=>{if(state.loginUrl)location.href=state.loginUrl};
     return;
@@ -359,7 +359,7 @@ function renderAccessTokens(openCreate=false){
   state.selectedMcpTokenId = selectedId;
   const rows = tokens.map(t => {
     const expired = t.expiresAt && Date.parse(t.expiresAt) <= now;
-    const expiry = t.expiresAt ? `有效至 ${new Date(t.expiresAt).toLocaleDateString()}` : '长期有效';
+    const expiry = t.expiresAt ? `Có hiệu lực đến ${new Date(t.expiresAt).toLocaleDateString()}` : "Không hết hạn";
     const canCopyRow = !expired && isAccessTokenSelectable(t);
     return `<div class="token-row${expired ? ' revoked' : ''}">
       <span class="token-row-icon">${huiIcon('key')}</span>
@@ -385,11 +385,11 @@ function renderAccessTokens(openCreate=false){
     <section class="token-manager" aria-labelledby="token-list-title">
       ${reveal ? '' : form}
       <div class="token-list-heading">
-        <h2 id="token-list-title">我的访问密钥</h2>
-        <span>${activeCount} 个可用</span>
+        <h2 id="token-list-title">Khóa truy cập của tôi</h2>
+        <span>${activeCount} đang hoạt động</span>
       </div>
-      <div class="token-list">${rows || '<div class="token-empty">还没有访问密钥，创建后即可接入 REST API 和 MCP。</div>'}</div>
-      ${reveal ? `<details class="token-create-more"><summary class="button ghost small">${huiIcon('plus')}创建新密钥</summary>${form}</details>` : ''}
+      <div class="token-list">${rows || "<div class=\"token-empty\">Chưa có khóa truy cập. Sau khi tạo, bạn có thể truy cập REST API và MCP.</div>"}</div>
+      ${reveal ? `<details class="token-create-more"><summary class="button ghost small">${huiIcon('plus')}Tạo khóa khác</summary>${form}</details>` : ''}
     </section>`;
   const nextForm = body.querySelector('#accessTokenForm');
   if(nextForm){
@@ -437,12 +437,12 @@ async function createPersonalToken(e){
     state.revealedTokenId = createdId;
     await loadAccessTokens();
     if(accessViewActive()) $('#token-setup-title')?.focus();
-    toast('访问密钥已创建','ok');
+    toast("Đã tạo khóa truy cập",'ok');
   }catch(err){toast(err.message,'err')}
   finally{if(submit&&submit.isConnected)submit.disabled=false}
 }
 async function revokePersonalToken(id){
-  if(!(await afConfirm({title:lfT('撤销访问密钥','Revoke access key'),message:lfT('撤销后，正在使用这个访问密钥的 API 和 MCP 客户端会立即失效。确定撤销？','API and MCP clients using this access key will stop working immediately. Revoke it?'),danger:true,confirmText:lfT('确定撤销','Revoke')})))return;
+  if(!(await afConfirm({title:lfT("Thu hồi khóa truy cập",'Revoke access key'),message:lfT("Sau khi thu hồi, các máy khách API và MCP sử dụng khóa truy cập này sẽ ngay lập tức trở nên không hợp lệ. Bạn có chắc chắn muốn hủy không?",'API and MCP clients using this access key will stop working immediately. Revoke it?'),danger:true,confirmText:lfT("Thu hồi",'Revoke')})))return;
   try{
     await api(`/api/auth/tokens/${encodeURIComponent(id)}`,{method:'DELETE'});
     accessRevealedSecrets.delete(id);
@@ -454,7 +454,7 @@ async function revokePersonalToken(id){
       state.selectedMcpTokenId = '';
     }
     await loadAccessTokens();
-    toast('访问密钥已撤销','ok');
+    toast("Khóa truy cập bị thu hồi",'ok');
   }catch(err){toast(err.message,'err')}
 }
 
@@ -475,20 +475,20 @@ function openCommandIssue(issue){
   });
 }
 function commandCatalog(){
-  const pages=[['collaboration','AI 工作台','和 AI 对话，派发与跟进任务'],['issues','需求列表','查看进度，触发或重试'],['approvals','待我确认','批准或退回卡住的需求'],['observability','统计','用量分析 · Token 与质量'],['settings','个人配置','账号、模型与执行凭据'],['projects','项目配置','项目、成员和仓库'],['bots','通道管理','企业微信、飞书、钉钉机器人通道'],['sops','流程模板','Issue 修复与需求开发'],['runs','运行记录','查看节点日志和产物'],['aiSchedules','定时任务','提示词任务、LOOP 触发与共享任务'],['agents','角色定义','管理角色和能力资产'],['evolution','RSI工作台','诊断问题、运行记录与修复提案'],['mcp','能力资产 · MCP','添加项目级或个人 MCP'],['rules','能力资产 · 规则','当前项目的行为与执行约束'],['skills','能力资产 · 技能','当前项目的技能和附加文件'],['runners','执行机器','用自己的电脑或 CVM 跑任务'],['sandboxes','沙箱管理','隔离方式、Dockerfile 与环境变量'],['guide','访问密钥','创建和撤销访问密钥']].map(([view,title,meta])=>({kind:'页面',title,meta,workflowShortcut:view==='sops',action:()=>switchView(view)}));
+  const pages=[['collaboration',"Không gian làm việc AI","Nói chuyện với AI, điều động và theo dõi nhiệm vụ"],['issues',"Danh sách yêu cầu","Kiểm tra tiến trình, kích hoạt hoặc thử lại"],['approvals',"Chờ tôi xác nhận","Phê duyệt hoặc gửi lại yêu cầu bị kẹt"],['observability',"Thống kê","Phân tích cách sử dụng · Token và chất lượng"],['settings',"Cài đặt cá nhân","Thông tin tài khoản, mô hình và thực thi"],['projects',"Cấu hình dự án","Dự án, thành viên & repos"],['bots',"Quản lý kênh","Kênh bot WeCom, Feishu và DingTalk"],['sops',"Mẫu quy trình","Sửa chữa vấn đề và phát triển yêu cầu"],['runs',"Lịch sử chạy","Xem nhật ký bước và sản phẩm đầu ra"],['aiSchedules',"Tác vụ theo lịch","Tác vụ nhắc nhở, tác vụ kích hoạt và chia sẻ LOOP"],['agents',"Định nghĩa vai trò","Quản lý vai trò và tài sản khả năng"],['evolution','RSI工作台','诊断问题、运行记录与修复提案'],['mcp',"Tài sản năng lực · MCP","Thêm MCP cấp dự án hoặc cá nhân"],['rules',"Tài sản năng lực · Quy tắc","Các ràng buộc về hành vi và thực thi cho dự án này"],['skills',"Tài sản năng lực · Kỹ năng","Kỹ năng và tài liệu đính kèm cho dự án này"],['runners',"Máy thực thi","Chạy tác vụ trên máy tính của bạn hoặc CVM"],['sandboxes',"Sandbox","Biến cách ly, Dockerfile và môi trường"],['guide',"Khóa truy cập","Tạo và thu hồi khóa truy cập"]].map(([view,title,meta])=>({kind:"Trang",title,meta,workflowShortcut:view==='sops',action:()=>switchView(view)}));
   const projects=new Map((state.data.projects||[]).map(project=>[project.id,project]));
-  const projectName=id=>projects.get(id)?.name||(id?lfT('共享来源项目','Shared source project'):lfT('平台','Platform'));
+  const projectName=id=>projects.get(id)?.name||(id?lfT('共享来源项目','Shared source project'):lfT("Nền tảng",'Platform'));
   const currentOnly=$('#commandScopeFilter')?.value==='project'&&!!state.projectFilter;
   const ownProject=id=>currentOnly?id===state.projectFilter:!id||Boolean(projects.has(id)&&!projects.get(id).restricted);
-  const issues=(state.data.issues||[]).filter(i=>ownProject(i.projectId)).map(i=>({kind:'需求',title:i.title,id:i.id,key:issueKeyFor(i,projects.get(i.projectId)),project:projectName(i.projectId),meta:issueStatusText(i),match:q=>issueMatchesQuery(i,projects.get(i.projectId),q),action:()=>openCommandIssue(i)}));
-  const runs=sopRuns(state.data.runs).filter(r=>ownProject(runProjectId(r))).map(r=>({kind:'运行',title:runIssueTitle(r),id:r.id,key:r.id,project:projectName(runProjectId(r)),meta:`${runDisplayStatus(r)} · ${r.workflowSnapshot?.name||r.workflowId}`,action:()=>commandInProject(runProjectId(r),()=>openRunFromId(r.id,{forceRuns:true}))}));
+  const issues=(state.data.issues||[]).filter(i=>ownProject(i.projectId)).map(i=>({kind:"Yêu cầu",title:i.title,id:i.id,key:issueKeyFor(i,projects.get(i.projectId)),project:projectName(i.projectId),meta:issueStatusText(i),match:q=>issueMatchesQuery(i,projects.get(i.projectId),q),action:()=>openCommandIssue(i)}));
+  const runs=sopRuns(state.data.runs).filter(r=>ownProject(runProjectId(r))).map(r=>({kind:"Lượt chạy",title:runIssueTitle(r),id:r.id,key:r.id,project:projectName(runProjectId(r)),meta:`${runDisplayStatus(r)} · ${r.workflowSnapshot?.name||r.workflowId}`,action:()=>commandInProject(runProjectId(r),()=>openRunFromId(r.id,{forceRuns:true}))}));
   const sops=(state.data.workflows||[])
     .filter(w=>catalogGeneric(w)||ownProject(w.projectId)||w.status!=='archived'&&catalogShared(w.projectId,w.shared))
     .map(w=>{
       const builtIn=catalogGeneric(w);
       const source=builtIn?lfT('内置模板','Built-in template'):w.sourceProjectName||projectName(w.projectId);
-      const status=w.status==='archived'?'已归档':w.status==='published'?'已发布':'草稿';
-      return {kind:'LOOP',title:w.name,id:w.id,key:w.id,project:source,meta:status,aliases:['sop','sops','loop','loops','流程','流程模板',w.description,...(w.tags||[])],action:()=>{
+      const status=w.status==='archived'?"Đã lưu trữ":w.status==='published'?"Đã phát hành":"Bản nháp";
+      return {kind:'LOOP',title:w.name,id:w.id,key:w.id,project:source,meta:status,aliases:['sop','sops','loop','loops',"Dòng chảy","Mẫu quy trình",w.description,...(w.tags||[])],action:()=>{
         if(builtIn)return openGenericTemplateModal(w.id);
         const project=!currentOnly&&!w.shared?w.projectId:'';
         return commandInProject(project,()=>openSOPDesigner(w.id));
@@ -496,8 +496,8 @@ function commandCatalog(){
     });
   const agents=(state.data.agents||[]).filter(a=>ownProject(a.projectId)||catalogShared(a.projectId,a.shared)).map(a=>({kind:'Agent',title:a.name,id:a.id,key:a.id,project:projectName(a.projectId),meta:a.description,action:()=>commandInProject(a.shared?'':a.projectId,async()=>{await switchView('agents');if(activeViewName()==='agents')openAgentWizard(a)})}));
   const actions=[
-    {kind:'操作',title:'新建 LOOP',meta:'创建流程草稿',workflowShortcut:true,action:openSOPWizard},
-    {kind:'操作',title:'搜索会话',meta:'按标题、项目或消息查找有权查看的会话',action:openNativeChatSearch}
+    {kind:"Hành động",title:"LOOP mới",meta:"Tạo bản nháp LOOP",workflowShortcut:true,action:openSOPWizard},
+    {kind:"Hành động",title:'搜索会话',meta:'按标题、项目或消息查找有权查看的会话',action:openNativeChatSearch}
   ];
   return [...actions,...pages,...issues,...runs,...sops,...agents];
 }
@@ -548,7 +548,7 @@ function renderCommandResults(keepSelection=false){
   });
   const workflows=workflowQuery?matched.filter(x=>x.kind==='LOOP'):[];
   const results=workflowQuery?[...workflows,...matched.filter(x=>x.kind!=='LOOP').slice(0,12)]:matched.slice(0,12);
-  const labels={操作:lfT('操作','Actions'),页面:lfT('页面','Pages'),需求:lfT('需求','Requirements'),运行:lfT('运行','Runs'),LOOP:lfT('LOOP 流程','LOOP workflows'),Agent:lfT('角色','Roles')};
+  const labels={操作:lfT("Hành động",'Actions'),页面:lfT("Trang",'Pages'),需求:lfT("Yêu cầu",'Requirements'),运行:lfT("Lượt chạy",'Runs'),LOOP:lfT('LOOP 流程','LOOP workflows'),Agent:lfT("Vai trò",'Roles')};
   const groups=new Map();
   for(const item of results){
     if(!groups.has(item.kind))groups.set(item.kind,[]);

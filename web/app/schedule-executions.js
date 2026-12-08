@@ -24,16 +24,16 @@ const SCHEDULE_EXEC_PAGE_SIZES=[10,20,50];
 const SCHEDULE_EXEC_SEARCH_DELAY=250;
 // Labels are [Chinese, English] and resolved per call, like every other copy here.
 const SCHEDULE_EXEC_STATUS={
-  running:{label:['进行中','In progress'],tone:'info',icon:''},
-  success:{label:['成功','Success'],tone:'success',icon:'check'},
-  failed:{label:['失败','Failed'],tone:'error',icon:'alert'},
-  waiting:{label:['待对齐基线','Waiting for baseline alignment'],tone:'warn',icon:'clock'}
+  running:{label:["Đang thực hiện",'In progress'],tone:'info',icon:''},
+  success:{label:["Thành công",'Success'],tone:'success',icon:'check'},
+  failed:{label:["Thất bại",'Failed'],tone:'error',icon:'alert'},
+  waiting:{label:["Chờ đồng bộ baseline",'Waiting for baseline alignment'],tone:'warn',icon:'clock'}
 };
 // Overridable clock so the time-range filters are testable.
 function scheduleExecNow(){return Date.now()}
 function scheduleExecStatusInfo(status){
   const info=SCHEDULE_EXEC_STATUS[status];
-  return info?{...info,label:lfT(...info.label)}:{label:status||lfT('未知','Unknown'),tone:'neutral',icon:'circle'};
+  return info?{...info,label:lfT(...info.label)}:{label:status||lfT("Không rõ",'Unknown'),tone:'neutral',icon:'circle'};
 }
 function scheduleExecIcon(name,size=14){return `<svg class="agent-icon harness-icon" data-icon="${name}" width="${size}" height="${size}" aria-hidden="true" focusable="false"></svg>`}
 function scheduleExecBadgeHTML(e){
@@ -41,15 +41,15 @@ function scheduleExecBadgeHTML(e){
   const mark=info.icon?`<span class="hui-badge-glyph" aria-hidden="true">${scheduleExecIcon(info.icon,12)}</span>`:'<span class="hui-lamp" aria-hidden="true"><i></i></span>';
   return `<span class="hui-badge" data-size="sm" data-tone="${info.tone}" data-status="${escapeHTML(e?.status||'')}">${mark}<span class="hui-badge-label">${escapeHTML(info.label)}</span></span>`;
 }
-function scheduleExecTriggerLabel(origin){return origin==='manual_run'?lfT('手动运行','Manual run'):origin&&origin!=='timer'?origin:lfT('定时触发','Scheduled')}
+function scheduleExecTriggerLabel(origin){return origin==='manual_run'?lfT("Chạy thủ công",'Manual run'):origin&&origin!=='timer'?origin:lfT("Đã lên lịch",'Scheduled')}
 function scheduleExecDurationLabel(ms){
   const n=Number(ms)||0;
   if(n<=0)return '—';
-  if(n<1000)return lfT('<1 秒','<1s');
+  if(n<1000)return lfT("<1 giây",'<1s');
   const s=Math.round(n/1000);
-  if(s<60)return lfT(`${s} 秒`,`${s}s`);
-  if(s<3600)return lfT(`${Math.floor(s/60)} 分 ${s%60} 秒`,`${Math.floor(s/60)}m ${s%60}s`);
-  return lfT(`${Math.floor(s/3600)} 小时 ${Math.floor(s%3600/60)} 分`,`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`);
+  if(s<60)return lfT(`${s} s`,`${s}s`);
+  if(s<3600)return lfT(`${Math.floor(s/60)} điểm ${s%60} s`,`${Math.floor(s/60)}m ${s%60}s`);
+  return lfT(`${Math.floor(s/3600)} giờ ${Math.floor(s%3600/60)} điểm`,`${Math.floor(s/3600)}h ${Math.floor(s%3600/60)}m`);
 }
 function scheduleExecShortTrace(trace){return String(trace||'').slice(-8)}
 function scheduleExecTokenNumber(value){const n=Number(value);return Number.isFinite(n)&&n>0?Math.floor(n):0}
@@ -59,14 +59,14 @@ function scheduleExecTokenCellHTML(e){
   const total=scheduleExecUsageTotal(e);
   if(total===null)return `<span class="muted">${e.jobKind==='assistant'?(e.status==='running'?lfT('待统计','Pending'):lfT('未上报','Not reported')):'—'}</span>`;
   const u=e.usage;
-  const parts=[[lfT('输入','Input'),u.inputTokens],[lfT('输出','Output'),u.outputTokens],[lfT('缓存读','Cache read'),u.cacheReadTokens],[lfT('缓存写','Cache write'),u.cacheWriteTokens]].map(([label,value])=>`${label} ${scheduleExecTokenLabel(value)}`);
+  const parts=[[lfT("Đầu vào",'Input'),u.inputTokens],[lfT("Đầu ra",'Output'),u.outputTokens],[lfT("Đọc bộ đệm",'Cache read'),u.cacheReadTokens],[lfT("Ghi vào bộ nhớ đệm",'Cache write'),u.cacheWriteTokens]].map(([label,value])=>`${label} ${scheduleExecTokenLabel(value)}`);
   return `<span title="${escapeHTML(parts.join(' · '))}">${scheduleExecTokenLabel(total)}</span>`;
 }
 function scheduleExecUsageDetailHTML(e){
   if(!e.usage)return '';
   const u=e.usage;
   const field=(label,value)=>`<div><dt>${label}</dt><dd>${scheduleExecTokenLabel(value)}</dd></div>`;
-  return `<div><dt>模型</dt><dd>${escapeHTML(e.model||'未上报')}</dd></div>${field('Token 总量',scheduleExecUsageTotal(e))}${field('输入 Token',u.inputTokens)}${field('输出 Token',u.outputTokens)}${field('缓存读 Token',u.cacheReadTokens)}${field('缓存写 Token',u.cacheWriteTokens)}`;
+  return `<div><dt>Mô hình</dt><dd>${escapeHTML(e.model||"Chưa báo cáo")}</dd></div>${field("Tổng số lượng Token",scheduleExecUsageTotal(e))}${field("Nhập token",u.inputTokens)}${field("Token đầu ra",u.outputTokens)}${field("Token đọc bộ đệm",u.cacheReadTokens)}${field("Token ghi vào bộ đệm",u.cacheWriteTokens)}`;
 }
 function scheduleExecTimeLabel(value){
   const d=knownTime(value);if(!d)return '—';
@@ -139,10 +139,10 @@ function scheduleExecDeltaHTML(cur,prev,{unit='%',lowerIsBetter=false}={}){
 function scheduleExecMetricsHTML(overview){
   const c=scheduleExecWindow(overview?.current),p=scheduleExecWindow(overview?.previous);
   const cell=(tone,icon,label,value,delta)=>`<div class="sched-exec-metric" data-tone="${tone}"><span class="sched-exec-metric-icon" aria-hidden="true">${scheduleExecIcon(icon,18)}</span><div class="sched-exec-metric-body"><span>${label}</span><b>${value}</b>${delta}</div></div>`;
-  return cell('accent','layers',lfT('执行次数','Runs'),c.total,c.total||p.total?scheduleExecDeltaHTML(c.total,p.total):`<small class="sched-exec-delta" data-trend="flat">${lfT('最近 7 天无执行','No runs in the last 7 days')}</small>`)
-    +cell('success','check',lfT('成功率','Success rate'),c.rate===null?'—':`${c.rate}%`,`<small class="sched-exec-outcomes"><span>${lfT(`成功 ${c.success} 次`,`${c.success} succeeded`)}</span><span${c.failed>0?' class="has-failures"':''}>${lfT(`失败 ${c.failed} 次`,`${c.failed} failed`)}</span></small>`)
-    +cell('info','priority-bolt',lfT('平均耗时','Average duration'),c.avgMs?scheduleExecDurationLabel(c.avgMs):'—',c.avgMs&&p.avgMs?scheduleExecDeltaHTML(Math.round(c.avgMs),Math.round(p.avgMs),{lowerIsBetter:true}):`<small class="sched-exec-delta" data-trend="flat">${lfT('已结束的执行','Finished runs')}</small>`)
-    +cell('accent','layers',lfT('Token 总消耗','Total tokens'),c.metered?scheduleExecTokenLabel(c.tokens):'—',`<small class="sched-exec-delta" data-trend="flat">${lfT(`${c.metered} 次已上报 · 最近 7 天`,`${c.metered} reported · Last 7 days`)}</small>`);
+  return cell('accent','layers',lfT("Chạy",'Runs'),c.total,c.total||p.total?scheduleExecDeltaHTML(c.total,p.total):`<small class="sched-exec-delta" data-trend="flat">${lfT('最近 7 天无执行','No runs in the last 7 days')}</small>`)
+    +cell('success','check',lfT("Tỷ lệ thành công",'Success rate'),c.rate===null?'—':`${c.rate}%`,`<small class="sched-exec-outcomes"><span>${lfT(`成功 ${c.success} 次`,`${c.success} succeeded`)}</span><span${c.failed>0?' class="has-failures"':''}>${lfT(`失败 ${c.failed} 次`,`${c.failed} failed`)}</span></small>`)
+    +cell('info','priority-bolt',lfT("Thời gian trung bình thực hiện",'Average duration'),c.avgMs?scheduleExecDurationLabel(c.avgMs):'—',c.avgMs&&p.avgMs?scheduleExecDeltaHTML(Math.round(c.avgMs),Math.round(p.avgMs),{lowerIsBetter:true}):`<small class="sched-exec-delta" data-trend="flat">${lfT('已结束的执行','Finished runs')}</small>`)
+    +cell('accent','layers',lfT("Tổng mức tiêu thụ Token",'Total tokens'),c.metered?scheduleExecTokenLabel(c.tokens):'—',`<small class="sched-exec-delta" data-trend="flat">${lfT(`${c.metered} 次已上报 · 最近 7 天`,`${c.metered} reported · Last 7 days`)}</small>`);
 }
 // Same link shape as issueConversationURL: the Studio frame opens chatSession.
 function scheduleExecConversationURL(e){
@@ -165,9 +165,9 @@ function scheduleExecRowMenuHTML(e){
   const id=escapeHTML(e.id),job=(state.data.scheduleJobs||[]).find(j=>j.id===e.jobId);
   const item=(attr,value,label,icon)=>`<button type="button" role="menuitem" tabindex="-1" class="schedule-row-menu-item" ${attr}="${escapeHTML(value)}"><svg class="agent-icon harness-icon" data-icon="${icon}" width="16" height="16" aria-hidden="true" focusable="false"></svg><span>${label}</span></button>`;
   const items=[
-    e.traceId?item('data-copy-trace',e.traceId,lfT('复制排障信息','Copy diagnostics'),'copy'):'',
-    scheduleExecJobFilter===e.jobId?'':item('data-exec-only-job',e.jobId,lfT('只看该任务','Only this task'),'filter'),
-    job?item('data-exec-edit-job',e.jobId,lfT('编辑任务','Edit task'),'edit'):''
+    e.traceId?item('data-copy-trace',e.traceId,lfT("Sao chép thông tin khắc phục sự cố",'Copy diagnostics'),'copy'):'',
+    scheduleExecJobFilter===e.jobId?'':item('data-exec-only-job',e.jobId,lfT("Chỉ xem nhiệm vụ này",'Only this task'),'filter'),
+    job?item('data-exec-edit-job',e.jobId,lfT("Chỉnh sửa tác vụ",'Edit task'),'edit'):''
   ].join('');
   if(!items)return '';
   return `<span class="schedule-row-more"><button type="button" class="button ghost small schedule-row-more-btn" data-schedule-menu="${id}" aria-label="${escapeHTML(lfT(`更多操作：${e.jobName||e.jobId} ${scheduleExecTimeLabel(e.startedAt)}`,`More actions: ${e.jobName||e.jobId} ${scheduleExecTimeLabel(e.startedAt)}`))}" data-i18n-data aria-haspopup="menu" aria-expanded="false">${scheduleExecIcon('more-horizontal',16)}</button><span class="schedule-row-menu" role="menu" hidden>${items}</span></span>`;
@@ -179,7 +179,7 @@ function scheduleExecDetailHTML(e,detailId){
   const runs=(e.runs||[]).filter(r=>r.runId);
   const runLinks=runs.length?`<div class="sched-exec-runs">${runs.map(r=>`<button type="button" class="sched-exec-run" data-open-exec-run="${escapeHTML(r.runId)}" title="${escapeHTML(lfT(`打开运行 ${r.runId}`,`Open run ${r.runId}`))}">${scheduleExecIcon('workflow',12)}<span data-i18n-skip>${escapeHTML(r.issueTitle||r.issueId||r.runId)}</span></button>`).join('')}</div>`:'';
   const finished=knownTime(e.finishedAt);
-  return `<tr class="sched-exec-detail" id="${detailId}" ${scheduleExecExpanded.has(e.id)?'':'hidden'}><td colspan="8"><div class="sched-exec-detail-body"><dl class="sched-exec-fields">${field('触发方式',escapeHTML(scheduleExecTriggerLabel(e.triggerOrigin)))}${field('开始时间',escapeHTML(scheduleExecTimeLabel(e.startedAt)))}${field('结束时间',finished?escapeHTML(scheduleExecTimeLabel(e.finishedAt)):'')}${field('耗时',e.status==='running'?'进行中':escapeHTML(scheduleExecDurationLabel(e.durationMs)))}${field('Trace ID',e.traceId?`<code>${escapeHTML(e.traceId)}</code>`:'')}${assistant?'':field('候选 / 启动',`${Number(e.pulled)||0} / ${Number(e.dispatched)||0}`)}${scheduleExecUsageDetailHTML(e)}</dl>${error?`<div class="sched-exec-detail-text is-error"><b>错误</b><pre>${escapeHTML(error)}</pre></div>`:''}${!error&&assistant&&e.assistantMessage?`<div class="sched-exec-detail-text"><b>AI 回复</b><pre>${escapeHTML(e.assistantMessage)}</pre></div>`:''}${runLinks?`<div class="sched-exec-detail-text"><b>派发运行</b>${runLinks}</div>`:''}</div></td></tr>`;
+  return `<tr class="sched-exec-detail" id="${detailId}" ${scheduleExecExpanded.has(e.id)?'':'hidden'}><td colspan="8"><div class="sched-exec-detail-body"><dl class="sched-exec-fields">${field("Kích hoạt",escapeHTML(scheduleExecTriggerLabel(e.triggerOrigin)))}${field("Thời gian bắt đầu",escapeHTML(scheduleExecTimeLabel(e.startedAt)))}${field("thời gian kết thúc",finished?escapeHTML(scheduleExecTimeLabel(e.finishedAt)):'')}${field("Thời lượng",e.status==='running'?"Đang thực hiện":escapeHTML(scheduleExecDurationLabel(e.durationMs)))}${field('Trace ID',e.traceId?`<code>${escapeHTML(e.traceId)}</code>`:'')}${assistant?'':field("Ứng viên/Bắt đầu",`${Number(e.pulled)||0} / ${Number(e.dispatched)||0}`)}${scheduleExecUsageDetailHTML(e)}</dl>${error?`<div class="sched-exec-detail-text is-error"><b>Lỗi</b><pre>${escapeHTML(error)}</pre></div>`:''}${!error&&assistant&&e.assistantMessage?`<div class="sched-exec-detail-text"><b>Trả lời AI</b><pre>${escapeHTML(e.assistantMessage)}</pre></div>`:''}${runLinks?`<div class="sched-exec-detail-text"><b>Chạy điều động</b>${runLinks}</div>`:''}</div></td></tr>`;
 }
 // Every row has the same two action slots, so ⋯ lines up down the column:
 // the primary slot says why there is nothing to open instead of vanishing.
@@ -187,7 +187,7 @@ function scheduleExecPrimaryActionHTML(e){
   if(e.jobKind==='assistant'){
     if(e.sessionId&&e.sessionGone)return `<span class="sched-exec-action is-unavailable" title="${lfT('这次执行的会话已被清理（超出任务的保留会话数或保留期限，或被手动删除），无法再打开；AI 回复仍可在详情里查看','This run’s conversation was cleaned up (past the task’s kept-conversation count or retention, or deleted by hand) and can no longer be opened; the AI reply is still in the details')}">${scheduleExecIcon('preview-expand')}<span>${lfT('会话已清理','Session cleaned up')}</span></span>`;
     if(e.sessionId)return `<a class="sched-exec-action sched-exec-chat" data-open-exec-chat="${escapeHTML(e.sessionId)}" href="${escapeHTML(scheduleExecConversationURL(e))}" target="_blank" rel="noopener" title="${lfT('在新标签页打开本次执行的对话','Open this run’s conversation in a new tab')}">${scheduleExecIcon('preview-expand')}<span>${lfT('打开会话','Open conversation')}</span></a>`;
-    const why=e.status==='running'?lfT('会话创建后即可打开','You can open it once the conversation is created'):lfT('这次执行在创建会话之前就结束了（例如缺少 Key），没有对话可打开','This run ended before a conversation was created (for example, a missing key), so there is no conversation to open');
+    const why=e.status==='running'?lfT("Phiên có thể được mở sau khi được tạo",'You can open it once the conversation is created'):lfT("Quá trình thực thi này kết thúc trước khi phiên được tạo (ví dụ: Thiếu khóa) và không có hộp thoại nào để mở.",'This run ended before a conversation was created (for example, a missing key), so there is no conversation to open');
     return `<span class="sched-exec-action is-unavailable" title="${why}">${scheduleExecIcon('preview-expand')}<span>${e.status==='running'?lfT('准备中','Preparing'):lfT('无会话','No conversation')}</span></span>`;
   }
   const firstRun=(e.runs||[]).find(r=>r.runId);
@@ -232,7 +232,7 @@ function renderScheduleExecutionCount(){
   count.textContent=records?String(records):'';
   count.hidden=!records;
   count.classList.toggle('is-danger',failed>0);
-  count.title=!records?'':lfT(`共 ${records} 条执行记录${failed?`，最近 7 天失败 ${failed} 次`:''}`,`${records} ${records===1?'run':'runs'} in total${failed?`, ${failed} failed in the last 7 days`:''}`);
+  count.title=!records?'':lfT(`Tổng cộng ${records} Biên bản thực hiện${failed?`，最近 7 天失败 ${failed} 次`:''}`,`${records} ${records===1?'run':'runs'} in total${failed?`, ${failed} failed in the last 7 days`:''}`);
 }
 function scheduleExecFiltersActive(){return !!(scheduleExecStatusFilter||scheduleExecJobFilter||scheduleExecRangeFilter||scheduleExecQuery.trim())}
 function renderScheduleExecutions(){
@@ -243,7 +243,7 @@ function renderScheduleExecutions(){
   const jobSelect=$('#scheduleExecJob'),statusSelect=$('#scheduleExecStatus'),rangeSelect=$('#scheduleExecRange'),search=$('#scheduleExecSearch');
   const options=scheduleExecJobOptions();
   if(jobSelect){
-    jobSelect.replaceChildren(new Option('全部任务',''),...options.map(([id,name])=>{const o=new Option(name,id);o.dataset.i18nSkip='';return o}));
+    jobSelect.replaceChildren(new Option("Tất cả tác vụ",''),...options.map(([id,name])=>{const o=new Option(name,id);o.dataset.i18nSkip='';return o}));
     jobSelect.value=scheduleExecJobFilter;
   }
   if(statusSelect)statusSelect.value=scheduleExecStatusFilter;
@@ -252,7 +252,7 @@ function renderScheduleExecutions(){
   const reset=$('#scheduleExecReset');if(reset)reset.disabled=!scheduleExecFiltersActive();
   // The overview follows the job filter only: it always covers the last 7 days.
   const jobName=scheduleExecJobFilter?options.find(([id])=>id===scheduleExecJobFilter)?.[1]:'';
-  const scope=$('#scheduleExecOverviewScope');if(scope)scope.innerHTML=jobName?`${lfT('（最近 7 天 · ','(Last 7 days · ')}<span data-i18n-skip>${escapeHTML(jobName)}</span>${lfT('）',')')}`:lfT('（最近 7 天）','(Last 7 days)');
+  const scope=$('#scheduleExecOverviewScope');if(scope)scope.innerHTML=jobName?`${lfT('（最近 7 天 · ','(Last 7 days · ')}<span data-i18n-skip>${escapeHTML(jobName)}</span>${lfT('）',')')}`:lfT("(7 ngày qua)",'(Last 7 days)');
   $('#scheduleExecMetrics').innerHTML=scheduleExecMetricsHTML(scheduleExecOverview);
   const list=$('#scheduleExecList');
   const focused=document.activeElement;
@@ -261,13 +261,13 @@ function renderScheduleExecutions(){
   const rows=scheduleExecutions,total=scheduleExecTotal;
   list.setAttribute('aria-busy',String(scheduleExecLoading));
   let empty='';
-  if(!state.projectFilter)empty=lfT('请先在顶栏选择项目，再查看执行记录。','Select a project in the top bar first, then view the run history.');
+  if(!state.projectFilter)empty=lfT("Vui lòng chọn dự án ở thanh trên cùng trước, sau đó xem bản ghi thực hiện.",'Select a project in the top bar first, then view the run history.');
   else if(scheduleExecError)empty=`${lfT('读取执行记录失败：','Failed to load the run history: ')}<span data-i18n-data>${escapeHTML(scheduleExecError)}</span> <button type="button" class="button ghost small" data-retry-exec>${lfT('重试','Retry')}</button>`;
-  else if(scheduleExecLoading&&!rows.length)empty=lfT('正在读取执行记录…','Loading the run history…');
-  else if(!scheduleExecRecords&&!rows.length)empty=lfT('还没有执行记录。任务每次运行后，这里会记录结果、耗时和 Trace ID。','No runs yet. Each time a task runs, its result, duration and trace ID are recorded here.');
+  else if(scheduleExecLoading&&!rows.length)empty=lfT("Đọc bản ghi thực thi...",'Loading the run history…');
+  else if(!scheduleExecRecords&&!rows.length)empty=lfT("Chưa có bản ghi thực thi nào. Sau khi mỗi tác vụ được chạy, kết quả, thời gian thực hiện và Trace ID sẽ được ghi lại tại đây.",'No runs yet. Each time a task runs, its result, duration and trace ID are recorded here.');
   else if(!rows.length)empty=`${lfT('没有符合筛选条件的执行记录。','No runs match the filters.')}<button type="button" class="button ghost small" data-reset-exec>${lfT('清除筛选','Clear filters')}</button>`;
   list.innerHTML=empty?`<div class="sync-empty">${empty}</div>`:scheduleExecTableHTML(rows);
-  $('#scheduleExecTotal').textContent=!empty&&total?lfT(`（共 ${total} 条）`,`(${total} total)`):'';
+  $('#scheduleExecTotal').textContent=!empty&&total?lfT(`(Tổng cộng ${total} )`,`(${total} total)`):'';
   const pager=$('#scheduleExecPager');
   pager.hidden=!!empty||!total;
   pager.innerHTML=pager.hidden?'':scheduleExecPagerHTML(total);
@@ -275,7 +275,7 @@ function renderScheduleExecutions(){
   list.querySelector('[data-reset-exec]')?.addEventListener('click',resetScheduleExecFilters);
   bindScheduleExecList(list);
   bindScheduleExecPager(pager);
-  $('#scheduleExecFootnote').textContent=empty?'':lfT('列表保留每个任务最近 200 次执行；概览按全部执行统计，不受保留条数限制。Token 只计本次 AI 调用（含重试），不含下游 LOOP；缓存明细不重复计入总量。','The list keeps the latest 200 runs of each task; the overview counts every run regardless of that limit. Tokens cover only this run’s AI calls (retries included), not downstream LOOPs; cache details are not counted twice in the total.');
+  $('#scheduleExecFootnote').textContent=empty?'':lfT("Danh sách giữ lại 200 lần thực thi cuối cùng của mỗi tác vụ; tổng quan dựa trên tất cả số liệu thống kê thực thi và không bị giới hạn bởi số lượng mục được giữ lại. Token chỉ tính lệnh gọi AI này (bao gồm cả số lần thử lại) và không bao gồm các LOOP xuôi dòng; chi tiết bộ đệm không được bao gồm trong tổng số tiền nhiều lần.",'The list keeps the latest 200 runs of each task; the overview counts every run regardless of that limit. Tokens cover only this run’s AI calls (retries included), not downstream LOOPs; cache details are not counted twice in the total.');
   window.AgentFlowHarnessIcons?.hydrate(panel);
   if(focusKey){
     const host=focusKey==='execPage'?pager:list;
@@ -345,25 +345,25 @@ function scheduleTraceDiagnostics(traceId){
   const paren=v=>lfT(`（${v}）`,` (${v})`);
   const rows=[
     ['Trace ID',traceId],
-    [lfT('任务','Task'),e.jobName||e.jobId?`${oneLine(e.jobName||e.jobId)}${e.jobId&&e.jobName?paren(e.jobId):''}`:''],
-    [lfT('类型','Type'),e.jobKind==='assistant'?lfT('AI 提示词任务','AI prompt task'):e.jobKind==='trigger'?lfT('LOOP 触发','LOOP trigger'):''],
-    [lfT('项目','Project'),e.projectId?`${oneLine(project?.name||e.projectId)}${project?.name&&project.name!==e.projectId?paren(e.projectId):''}`:''],
-    [lfT('触发方式','Triggered by'),e.triggerOrigin?scheduleExecTriggerLabel(e.triggerOrigin):''],
-    [lfT('状态','Status'),e.status?scheduleExecStatusInfo(e.status).label:''],
-    [lfT('开始时间','Start time'),started?`${started.toLocaleString()}${paren(started.toISOString())}`:''],
-    [lfT('耗时','Duration'),Number(e.durationMs)>0?scheduleExecDurationLabel(e.durationMs):''],
-    [lfT('候选 / 启动','Candidates / started'),e.jobKind==='trigger'?`${Number(e.pulled)||0} / ${Number(e.dispatched)||0}`:''],
-    [lfT('错误','Error'),oneLine(e.error).slice(0,1000)],
-    [lfT('AI 回复摘要','AI reply summary'),e.error?'':oneLine(e.assistantMessage).slice(0,300)],
-    [lfT('派发运行','Dispatched runs'),(e.runs||[]).filter(r=>r.runId).map(r=>`${r.runId}${r.issueTitle||r.issueId?paren(oneLine(r.issueTitle||r.issueId)):''}`).join(lfT('；','; '))],
-    [lfT('页面','Page'),location.href],
-    [lfT('复制时间','Copied at'),new Date().toISOString()]
+    [lfT("Nhiệm vụ",'Task'),e.jobName||e.jobId?`${oneLine(e.jobName||e.jobId)}${e.jobId&&e.jobName?paren(e.jobId):''}`:''],
+    [lfT("Loại",'Type'),e.jobKind==='assistant'?lfT("Tác vụ AI theo lời nhắc",'AI prompt task'):e.jobKind==='trigger'?lfT("kích hoạt LOOP",'LOOP trigger'):''],
+    [lfT("Dự án",'Project'),e.projectId?`${oneLine(project?.name||e.projectId)}${project?.name&&project.name!==e.projectId?paren(e.projectId):''}`:''],
+    [lfT("Kích hoạt",'Triggered by'),e.triggerOrigin?scheduleExecTriggerLabel(e.triggerOrigin):''],
+    [lfT("Trạng thái",'Status'),e.status?scheduleExecStatusInfo(e.status).label:''],
+    [lfT("Thời gian bắt đầu",'Start time'),started?`${started.toLocaleString()}${paren(started.toISOString())}`:''],
+    [lfT("Thời lượng",'Duration'),Number(e.durationMs)>0?scheduleExecDurationLabel(e.durationMs):''],
+    [lfT("Ứng viên/Bắt đầu",'Candidates / started'),e.jobKind==='trigger'?`${Number(e.pulled)||0} / ${Number(e.dispatched)||0}`:''],
+    [lfT("Lỗi",'Error'),oneLine(e.error).slice(0,1000)],
+    [lfT("Tóm tắt câu trả lời AI",'AI reply summary'),e.error?'':oneLine(e.assistantMessage).slice(0,300)],
+    [lfT("Chạy điều động",'Dispatched runs'),(e.runs||[]).filter(r=>r.runId).map(r=>`${r.runId}${r.issueTitle||r.issueId?paren(oneLine(r.issueTitle||r.issueId)):''}`).join(lfT('；','; '))],
+    [lfT("Trang",'Page'),location.href],
+    [lfT("Thời gian sao chép",'Copied at'),new Date().toISOString()]
   ].filter(([,v])=>String(v||'').trim());
-  return [lfT('定时任务执行排障信息','Scheduled task run diagnostics'),...rows.map(([k,v])=>`${k}: ${v}`)].join('\n');
+  return [lfT("Thông tin khắc phục sự cố thực thi tác vụ theo lịch trình",'Scheduled task run diagnostics'),...rows.map(([k,v])=>`${k}: ${v}`)].join('\n');
 }
 function copyScheduleTrace(traceId){
   if(!traceId)return;
-  copyText(scheduleTraceDiagnostics(traceId),lfT('已复制 Trace ID 与排障信息','Copied the trace ID and diagnostics'));
+  copyText(scheduleTraceDiagnostics(traceId),lfT("ID theo dõi và thông tin khắc phục sự cố được sao chép",'Copied the trace ID and diagnostics'));
 }
 function bindScheduleTraceButtons(host){
   host?.querySelectorAll('[data-copy-trace]').forEach(b=>b.onclick=e=>{e.stopPropagation();copyScheduleTrace(b.dataset.copyTrace)});

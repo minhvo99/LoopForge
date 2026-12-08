@@ -50,7 +50,7 @@ test("history is separated by project ID in one fixed order", () => {
   );
   assert.equal(groups[3].name, "积分商城");
   assert.equal(groups[4].name, "missing");
-  assert.equal(groups[0].name, "个人对话");
+  assert.equal(groups[0].name, "Trò chuyện riêng tư");
   assert.equal(sessions[0].id, "商城旧会话");
 });
 
@@ -88,7 +88,7 @@ test("archive and search retain project boundaries and omit empty groups", () =>
     ["pay"],
   );
   const byTitle = groupSessionHistory(sessions, projects, {
-    query: "新会话",
+    query: "Phiên mới",
     archived: false,
   });
   assert.deepEqual(
@@ -103,7 +103,7 @@ test("archive and search retain project boundaries and omit empty groups", () =>
 
 test("personal view keeps its own group without treating unknown projects as personal", () => {
   const groups = groupSessionHistory(sessions, []);
-  assert.equal(groups[0].name, "个人对话");
+  assert.equal(groups[0].name, "Trò chuyện riêng tư");
   assert.equal(groups[0].sessions.length, 1);
   assert.equal(groups.find((group) => group.projectId === "mall").name, "mall");
 });
@@ -135,6 +135,6 @@ test("only finished runs nobody talked in count as idle", () => {
 
 test("search also matches the LOOP of a run conversation", () => {
   const run = session("sop-a", "mall", 28, { shared: true, runId: "run-a", displayTitle: "#7 修复登录失败", sopName: "通用后端交付" });
-  const groups = groupSessionHistory([run, session("其他", "mall", 27)], projects, { query: "后端交付" });
+  const groups = groupSessionHistory([run, session("Khác", "mall", 27)], projects, { query: "后端交付" });
   assert.deepEqual(groups[0].sessions.map((row) => row.id), ["sop-a"]);
 });

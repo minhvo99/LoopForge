@@ -14,7 +14,7 @@ const ctx = {
         { id: 'codex', name: 'Codex', configured: true },
       ],
       models: [
-        { id: 'default', name: 'CLI 默认模型', engine: 'codebuddy' },
+        { id: 'default', name: "Mô hình mặc định CLI", engine: 'codebuddy' },
         { id: 'glm-5.3-flash', name: 'GLM 5.3 Flash', engine: 'codebuddy' },
         { id: 'claude-code:claude-haiku-4-5', name: 'Claude Haiku 4.5', engine: 'claude-code' },
         { id: 'codex:gpt-4.1-mini', name: 'GPT-4.1 Mini', engine: 'codex' },

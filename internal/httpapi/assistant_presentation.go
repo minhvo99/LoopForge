@@ -14,7 +14,7 @@ func assistantPresentationPageMismatch(message, request string) (want, got int) 
 	count := ""
 	for _, match := range assistantRequestedPages.FindAllStringSubmatchIndex(request, -1) {
 		// Editing “第 2 页” is not a request to change the total to two pages.
-		if strings.HasSuffix(strings.TrimSpace(request[:match[0]]), "第") {
+		if strings.HasSuffix(strings.TrimSpace(request[:match[0]]), "cố gắng") {
 			continue
 		}
 		count = request[match[2]:match[3]]

@@ -101,7 +101,7 @@ func withoutGlobalCLIs(t *testing.T) {
 func TestInstallCLIRequiresLoginAndAllowlist(t *testing.T) {
 	h := &assistantHandlers{deps: &deps{}}
 	rec := postCLIInstall(t, h, nil, `{"engine":"opencode"}`)
-	if rec.Code != http.StatusUnauthorized || !strings.Contains(rec.Body.String(), "请先登录") {
+	if rec.Code != http.StatusUnauthorized || !strings.Contains(rec.Body.String(), "Đăng nhập trước") {
 		t.Fatalf("guest: %d %s", rec.Code, rec.Body.String())
 	}
 	user := domainUserToAuth(domain.User{ID: 1, LoginName: "lab"})

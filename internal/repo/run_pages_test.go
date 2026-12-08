@@ -147,7 +147,7 @@ func TestRunSummariesKeepSnapshotNameOnly(t *testing.T) {
 		ID: "run-snap-name", WorkflowID: "sop-sandbox", Status: "succeeded",
 		WorkflowSnapshot: domain.WorkflowDefinition{
 			ID: "sop-sandbox", Name: "Issue修复·沙箱",
-			Nodes: []domain.WorkflowNode{{ID: "comments", Name: "评论", Script: "echo secret"}},
+			Nodes: []domain.WorkflowNode{{ID: "comments", Name: "Bình luận", Script: "echo secret"}},
 		},
 		Nodes: map[string]*domain.NodeRun{"comments": {NodeID: "comments", Status: "succeeded", Output: "big"}},
 	}

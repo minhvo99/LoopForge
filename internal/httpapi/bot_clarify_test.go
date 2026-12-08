@@ -360,7 +360,7 @@ func TestChatClarificationStartAttributesTheSavingMember(t *testing.T) {
 			} else {
 				reply, _ = f.say(t, "group", "oc_group", "ou_owner", "保存并启动")
 			}
-			if !strings.Contains(reply, "已启动 LOOP") {
+			if !strings.Contains(reply, "LOOP đã bắt đầu") {
 				t.Fatalf("save and start = %q", reply)
 			}
 			op := latestIssueOperation(t, f.s, "dispatch")
@@ -463,7 +463,7 @@ func TestChatClarificationTimers(t *testing.T) {
 	if paused, _ := f.s.ActiveBotClarifySession(conv); paused.Status != domain.BotClarifyPaused {
 		t.Fatalf("not paused: %+v", paused)
 	}
-	if reply, _ := f.say(t, "single", "oc_p2p", "ou_member", "继续澄清"); !strings.Contains(reply, "已恢复澄清") {
+	if reply, _ := f.say(t, "single", "oc_p2p", "ou_member", "Tiếp tục làm rõ"); !strings.Contains(reply, "已恢复澄清") {
 		t.Fatalf("resume = %q", reply)
 	}
 	if resumed, _ := f.s.ActiveBotClarifySession(conv); resumed.Status != domain.BotClarifyAsking {
@@ -613,7 +613,7 @@ func TestChatClarificationEdgePaths(t *testing.T) {
 	if status, _ := f.say(t, "group", "oc_edge", "ou_member", "澄清进度"); !strings.Contains(status, "等待需求负责人") {
 		t.Fatalf("concluded status = %q", status)
 	}
-	if reply, _ := f.say(t, "group", "oc_edge", "ou_owner", "继续澄清"); !strings.Contains(reply, "澄清结论重新发在下面") {
+	if reply, _ := f.say(t, "group", "oc_edge", "ou_owner", "Tiếp tục làm rõ"); !strings.Contains(reply, "澄清结论重新发在下面") {
 		t.Fatalf("resume concluded = %q", reply)
 	}
 	// Save and start: written back fails without tracker sync, the LOOP
@@ -697,7 +697,7 @@ func TestChatClarificationOnWeCom(t *testing.T) {
 		t.Fatalf("quoted = %q %v", reply, err)
 	}
 	// The speaker answers the question in text.
-	if reply, _ := f.say(t, "group", "wr_group", "ou_member", "是"); !strings.Contains(reply, "已记录为 Q2 的回答") {
+	if reply, _ := f.say(t, "group", "wr_group", "ou_member", "Có"); !strings.Contains(reply, "已记录为 Q2 的回答") {
 		t.Fatalf("yes = %q", reply)
 	}
 }

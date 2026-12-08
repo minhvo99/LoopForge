@@ -149,7 +149,7 @@ func (e *Engine) EnsureConversationWorkspace(ctx context.Context, id, token stri
 func (e *Engine) MaterializeConversationWorkspace(ctx context.Context, id string) error {
 	run, ok := e.repo.RunState(id)
 	if !ok {
-		return fmt.Errorf("运行不存在")
+		return fmt.Errorf("Không tìm thấy lệnh chạy")
 	}
 	if !run.IsWorkspace() || sharesWorkspace(run) || !run.WorkspaceCleanedAt.IsZero() || e.foreignWorkspaceBind(run) {
 		return nil
@@ -249,7 +249,7 @@ func (e *Engine) prepareConversationWorkspace(ctx context.Context, id, token str
 	}
 	run, ok := e.repo.RunState(id)
 	if !ok {
-		return nil, fmt.Errorf("运行不存在")
+		return nil, fmt.Errorf("Không tìm thấy lệnh chạy")
 	}
 	// Readers stay available during execution; never inject prior outputs while
 	// a node is currently expected to generate its own fresh deliverables.
@@ -273,7 +273,7 @@ func (e *Engine) ensureConversationWorkspace(ctx context.Context, id, token stri
 	}
 	run, ok := e.repo.RunState(id)
 	if !ok {
-		return fmt.Errorf("运行不存在")
+		return fmt.Errorf("Không tìm thấy lệnh chạy")
 	}
 	runner := e.defaultExecutionRunner(run)
 	if runner == "" && e.foreignWorkspaceBind(run) && (run.WorkspaceCleanedAt.IsZero() || e.workspaceBlocked(run)) {

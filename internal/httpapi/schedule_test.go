@@ -35,7 +35,7 @@ func TestScheduleJobCRUD(t *testing.T) {
 		"projectId": "platform", "workflowId": "scheduled-wf",
 		"useIssueWorkflow": true, "intervalSec": 3600, "enabled": true,
 	}, http.StatusOK)
-	if created.ID == "" || created.Name != "触发配置" || created.IntervalSec != 3600 || created.Cron != "" || !created.Enabled || created.SkipDispatch || !created.UseIssueWorkflow || created.AssistantPrompt != "" {
+	if created.ID == "" || created.Name != "Cấu hình kích hoạt" || created.IntervalSec != 3600 || created.Cron != "" || !created.Enabled || created.SkipDispatch || !created.UseIssueWorkflow || created.AssistantPrompt != "" {
 		t.Fatalf("unexpected dispatch job: %+v", created)
 	}
 	if got := strings.Join(created.IssueStatuses, ","); got != "backlog,todo" {
@@ -138,7 +138,7 @@ func TestAIScheduleReferencesPersistIdentityAndRefreshDisplayData(t *testing.T) 
 		t.Fatal(err)
 	}
 	t.Cleanup(st.Close)
-	issue := domain.Issue{ID: "scheduled-ref-issue", ProjectID: "platform", Title: "初始标题", Description: "详情", Status: "todo"}
+	issue := domain.Issue{ID: "scheduled-ref-issue", ProjectID: "platform", Title: "初始标题", Description: "Chi tiết", Status: "todo"}
 	if err := st.PutIssue(issue); err != nil {
 		t.Fatal(err)
 	}
@@ -150,7 +150,7 @@ func TestAIScheduleReferencesPersistIdentityAndRefreshDisplayData(t *testing.T) 
 	}
 	h := New(st, engine.New(st, runtime.NewManager(filepath.Join(t.TempDir(), "workspaces"))), tracker.NewService(), "", "")
 	saved := requestJSON[domain.ScheduleJob](t, h, http.MethodPost, "/api/schedule-jobs", map[string]any{
-		"name": "引用需求", "projectId": "platform", "skipDispatch": true,
+		"name": "Yêu cầu tham khảo", "projectId": "platform", "skipDispatch": true,
 		"intervalSec": 3600, "assistantPrompt": "读取需求", "enabled": true,
 		"references": []map[string]any{{"type": "issue", "id": issue.ID, "name": "伪造名称", "projectId": "别的项目"}},
 	}, http.StatusOK)
@@ -188,7 +188,7 @@ func TestAIScheduleReferencesPersistIdentityAndRefreshDisplayData(t *testing.T) 
 			"intervalSec": 3600, "assistantPrompt": "读取资产",
 			"references": []map[string]any{{"type": typ, "id": "legacy-reference"}},
 		}, http.StatusBadRequest)
-		if !strings.Contains(response["error"], "无效") {
+		if !strings.Contains(response["error"], "Không hợp lệ") {
 			t.Fatalf("unsupported type %s: %+v", typ, response)
 		}
 	}
@@ -277,7 +277,7 @@ func TestSingleSOPDispatchReplacesStaleBinding(t *testing.T) {
 		t.Fatal(err)
 	}
 	bound := domain.WorkflowDefinition{ID: "issue-fix-production", Name: "生产闭环", SandboxProfileID: "test-native", Nodes: []domain.WorkflowNode{{ID: "approval", Type: "approval"}}}
-	started := domain.WorkflowDefinition{ID: "sop-sandbox", Name: "沙箱", SandboxProfileID: "test-native", Nodes: []domain.WorkflowNode{{ID: "approval", Type: "approval"}}}
+	started := domain.WorkflowDefinition{ID: "sop-sandbox", Name: "Sandbox", SandboxProfileID: "test-native", Nodes: []domain.WorkflowNode{{ID: "approval", Type: "approval"}}}
 	for _, wf := range []domain.WorkflowDefinition{bound, started} {
 		if err := st.PutWorkflow(wf); err != nil {
 			t.Fatal(err)

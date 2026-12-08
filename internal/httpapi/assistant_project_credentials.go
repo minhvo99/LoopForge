@@ -129,7 +129,7 @@ func conversationProjectCredentialContext(session domain.AssistantSession, items
 func (h *assistantHandlers) sessionProjectCredentials(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok || user.ID <= 0 {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "请先登录"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	session, ok := h.repo.AssistantSession(user.ID, c.Param("id"))

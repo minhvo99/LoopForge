@@ -52,9 +52,9 @@ func TestSyncAuthUserRecordKeepsFieldsWhenStoredEmpty(t *testing.T) {
 		t.Fatalf("seeded profile should be empty: %+v", stored)
 	}
 
-	user := &auth.User{LoginName: "bob", ChineseName: "鲍勃", DeptID: 3, DeptName: "研发", StaffID: 5}
+	user := &auth.User{LoginName: "bob", ChineseName: "鲍勃", DeptID: 3, DeptName: "Phát triển", StaffID: 5}
 	h.syncAuthUserRecord(user, "cookie")
-	if user.ID != stored.ID || user.ChineseName != "鲍勃" || user.DeptID != 3 || user.DeptName != "研发" || user.StaffID != 5 {
+	if user.ID != stored.ID || user.ChineseName != "鲍勃" || user.DeptID != 3 || user.DeptName != "Phát triển" || user.StaffID != 5 {
 		t.Fatalf("empty stored fields must not overwrite request values: %+v", user)
 	}
 }

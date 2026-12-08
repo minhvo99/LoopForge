@@ -41,9 +41,9 @@ func TestConversationLifecycle(t *testing.T) {
 	owner, _ := s.User(1)
 
 	space := requestJSONAuthed[spaceView](t, h, owner, http.MethodPost, "/api/spaces", map[string]any{
-		"projectId": "platform", "title": "积分商城兑换改版", "summary": "兑换流程从 4 步缩到 2 步", "creatorTitle": "产品",
+		"projectId": "platform", "title": "积分商城兑换改版", "summary": "兑换流程从 4 步缩到 2 步", "creatorTitle": "Sản phẩm",
 	}, http.StatusCreated)
-	if space.ID == "" || space.Requirement != nil || space.IssueID != "" || len(space.Members) != 1 || space.Members[0].Title != "产品" {
+	if space.ID == "" || space.Requirement != nil || space.IssueID != "" || len(space.Members) != 1 || space.Members[0].Title != "Sản phẩm" {
 		t.Fatalf("new space: %+v", space)
 	}
 	list := requestJSONAuthed[[]spaceListItem](t, h, owner, http.MethodGet, "/api/spaces?projectId=platform", nil, http.StatusOK)
@@ -184,7 +184,7 @@ func TestConversationLifecycle(t *testing.T) {
 		} `json:"workflow"`
 	}](t, h, owner, http.MethodPost, base+"/flows", map[string]any{
 		"name": "联调 LOOP", "sandboxProfileId": "test-native",
-		"nodes": []map[string]any{{"id": "dev", "name": "开发", "type": "agent", "agentId": "developer"}, {"id": "check", "name": "验收", "type": "approval"}},
+		"nodes": []map[string]any{{"id": "dev", "name": "开发", "type": "agent", "agentId": "developer"}, {"id": "check", "name": "Chấp nhận", "type": "approval"}},
 		"edges": []map[string]any{{"source": "dev", "target": "check"}, {"source": "check", "target": "dev", "when": "rework"}},
 	}, http.StatusOK)
 	wf, ok := s.Workflow(flow.Workflow.ID)

@@ -83,17 +83,17 @@ describe("Codex-style activity trace", () => {
 
   test("Docker build progress updates one visible row and settles on completion", () => {
     const build = { kind: "tool", tool: "workspace_docker_build", id: "build", at: start };
-    let detail = "读取基础镜像信息";
+    let detail = "Đọc thông tin image cơ sở";
     let steps = mergeActivity([], [{ data: { ...build, detail } }]);
     const view = render(<ReplyTimeline steps={steps} startedAt={start} live />);
-    expect(screen.getByText("正在构建 Docker 镜像")).toBeVisible();
+    expect(screen.getByText("Xây dựng hình ảnh Docker")).toBeVisible();
     expect(screen.getByText(detail)).toBeVisible();
 
     for (const stage of ["mcp__server", "agentflow__runtime"]) {
       const nextDetail = `执行 Dockerfile 阶段 ${stage} 的第 2/2 步`;
       steps = mergeActivity(steps, [{ data: { ...build, detail: nextDetail } }]);
       view.rerender(<ReplyTimeline steps={steps} startedAt={start} live />);
-      expect(screen.getAllByText("正在构建 Docker 镜像")).toHaveLength(1);
+      expect(screen.getAllByText("Xây dựng hình ảnh Docker")).toHaveLength(1);
       expect(screen.getByText(nextDetail)).toBeVisible();
       expect(screen.queryByText(detail)).toBeNull();
       detail = nextDetail;
@@ -101,12 +101,12 @@ describe("Codex-style activity trace", () => {
 
     const done = mergeActivity(steps, [{ data: { kind: "toolDone", id: "build", at: finish } }]);
     view.rerender(<ReplyTimeline steps={done} startedAt={start} live />);
-    expect(screen.getByText("已构建 Docker 镜像")).toBeVisible();
+    expect(screen.getByText("Hình ảnh Docker được xây dựng")).toBeVisible();
   });
 
   test("the running round lists every step and folds once it finishes", async () => {
     const steps = [
-      { id: "t1", kind: "text", text: "先查澄清面板的前端代码。" },
+      { id: "t1", kind: "text", text: "Trước tiên kiểm tra mã giao diện của bảng làm rõ yêu cầu." },
       tool("a", "grep -rn ModelPicker src"),
       tool("b", "npm test", { finishedAt: null }),
     ];
@@ -114,36 +114,36 @@ describe("Codex-style activity trace", () => {
       <ReplyTimeline steps={steps} startedAt={start} finishedAt={finish} live />,
     );
     // The progress note sits in the conversation, not inside a fold.
-    expect(screen.getByText("先查澄清面板的前端代码。")).toBeVisible();
+    expect(screen.getByText("Trước tiên kiểm tra mã giao diện của bảng làm rõ yêu cầu.")).toBeVisible();
     // Like Codex, the running round has no title; its steps scroll in a box
     // that follows the newest one.
-    expect(screen.queryByText("正在运行命令")).toBeNull();
+    expect(screen.queryByText("Đang chạy lệnh")).toBeNull();
     expect(screen.getByText("grep -rn ModelPicker src")).toBeInTheDocument();
-    expect(screen.getByText("正在运行")).toBeInTheDocument();
+    expect(screen.getByText("Đang chạy")).toBeInTheDocument();
     expect(
       view.container.querySelector('.execution-scroll[data-follow="true"]'),
     ).not.toBeNull();
     // A finished command that took a while says so in its row.
-    expect(screen.getByText("已在1分钟5秒内运行")).toBeInTheDocument();
+    expect(screen.getByText("Đã chạy trong 1 phút 5 giây")).toBeInTheDocument();
 
     const done = [
       ...steps.slice(0, 2),
       tool("b", "npm test", { failed: true }),
-      { id: "t2", kind: "text", text: "结论" },
+      { id: "t2", kind: "text", text: "Kết luận" },
     ];
     view.rerender(
       <ReplyTimeline steps={done} startedAt={start} finishedAt={finish} />,
     );
     // A finished reply folds the whole process into its elapsed time.
     expect(screen.getByText(/已处理 /)).toBeInTheDocument();
-    expect(screen.queryByText("先查澄清面板的前端代码。")).toBeNull();
+    expect(screen.queryByText("Trước tiên kiểm tra mã giao diện của bảng làm rõ yêu cầu.")).toBeNull();
     expect(screen.queryByText("grep -rn ModelPicker src")).toBeNull();
 
     // Opening it shows every note and step, each round expanded.
     const user = userEvent.setup();
     await user.click(screen.getByText(/已处理 /));
-    expect(screen.getByText("先查澄清面板的前端代码。")).toBeInTheDocument();
-    expect(screen.getByText("已运行命令")).toBeInTheDocument();
+    expect(screen.getByText("Trước tiên kiểm tra mã giao diện của bảng làm rõ yêu cầu.")).toBeInTheDocument();
+    expect(screen.getByText("Đã chạy lệnh")).toBeInTheDocument();
     expect(screen.getByText("grep -rn ModelPicker src")).toBeInTheDocument();
     expect(screen.getByText("npm test")).toBeInTheDocument();
     // An opened round scrolls inside a fixed height, without following.
@@ -152,22 +152,22 @@ describe("Codex-style activity trace", () => {
     ).not.toBeNull();
 
     // Folding a round keeps its failures visible.
-    await user.click(screen.getByText("已运行命令"));
+    await user.click(screen.getByText("Đã chạy lệnh"));
     expect(screen.queryByText("grep -rn ModelPicker src")).toBeNull();
-    expect(screen.getByText("1 步失败")).toBeInTheDocument();
+    expect(screen.getByText("1 bước thất bại")).toBeInTheDocument();
     expect(screen.getByText("npm test")).toBeInTheDocument();
   });
 
   test("a new paragraph closes the previous round while still streaming", () => {
     const steps = [
-      { id: "t1", kind: "text", text: "第一步" },
+      { id: "t1", kind: "text", text: "Bước thứ nhất" },
       tool("a", "pwd"),
       tool("b", "ls"),
-      { id: "t2", kind: "text", text: "第二步" },
+      { id: "t2", kind: "text", text: "Bước thứ hai" },
       tool("c", "cat a.js", { finishedAt: null }),
     ];
     render(<ReplyTimeline steps={steps} startedAt={start} live />);
-    expect(screen.getByText("已运行命令")).toBeInTheDocument();
+    expect(screen.getByText("Đã chạy lệnh")).toBeInTheDocument();
     expect(screen.queryByText("pwd")).toBeNull();
     // A round with one step is shown as that step.
     expect(screen.getByText("cat a.js")).toBeInTheDocument();
@@ -176,7 +176,7 @@ describe("Codex-style activity trace", () => {
 
   test("the elapsed time and its line head the reply, running or finished", () => {
     const steps = [
-      { id: "t1", kind: "text", text: "第一步" },
+      { id: "t1", kind: "text", text: "Bước thứ nhất" },
       tool("a", "pwd", { finishedAt: null }),
     ];
     const order = (container) =>
@@ -190,7 +190,7 @@ describe("Codex-style activity trace", () => {
     ]);
     view.rerender(
       <ReplyTimeline
-        steps={[...steps.slice(0, 1), tool("a", "pwd"), { id: "t2", kind: "text", text: "结论" }]}
+        steps={[...steps.slice(0, 1), tool("a", "pwd"), { id: "t2", kind: "text", text: "Kết luận" }]}
         startedAt={start}
         finishedAt={finish}
       />,
@@ -203,27 +203,27 @@ describe("Codex-style activity trace", () => {
 
   test("history without progress notes opens as one round", async () => {
     const steps = [
-      { id: "th", kind: "thinking", text: "分析", startedAt: start, finishedAt: finish },
+      { id: "th", kind: "thinking", text: "Phân tích", startedAt: start, finishedAt: finish },
       tool("a", "pwd"),
       { id: "r", kind: "tool", tool: "Read", detail: "/tmp/a.js", startedAt: start, finishedAt: finish },
     ];
     render(<ActivityTrace steps={steps} startedAt={start} finishedAt={finish} />);
-    expect(screen.queryByText("已运行命令、读取文件")).toBeNull();
+    expect(screen.queryByText("Chạy lệnh, đọc file")).toBeNull();
     await userEvent.setup().click(screen.getByText(/已处理 /));
-    expect(screen.getByText("已运行命令、读取文件")).toBeInTheDocument();
+    expect(screen.getByText("Chạy lệnh, đọc file")).toBeInTheDocument();
     expect(screen.getByText("pwd")).toBeInTheDocument();
   });
 
   test("a round that only thought folds into one line while running", async () => {
     const steps = [
       { id: "th", kind: "thinking", text: "The user picked option A", startedAt: start, finishedAt: finish },
-      { id: "t1", kind: "text", text: "好，按 A 做。" },
+      { id: "t1", kind: "text", text: "Được, thực hiện theo A." },
       tool("a", "pwd", { finishedAt: null }),
     ];
     render(<ReplyTimeline steps={steps} startedAt={start} live />);
-    expect(screen.getByText("已思考")).toBeInTheDocument();
+    expect(screen.getByText("Suy nghĩ")).toBeInTheDocument();
     expect(screen.queryByText("The user picked option A")).toBeNull();
-    await userEvent.setup().click(screen.getByText("已思考"));
+    await userEvent.setup().click(screen.getByText("Suy nghĩ"));
     expect(screen.getByText("The user picked option A")).toBeInTheDocument();
   });
 });

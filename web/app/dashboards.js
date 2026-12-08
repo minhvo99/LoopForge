@@ -9,10 +9,10 @@ function duration(ms){ms=Number(ms||0);if(!ms)return '—';if(ms<1000)return `${
 function metricsIssueSource(issue){return String(issue?.source||issue?.externalRef?.source||'').toLowerCase()}
 function metricHealth(m, liveCount=0, waitingCount=m?.waitingRuns||0, failingCount=0){
   if(failingCount)return {key:'failing',label:'有节点失败',hint:lfT(`${failingCount} 个实例有节点失败`,`${failingCount} with a failed step`)};
-  if(waitingCount)return {key:'waiting',label:'待确认',hint:lfT(`${waitingCount} 个实例等待确认`,`${waitingCount} awaiting confirmation`)};
-  if(liveCount)return {key:'active',label:'运行中',hint:lfT(`${liveCount} 个实例执行中`,`${liveCount} running`)};
-  if(!m?.totalRuns)return {key:'never',label:'从未运行',hint:lfT('需要首次验证','Ready for a first check')};
-  if(m.failedRuns&&m.lastRunStatus==='failed')return {key:'blocked',label:'有阻塞',hint:lfT('最近运行失败','Latest run failed')};
-  if(m.succeededRuns)return {key:'closed',label:'已闭环',hint:lfT(`${percent(m.closureRate)} 闭环率`,`${percent(m.closureRate)} completion rate`)};
-  return {key:'blocked',label:'未闭环',hint:lfT('尚无成功运行','No successful run yet')};
+  if(waitingCount)return {key:'waiting',label:"Cần xem xét lại",hint:lfT(`${waitingCount} 个实例等待确认`,`${waitingCount} awaiting confirmation`)};
+  if(liveCount)return {key:'active',label:"Đang chạy",hint:lfT(`${liveCount} phiên bản đang chạy`,`${liveCount} running`)};
+  if(!m?.totalRuns)return {key:'never',label:"Chưa từng chạy",hint:lfT("Cần xác minh lần đầu",'Ready for a first check')};
+  if(m.failedRuns&&m.lastRunStatus==='failed')return {key:'blocked',label:"Bị chặn",hint:lfT("Lần chạy cuối cùng không thành công",'Latest run failed')};
+  if(m.succeededRuns)return {key:'closed',label:"Đã hoàn thành",hint:lfT(`${percent(m.closureRate)} Tốc độ vòng kín`,`${percent(m.closureRate)} completion rate`)};
+  return {key:'blocked',label:"Chưa đóng",hint:lfT("Chưa có lần chạy thành công nào",'No successful run yet')};
 }

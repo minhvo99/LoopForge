@@ -38,7 +38,7 @@ func TestRunnerModeScheduledRunIntegratesOnRunner(t *testing.T) {
 	wf := domain.WorkflowDefinition{
 		ID: "runner-integrate", Name: "Runner integrate", SandboxProfileID: "test-native",
 		Nodes: []domain.WorkflowNode{
-			{ID: "implement", Name: "实现", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "printf 'fixed\\n' > feature.txt && printf 'report\\n' > fix-report.md", MaxAttempts: 1},
+			{ID: "implement", Name: "Thực hiện", Type: "script", ScriptLanguage: "shell", ExecutionScope: domain.ExecutionScopeRepositories, Script: "printf 'fixed\\n' > feature.txt && printf 'report\\n' > fix-report.md", MaxAttempts: 1},
 		},
 	}
 	if err := s.PutWorkflow(wf); err != nil {

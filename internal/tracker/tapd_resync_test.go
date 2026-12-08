@@ -24,7 +24,7 @@ func TestResyncTAPDIssueRefreshesStoryContent(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	seed.Clarification = domain.ClarificationAssessment{Status: domain.ClarificationReady, Summary: "已澄清"}
+	seed.Clarification = domain.ClarificationAssessment{Status: domain.ClarificationReady, Summary: "Đã làm rõ"}
 	seed.RepositoryIDs = []string{"repo-1"}
 	seed.RepositoryID = "repo-1"
 	if err := store.PutIssue(seed); err != nil {
@@ -41,7 +41,7 @@ func TestResyncTAPDIssueRefreshesStoryContent(t *testing.T) {
 	if updated.Description != "新正文" {
 		t.Fatalf("description=%q want refreshed", updated.Description)
 	}
-	if updated.Clarification.Summary != "已澄清" || updated.Clarification.Status != domain.ClarificationReady {
+	if updated.Clarification.Summary != "Đã làm rõ" || updated.Clarification.Status != domain.ClarificationReady {
 		t.Fatalf("clarification clobbered: %+v", updated.Clarification)
 	}
 	if updated.ExternalRef == nil || !updated.ExternalRef.Imported {

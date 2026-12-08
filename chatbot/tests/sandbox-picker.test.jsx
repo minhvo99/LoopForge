@@ -20,9 +20,9 @@ describe("conversation environment selection", () => {
     trigger.getBoundingClientRect = () => ({top:500,bottom:528,left:200,right:450,width:250,height:28});
     const user = userEvent.setup();
     await user.click(trigger);
-    const menu = screen.getByRole("listbox", { name: "沙箱" });
+    const menu = screen.getByRole("listbox", { name: "Sandbox" });
     expect(menu.closest(".select-menu")).toBeInTheDocument();
-    await user.click(screen.getByRole("option", { name: "新增沙箱" }));
+    await user.click(screen.getByRole("option", { name: "Thêm sandbox mới" }));
     expect(create).toHaveBeenCalledOnce();
     expect(select).not.toHaveBeenCalled();
   });
@@ -30,7 +30,7 @@ describe("conversation environment selection", () => {
   test("defaults to the agent's choice and lists only accessible sandboxes", () => {
     const options = conversationSandboxOptions(sandboxes, project);
     expect(options.map((o) => o.value)).toEqual(["", "business", "shared"]);
-    expect(options[0].label).toBe("由 Agent 选择");
+    expect(options[0].label).toBe("Để Agent lựa chọn");
     const missing = conversationSandboxOptions(sandboxes, project, "deleted").at(-1);
     expect(missing).toMatchObject({ value: "deleted", disabled: true });
   });

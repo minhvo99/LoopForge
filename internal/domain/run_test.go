@@ -10,7 +10,7 @@ func TestNodeQuestionWithLocalizedActivity(t *testing.T) {
 		Status:     "waiting_approval",
 		GateResult: &GateResult{Decision: "human", ActionRequired: "Which refund window applies?"},
 	}
-	for _, activity := range []string{"等待人工确认", "Waiting for human confirmation"} {
+	for _, activity := range []string{"等待人工确认", "Waiting for human confirmation", "Đang chờ phê duyệt của con người"} {
 		node.Activity = activity
 		if got := node.Question(); got != node.GateResult.ActionRequired {
 			t.Fatalf("activity %q: question = %q", activity, got)

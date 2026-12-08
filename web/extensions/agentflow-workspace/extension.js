@@ -13,7 +13,7 @@ async function fetchJSON(path) {
   const signal = globalThis.AbortSignal?.timeout?.(18000);
   const res = await fetch(`${origin()}${path}`, { credentials: 'same-origin', headers: { Accept: 'application/json' }, signal });
   const body = await res.json().catch(() => ({}));
-  if (res.status === 401) throw vscode.FileSystemError.Unavailable(workspaceText('请先登录平台后再打开工作区','Sign in to open the workspace.'));
+  if (res.status === 401) throw vscode.FileSystemError.Unavailable(workspaceText("Vui lòng đăng nhập vào nền tảng trước khi mở không gian làm việc",'Sign in to open the workspace.'));
   if (res.status === 404) throw vscode.FileSystemError.FileNotFound();
   if (!res.ok) throw vscode.FileSystemError.Unavailable(body.error || `HTTP ${res.status}`);
   if (body?.gitUnavailable && !body.available) throw vscode.FileSystemError.Unavailable(body.warning);
@@ -218,7 +218,7 @@ class AgentFlowFS {
     if(!expected&&!options?.create)throw vscode.FileSystemError.Unavailable(workspaceText('请先读取文件后保存','Read the file before saving.'));
     const res=await fetch(`${origin()}/api/runs/${encodeURIComponent(this.runId)}/workspace/file`,{method:'PUT',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({path,content:new TextDecoder().decode(content),expectedSha256:expected||"missing"})});
     const body=await res.json().catch(()=>({}));
-    if(!res.ok)throw vscode.FileSystemError.Unavailable(body.error||workspaceText('保存失败','Could not save the file.'));
+    if(!res.ok)throw vscode.FileSystemError.Unavailable(body.error||workspaceText("Lưu không thành công",'Could not save the file.'));
     this._versions.set(path,body.sha256);this.invalidate();
     this._emitter.fire([{type:vscode.FileChangeType.Changed,uri}]);
   }
@@ -532,7 +532,7 @@ function applyRepoChanges(control, runId, changes) {
 async function refreshWorkspace(runId, fs, baseFs, controls, decorations, options = {}) {
   const info = await fetchJSON(`/api/runs/${encodeURIComponent(runId)}/workspace`);
   if (!info.available) {
-    const err = new Error(info.reason || workspaceText('工作区不可用','Workspace unavailable'));
+    const err = new Error(info.reason || workspaceText("Không gian làm việc không khả dụng",'Workspace unavailable'));
     throw info.unavailableStatus === 410 && !info.restorable ? workspaceGone(err) : err;
   }
   const changes = Array.isArray(info.changes) ? info.changes : [];

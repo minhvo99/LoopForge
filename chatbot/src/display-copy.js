@@ -5,6 +5,8 @@ export function isEnglishUI() {
 }
 
 export function uiText(chinese, english) {
+  if (globalThis.document?.documentElement?.dataset?.lang === "vi")
+    return globalThis.window?.lfT?.(chinese, english) ?? chinese;
   return isEnglishUI() ? english : chinese;
 }
 

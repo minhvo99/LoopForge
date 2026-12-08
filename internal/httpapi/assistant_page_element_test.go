@@ -16,7 +16,7 @@ func TestPickedPageElementsBecomeTurnContext(t *testing.T) {
 			URL:       "http://localhost:5173/settings",
 			Selector:  "#save",
 			Tag:       "button",
-			Text:      "保存",
+			Text:      "Lưu",
 			HTML:      strings.Repeat("<b>x</b>", 2000),
 			Component: "SaveButton",
 			Source:    "src/Settings.tsx:42",

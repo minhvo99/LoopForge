@@ -45,7 +45,7 @@ func (h *runsHandlers) withPreparedWorkspace(c *gin.Context, runID string, fn fu
 func (h *runsHandlers) workspacePreparation(c *gin.Context) {
 	run, exists := h.repo.RunState(c.Param("id"))
 	if !exists {
-		c.JSON(404, gin.H{"error": "运行不存在"})
+		c.JSON(404, gin.H{"error": "Không tìm thấy lệnh chạy"})
 		return
 	}
 	if c.Request.Method == "GET" {

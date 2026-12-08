@@ -56,7 +56,7 @@ test('repository controls stay in sync and Escape closes the popover before the 
   app.evaluate(`state.reqDelivery='sop';renderReqDelivery()`);
   assert.equal($('[data-req-delivery="sop"]').disabled, true, 'LOOP delivery needs a runnable LOOP');
   assert.equal($('[data-req-delivery="none"]').getAttribute('aria-checked'), 'true');
-  assert.equal($('#reqDeliverySOPHint').textContent, '当前项目还没有可运行的 LOOP');
+  assert.equal($('#reqDeliverySOPHint').textContent, "Dự án này chưa có LOOP có thể chạy được");
   assert.equal(app.evaluate(`selectedReqWorkflowId()`), '');
   app.evaluate(`setReqDelivery('sop')`);
   assert.equal(app.evaluate(`reqUsesSOP()`), false);

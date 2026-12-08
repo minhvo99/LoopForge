@@ -10,8 +10,8 @@ const modifiers = (e) =>
   (e.altKey ? 1 : 0) | (e.ctrlKey ? 2 : 0) | (e.metaKey ? 4 : 0) | (e.shiftKey ? 8 : 0);
 const keyText = { Enter: "\r", Tab: "\t" };
 const buttonName = (b) => (b === 1 ? "middle" : b === 2 ? "right" : "left");
-const deniedError = "无权操作";
-const startingLabel = () => uiText("正在启动 Agent 浏览器…", "Starting Agent Browser…");
+const deniedError = "Không được phép hoạt động";
+const startingLabel = () => uiText("Khởi động trình duyệt Agent…", "Starting Agent Browser…");
 
 // AgentBrowser is the side panel's 浏览器 tab. Dev server addresses
 // (http://localhost:PORT) and workspace files (file:///workspace/…) open
@@ -86,7 +86,7 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
   const [loading, setLoading] = useState(true);
   const [loads, setLoads] = useState(0);
   const pick = useElementPicker(frameRef, loads);
-  const targetLabel = port === "file" ? uiText("工作区文件", "Workspace file") : devServerLabel(port);
+  const targetLabel = port === "file" ? uiText("Tệp không gian làm việc", "Workspace file") : devServerLabel(port);
   const current = () => {
     try {
       return frameRef.current?.contentWindow?.location || null;
@@ -131,9 +131,9 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
   return (
     <div className="agent-browser is-native">
       <div className="agent-browser-bar">
-        {button("arrow-left", uiText("后退", "Back"), () => history(-1))}
-        {button("arrow-right", uiText("前进", "Forward"), () => history(1))}
-        {button("refresh", "刷新", reload)}
+        {button("arrow-left", uiText("Trở lại", "Back"), () => history(-1))}
+        {button("arrow-right", uiText("Chuyển tiếp", "Forward"), () => history(1))}
+        {button("refresh", "Làm mới", reload)}
         <form
           className="agent-browser-address"
           onSubmit={(event) => {
@@ -153,20 +153,20 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
             ref={addressRef}
             type="text"
             spellCheck={false}
-            aria-label={uiText("网址", "Address")}
+            aria-label={uiText("URL", "Address")}
             value={address}
             onChange={(event) => setAddress(event.target.value)}
           />
           {onAddElement ? <AnnotateButton picking={pick.picking} onClick={pick.toggle} /> : null}
         </form>
-        {button("preview-expand", "在新窗口打开", openWindow)}
-        {button("monitor", "切换到 Agent 浏览器画面", onScreencast)}
+        {button("preview-expand", "Mở trong cửa sổ mới", openWindow)}
+        {button("monitor", "Chuyển sang màn hình trình duyệt Agent", onScreencast)}
       </div>
       <div className="agent-browser-stage agent-browser-native">
         <iframe
           ref={frameRef}
           className="agent-browser-frame"
-          title={port === "file" ? targetLabel : uiText(`开发服务器 localhost:${port}`, `Development server localhost:${port}`)}
+          title={port === "file" ? targetLabel : uiText(`Máy chủ phát triển localhost:${port}`, `Development server localhost:${port}`)}
           src={src}
           onLoad={() => {
             setLoading(false);
@@ -192,11 +192,11 @@ function DevServerFrame({ runId, port, path, onOpen, onScreencast, onAddElement 
         />
       </div>
       <div className="agent-browser-foot">
-        <span>{uiText("原生预览", "Browser preview")} · {port === "file" ? targetLabel : uiText(`端口 ${port}`, `Port ${port}`)}</span>
+        <span>{uiText("原生预览", "Browser preview")} · {port === "file" ? targetLabel : uiText(`cổng ${port}`, `Port ${port}`)}</span>
         <small role="status">
           {port === "file"
-            ? "页面在你的浏览器里直接渲染；文件改动后点刷新"
-            : "页面在你的浏览器里直接渲染；暂不支持热更新，代码改动后点刷新"}
+            ? "Trang được hiển thị trực tiếp trong trình duyệt của bạn; nhấp vào làm mới sau khi thay đổi tập tin."
+            : "Trang được hiển thị trực tiếp trong trình duyệt của bạn; cập nhật nóng chưa được hỗ trợ. Nhấp vào làm mới sau khi thay đổi mã."}
         </small>
       </div>
     </div>
@@ -239,7 +239,7 @@ function useElementPicker(frameRef, loads) {
     if (!picking) return undefined;
     const doc = frameDocument();
     if (!doc?.documentElement) {
-      setError("当前页面不支持标记元素");
+      setError("Trang hiện tại không hỗ trợ các yếu tố đánh dấu");
       setPicking(false);
       return undefined;
     }
@@ -342,13 +342,13 @@ function AnnotateButton({ picking, disabled = false, onClick }) {
     <button
       type="button"
       className={`agent-browser-annotate${picking ? " is-on" : ""}`}
-      title={picking ? "退出标记（Esc）" : "在页面上标记元素，加入对话框"}
+      title={picking ? "Dấu thoát (Esc)" : "Đánh dấu các thành phần trên trang và thêm hộp thoại"}
       aria-pressed={picking}
       disabled={disabled}
       onClick={onClick}
     >
       <HarnessIcon name="crosshair" size={14} />
-      <span>标记元素</span>
+      <span>đánh dấu phần tử</span>
     </button>
   );
 }
@@ -400,18 +400,18 @@ function PickOverlay({ stage, hover, picked, picking, error, busy = false, onAdd
     const top = below + 92 <= stage.clientHeight ? below : Math.max(8, picked.top - 92 - 8);
     const left = Math.max(8, Math.min(picked.left, stage.clientWidth - width - 8));
     popover = (
-      <div className="agent-browser-pick-popover" role="dialog" aria-label="选中的元素" style={{ top, left, width }}>
+      <div className="agent-browser-pick-popover" role="dialog" aria-label="phần tử được chọn" style={{ top, left, width }}>
         <div className="agent-browser-pick-name">{picked.label}</div>
         <div className="agent-browser-pick-actions">
           <button type="button" className="agent-browser-pick-primary" disabled={busy} onClick={onAdd}>
             <HarnessIcon name="chat" size={14} />
-            {busy ? "读取中…" : "加入对话框"}
+            {busy ? "Đang đọc..." : "Hộp thoại tham gia"}
           </button>
           <button type="button" className="agent-browser-pick-secondary" onClick={onRepick}>
-            重新选择
+            Chọn lại
           </button>
           <button type="button" className="agent-browser-pick-secondary" onClick={onCancel}>
-            取消
+            Hủy
           </button>
         </div>
       </div>
@@ -424,7 +424,7 @@ function PickOverlay({ stage, hover, picked, picking, error, busy = false, onAdd
       {popover}
       {picking ? (
         <div className="agent-browser-pick-hint" role="status">
-          点击要标记的元素，Esc 退出
+          Click vào phần tử cần đánh dấu, Esc để thoát
         </div>
       ) : null}
       {error ? (
@@ -493,7 +493,7 @@ function useScreencastPicker(runId, stageRef, screenRef) {
       const found = await inspect(point, false);
       if (gen === generation.current) setHover(box(found));
     } catch (err) {
-      if (gen === generation.current) setError(err.message || "无法检查页面元素");
+      if (gen === generation.current) setError(err.message || "Không thể kiểm tra thành phần trang");
     } finally {
       inflight.current = false;
       pump();
@@ -573,7 +573,7 @@ function useScreencastPicker(runId, stageRef, screenRef) {
         if (!found?.element) {
           setPicked(null);
           setPicking(true);
-          setError("这个位置没有可选的元素");
+          setError("Không có phần tử tùy chọn ở vị trí này");
         } else {
           setInspection(found);
           setPicked(box(found));
@@ -582,7 +582,7 @@ function useScreencastPicker(runId, stageRef, screenRef) {
         if (gen !== generation.current) return;
         setPicked(null);
         setPicking(true);
-        setError(err.message || "无法检查页面元素");
+        setError(err.message || "Không thể kiểm tra thành phần trang");
       } finally {
         if (gen === generation.current) setBusy(false);
       }
@@ -609,8 +609,8 @@ function ScreencastBrowser({
   const addressRef = useRef(null);
   const controller = useRef(null);
   const [page, setPage] = useState({ available: false, canGoBack: false, canGoForward: false, tabs: [] });
-  const [overlay, setOverlay] = useState({ text: "正在连接 Agent 浏览器…", tone: "idle" });
-  const [status, setStatus] = useState("连接中");
+  const [overlay, setOverlay] = useState({ text: "Đang kết nối với Trình duyệt Agent…", tone: "idle" });
+  const [status, setStatus] = useState("Đang kết nối");
   const [notice, setNotice] = useState("");
   const [address, setAddress] = useState("");
   const [denied, setDenied] = useState(false);
@@ -655,9 +655,9 @@ function ScreencastBrowser({
         if (starting && Date.now() - starting < 240000) setOverlay({ text: startingLabel(), tone: "idle" });
         else {
           starting = 0;
-          setOverlay({ text: next.reason || "Agent 浏览器尚未启动", tone: "idle", start: !readOnly });
+          setOverlay({ text: next.reason || "Trình duyệt Agent chưa được khởi động", tone: "idle", start: !readOnly });
         }
-        setStatus("未连接");
+        setStatus("Chưa kết nối");
         setPage((p) => ({ ...p, available: false }));
         return;
       }
@@ -670,7 +670,7 @@ function ScreencastBrowser({
         screen.src = `data:image/jpeg;base64,${next.frame}`;
         seq = next.seq;
       }
-      setOverlay(screen.getAttribute("src") ? null : { text: "正在等待第一帧画面…", tone: "idle" });
+      setOverlay(screen.getAttribute("src") ? null : { text: "Đang chờ khung hình đầu tiên...", tone: "idle" });
       if (document.activeElement !== addressRef.current)
         setAddress(next.url && next.url !== "about:blank" ? next.url : "");
       setPage({
@@ -715,7 +715,7 @@ function ScreencastBrowser({
         const next = await call({ ...body, ensure: true, after: seq });
         starting = 0;
         paint(next);
-        if (!next.available) notify(next.reason || "Agent 浏览器未能启动");
+        if (!next.available) notify(next.reason || "Trình duyệt Agent không khởi động được");
       } catch (err) {
         starting = 0;
         notify(err.message);
@@ -725,7 +725,7 @@ function ScreencastBrowser({
     }
     function navigate(url) {
       if (readOnly) {
-        notify(uiText("无权操作", "Permission denied"));
+        notify(uiText("Không được phép hoạt động", "Permission denied"));
         return;
       }
       if (state?.available) command({ operation: "navigate", url });
@@ -1064,9 +1064,9 @@ function ScreencastBrowser({
   return (
     <div className="agent-browser">
       <div className="agent-browser-bar">
-        {navButton("arrow-left", uiText("后退", "Back"), "back", disabled || !page.canGoBack)}
-        {navButton("arrow-right", uiText("前进", "Forward"), "forward", disabled || !page.canGoForward)}
-        {navButton("refresh", "刷新", "reload")}
+        {navButton("arrow-left", uiText("Trở lại", "Back"), "back", disabled || !page.canGoBack)}
+        {navButton("arrow-right", uiText("Chuyển tiếp", "Forward"), "forward", disabled || !page.canGoForward)}
+        {navButton("refresh", "Làm mới", "reload")}
         <form
           className="agent-browser-address"
           onSubmit={(event) => {
@@ -1080,8 +1080,8 @@ function ScreencastBrowser({
             ref={addressRef}
             type="text"
             spellCheck={false}
-            placeholder="输入网址或搜索内容"
-            aria-label={uiText("网址", "Address")}
+            placeholder="Nhập URL hoặc nội dung tìm kiếm"
+            aria-label={uiText("URL", "Address")}
             value={address}
             readOnly={denied}
             onChange={(event) => setAddress(event.target.value)}
@@ -1090,13 +1090,13 @@ function ScreencastBrowser({
             <AnnotateButton picking={pick.picking} disabled={!page.available} onClick={pick.toggle} />
           ) : null}
         </form>
-        {navButton("plus", uiText("新标签页", "New tab"), "newTab")}
+        {navButton("plus", uiText("Trang tab mới", "New tab"), "newTab")}
         {devServerTarget(address) ? (
           <button
             type="button"
             className="agent-browser-btn"
-            title="在原生预览中打开（你的浏览器直接渲染，操作更流畅）"
-            aria-label="在原生预览中打开"
+            title="Mở ở chế độ xem trước gốc (trình duyệt của bạn hiển thị trực tiếp, thao tác mượt mà hơn)"
+            aria-label="Mở ở chế độ xem trước gốc"
             onClick={() => onNative(devServerTarget(address))}
           >
             <HarnessIcon name="preview-expand" size={15} />
@@ -1104,7 +1104,7 @@ function ScreencastBrowser({
         ) : null}
       </div>
       {page.tabs.length > 1 ? (
-        <div className="agent-browser-tabs" role="tablist" aria-label="浏览器标签页">
+        <div className="agent-browser-tabs" role="tablist" aria-label="Tab trình duyệt">
           {page.tabs.map((tab) => (
             <div
               key={tab.id}
@@ -1120,13 +1120,13 @@ function ScreencastBrowser({
               >
                 {tab.title || tab.url ? (
                   <span data-i18n-skip="">{tab.title || tab.url}</span>
-                ) : uiText("新标签页", "New tab")}
+                ) : uiText("Trang tab mới", "New tab")}
               </button>
               <button
                 type="button"
                 className="agent-browser-tab-close"
-                title="关闭标签页"
-                aria-label="关闭标签页"
+                title="Đóng tab"
+                aria-label="Đóng tab"
                 disabled={denied}
                 onClick={() => controller.current?.command({ operation: "closeTab", targetId: tab.id })}
               >
@@ -1140,7 +1140,7 @@ function ScreencastBrowser({
         ref={stageRef}
         className={`agent-browser-stage${page.available ? "" : " is-offline"}`}
         tabIndex={0}
-        aria-label={denied ? "Agent 浏览器画面（只读）" : "Agent 浏览器画面，点击后可直接操作"}
+        aria-label={denied ? "Màn hình trình duyệt Agent (chỉ đọc)" : "Màn hình duyệt Agent, click để thao tác trực tiếp"}
       >
         <img ref={screenRef} className="agent-browser-screen" alt="" draggable={false} />
         <textarea
@@ -1157,7 +1157,7 @@ function ScreencastBrowser({
             {overlay.start && !denied ? (
               <button type="button" className="agent-browser-start" onClick={() => controller.current?.start()}>
                 <HarnessIcon name="globe" size={14} />
-                启动浏览器
+                Khởi động trình duyệt
               </button>
             ) : null}
           </div>
@@ -1194,8 +1194,8 @@ function ScreencastBrowser({
         <small role="status" data-tone={notice ? "error" : undefined}>
           {notice ||
             (denied
-              ? "你没有该项目的编辑权限，只能查看画面"
-              : "与 Agent 用的是同一个浏览器，点击画面即可接管操作")}
+              ? "Bạn không có quyền chỉnh sửa dự án này và chỉ có thể xem màn hình."
+              : "Sử dụng trình duyệt giống như Agent, click vào màn hình để thực hiện thao tác")}
         </small>
       </div>
     </div>

@@ -68,8 +68,8 @@ export function cliFailureSettles(text, engine, sameEngine) {
   if (missing) return missing.engine === engine;
   return (
     sameEngine &&
-    (value === "AI 助手生成失败，请稍后重试" ||
-      value === "AI 助手生成失败，具体原因见诊断信息")
+    (value === "Tạo trợ lý AI không thành công, vui lòng thử lại sau." ||
+      value === "Thế hệ trợ lý AI thất bại. Để biết lý do cụ thể, hãy xem thông tin chẩn đoán.")
   );
 }
 
@@ -225,7 +225,7 @@ function CLIInstallControl({ engine, label, onResult }) {
       ) : null}
       {status === "installing" ? (
         view.syncing ? <small role="status">{uiText("正在重新同步安装状态…", "Refreshing installation status…")}</small>
-          : <small>{uiText("安装在服务器上继续，关闭页面也不会中断。", "Installation continues on the server after you close this page.")}</small>
+          : <small>{uiText("Quá trình cài đặt tiếp tục trên máy chủ và sẽ không bị gián đoạn khi đóng trang.", "Installation continues on the server after you close this page.")}</small>
       ) : null}
     </div>
   );

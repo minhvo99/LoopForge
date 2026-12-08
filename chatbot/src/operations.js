@@ -24,7 +24,7 @@ export function reviewedOperation(draft, review = {}) {
     JSON.stringify(canonical(actual)) !==
       JSON.stringify(canonical(review.expected))
   )
-    throw Object.assign(Error("操作内容已更新，请重新核对后再确认。"), {
+    throw Object.assign(Error("Nội dung thao tác đã được cập nhật, vui lòng kiểm tra lại và xác nhận."), {
       draftChanged: true,
     });
   const result =
@@ -44,17 +44,17 @@ export function reviewedOperation(draft, review = {}) {
 }
 
 export function operationValidation(draft) {
-  if (!draft?.tool) return "缺少操作名称，无法执行。";
+  if (!draft?.tool) return "Thiếu tên thao tác và không thể thực thi được.";
   if (draft.tool === "issues_import_tapd") {
     if (
       typeof draft.body?.projectId !== "string" ||
       !draft.body.projectId.trim()
     )
-      return "请先指定导入的目标项目。";
+      return "Vui lòng chỉ định dự án đích trước khi nhập.";
     if (typeof draft.body?.url !== "string" || !draft.body.url.trim())
-      return "缺少 TAPD 需求链接。";
+      return "Thiếu liên kết yêu cầu TAPD.";
     if (!repositoryIds(draft.body).length)
-      return "请至少选择一个代码仓库后再确认导入。";
+      return "Vui lòng chọn ít nhất một kho lưu trữ mã trước khi xác nhận việc nhập.";
   }
   return "";
 }
@@ -106,7 +106,7 @@ export function operationSummary(
     : body.workflowId
       ? named("sop", body.workflowId)
       : draft.tool === "projects_save" && !existingProject
-        ? `${references.find((r) => r.type === "sop" && r.id === DEFAULT_PROJECT_WORKFLOW)?.name || "通用后端交付 LOOP"}（默认）`
+        ? `${references.find((r) => r.type === "sop" && r.id === DEFAULT_PROJECT_WORKFLOW)?.name || "LOOP bàn giao backend tổng quát"}(mặc định)`
         : "";
   const targetType = targetReferenceType(draft.tool);
   // A run of this conversation is already loaded with its LOOP snapshot.
@@ -128,27 +128,27 @@ export function operationSummary(
       body.nodeId);
   const fields = [
     [
-      "项目",
+      "Dự án",
       project ? projects.find((p) => p.id === project)?.name || project : "",
     ],
-    ["名称", name],
+    ["Tên", name],
     // A resolved target that repeats the name says nothing new.
     [
-      uiText("目标", "Target"),
+      uiText("Mục tiêu", "Target"),
       targetName === name && targetName !== target
         ? ""
         : targetName,
     ],
-    ["TAPD 链接", body.url],
+    ["liên kết TAPD", body.url],
     [
-      "代码仓库",
+      "Kho mã nguồn",
       repositoryIds(body)
         .map((id) => named("repository", id))
         .join("、"),
     ],
     ["LOOP", sop],
-    ["节点", nodeName],
-    ["说明", body.description || body.reason],
+    ["Bước", nodeName],
+    ["Mô tả", body.description || body.reason],
     ["澄清结论", draft.tool === "issues_dispatch" ? body.clarification : ""],
   ].filter(
     ([, value]) => value !== undefined && value !== null && value !== "",
@@ -157,15 +157,15 @@ export function operationSummary(
   const effect =
     {
       issues_import_tapd:
-        "从 TAPD 导入需求并关联所选仓库，导入后继续当前对话。",
-      issues_dispatch: "为这条需求派发 LOOP，创建新的运行。",
-      runs_start: "启动一次新的 LOOP 运行。",
-      runs_approve: "批准此节点，流程将继续执行后续节点。",
-      runs_reject: "退回此节点，流程将按 LOOP 的退回路径继续。",
-      issues_clarification_save: "保存澄清结果，并回写需求的外部来源。",
+        "Nhập yêu cầu từ TAPD và liên kết kho đã chọn, tiếp tục cuộc hội thoại hiện tại sau khi nhập.",
+      issues_dispatch: "Gửi LOOP cho yêu cầu này và tạo một lần chạy mới.",
+      runs_start: "Bắt đầu chạy LOOP mới.",
+      runs_approve: "Phê duyệt nút này và quá trình sẽ tiếp tục với các nút tiếp theo.",
+      runs_reject: "Quay trở lại nút này và quá trình sẽ tiếp tục theo đường dẫn trở lại của LOOP.",
+      issues_clarification_save: "Lưu kết quả làm rõ và ghi lại yêu cầu vào nguồn bên ngoài.",
       projects_save: existingProject
-        ? "修改这个项目的设置。"
-        : "新建一个独立项目，不归属当前对话所在的项目。",
+        ? "Sửa đổi cài đặt cho dự án này."
+        : "Tạo một dự án độc lập mới không thuộc về dự án chứa cuộc hội thoại hiện tại.",
     }[draft.tool] || uiText(
       `${title}，使用下方列出的目标与参数。`,
       `${displayCopy(title)} using the target and parameters below.`,
@@ -227,7 +227,7 @@ export function operationTargetReference(draft) {
 }
 export function operationError(value) {
   const text =
-    value instanceof Error ? value.message : String(value || "操作失败");
+    value instanceof Error ? value.message : String(value || "Thao tác thất bại");
   try {
     const data = JSON.parse(text);
     if (typeof data.error === "string") return data.error;

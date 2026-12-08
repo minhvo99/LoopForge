@@ -133,17 +133,17 @@ export default function IssueContext({
             className={`context-pill issue-context${issueUnavailable ? " is-unavailable" : ""}`}
             title={
               chat.session?.shared
-                ? uiText("需求由当前运行关联", "Requirement linked by this run")
+                ? uiText("Yêu cầu liên quan đến lần chạy hiện tại", "Requirement linked by this run")
                 : issueUnavailable
                   ? uiText("原关联需求不可用，点击重新关联或解除关联", "Linked requirement unavailable; click to relink or unlink")
-                  : uiText("关联当前会话的主需求；其他 @引用只作用于当前消息", "Link a primary requirement to this conversation; other @mentions apply only to one message")
+                  : uiText("Gắn với yêu cầu chính của phiên họp hiện tại; các tài liệu tham khảo @ khác chỉ áp dụng cho tin nhắn hiện tại", "Link a primary requirement to this conversation; other @mentions apply only to one message")
             }
             disabled={unavailable}
             onClick={() => setInternalOpen(true)}
           >
             <HarnessIcon name={issueUnavailable ? "warning" : "doc"} size={14} />
             <span data-i18n-skip={chat.issueId && !issueUnavailable ? "" : undefined}>
-              {issueUnavailable ? "关联需求不可用" : chat.issueId ? issue?.title || chat.issueId : "关联需求"}
+              {issueUnavailable ? "关联需求不可用" : chat.issueId ? issue?.title || chat.issueId : "Yêu cầu liên kết"}
             </span>
           </button>
           {chat.issueId && !issueUnavailable ? (
@@ -152,8 +152,8 @@ export default function IssueContext({
               href={issueHref(chat.issueId, chat.projectId)}
               target="_blank"
               rel="noreferrer"
-              title={uiText("打开关联需求", "Open linked requirement")}
-              aria-label={uiText("打开关联需求", "Open linked requirement")}
+              title={uiText("Mở các yêu cầu liên quan", "Open linked requirement")}
+              aria-label={uiText("Mở các yêu cầu liên quan", "Open linked requirement")}
             >
               <HarnessIcon name="preview-expand" size={13} />
             </a>
@@ -161,7 +161,7 @@ export default function IssueContext({
         </>
       ) : null}
       {open ? (
-        <Dialog title="会话主需求" onClose={close}>
+        <Dialog title="Yêu cầu chính của phiên" onClose={close}>
           <div className="issue-selector">
             <p className="issue-selector-desc">
               主需求可选。关联后，对话会读取该需求的最新内容。
@@ -180,7 +180,7 @@ export default function IssueContext({
                   disabled={unavailable || saving}
                   onClick={() => choose("")}
                 >
-                  {saving ? "解除中…" : "解除关联"}
+                  {saving ? "解除中…" : "Tách rời"}
                 </button>
               </div>
             ) : chat.issueId ? (
@@ -209,7 +209,7 @@ export default function IssueContext({
                   disabled={unavailable || saving}
                   onClick={() => choose("")}
                 >
-                  {saving ? "解除中…" : "解除关联"}
+                  {saving ? "解除中…" : "Tách rời"}
                 </button>
               </div>
             ) : null}
@@ -217,8 +217,8 @@ export default function IssueContext({
               <HarnessIcon name="search" size={16} interactive={false} aria-hidden="true" />
               <input
                 autoFocus
-                aria-label={uiText("搜索关联需求", "Search requirements")}
-                placeholder={uiText("搜索当前项目的需求…", "Search requirements in this project…")}
+                aria-label={uiText("Tìm kiếm yêu cầu liên quan", "Search requirements")}
+                placeholder={uiText("Tìm kiếm yêu cầu cho dự án hiện tại…", "Search requirements in this project…")}
                 value={query}
                 disabled={unavailable || saving}
                 onChange={(e) => setQuery(e.target.value)}
@@ -227,8 +227,8 @@ export default function IssueContext({
                 <button
                   type="button"
                   className="issue-search-clear"
-                  aria-label="清空搜索"
-                  title="清空搜索"
+                  aria-label="Xóa tìm kiếm"
+                  title="Xóa tìm kiếm"
                   disabled={unavailable || saving}
                   onClick={() => setQuery("")}
                 >
@@ -284,7 +284,7 @@ export default function IssueContext({
                 disabled={loading || unavailable || saving}
                 onClick={more}
               >
-                加载更多
+                Tải thêm
               </button>
             ) : null}
           </div>

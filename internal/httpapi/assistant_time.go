@@ -45,7 +45,7 @@ func assistantPlatformResultForModel(tool, text string) string {
 	return fitAssistantToolResult(tool, beijingTimestamps(text))
 }
 
-var assistantWeekdays = [...]string{"日", "一", "二", "三", "四", "五", "六"}
+var assistantWeekdays = [...]string{"Ngày", "một", "hai", "ba", "bốn", "năm", "Sáu"}
 
 // assistantClockNote tells the model the current Beijing time and how to state
 // times, so "today", "just now" and run timings match the user's clock.

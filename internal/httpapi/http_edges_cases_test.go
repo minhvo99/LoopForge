@@ -158,7 +158,7 @@ func TestMCPMarketFileAndBotIdentityErrors(t *testing.T) {
 		t.Fatalf("unbound message=%v %q %v", ok, msg, err)
 	}
 	ident.publicURL = staticPublicURL("bad")
-	if ok, msg, _ := ident.message(domain.NotificationBot{BotID: "b"}, domain.BotInteraction{SenderID: "s2", Content: "hello"}); !ok || !strings.Contains(msg, "外部访问地址") {
+	if ok, msg, _ := ident.message(domain.NotificationBot{BotID: "b"}, domain.BotInteraction{SenderID: "s2", Content: "hello"}); !ok || !strings.Contains(msg, "Địa chỉ truy cập bên ngoài") {
 		t.Fatalf("bad public URL=%v %q", ok, msg)
 	}
 }

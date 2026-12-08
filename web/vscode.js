@@ -27,12 +27,12 @@
     popout:svg('<path d="M9 2.5h4.5V7M13.5 2.5L7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3"/>')
   };
   function toolbarAction(icon,label,title){const b=document.createElement('button');b.type='button';b.className='vscode-action';b.title=title;b.setAttribute('aria-label',title);b.innerHTML=ICONS[icon]+'<span>'+label+'</span>';return b}
-  const status=document.createElement('span');status.className='vscode-toolbar-status';status.textContent=t('任务 IDE','Task IDE');status.setAttribute('aria-live','polite');
+  const status=document.createElement('span');status.className='vscode-toolbar-status';status.textContent=t("IDE tác vụ",'Task IDE');status.setAttribute('aria-live','polite');
   const actions=document.createElement('div');actions.className='vscode-toolbar-actions';
-  const terminal=toolbarAction('terminal',t('终端','Terminal'),t('新建终端','New terminal'));terminal.disabled=true;actions.append(terminal);
+  const terminal=toolbarAction('terminal',t("Nhà ga",'Terminal'),t("Tạo một thiết bị đầu cuối mới",'New terminal'));terminal.disabled=true;actions.append(terminal);
   // Opening the IDE in its own window used to hide behind the status bar
   // corner; embedded views now offer it right in the toolbar.
-  if(embedded){const popout=toolbarAction('popout',t('新窗口打开','Open in new window'),t('在新窗口打开 VS Code','Open VS Code in a new window'));popout.onclick=()=>postParent('popout');actions.append(popout)}
+  if(embedded){const popout=toolbarAction('popout',t("Cửa sổ mới mở ra",'Open in new window'),t("Mở Mã VS trong cửa sổ mới",'Open VS Code in a new window'));popout.onclick=()=>postParent('popout');actions.append(popout)}
   toolbar.append(status,actions);host.before(toolbar);
   const locationBar = document.createElement('div');
   locationBar.className = 'vscode-location';
@@ -51,8 +51,8 @@
   function paintWorkspaceLocation(info) {
     const name = info.location?.machineName || '';
     const path = info.available ? info.location?.hostPath || '' : '';
-    machineName.textContent = info.location?.kind === 'platform' || name === '平台执行机器（云端）'
-      ? t('平台执行机器（云端）','Platform runner (cloud)') : name;
+    machineName.textContent = info.location?.kind === 'platform' || name === "Máy thực thi nền tảng (đám mây)"
+      ? t("Máy thực thi nền tảng (đám mây)",'Platform runner (cloud)') : name;
     machineName.title = machineName.textContent;
     hostPath.textContent = hostPath.title = path;
     hostPath.hidden = copyPath.hidden = !path;
@@ -76,7 +76,7 @@
         if (copied) selection.removeAllRanges();
       }
     }
-    copyStatus.textContent = copied ? (english ? 'Copied' : '已复制') : (english ? 'Copy the selected path' : '请手动复制路径');
+    copyStatus.textContent = copied ? (english ? 'Copied' : "Sao chép") : (english ? 'Copy the selected path' : '请手动复制路径');
   };
 
   const environment=document.createElement('section');environment.className='vscode-environment';environment.setAttribute('aria-live','polite');environment.hidden=true;locationBar.after(environment);
@@ -86,9 +86,9 @@
     paintToolbar();
     if(environment.hidden)return;
     const copy=document.createElement('div'),heading=document.createElement('b'),detail=document.createElement('span');
-    heading.textContent=t('工作区准备失败','Workspace preparation failed');detail.textContent=info.error||t('可以继续查看已有文件，或重试准备终端。','Browse the existing files or retry terminal setup.');
+    heading.textContent=t("Chuẩn bị không gian làm việc không thành công",'Workspace preparation failed');detail.textContent=info.error||t('可以继续查看已有文件，或重试准备终端。','Browse the existing files or retry terminal setup.');
     copy.append(heading,detail);environment.append(copy);
-    const retry=workspaceButton(t('重试','Retry'),prepareEnvironment);
+    const retry=workspaceButton(t("Thử lại",'Retry'),prepareEnvironment);
     retry.disabled=!editing||preparingEnvironment;environment.append(retry);
   }
   async function refreshEnvironment(){
@@ -127,11 +127,11 @@
     const busy = environmentState?.status === 'busy';
     const preparing = preparingEnvironment || environmentState?.status === 'preparing';
     terminal.disabled = !editing || !window.agentflowIDEWorkbench || busy || preparing;
-    const details = [t('任务 IDE','Task IDE')];
-    if (currentInfo?.available) details.push(editing && !editor.hidden ? t('可编辑','Editable') : t('只读','Read-only'));
+    const details = [t("IDE tác vụ",'Task IDE')];
+    if (currentInfo?.available) details.push(editing && !editor.hidden ? t('可编辑','Editable') : t("Chỉ đọc",'Read-only'));
     if (globalThis.navigator?.onLine === false) details.push(t('浏览器已离线','Browser offline'));
-    if (editing && busy) details.push(t('等待工作区空闲…','Waiting for the workspace…'));
-    else if (editing && preparing) details.push(t('正在准备终端环境…','Preparing the terminal…'));
+    if (editing && busy) details.push(t("Đang chờ không gian làm việc được giải phóng…",'Waiting for the workspace…'));
+    else if (editing && preparing) details.push(t("Đang chuẩn bị môi trường đầu cuối...",'Preparing the terminal…'));
     const seconds = Number(currentInfo?.idleTimeoutSeconds);
     if (seconds > 0) {
       const [amount, unit] = seconds % 3600 === 0 ? [seconds / 3600, 'hour']
@@ -214,7 +214,7 @@
     }
   }
   function retryButton() {
-    return workspaceButton(t('重试','Retry'),()=>location.reload());
+    return workspaceButton(t("Thử lại",'Retry'),()=>location.reload());
   }
   function showError(title, message) {
     editor.hidden = true;
@@ -234,7 +234,7 @@
         if (res.ok || signal?.aborted) throw err;
         return {};
       });
-      if (res.status === 401) throw new Error(t('请先登录平台后再打开工作区','Sign in to open the workspace.'));
+      if (res.status === 401) throw new Error(t("Vui lòng đăng nhập vào nền tảng trước khi mở không gian làm việc",'Sign in to open the workspace.'));
       if (!res.ok) {
         const err = new Error(body.error || `HTTP ${res.status}`);
         err.code = body.code;
@@ -252,7 +252,7 @@
   async function browseFiles(dir='') {
     const request = ++browserRequest;
     const back = workspaceButton(t('重试打开 IDE','Retry IDE'),()=>location.reload());
-    showStatus(t('正在加载文件…','Loading files…'),'',true,[back]);
+    showStatus(t("Đang tải tập tin…",'Loading files…'),'',true,[back]);
     try {
       const {entries,truncated} = await workspaceRequest('/tree?path='+encodeURIComponent(dir));
       if (request !== browserRequest) return;
@@ -325,7 +325,7 @@
   }
 
   async function restoreWorkspace() {
-    showStatus(t('正在恢复工作区…','Restoring the workspace…'),'',true);
+    showStatus(t("Đang khôi phục không gian làm việc…",'Restoring the workspace…'),'',true);
     const response = await workspaceRequest('/restore',{
       method:'POST',headers:{'Content-Type':'application/json',Prefer:'respond-async'},body:'{}'
     });
@@ -344,7 +344,7 @@
   window.openVSCodeWindow = openVSCodeWindow;
 
   if (!runId) {
-    showError(t('缺少 Run ID','Run ID missing'),t('请从 LOOP 运行详情打开工作区。','Open the workspace from the LOOP run details.'));
+    showError(t("Thiếu ID chạy",'Run ID missing'),t("Vui lòng mở không gian làm việc từ chi tiết chạy LOOP.",'Open the workspace from the LOOP run details.'));
     return;
   }
 
@@ -365,7 +365,7 @@
         paintWorkspaceLocation(info);
       }
       if (!info.available) {
-        showError(t('当前无法浏览工作区','Workspace unavailable'),info.reason || '');
+        showError(t("Không thể duyệt không gian làm việc ngay bây giờ",'Workspace unavailable'),info.reason || '');
         return;
       }
       currentInfo = info;
@@ -449,7 +449,7 @@
     screen.hidden = true;
     paintToolbar();
   })().catch(err => {
-    showError(t('VS Code 启动失败','Could not start VS Code'),err?.message || String(err));
+    showError(t("Mã VS không khởi động được",'Could not start VS Code'),err?.message || String(err));
   });
 
   function createWorkbench(workbench,uriMod,workspaceReadOnly,repositories,workspaceChanges) {
@@ -509,13 +509,13 @@
         },
         windowIndicator: {
           label: `$(remote) LOOP ${runId.slice(-12)}`,
-          tooltip: workspaceReadOnly ? t('任务工作区 · 只读','Task workspace · Read-only') : t('任务工作区 · 可读写及交互式终端','Task workspace · Editable with interactive terminals'),
+          tooltip: workspaceReadOnly ? t("Không gian làm việc tác vụ · Chỉ đọc",'Task workspace · Read-only') : t("Không gian làm việc · Thiết bị đầu cuối có thể đọc, ghi và tương tác",'Task workspace · Editable with interactive terminals'),
           command: embedded ? 'agentflow.popout' : undefined
         },
         commands: [
           {
             id: 'agentflow.popout',
-            label: t('在新窗口打开 VS Code','Open VS Code in a new window'),
+            label: t("Mở Mã VS trong cửa sổ mới",'Open VS Code in a new window'),
             menu: 1,
             handler: () => {
               if (embedded) postParent('popout');
@@ -524,7 +524,7 @@
           },
           {
             id: 'agentflow.maximize',
-            label: t('沉浸模式','Focus mode'),
+            label: t("Chế độ ngâm",'Focus mode'),
             menu: 1,
             handler: () => postParent('maximize')
           }

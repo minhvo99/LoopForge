@@ -5,7 +5,7 @@ const { createDOM } = require('./hui_fake_dom');
 (async () => {
   const dom = createDOM();
   const { document, window } = dom;
-  const form = dom.html(`<form id="report"><label>开始日期<input type="date" name="from" value="2026-03-15" min="2026-03-03" max="2026-04-10"></label></form>`);
+  const form = dom.html(`<form id="report"><label>Ngày bắt đầu<input type="date" name="from" value="2026-03-15" min="2026-03-03" max="2026-04-10"></label></form>`);
   dom.load(path.join(__dirname, 'app/hui-select.js'));
   dom.load(path.join(__dirname, 'app/hui-date.js'));
   const HuiDate = window.HuiDate;
@@ -40,7 +40,7 @@ const { createDOM } = require('./hui_fake_dom');
   const days = () => api.panel.querySelectorAll('.hui-date-day');
   const day = key => api.panel.querySelector(`[data-date="${key}"]`);
   assert.strictEqual(days().length, 42, 'six weeks are always rendered');
-  assert.deepStrictEqual(api.panel.querySelectorAll('.hui-date-weekday').map(n => n.textContent), ['一', '二', '三', '四', '五', '六', '日']);
+  assert.deepStrictEqual(api.panel.querySelectorAll('.hui-date-weekday').map(n => n.textContent), ["một", "hai", "ba", "bốn", "năm", "Sáu", "Ngày"]);
   assert.strictEqual(days()[0].dataset.date, '2026-02-23', 'weeks start on Monday');
   assert.ok(days()[0].classList.contains('is-outside'));
   assert.ok(day('2026-03-15').classList.contains('is-selected'));
@@ -99,7 +99,7 @@ const { createDOM } = require('./hui_fake_dom');
   api.panel.querySelectorAll('.hui-date-action')[0].click();
   assert.strictEqual(input.value, '');
   assert.deepStrictEqual(events.slice(2), ['input', 'change:'], 'clear writes an empty value');
-  assert.strictEqual(value().textContent, '选择日期');
+  assert.strictEqual(value().textContent, "Chọn ngày");
   assert.ok(value().classList.contains('is-placeholder'));
 
   input.required = true;
@@ -127,7 +127,7 @@ const { createDOM } = require('./hui_fake_dom');
   await dom.settle();
   const lateInput = late.querySelector('input');
   assert.ok(late.querySelector('.hui-date-trigger'), 'inputs inserted later are enhanced');
-  assert.strictEqual(late.querySelector('.hui-date-value').textContent, '选择日期');
+  assert.strictEqual(late.querySelector('.hui-date-value').textContent, "Chọn ngày");
   assert.ok(!skipped.querySelector('.hui-date-trigger'), '[data-native] keeps the browser date input');
   assert.strictEqual(HuiDate.enhance(skipped.querySelector('input')), null);
 

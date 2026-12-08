@@ -23,7 +23,7 @@ func scheduleSessionFixture(t *testing.T) (*assistantHandlers, domain.User, doma
 	if err := st.PutProject(domain.Project{ID: "sess-project", Name: "Sess", OwnerID: owner.ID}); err != nil {
 		t.Fatal(err)
 	}
-	job := domain.ScheduleJob{ID: "sess-job", Name: "巡检", ProjectID: "sess-project", SkipDispatch: true, AssistantPrompt: "检查", IntervalSec: 3600, Enabled: true}
+	job := domain.ScheduleJob{ID: "sess-job", Name: "巡检", ProjectID: "sess-project", SkipDispatch: true, AssistantPrompt: "Kiểm tra", IntervalSec: 3600, Enabled: true}
 	h := &assistantHandlers{deps: &deps{repo: st}}
 	replies := 0
 	h.generate = func(context.Context, string, domain.User) (string, error) {

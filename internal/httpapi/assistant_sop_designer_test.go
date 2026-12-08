@@ -74,7 +74,7 @@ func TestSOPDesignerConversationIsPrivateAndServerOwned(t *testing.T) {
 	}
 	first := calls()[0]
 	system, prompt := first.flag("--system-prompt"), first.prompt()
-	if !strings.Contains(system, "AI 编排助手") || strings.Contains(system, "workbench_workspace_open") {
+	if !strings.Contains(system, "Trợ lý luồng AI") || strings.Contains(system, "workbench_workspace_open") {
 		t.Fatalf("designer turn did not use its own system prompt: %s", system)
 	}
 	for _, want := range []string{"workbench-dev：开发工程师", `"id":"sop-a"`, "参考的已有 LOOP「参考流程」", "加一个评审节点"} {
@@ -85,7 +85,7 @@ func TestSOPDesignerConversationIsPrivateAndServerOwned(t *testing.T) {
 	if !strings.Contains(prompt, "脚本共 500 字") {
 		t.Fatalf("a long script reads as empty to the model:\n%s", prompt)
 	}
-	for _, unwanted := range []string{"当前是平台模式", "源码文件列表", "子 Agent", `"position"`, strings.Repeat("x", 500)} {
+	for _, unwanted := range []string{"当前是平台模式", "源码文件列表", "Agent phụ", `"position"`, strings.Repeat("x", 500)} {
 		if strings.Contains(prompt, unwanted) {
 			t.Fatalf("designer prompt carries workbench or layout text %q:\n%s", unwanted, prompt)
 		}
@@ -208,7 +208,7 @@ func TestSOPDesignerDraftNormalization(t *testing.T) {
 		t.Fatalf("drafts = %+v", drafts)
 	}
 	var body map[string]any
-	if err := json.Unmarshal(drafts[0].Body, &body); err != nil || body["id"] != "sop-a" || body["name"] != "交付" {
+	if err := json.Unmarshal(drafts[0].Body, &body); err != nil || body["id"] != "sop-a" || body["name"] != "Bàn giao" {
 		t.Fatalf("draft body = %s %v", drafts[0].Body, err)
 	}
 	fresh := sopDesignerDrafts(assistantRequest{Surface: assistantSurfaceSOPDesigner, WorkflowID: "sop-new"}, []assistantDraft{{Tool: "workflows_save", Body: json.RawMessage(`{"name":"新流程"}`)}})

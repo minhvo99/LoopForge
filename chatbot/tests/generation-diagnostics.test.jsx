@@ -64,7 +64,7 @@ describe("generation diagnostics", () => {
     );
     expect(screen.getByText(failure.message)).toBeInTheDocument();
     expect(read).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "查看详情" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
     expect(await screen.findByText("request-example")).toBeInTheDocument();
     const details = screen.getByText("最近一次模型服务错误").closest(".diagnostic-details");
     expect(details.firstElementChild).toHaveTextContent("HTTP 429");
@@ -72,11 +72,11 @@ describe("generation diagnostics", () => {
     expect(screen.getByText("trace-example")).toBeInTheDocument();
     expect(screen.getByText("退出码 7")).toBeInTheDocument();
     expect(screen.getByText("调用 1 · codebuddy v2.185.0")).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "下载诊断" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Tải xuống chẩn đoán" })).toHaveAttribute(
       "href",
       "/api/assistant/sessions/session-one/generations/turn-one/diagnostics?download=1",
     );
-    expect(screen.getByRole("button", { name: "查看详情" })).toHaveAttribute(
+    expect(screen.getByRole("button", { name: "Xem chi tiết" })).toHaveAttribute(
       "aria-expanded",
       "true",
     );
@@ -104,9 +104,9 @@ describe("generation diagnostics", () => {
         failure={failure}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "复制诊断" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép chẩn đoán" }));
     expect(await screen.findByRole("status")).toHaveTextContent(
-      "已复制诊断信息",
+      "Sao chép thông tin chẩn đoán",
     );
     expect(read).toHaveBeenCalledWith(
       "/api/assistant/sessions/session-one/generations/turn-one/diagnostics",
@@ -126,8 +126,8 @@ describe("generation diagnostics", () => {
       screen.queryByText(/没有.*进展|已运行|90 秒/),
     ).not.toBeInTheDocument();
     expect(read).not.toHaveBeenCalled();
-    fireEvent.click(screen.getByRole("button", { name: "诊断信息" }));
-    fireEvent.click(await screen.findByRole("button", { name: "刷新诊断" }));
+    fireEvent.click(screen.getByRole("button", { name: "Thông tin chẩn đoán" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Làm mới chẩn đoán" }));
     await waitFor(() => expect(read).toHaveBeenCalledTimes(2));
   });
   test("shows retrieval errors and ignores a late response from another turn", async () => {
@@ -144,7 +144,7 @@ describe("generation diagnostics", () => {
         failure={failure}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "查看详情" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
     rerender(
       <GenerationDiagnostics
         sessionId="session-two"
@@ -157,11 +157,11 @@ describe("generation diagnostics", () => {
       expect(screen.queryByText("request-example")).not.toBeInTheDocument(),
     );
     read.mockRejectedValueOnce(new Error("该轮次没有可用的诊断记录"));
-    fireEvent.click(screen.getByRole("button", { name: "查看详情" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
     expect(await screen.findByRole("alert")).toHaveTextContent(
       "该轮次没有可用的诊断记录",
     );
-    expect(screen.getByRole("link", { name: "下载诊断" })).toHaveAttribute(
+    expect(screen.getByRole("link", { name: "Tải xuống chẩn đoán" })).toHaveAttribute(
       "href",
       expect.stringContaining("session-two/generations/turn-two"),
     );
@@ -214,7 +214,7 @@ describe("generation diagnostics", () => {
         failure={failure}
       />,
     );
-    fireEvent.click(screen.getByRole("button", { name: "查看详情" }));
+    fireEvent.click(screen.getByRole("button", { name: "Xem chi tiết" }));
     expect(await screen.findByText("api-prod-1")).toBeInTheDocument();
     expect(screen.getByText("CHECKPOINT_LOST")).toBeInTheDocument();
     expect(screen.getByText("tapd__stories_list")).toBeInTheDocument();
@@ -230,8 +230,8 @@ describe("generation diagnostics", () => {
       />,
     );
     expect(screen.getByText(failure.message)).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "查看详情" })).toBeNull();
-    expect(screen.queryByRole("link", { name: "下载诊断" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Xem chi tiết" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Tải xuống chẩn đoán" })).toBeNull();
     rerender(
       <GenerationDiagnostics
         sessionId="session-one"

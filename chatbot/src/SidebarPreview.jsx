@@ -15,7 +15,7 @@ export function SidebarSection({
   return (
     <section
       className={`sidebar-project-section ${className}`.trim()}
-      aria-label={uiText(`${title}的会话`, `${title} conversations`)}
+      aria-label={uiText(`${title}phiên của`, `${title} conversations`)}
     >
       <button
         type="button"

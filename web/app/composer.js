@@ -160,7 +160,7 @@ function fillReqWorkflow(preferred){
   const preferredId=String(preferred||select.value||'').trim();
   const fallback=defaultSOPForIssue({projectId:state.projectFilter,kind:'requirement'});
   const selected=opts.some(w=>w.id===preferredId)?preferredId:(opts.some(w=>w.id===fallback)?fallback:(opts[0]?.id||''));
-  select.innerHTML=opts.map(w=>`<option value="${escapeHTML(w.id)}" ${w.id===selected?'selected':''} data-i18n-skip>${escapeHTML(w.name)}</option>`).join('')||'<option value="">暂无可选 LOOP</option>';
+  select.innerHTML=opts.map(w=>`<option value="${escapeHTML(w.id)}" ${w.id===selected?'selected':''} data-i18n-skip>${escapeHTML(w.name)}</option>`).join('')||"<option value=\"\">Không có sẵn LOOP</option>";
   if(selected)select.value=selected;
   window.enhanceSelect?.(select)?.refresh?.();
 }
@@ -207,7 +207,7 @@ function renderReqDelivery(){
     }
   });
   const hint=$('#reqDeliverySOPHint');
-  if(hint)hint.textContent=hasSOP?'按选定的 LOOP 流程跑，可手动或定时触发':'当前项目还没有可运行的 LOOP';
+  if(hint)hint.textContent=hasSOP?"Chạy LOOP đã chọn, thủ công hoặc theo lịch trình":"Dự án này chưa có LOOP có thể chạy được";
   const field=$('#reqWorkflowField');
   if(field)field.hidden=delivery!=='sop';
   renderReqWorkflowPreview();
@@ -250,12 +250,12 @@ function renderReqRepositoryPicker(){
   const removable=selected.length>1;
   const tags=selected.map(id=>{
     const name=escapeHTML(repos.find(item=>item.id===id)?.name||id);
-    const def=id===project?.defaultRepositoryId?'<span class="req-chip-def">默认</span>':'';
+    const def=id===project?.defaultRepositoryId?"<span class=\"req-chip-def\">Mặc định</span>":'';
     if(!removable)return `<span class="repo-picker-tag is-single">${name}${def}</span>`;
     return `<span class="repo-picker-tag">${name}${def}<button type="button" data-remove-req-repo="${escapeHTML(id)}" aria-label="移除 ${name}">×</button></span>`;
   }).join('');
-  const empty=!repos.length?'<span class="req-help">未绑定仓库</span>':(!selected.length?'<span class="req-help">未选择仓库</span>':'');
-  const add=leftover.length?`<select class="repo-picker-select" aria-label="添加仓库"><option value="">＋ 添加仓库</option>${leftover.map(r=>`<option value="${escapeHTML(r.id)}" data-i18n-skip>${escapeHTML(r.name)}</option>`).join('')}</select>`:'';
+  const empty=!repos.length?"<span class=\"req-help\">Không có liên kết repo</span>":(!selected.length?"<span class=\"req-help\">Chưa chọn kho</span>":'');
+  const add=leftover.length?`<select class="repo-picker-select" aria-label="Thêm kho lưu trữ"><option value="">+ Thêm kho</option>${leftover.map(r=>`<option value="${escapeHTML(r.id)}" data-i18n-skip>${escapeHTML(r.name)}</option>`).join('')}</select>`:'';
   host.innerHTML=`<div class="repo-picker-field">${tags}${empty}${add}</div>`;
   host.querySelectorAll('[data-remove-req-repo]').forEach(b=>b.onclick=e=>{
     e.stopPropagation?.();
@@ -275,7 +275,7 @@ function syncReqBaseBranch(){
   updateIssueBaseBranchInput(input,hint,selectedReqRepositoryIds());
   if(!input||!hint)return;
   input.title=hint.textContent||'';
-  hint.textContent=input.disabled?'只选一个仓库时可指定分支，否则从各自主分支新建':'';
+  hint.textContent=input.disabled?"Khi chỉ chọn một kho, bạn có thể chỉ định một nhánh, nếu không hãy tạo một kho mới từ nhánh chính tương ứng.":'';
   hint.hidden=!hint.textContent;
 }
 function selectedReqBaseBranch(){
@@ -284,9 +284,9 @@ function selectedReqBaseBranch(){
 function reqRepoNames(ids){
   const repos=reqProjectRepositories();
   const names=(ids||[]).map(id=>repos.find(r=>r.id===id)?.name||id);
-  if(!names.length)return '未选择';
+  if(!names.length)return "Chưa chọn";
   const t=(zh,en)=>typeof lfT==='function'?lfT(zh,en):zh;
-  return names.length===1?names[0]:t(`${names[0]} 等 ${names.length} 个`,`${names[0]} +${names.length-1}`);
+  return names.length===1?names[0]:t(`${names[0]} và những người khác ${names.length} mục`,`${names[0]} +${names.length-1}`);
 }
 function renderReqRepoChip(){
   const chip=$('#reqRepoChip');
@@ -295,7 +295,7 @@ function renderReqRepoChip(){
   const label=$('#reqRepoChipLabel');
   if(!label)return;
   const branch=selectedReqBaseBranch();
-  label.innerHTML=`仓库 <b>${escapeHTML(reqRepoNames(selectedReqRepositoryIds()))}</b>${branch?` · ${escapeHTML(branch)}`:''}`;
+  label.innerHTML=`Kho mã nguồn <b>${escapeHTML(reqRepoNames(selectedReqRepositoryIds()))}</b>${branch?` · ${escapeHTML(branch)}`:''}`;
 }
 function toggleReqRepoPopover(open){
   const pop=$('#reqRepoPopover');
@@ -316,7 +316,7 @@ function renderReqContext(){
   renderReqDelivery();
 }
 function reqFooterNote(){
-  return reqUsesSOP()?'建单后可在详情里触发 LOOP，也可以先去对话里把需求聊清楚':'不绑定 LOOP，定时任务也不会自动认领；以后想跑 LOOP 可在详情里选择';
+  return reqUsesSOP()?"Kích hoạt LOOP từ chi tiết hoặc làm rõ nó trong trò chuyện trước":"Không có LOOP nào bị ràng buộc và các công việc đã lên lịch sẽ không được thực hiện; chọn một LOOP chi tiết sau nếu cần";
 }
 function renderReqFooter(){
   const creating=!!state.reqCreating;
@@ -332,12 +332,12 @@ function renderReqFooter(){
     create.title=reason;
     create.innerHTML=creating==='issue'
       ? `<span class="req-spin" aria-hidden="true"></span>${lfT('正在创建…','Creating…')}`
-      : lfT('创建需求','Create requirement');
+      : lfT("Yêu cầu được tạo",'Create requirement');
   }
   if(chat){
     chat.disabled=creating||!!reason;
-    chat.title=reason||'建单后打开 AI 工作台，新对话里已 @ 这个需求';
-    chat.innerHTML=creating==='chat'?'<span class="req-spin" aria-hidden="true"></span>正在创建…':`${reqIcon('chat')}创建并去对话澄清`;
+    chat.title=reason||"Mở không gian làm việc AI với yêu cầu này @-được đề cập trong cuộc trò chuyện mới";
+    chat.innerHTML=creating==='chat'?"<span class=\"req-spin\" aria-hidden=\"true\"></span>Tạo…":`${reqIcon('chat')}Tạo và làm rõ trong trò chuyện`;
   }
   const note=$('#reqComposerHint');
   if(note)note.textContent=reqFooterNote();
@@ -362,7 +362,7 @@ function renderReqTarget(){
   const field=$('#reqTarget')?.closest('.req-field');
   if(field)field.hidden=!tapdReady;
   const hint=$('#reqTargetTAPDHint');
-  if(hint)hint.textContent=tapdReady?'先在平台建单，再同步到 TAPD':'未配置';
+  if(hint)hint.textContent=tapdReady?"Đầu tiên đặt lệnh trên nền tảng rồi đồng bộ hóa với TAPD":"Chưa cấu hình";
   hydrateReqIcons($('#reqTarget'));
 }
 function setReqTarget(target){
@@ -373,7 +373,7 @@ function setReqTarget(target){
 }
 function updateReqCharCount(){
   const count=$('#reqCharCount'),len=($('#chatInput')?.value||'').length;
-  if(count)count.textContent=len?lfT(`${len} 字`,`${len} chars`):'';
+  if(count)count.textContent=len?lfT(`${len} chữ`,`${len} chars`):'';
 }
 function onReqDescriptionInput(){
   updateReqCharCount();
@@ -463,13 +463,13 @@ function restoreRequirementComposer(){
   return true;
 }
 async function closeRequirementComposer(){
-  if(requirementComposerBusy())return toast('正在建单，请稍候');
+  if(requirementComposerBusy())return toast("Đang tạo yêu cầu, vui lòng đợi");
   $('#requirementModal').classList.remove('open');
   resetRequirementComposer();
   clearRequirementComposer();
 }
 function openRequirementWizard(){
-  if(!(state.data.projects||[]).length){switchView('projects');return toast('请先创建项目')}
+  if(!(state.data.projects||[]).length){switchView('projects');return toast("Tạo dự án trước")}
   if(requirementComposerOpen()){
     setTimeout(()=>$('#chatInput')?.focus(),0);
     return;
@@ -500,7 +500,7 @@ function normalizeClarifyParsed(parsed){
 }
 function clarifyToolLabel(tool){
   const name=String(tool||'').replace(/^mcp__agentflow_session__/,'');
-  return ({Read:'读取',Grep:'搜索',Glob:'查找',MCP:'MCP',submit_clarification:'提交结论',submit_assistant_reply:'提交回复'})[name]||name||'操作';
+  return ({Read:"Đọc",Grep:"Tìm kiếm",Glob:"Tìm",MCP:'MCP',submit_clarification:"Gửi kết quả",submit_assistant_reply:"Gửi trả lời"})[name]||name||"Hành động";
 }
 function collectRequirementDraft(){
   const description=reqDescription();
@@ -531,11 +531,11 @@ async function pushIssueToTAPDFromDetail(issueId){
   if(!issueId)return;
   try{
     const current=(state.data.issues||[]).find(i=>i.id===issueId)||state.issueDetailData?.issue;
-    if(!current)return toast('未找到工作项');
-    if(!projectTAPDReady((state.data.projects||[]).find(p=>p.id===current.projectId)))return toast('当前项目未配置 TAPD，无法同步');
+    if(!current)return toast("Không tìm thấy mục công việc");
+    if(!projectTAPDReady((state.data.projects||[]).find(p=>p.id===current.projectId)))return toast("Dự án hiện tại không được cấu hình với TAPD và không thể đồng bộ hóa.");
     const updated=await pushExistingIssueToTAPD(current);
     renderIssues();
-    toast(lfT(`已在 TAPD 创建需求 ${updated.externalRef?.externalId||''}`,`Created requirement ${updated.externalRef?.externalId||''} in TAPD`),'ok');
+    toast(lfT(`Yêu cầu được tạo trong TAPD ${updated.externalRef?.externalId||''}`,`Created requirement ${updated.externalRef?.externalId||''} in TAPD`),'ok');
     if(state.drawerOpen)openIssueDetail(updated.id);
   }catch(e){toast(e.message,'err')}
 }
@@ -544,14 +544,14 @@ async function pushIssueToTAPDFromDetail(issueId){
 async function createIssueFromChat(target,mode){
   target=target||state.reqTarget||'local';
   const toChat=mode==='chat';
-  if(target!=='local'&&target!=='tapd')return toast('请选择平台或 TAPD');
+  if(target!=='local'&&target!=='tapd')return toast("Vui lòng chọn nền tảng hoặc TAPD");
   const draft=collectRequirementDraft();
   if(!draft.title&&!draft.description&&!reqAttachments.length){$('#reqTitle')?.focus();return toast('请填写标题或描述')}
-  if(target==='tapd'&&!projectTAPDReady())return toast('当前项目未配置 TAPD');
-  if(state.reqCreating)return toast('正在建单，请勿重复点击');
+  if(target==='tapd'&&!projectTAPDReady())return toast("TAPD không được cấu hình trong dự án hiện tại");
+  if(state.reqCreating)return toast("Đang tạo vui lòng không click lại");
   const useSOP=reqUsesSOP();
   const workflowId=selectedReqWorkflowId();
-  if(useSOP&&!workflowId)return toast('请选择 LOOP，或改为不使用 LOOP');
+  if(useSOP&&!workflowId)return toast("Chọn LOOP hoặc chuyển sang Không LOOP");
   state.reqCreating=toChat?'chat':'issue';
   renderReqFooter();
   const project=currentProject();
@@ -567,7 +567,7 @@ async function createIssueFromChat(target,mode){
       repositoryIds:selectedReqRepositoryIds(),
       baseBranch:selectedReqBaseBranch(),
       assigneeUserId:Number(state.currentUser?.id)||0,
-      title:draft.title||'新工作项',
+      title:draft.title||"Hạng mục công việc mới",
       description:draft.description,
       priority:'medium',
     });
@@ -588,9 +588,9 @@ async function createIssueFromChat(target,mode){
     $('#requirementModal').classList.remove('open');
     resetRequirementComposer();
     renderIssues();
-    if(syncError)toast('已在平台建单，TAPD 同步失败：'+syncError,'err');
-    else if(target==='tapd')toast(lfT(`已创建需求并同步 TAPD ${issue.externalRef?.externalId||''}`,`Requirement created and synced to TAPD ${issue.externalRef?.externalId||''}`),'ok');
-    else toast(toChat?'已创建需求，在对话里继续澄清':(useSOP?'已在平台创建需求，可在详情里触发 LOOP':'已创建需求（不使用 LOOP）'),'ok');
+    if(syncError)toast("Một đơn hàng đã được đặt trên nền tảng nhưng đồng bộ hóa TAPD không thành công:"+syncError,'err');
+    else if(target==='tapd')toast(lfT(`Yêu cầu được tạo và đồng bộ hóa TAPD ${issue.externalRef?.externalId||''}`,`Requirement created and synced to TAPD ${issue.externalRef?.externalId||''}`),'ok');
+    else toast(toChat?"Yêu cầu được tạo. Tiếp tục làm rõ nó trong cuộc trò chuyện.":(useSOP?"Yêu cầu được tạo. Bắt đầu LOOP từ chi tiết của nó":"Yêu cầu được tạo (không có LOOP)"),'ok');
     if(toChat)openIssueInChat(issue,{intent:'clarify'});
     else openIssueDetail(issue.id);
   }catch(err){toast(err.message,'err')}

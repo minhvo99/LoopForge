@@ -7,9 +7,9 @@ const run = (status, nodes) => ({
   id: "run-1",
   status,
   workflowSnapshot: {
-    name: "通用后端交付 LOOP",
+    name: "LOOP bàn giao backend tổng quát",
     nodes: [
-      { id: "design", name: "方案设计", type: "agent" },
+      { id: "design", name: "Thiết kế giải pháp", type: "agent" },
       { id: "mr", name: "提交 MR", type: "agent" },
       { id: "approve", name: "上线确认", type: "approval" },
     ],
@@ -42,7 +42,7 @@ test("failed and waiting nodes surface with the reason in workflow order", () =>
   assert.deepEqual(
     problems.map((p) => [p.nodeName, p.kind]),
     [
-      ["方案设计", "failed"],
+      ["Thiết kế giải pháp", "failed"],
       ["提交 MR", "waiting_approval"],
       ["上线确认", "waiting_approval"],
     ],
@@ -106,10 +106,10 @@ test("approval reason names completed upstream, downstream, rework and instructi
   const { approvalWaitReason } = await import("../src/runs.js");
   const run = {
     workflowSnapshot: {
-      name: "通用后端交付 LOOP",
+      name: "LOOP bàn giao backend tổng quát",
       nodes: [
-        { id: "impl", name: "代码实现" },
-        { id: "test", name: "测试" },
+        { id: "impl", name: "Thực thi mã" },
+        { id: "test", name: "Kiểm tra" },
         {
           id: "gate",
           name: "上线确认",
@@ -117,7 +117,7 @@ test("approval reason names completed upstream, downstream, rework and instructi
           rejectTo: "impl",
           taskPrompt: "检查测试报告和 MR 改动范围",
         },
-        { id: "release", name: "发布" },
+        { id: "release", name: "Xuất bản" },
       ],
       edges: [
         { source: "impl", target: "gate" },

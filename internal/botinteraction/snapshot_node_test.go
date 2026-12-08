@@ -25,7 +25,7 @@ func TestSnapshotNode(t *testing.T) {
 
 func TestCardReworkTargetMissing(t *testing.T) {
 	run := domain.Run{WorkflowSnapshot: domain.WorkflowDefinition{Nodes: []domain.WorkflowNode{
-		{ID: "review", RejectTo: "gone"}, {ID: "plain"}, {ID: "fix", Name: "修复"},
+		{ID: "review", RejectTo: "gone"}, {ID: "plain"}, {ID: "fix", Name: "Sửa"},
 	}}}
 	for _, id := range []string{"review", "plain", "unknown"} {
 		if got := cardReworkTarget(run, id); got != "" {

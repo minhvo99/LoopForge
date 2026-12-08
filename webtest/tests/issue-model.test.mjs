@@ -74,23 +74,23 @@ test('issue model derives lanes, health, stages, outcomes, and action markup', a
   assert.deepEqual(result.laneNames, [['product','not_started','产品交付'],['backend','not_started','后端交付']]);
   assert.deepEqual(result.quick, ['wf-back','wf-fix']);
   assert.equal(result.activeStage.label, '定义');
-  assert.equal(result.activeActor.title, 'Agent 执行中');
+  assert.equal(result.activeActor.title, "Agent đang thực thi");
   assert.equal(result.activeOutcome.key, 'active');
   assert.match(result.failedStage.label, /失败/);
-  assert.equal(result.failedOutcome.title, '运行失败');
+  assert.equal(result.failedOutcome.title, "Chạy thất bại");
   assert.equal(result.waitingStage.key, 'waiting');
   assert.equal(result.cancelledStage.label, '已取消 · 定义');
   assert.notEqual(result.cancelledActor.kind, 'waiting');
   assert.equal(result.mrList[0].iid, 17);
-  assert.equal(result.mrLabel, 'MR 已合入');
+  assert.equal(result.mrLabel, "MR đã được sáp nhập");
   assert.match(result.mrButtons, /merge_requests\/17/);
   assert.match(result.block, /MR 已合入/);
-  assert.equal(result.closedOutcome.title, '需求已关闭');
+  assert.equal(result.closedOutcome.title, "Yêu cầu đã đóng");
   assert.match(result.reopen, /重新打开/);
   assert.match(result.triggerClosed, /关闭/);
   assert.equal(result.retrigger, true);
   assert.match(result.retriggerHTML, /重新触发/);
-  assert.deepEqual(result.chips, ['需要介入','修复','未指定 · +1']);
+  assert.deepEqual(result.chips, ["Cần chú ý","Sửa",'未指定 · +1']);
   const edge = structuredClone(app.evaluate(`(() => {
     const base={id:'edge',projectId:'p1',title:'Edge',source:'local',kind:'requirement',
       status:'backlog',workflowId:'wf-product',clarification:{status:'ready'}};
@@ -128,12 +128,12 @@ test('issue model derives lanes, health, stages, outcomes, and action markup', a
       issueInPlanning({externalRef:{externalState:'planning'}})
     ]};
   })()`));
-  assert.deepEqual(edge.stages, ['已关闭','已完成','澄清已完成','排队中','交付闭环','已取消 · 定义','待澄清','clarifying','not_started','等待执行']);
+  assert.deepEqual(edge.stages, ["Đã đóng","Đã hoàn thành","Làm rõ hoàn tất","Đang xếp hàng","Đã bàn giao",'已取消 · 定义',"Cần làm rõ",'clarifying','not_started',"Đang chờ chạy"]);
   assert.match(edge.askedTrigger, /data-dispatch-issue/);
   assert.match(edge.actionKinds.join(' '), /更多操作/);
   assert.match(edge.triggers[0], /确认结论/);
   assert.match(edge.triggers[1], /触发/);
-  assert.deepEqual(edge.externals, ['已关闭',true,true]);
+  assert.deepEqual(edge.externals, ["Đã đóng",true,true]);
   app.evaluate(`
     state.data.issues=[{id:'menu-edge',projectId:'p1',title:'Menu issue',status:'backlog',
       priority:'medium',closureAllowed:true,deletionAllowed:true,workflowId:'wf-product'}];

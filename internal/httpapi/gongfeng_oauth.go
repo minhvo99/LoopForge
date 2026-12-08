@@ -47,7 +47,7 @@ func (h *authHandlers) gongfengOAuthStart(c *gin.Context) {
 	}
 	user, ok := h.requestUser(c.Request, false)
 	if !ok || user == nil || user.IsGuest || user.ID <= 0 {
-		gongfengOAuthPage(c, http.StatusUnauthorized, "请先登录", "登录平台后再授权工蜂仓库访问。")
+		gongfengOAuthPage(c, http.StatusUnauthorized, "Đăng nhập trước", "登录平台后再授权工蜂仓库访问。")
 		return
 	}
 	nonce := make([]byte, 16)

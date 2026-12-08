@@ -76,7 +76,7 @@ func TestScheduledTaskRunsOnTaskCLI(t *testing.T) {
 	_ = st.PutUser(domain.User{LoginName: "codex-only", CodexAPIKey: "codex-secret"})
 	user, _ := st.UserByLoginName("codex-only")
 	h := &assistantHandlers{deps: &deps{repo: st}}
-	task := assistantTask{ID: "cli-job", Name: "巡检", Prompt: "检查", ProjectID: "cli-project", Model: "codex:gpt-6-sol", IntervalSec: 60, Enabled: true}
+	task := assistantTask{ID: "cli-job", Name: "巡检", Prompt: "Kiểm tra", ProjectID: "cli-project", Model: "codex:gpt-6-sol", IntervalSec: 60, Enabled: true}
 	h.generate = func(context.Context, string, domain.User) (string, error) { return "完成 codex-secret", nil }
 	if err := h.executeAssistantTask(context.Background(), user, &task); err != nil {
 		t.Fatalf("codex task = %v %+v", err, task)
@@ -179,7 +179,7 @@ func TestScheduledTaskRunsAsChatTurn(t *testing.T) {
 	_ = st.PutUser(domain.User{LoginName: "turn-user", CodeBuddyAPIKey: "secret"})
 	user, _ := st.UserByLoginName("turn-user")
 	h := &assistantHandlers{deps: &deps{repo: st}}
-	task := assistantTask{ID: "turn-job", Name: "巡检", Prompt: "检查", ProjectID: "turn-project", IntervalSec: 60, Enabled: true, References: []domain.AssistantReference{{Type: "issue", ID: "turn-issue", Name: "客户端伪造名称"}}}
+	task := assistantTask{ID: "turn-job", Name: "巡检", Prompt: "Kiểm tra", ProjectID: "turn-project", IntervalSec: 60, Enabled: true, References: []domain.AssistantReference{{Type: "issue", ID: "turn-issue", Name: "客户端伪造名称"}}}
 
 	var during domain.AssistantGeneration
 	live := false
@@ -233,7 +233,7 @@ func TestScheduledTaskStopFromPage(t *testing.T) {
 	_ = st.PutUser(domain.User{LoginName: "stop-user", CodeBuddyAPIKey: "secret"})
 	user, _ := st.UserByLoginName("stop-user")
 	h := &assistantHandlers{deps: &deps{repo: st}}
-	task := assistantTask{ID: "stop-job", Name: "巡检", Prompt: "检查", ProjectID: "stop-project", IntervalSec: 60, Enabled: true}
+	task := assistantTask{ID: "stop-job", Name: "巡检", Prompt: "Kiểm tra", ProjectID: "stop-project", IntervalSec: 60, Enabled: true}
 	h.generate = func(ctx context.Context, _ string, _ domain.User) (string, error) {
 		g, _ := st.AssistantGeneration(user.ID, task.SessionID)
 		if err := st.CancelAssistantGeneration(user.ID, task.SessionID, g.ID); err != nil {

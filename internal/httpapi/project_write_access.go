@@ -29,7 +29,7 @@ func (d deps) requireProjectWriter(c *gin.Context, projectIDs ...string) bool {
 	}
 	for _, id := range projectIDs {
 		if !d.projectWriterAllowed(c, id, user.ID) {
-			c.JSON(403, gin.H{"error": "只有项目成员、项目 Owner 或平台管理员可以修改该项目的内容"})
+			c.JSON(403, gin.H{"error": "Chỉ thành viên dự án, chủ dự án hoặc quản trị viên nền tảng mới có thể thay đổi nội dung của dự án này"})
 			return false
 		}
 	}
@@ -356,7 +356,7 @@ func (d deps) requirePlatformAdmin(c *gin.Context) bool {
 	if _, ok := d.requestUser(c.Request, true); !ok {
 		return true
 	}
-	c.JSON(403, gin.H{"error": "只有平台管理员可以修改平台级配置"})
+	c.JSON(403, gin.H{"error": "Chỉ quản trị viên nền tảng mới có thể thay đổi cài đặt trên toàn nền tảng"})
 	return false
 }
 

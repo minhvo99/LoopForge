@@ -110,4 +110,4 @@ def resolve_alias(items: list, alias: str, id_attr: str = "id"):
         if getattr(item, "alias", None) == alias:
             return item
     names = [getattr(i, "alias", "") for i in items]
-    raise ValueError(f"未知别名 {alias!r}，可用: {names}")
+    raise ValueError(f"Bí danh không xác định {alias!r}, có thể dùng: {names}")

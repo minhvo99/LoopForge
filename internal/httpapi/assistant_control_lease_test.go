@@ -158,7 +158,7 @@ func TestNativeMainBotControlDoesNotBorrowAnotherRunOrWriterLease(t *testing.T) 
 			if checkpoint.LeaseToken != token {
 				t.Fatal("unrelated workspace lease changed")
 			}
-			if !strings.Contains(text, "deadline") && !strings.Contains(text, "工作区") {
+			if !strings.Contains(text, "deadline") && !strings.Contains(text, "Không gian làm việc") {
 				t.Fatal("unexpected unrelated lease error", text)
 			}
 		})

@@ -190,7 +190,7 @@ GitLab、Gitea、Gogs 等托管可[配置 Git SSH](docs/deployment.md#git-reposi
 | **AI 定时任务** | 周期性 Agent 任务，具备完整的工作区、LOOP 与 MCP 权限；共享任务市场提供带版本和参数的任务模板；新需求可自动派发 LOOP。 |
 | **统计与成本** | 研发效能指标、业务领域报表（可导出静态 HTML/SVG），以及按公开标准价核算的 LOOP 与对话 Token 成本。 |
 | **执行环境** | 平台 Worker、Docker 沙箱，或连接一台使用你自己工具和仓库的本地执行机器。 |
-| **团队协作** | 密码账号、项目与成员、浅色 / 深色 / 跟随系统主题，以及有 OpenAPI 描述的 HTTP 与 MCP API。管理页面支持中英文，对话工作台目前为中文界面。 |
+| **团队协作** | 密码账号、项目与成员、浅色 / 深色 / 跟随系统主题，以及有 OpenAPI 描述的 HTTP 与 MCP API。界面支持中文、英文和越南语；可在登录页、顶栏或左下角头像菜单选择 **VI**。语言偏好保存在浏览器中，同时应用于对话工作台。 |
 
 <p align="center">
   <img src="docs/assets/readme/sops-zh.svg" alt="流程模板页的「内置」标签：通用后端交付、通用前端交付、通用产品方案和通用缺陷修复四条 LOOP" width="100%">

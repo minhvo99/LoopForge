@@ -317,7 +317,7 @@ export default forwardRef(function MentionPicker(
       className="mention-picker"
       ref={root}
       role="dialog"
-      aria-label="引用平台对象"
+      aria-label="Tham chiếu đối tượng trên nền tảng"
       aria-hidden={!open || undefined}
       inert={!open}
       data-phase={presence.phase}
@@ -327,17 +327,17 @@ export default forwardRef(function MentionPicker(
         <HarnessIcon name="search" size={16} />
         <input
           data-mention-search=""
-          aria-label="搜索引用对象"
+          aria-label="Tìm kiếm đối tượng được tham chiếu"
           placeholder={
             type
-              ? `搜索${referenceTypes.find((x) => x.type === type)?.label}…`
-              : "搜索所有对象…"
+              ? `Tìm kiếm${referenceTypes.find((x) => x.type === type)?.label}…`
+              : "Tìm kiếm mọi thứ…"
           }
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
         <button type="button" onClick={() => { onClose(); if (onRestoreFocus) onRestoreFocus(); else editor.current?.focus({ preventScroll: true }); }} className="mention-close">
-          关闭
+          Đóng
         </button>
       </header>
       {onManageIssue && (type === "issue" || issueId) ? (
@@ -355,12 +355,12 @@ export default forwardRef(function MentionPicker(
           />
           <span>会话主需求</span>
           <small>
-            {issueUnavailable ? "关联需求不可用" : issueId ? `已关联 · ${currentIssue?.name || issueId}` : "未关联"}
+            {issueUnavailable ? "关联需求不可用" : issueId ? `Liên kết · ${currentIssue?.name || issueId}` : "Không liên kết"}
           </small>
           <HarnessIcon name="chevron-right" size={14} interactive={false} />
         </button>
       ) : null}
-      <div role="listbox" aria-label="平台对象" className="mention-options">
+      <div role="listbox" aria-label="Đối tượng nền tảng" className="mention-options">
         {options.map((option, index) => {
           const icon = icons[option.type] || "doc";
           return (
@@ -385,7 +385,7 @@ export default forwardRef(function MentionPicker(
                       {referenceTypes.find((x) => x.type === option.type)?.label}
                       {" · "}
                       <span data-i18n-skip={option.projectName ? "" : undefined}>
-                        {option.projectName || "共享"}
+                        {option.projectName || "Chia sẻ"}
                       </span>
                       {" · "}
                       <span data-i18n-skip="">{option.id}</span>
@@ -401,19 +401,19 @@ export default forwardRef(function MentionPicker(
         })}
         {loading ? (
           <p className="end-label" role="status">
-            正在查找…
+            Đang tìm…
           </p>
         ) : null}
         {error ? (
           <p className="error" role="alert">
             {error}
             <button className="quiet-button" onClick={() => void load()}>
-              重试
+              Thử lại
             </button>
           </p>
         ) : null}
         {!categories && !loading && !error && !rows.length ? (
-          <p className="end-label">没有匹配的对象</p>
+          <p className="end-label">Không có đối tượng phù hợp</p>
         ) : null}
         {next ? (
           <button
@@ -421,7 +421,7 @@ export default forwardRef(function MentionPicker(
             disabled={loading}
             onClick={() => void load(next)}
           >
-            加载更多
+            Tải thêm
           </button>
         ) : null}
       </div>

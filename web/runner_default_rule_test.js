@@ -15,7 +15,7 @@ const blocker = r => context.runnerDefaultBlocker(r);
 
 assert.equal(blocker({status: 'online', runnerVersion: '0.8.0'}), '');
 assert.equal(blocker({status: 'online', runnerVersion: 'v0.9.2'}), '');
-assert.equal(blocker({status: 'offline', runnerVersion: '0.9.2'}), '机器离线');
+assert.equal(blocker({status: 'offline', runnerVersion: '0.9.2'}), "Máy ngoại tuyến");
 assert.match(blocker({status: 'online', runnerVersion: '0.1.0'}), /0\.1\.0 过低，需升级至 0\.8\.0/);
 assert.match(blocker({status: 'online', runnerVersion: ''}), /未知 过低/);
 assert.match(blocker({status: 'online', runnerVersion: 'dev'}), /过低/);

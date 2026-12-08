@@ -126,7 +126,7 @@ func (r *AssistantRepo) PutSharedAssistantReceipt(userID int64, next domain.Assi
 		a, _ := json.Marshal(old.Messages)
 		b, _ := json.Marshal(expected.Messages)
 		if !(old.Shared || ProjectSharedAssistantSession(old)) || !old.UpdatedAt.Equal(expected.UpdatedAt) || !bytes.Equal(a, b) {
-			return fmt.Errorf("共享会话已更新，请重新打开")
+			return fmt.Errorf("Cuộc trò chuyện được chia sẻ đã cập nhật. Vui lòng mở lại")
 		}
 		var active int64
 		if err := tx.Model(&assistantGenerationRow{}).Where("session_id = ? AND status = ?", next.ID, "running").Count(&active).Error; err != nil {

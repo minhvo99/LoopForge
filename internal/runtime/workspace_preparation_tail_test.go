@@ -10,7 +10,7 @@ import (
 )
 
 func TestTailAtRuneBoundaryKeepsShortInputUnchanged(t *testing.T) {
-	for _, s := range []string{"", "abc", "错误"} {
+	for _, s := range []string{"", "abc", "Lỗi"} {
 		if got := tailAtRuneBoundary(s, len(s)); got != s {
 			t.Fatalf("tailAtRuneBoundary(%q, %d) = %q, want unchanged", s, len(s), got)
 		}
@@ -29,7 +29,7 @@ func TestTailAtRuneBoundarySkipsPartialRune(t *testing.T) {
 	if got != "误" {
 		t.Fatalf("tail = %q, want %q", got, "误")
 	}
-	long := strings.Repeat("错误", 1000)
+	long := strings.Repeat("Lỗi", 1000)
 	for _, limit := range []int{1, 2, 3, 4, 5, 100, 1001} {
 		got := tailAtRuneBoundary(long, limit)
 		if len(got) > limit || !utf8.ValidString(got) || !strings.HasSuffix(long, got) {

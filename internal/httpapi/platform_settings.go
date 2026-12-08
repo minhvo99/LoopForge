@@ -83,7 +83,7 @@ func (h *usersHandlers) createPlatformAccount(c *gin.Context) {
 	}
 	input.LoginName = strings.TrimSpace(input.LoginName)
 	if !loginPattern.MatchString(input.LoginName) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": lang.Text("用户名需 2–64 位，以字母或数字开头，只能包含字母、数字、_ . -", "Username must be 2–64 characters, start with a letter or digit, and use only letters, digits, _, ., or -.")})
+		c.JSON(http.StatusBadRequest, gin.H{"error": lang.Text("Tên người dùng phải dài từ 2–64 ký tự, bắt đầu bằng chữ cái hoặc số và chỉ được chứa chữ cái, số, _ . -", "Username must be 2–64 characters, start with a letter or digit, and use only letters, digits, _, ., or -.")})
 		return
 	}
 	if !validAccountPassword(c, input.Password) {
@@ -337,7 +337,7 @@ func (h *usersHandlers) savePlatformCodeBuddyKey(c *gin.Context) {
 	}
 	err = h.repo.SetPlatformCodeBuddyKey(repo.PlatformCodeBuddyKeyUpdate{APIKey: key, InternetEnvironment: environment, Models: models}, actorID)
 	if errors.Is(err, repo.ErrSharedCodeBuddyKeyRequired) {
-		c.JSON(http.StatusBadRequest, gin.H{"error": lang.Text("请填写 CodeBuddy API Key", "Enter the CodeBuddy API key.")})
+		c.JSON(http.StatusBadRequest, gin.H{"error": lang.Text("Nhập Khóa API CodeBuddy", "Enter the CodeBuddy API key.")})
 		return
 	}
 	if err != nil {

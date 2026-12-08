@@ -34,8 +34,8 @@ export function ProductCard({
           <span className={`count-pill${on ? " on" : ""}`}>
             {on
               ? toolCount > 0
-                ? `${toolCount}/${product.tools.length} 已就绪`
-                : `${product.tools.length} tools · 待绑定`
+                ? `${toolCount}/${product.tools.length} Sẵn sàng`
+                : `${product.tools.length} tools · Chờ liên kết`
               : `${product.tools.length} tools`}
           </span>
         </span>

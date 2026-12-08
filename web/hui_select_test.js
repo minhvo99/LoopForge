@@ -165,7 +165,7 @@ const find = (node, cls) => (node.classList.contains(cls) ? node : node.children
 const optionButtons = api => find(api.panel, 'hui-select-options').children;
 const triggerText = api => find(api.trigger, 'hui-select-value').textContent;
 
-const status = makeSelect([['', '全部状态'], ['backlog', '待规划'], ['done', '已完成']]);
+const status = makeSelect([['', "Tất cả trạng thái"], ['backlog', "Chờ lập kế hoạch"], ['done', "Đã hoàn thành"]]);
 let changes = 0;
 status.addEventListener('change', () => changes++);
 const api = ctx.enhanceSelect(status);
@@ -180,7 +180,7 @@ assert.strictEqual(api.trigger.getAttribute('aria-haspopup'), 'listbox');
 assert.strictEqual(api.trigger.getAttribute('aria-controls'), api.panel.id);
 assert.strictEqual(api.panel.getAttribute('role'), 'listbox');
 assert.strictEqual(api.panel.parentNode, document.body, 'panel floats on body so the table card cannot clip it');
-assert.strictEqual(triggerText(api), '全部状态');
+assert.strictEqual(triggerText(api), "Tất cả trạng thái");
 assert.ok(!api.trigger.classList.contains('is-filtered'));
 assert.ok(api.panel.inert);
 assert.ok(!find(api.trigger, 'hui-select-lead'), 'selects without data-icon get no leading icon');
@@ -195,7 +195,7 @@ assert.strictEqual(api.panel.style.width, '240px');
 assert.strictEqual(api.panel.dataset.placement, 'bottom');
 assert.ok(find(api.panel, 'hui-select-search').hidden, 'short option lists have no search box');
 let buttons = optionButtons(api);
-assert.deepStrictEqual(buttons.map(b => b.textContent), ['全部状态', '待规划', '已完成']);
+assert.deepStrictEqual(buttons.map(b => b.textContent), ["Tất cả trạng thái", "Chờ lập kế hoạch", "Đã hoàn thành"]);
 assert.deepStrictEqual(buttons.map(b => b.getAttribute('role')), ['option', 'option', 'option']);
 assert.strictEqual(buttons[0].getAttribute('aria-selected'), 'true');
 assert.strictEqual(document.activeElement, buttons[0], 'opening focuses the selected option');
@@ -210,7 +210,7 @@ assert.strictEqual(document.activeElement, buttons[0], 'arrow keys wrap around')
 buttons[2].click();
 assert.strictEqual(status.value, 'done');
 assert.strictEqual(changes, 1, 'choosing an option fires one change event');
-assert.strictEqual(triggerText(api), '已完成');
+assert.strictEqual(triggerText(api), "Đã hoàn thành");
 assert.ok(api.trigger.classList.contains('is-filtered'));
 assert.ok(!api.isOpen());
 assert.ok(api.panel.inert);
@@ -226,10 +226,10 @@ buttons[2].click();
 assert.strictEqual(changes, 1, 're-choosing the current value does not fire change');
 
 status.value = '';
-assert.strictEqual(triggerText(api), '全部状态', 'programmatic value writes resync the trigger');
+assert.strictEqual(triggerText(api), "Tất cả trạng thái", 'programmatic value writes resync the trigger');
 assert.ok(!api.trigger.classList.contains('is-filtered'));
 status.selectedIndex = 1;
-assert.strictEqual(triggerText(api), '待规划');
+assert.strictEqual(triggerText(api), "Chờ lập kế hoạch");
 assert.ok(api.trigger.classList.contains('is-filtered'));
 assert.strictEqual(changes, 1, 'programmatic writes do not fire change');
 
@@ -239,8 +239,8 @@ api.panel.dispatchEvent(new FakeEvent('keydown', { key: 'Escape', bubbles: true 
 assert.ok(!api.isOpen());
 assert.strictEqual(document.activeElement, api.trigger, 'Escape returns focus to the trigger');
 
-const people = [['', '全部责任人'], ['__unassigned', '未指定', '3 条'], ['u1', 'example-maintainer(示例用户)', '4 条'], ['u2', 'example-owner(示例甲)', '2 条'], ['u3', 'example-dev(示例乙)', '1 条'], ['u4', 'river-lead(示例丁)', '5 条']];
-const assignee = makeSelect([['', '全部责任人']]);
+const people = [['', "Tất cả người phụ trách"], ['__unassigned', "Chưa được chỉ định", '3 条'], ['u1', 'example-maintainer(示例用户)', '4 条'], ['u2', 'example-owner(示例甲)', '2 条'], ['u3', 'example-dev(示例乙)', '1 条'], ['u4', 'river-lead(示例丁)', '5 条']];
+const assignee = makeSelect([['', "Tất cả người phụ trách"]]);
 const assigneeApi = ctx.enhanceSelect(assignee);
 assignee.setOptions(people, 'u2');
 assert.strictEqual(triggerText(assigneeApi), 'example-owner(示例甲)', 'rewritten options resync through the MutationObserver');
@@ -289,14 +289,14 @@ assert.strictEqual(externalClosed, 1, 'opening a selector closes the heading men
 ctx.HuiSelect.closeAll();
 assert.ok(!api.isOpen());
 
-const owner = makeSelect([['', '全部责任人'], ['1', 'example-owner(示例甲)', '我', 'example-owner 示例甲'], ['2', '王五', '', 'wangwu 王五'], ['3', '李四', '', 'lisi 李四'], ['4', '赵六', '', 'zhaoliu 赵六'], ['5', '示例乙', '', 'example-dev 示例乙']]);
+const owner = makeSelect([['', "Tất cả người phụ trách"], ['1', 'example-owner(示例甲)', "Tôi", 'example-owner 示例甲'], ['2', '王五', '', 'wangwu 王五'], ['3', '李四', '', 'lisi 李四'], ['4', '赵六', '', 'zhaoliu 赵六'], ['5', '示例乙', '', 'example-dev 示例乙']]);
 owner.setAttribute('data-icon', 'user');
 const ownerApi = ctx.enhanceSelect(owner);
 const lead = ownerApi.trigger.children[0];
 assert.ok(lead.classList.contains('hui-select-lead'), 'data-icon renders a leading icon first in the trigger');
 assert.strictEqual(lead.getAttribute('data-icon'), 'user');
 assert.strictEqual(lead.getAttribute('aria-hidden'), 'true');
-assert.strictEqual(triggerText(ownerApi), '全部责任人');
+assert.strictEqual(triggerText(ownerApi), "Tất cả người phụ trách");
 ownerApi.trigger.click();
 const ownerSearch = find(ownerApi.panel, 'hui-select-search').children.find(c => c.tagName === 'INPUT');
 ownerSearch.value = 'zhaoliu';

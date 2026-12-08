@@ -34,7 +34,7 @@ func (h *gitHTTPHostTrustHandlers) list(c *gin.Context) {
 
 func (h *gitHTTPHostTrustHandlers) choices(c *gin.Context) {
 	if user, ok := h.requestUser(c.Request, true); !ok || user.ID <= 0 {
-		c.JSON(http.StatusForbidden, gin.H{"error": "请先登录"})
+		c.JSON(http.StatusForbidden, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	hosts, err := h.hosts.ListPlatformGitHTTPHosts(c.Request.Context())

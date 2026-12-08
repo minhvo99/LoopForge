@@ -35,7 +35,7 @@ func TestBotReplyMessagesSkipsBindingAndPairsHistory(t *testing.T) {
 		{SenderID: "bob", Content: "@机器人 解除绑定", Reply: "已解除"},
 		{SenderID: "bob", Content: strings.Repeat("长", 1000), Reply: "收到"},
 	}
-	item := domain.BotInteraction{SenderID: "carol", Content: "继续"}
+	item := domain.BotInteraction{SenderID: "carol", Content: "cho"}
 	got := botReplyMessages(history, item)
 	want := []assistantMessage{
 		{Role: "user", Content: "发送者 alice：最近的需求"},

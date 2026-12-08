@@ -1183,7 +1183,7 @@ func writeRunnerHumanContext(workspace, context string) error {
 	if context == "" {
 		return nil
 	}
-	return os.WriteFile(path, []byte("# 人工补充上下文\n\n"+context+"\n"), 0o644)
+	return os.WriteFile(path, []byte("# Ngữ cảnh do người vận hành bổ sung\n\n"+context+"\n"), 0o644)
 }
 
 func collectRunnerInvocationArtifacts(workspace string, inv *domain.RunnerInvocation) map[string]string {
@@ -1590,7 +1590,7 @@ func runnerCloneWatch(repo *domain.RunnerRepository) procwatch.Options {
 		name = strings.TrimSuffix(path.Base(strings.TrimSpace(repo.CloneURL)), ".git")
 	}
 	return procwatch.Options{
-		Stage: "clone", Label: "克隆仓库 " + name,
+		Stage: "clone", Label: "Sao chép kho " + name,
 		Stall: procwatch.DurationEnv(gitwork.CloneStallEnv, 5*time.Minute), StallEnv: gitwork.CloneStallEnv,
 		Timeout: procwatch.DurationEnv(gitwork.CloneTimeoutEnv, 10*time.Minute), TimeoutEnv: gitwork.CloneTimeoutEnv,
 		Redact: func(line string) string { return gitwork.Redact(line, repo.GitToken) },

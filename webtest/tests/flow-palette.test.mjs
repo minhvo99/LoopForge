@@ -40,7 +40,7 @@ test('flow palette collapses, adds nodes by click, keyboard and drag-and-drop', 
   collapse.click();
   assert.ok(doc.getElementById('flowPalette').classList.contains('collapsed'));
   assert.equal(app.window.localStorage.getItem('agentflow.flowPaletteCollapsed'), '1');
-  assert.equal(collapse.dataset.tip, '展开节点库');
+  assert.equal(collapse.dataset.tip, "Mở rộng thư viện nút");
   collapse.click();
   assert.equal(doc.getElementById('flowPalette').classList.contains('collapsed'), false);
 

@@ -21,14 +21,14 @@ const { createDOM } = require('./hui_fake_dom');
 
   // ---- in place: the select stays the trigger ----
   const view = dom.html(`<section>
-    <label>流程<select id="flow">
+    <label>Dòng chảy<select id="flow">
       <option value="">全部流程</option>
-      <optgroup label="研发"><option value="dev">开发</option><option value="fix" disabled>修复</option></optgroup>
+      <optgroup label="研发"><option value="dev">开发</option><option value="fix" disabled>Sửa</option></optgroup>
       <option value="old" hidden>旧流程</option>
     </select></label>
     <div data-native><select id="raw"><option>原生</option></select></div>
     <select id="tags" multiple><option>a</option></select>
-    <select id="off" disabled><option>停用</option></select>
+    <select id="off" disabled><option>Tắt</option></select>
   </section>`);
   const flow = view.querySelector('#flow');
   let changes = [];
@@ -40,12 +40,12 @@ const { createDOM } = require('./hui_fake_dom');
   assert.strictEqual(panel.parentNode, document.body);
   assert.strictEqual(flow.getAttribute('aria-expanded'), 'true');
   assert.strictEqual(flow.getAttribute('aria-controls'), panel.id);
-  assert.strictEqual(panel.getAttribute('aria-label'), '流程', 'panel is named by the label text, not the option text');
+  assert.strictEqual(panel.getAttribute('aria-label'), "Dòng chảy", 'panel is named by the label text, not the option text');
   const group = panel.querySelector('.hui-select-group');
-  assert.strictEqual(group.textContent, '研发', 'optgroups render as headers');
+  assert.strictEqual(group.textContent, "Phát triển", 'optgroups render as headers');
   assert.strictEqual(group.getAttribute('role'), 'presentation');
   const options = panel.querySelectorAll('.hui-select-option');
-  assert.deepStrictEqual(options.map(o => o.querySelector('.hui-select-option-label').textContent), ['全部流程', '开发', '修复'], 'hidden options are skipped');
+  assert.deepStrictEqual(options.map(o => o.querySelector('.hui-select-option-label').textContent), ['全部流程', '开发', "Sửa"], 'hidden options are skipped');
   assert.ok(options[2].disabled, 'disabled options stay unselectable');
   assert.strictEqual(document.activeElement, options[0]);
 
@@ -63,9 +63,9 @@ const { createDOM } = require('./hui_fake_dom');
   panel = openPanel();
   assert.ok(panel);
   assert.ok(panel.querySelectorAll('.hui-select-option')[1].classList.contains('is-selected'));
-  flow.innerHTML = '<option value="a">甲</option><option value="b">乙</option>';
+  flow.innerHTML = "<option value=\"a\">A</option><option value=\"b\">B</option>";
   await dom.settle();
-  assert.deepStrictEqual(openPanel().querySelectorAll('.hui-select-option-label').map(n => n.textContent), ['甲', '乙'], 'option rewrites while open re-render the panel');
+  assert.deepStrictEqual(openPanel().querySelectorAll('.hui-select-option-label').map(n => n.textContent), ["A", "B"], 'option rewrites while open re-render the panel');
   key(openPanel(), 'Escape');
   assert.strictEqual(openPanel(), null);
   assert.strictEqual(document.activeElement, flow);
@@ -84,7 +84,7 @@ const { createDOM } = require('./hui_fake_dom');
   press(many);
   assert.ok(!openPanel().querySelector('.hui-select-search').hidden, 'more than five options show the search box');
   assert.strictEqual(document.activeElement, openPanel().querySelector('.hui-select-search input'), 'a click focuses the search box');
-  many.innerHTML = '<option value="1">甲</option><option value="2">乙</option>';
+  many.innerHTML = "<option value=\"1\">A</option><option value=\"2\">B</option>";
   await dom.settle();
   assert.ok(openPanel().querySelector('.hui-select-search').hidden);
   assert.strictEqual(document.activeElement, openPanel().querySelectorAll('.hui-select-option')[1], 'focus moves off the hidden search box onto the selected option');
@@ -136,7 +136,7 @@ const { createDOM } = require('./hui_fake_dom');
 
   // ---- trigger mode: explicit enhanceSelect ----
   const bar = dom.html(`<div class="issue-toolbar">
-    <label>负责人<select id="owner" style="width:180px"><option value="">全部责任人</option><option value="u1" data-meta="4 条">胡</option></select></label>
+    <label>Người phụ trách<select id="owner" style="width:180px"><option value="">Tất cả người phụ trách</option><option value="u1" data-meta="4 条">胡</option></select></label>
   </div>`);
   const owner = bar.querySelector('#owner');
   owner.style.width = '180px';
@@ -144,7 +144,7 @@ const { createDOM } = require('./hui_fake_dom');
   const api = HuiSelect.enhance(owner);
   assert.strictEqual(HuiSelect.enhance(owner), api, 'idempotent');
   assert.strictEqual(HuiSelect.instanceCount(), before + 1);
-  assert.strictEqual(api.trigger.getAttribute('aria-label'), '负责人');
+  assert.strictEqual(api.trigger.getAttribute('aria-label'), "Người phụ trách");
   assert.strictEqual(api.trigger.style.width, '180px', 'inline width is copied to the trigger');
   assert.ok(!press(owner).defaultPrevented && !openPanel(), 'trigger-mode selects are not handled in place');
 

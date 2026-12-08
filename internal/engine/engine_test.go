@@ -1811,7 +1811,7 @@ func TestHumanGateFailureRetryRerunsNode(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, s, r.ID, "waiting")
-	if err := e.Retry(r.ID, "check", "人工确认重试本节点", ""); err != nil {
+	if err := e.Retry(r.ID, "check", "Thử lại bước này được con người chấp thuận", ""); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, s, r.ID, "waiting")
@@ -1903,7 +1903,7 @@ func TestRetryCancelledRunFromNodeAfterImmediateCleanup(t *testing.T) {
 	if err := e.Retry(r.ID, "", "", ""); err == nil || !strings.Contains(err.Error(), "workspace has been cleaned") {
 		t.Fatalf("retry error = %v", err)
 	}
-	if err := e.Retry(r.ID, "fix", "从指定节点重跑", "确认上游方案后继续"); err != nil {
+	if err := e.Retry(r.ID, "fix", "Chạy lại từ bước", "确认上游方案后继续"); err != nil {
 		t.Fatalf("retry cancelled run from chosen node: %v", err)
 	}
 	waitFor(t, s, r.ID, "succeeded")
@@ -2126,7 +2126,7 @@ func TestRenderPromptSubstitutesRejectToAndSubject(t *testing.T) {
 		t.Fatalf("placeholders not substituted: %s", got)
 	}
 	req := renderPromptSpec(domain.WorkflowDefinition{ID: "requirement-development-production"}, domain.WorkflowNode{RejectTo: "code"}, "打回 {{rejectTo}} {{subject}}", domain.Run{})
-	if !strings.Contains(req, "打回 code") || !strings.Contains(req, "本次需求") {
+	if !strings.Contains(req, "打回 code") || !strings.Contains(req, "Yêu cầu này") {
 		t.Fatalf("requirement placeholders not substituted: %s", req)
 	}
 }
@@ -2224,12 +2224,12 @@ func TestRolePromptCompilesTaskbook(t *testing.T) {
 	}
 	run := domain.Run{Input: "每分钟最多 10 次", Repository: domain.RepositoryContext{RepositoryID: "repo", Name: "service", GongfengProjectID: "team/service", BaseBranch: "main"}, Nodes: map[string]*domain.NodeRun{"build": {Feedback: "补充边界用例"}}}
 	got := applyPromptPlaceholders(nil, domain.WorkflowDefinition{}, node, role, run)
-	for _, want := range []string{"# 节点任务书", "## 执行角色\n\n开发工程师", "## 任务说明\n\n实现登录限流", "每分钟最多 10 次", "service (team/service), 最新远端基线 main, 本次工作分支", "先修改实现", "change-report.json", "单测门禁必须通过", "仅修复失败项", "补充边界用例"} {
+	for _, want := range []string{"# Bản mô tả nhiệm vụ của nút", "## 执行角色\n\n开发工程师", "## 任务说明\n\n实现登录限流", "每分钟最多 10 次", "service (team/service), 最新远端基线 main, 本次工作分支", "先修改实现", "change-report.json", "单测门禁必须通过", "Chỉ sửa mục thất bại", "补充边界用例"} {
 		if !strings.Contains(got, want) {
 			t.Fatalf("compiled taskbook does not contain %q:\n%s", want, got)
 		}
 	}
-	if got := applyPromptPlaceholders(nil, domain.WorkflowDefinition{}, node, &domain.AgentDefinition{Name: "开发工程师"}, run); strings.Contains(got, "# 节点任务书") {
+	if got := applyPromptPlaceholders(nil, domain.WorkflowDefinition{}, node, &domain.AgentDefinition{Name: "开发工程师"}, run); strings.Contains(got, "# Bản mô tả nhiệm vụ của nút") {
 		t.Fatalf("a role without a prompt must not get an empty taskbook:\n%s", got)
 	}
 }
@@ -3994,7 +3994,7 @@ func TestRecordHumanContextPersistsForRetryAndPrompt(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitFor(t, s, r.ID, "waiting")
-	if err := e.Retry(r.ID, "check", "人工确认重试本节点", "QTA 失败用例 TestCanonicalPayloadMarshal"); err != nil {
+	if err := e.Retry(r.ID, "check", "Thử lại bước này được con người chấp thuận", "QTA 失败用例 TestCanonicalPayloadMarshal"); err != nil {
 		t.Fatal(err)
 	}
 	waitFor(t, s, r.ID, "waiting")
@@ -4016,7 +4016,7 @@ func TestRecordHumanContextPersistsForRetryAndPrompt(t *testing.T) {
 		t.Fatal("missing human-context artifact")
 	}
 	prompt := renderPromptSpec(wf, domain.WorkflowNode{ID: "check"}, "do work {{feedback}}", current)
-	if !strings.Contains(prompt, "人工补充上下文") || !strings.Contains(prompt, "TestCanonicalPayloadMarshal") {
+	if !strings.Contains(prompt, "Ngữ cảnh do người vận hành bổ sung") || !strings.Contains(prompt, "TestCanonicalPayloadMarshal") {
 		t.Fatalf("prompt missing human context: %s", prompt)
 	}
 	if err := writeHumanContextFile(dir, current.HumanContext); err != nil {

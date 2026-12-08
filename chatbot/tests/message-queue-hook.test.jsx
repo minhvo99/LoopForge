@@ -6,7 +6,7 @@ const { apiMock, writeMock } = vi.hoisted(() => {
   const apiMock = vi.fn(async (path) => {
     if (path === "/api/auth/current")
       return { user: { id: 1, loginName: "tester", codeBuddyApiKeyConfigured: true } };
-    if (path === "/api/projects") return [{ id: "p1", name: "项目一", ownerId: 1, members: [1] }];
+    if (path === "/api/projects") return [{ id: "p1", name: "Dự án thứ nhất", ownerId: 1, members: [1] }];
     if (path === "/api/assistant/models")
       return { default: "m1", sponsoredModel: "m1", models: [
         { id: "m1", name: "模型一" },
@@ -24,7 +24,7 @@ const { apiMock, writeMock } = vi.hoisted(() => {
       return structuredClone(state.generation);
     }
     if (path.startsWith("/api/assistant/sessions/"))
-      return { id: "s1", title: "排队", projectId: "p1", model: "m1",
+      return { id: "s1", title: "Hàng đợi", projectId: "p1", model: "m1",
         ...state.sessionSettings, messages: structuredClone(state.transcript) };
     return [];
   });
@@ -551,7 +551,7 @@ describe("sending while a reply runs", () => {
     state.generationGate = new Promise((done) => { release = done; });
     writeMock.mockImplementation(async (path) => {
       if (path === "/api/assistant/generations")
-        throw Object.assign(new Error("此会话正在后台生成"), { status: 409 });
+        throw Object.assign(new Error("Cuộc trò chuyện này đang tạo câu trả lời trong nền"), { status: 409 });
       return {};
     });
     act(() => result.current.open("s1"));
@@ -581,7 +581,7 @@ describe("sending while a reply runs", () => {
     // The reply finishes but another one is already running there; the
     // server rejects the queued send with 409. The message must come back, not disappear.
     writeMock.mockImplementationOnce(async () => {
-      throw Object.assign(new Error("此会话正在后台生成"), { status: 409 });
+      throw Object.assign(new Error("Cuộc trò chuyện này đang tạo câu trả lời trong nền"), { status: 409 });
     });
     state.generation = { id: "g-other", status: "running", events: [] };
     state.transcript = [{ role: "user", content: "查失败节点" }, unfinished];

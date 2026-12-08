@@ -436,8 +436,8 @@ test('conversation workspaces stay out of LOOP run lists and counts but keep the
   assert.deepEqual(out.live, []);
   // The requirement list is unchanged: the linked workspace still shows as its LOOP.
   assert.equal(out.latest, 'ws-linked');
-  assert.equal(out.sop, '对话工作区');
-  assert.ok(out.row.includes('对话工作区'), JSON.stringify(out.row));
+  assert.equal(out.sop, "Không gian hội thoại");
+  assert.ok(out.row.includes("Không gian hội thoại"), JSON.stringify(out.row));
   assert.equal(out.palette, 1);
   // A direct link from the conversation still opens the workspace detail.
   app.router.get('/api/runs/ws-review', app.evaluate("structuredClone(state.data.runs.find(r=>r.id==='ws-review'))"));
@@ -696,7 +696,7 @@ test('a graph node that has not started or finished hides the zero default time'
   const cards = [...app.document.querySelectorAll('#runDetail .graph-node')];
   const times = cards.map(card => card.querySelector('.graph-node-time').textContent);
   assert.ok(times.some(text => text === ''), 'an unstarted node has no time window');
-  assert.ok(times.some(text => text.includes('现在') && !text.includes('0001')));
+  assert.ok(times.some(text => text.includes("bây giờ") && !text.includes('0001')));
   assert.ok(times.every(text => !text.includes('0001')), times.join(' | '));
 });
 
@@ -731,7 +731,7 @@ test('running node activity keeps its DOM and motion across streamed text update
   assert.equal(activity.hidden, false);
   app.evaluate(`startLiveRun(state.activeRun.id)`);
   const stream = app.evaluate('state.runStream');
-  const next = '正在读取 <component> & 接口规范';
+  const next = "Đọc sách <component> & 接口规范";
   stream.emit({ run: { id: 'run-1', status: 'running', nodes: { 'node-1': { activity: next } } } }, 'run');
   assert.equal(app.document.querySelector('#runDetail .node-activity-inline'), activity);
   assert.equal(activity.querySelector('b'), text, 'streamed text should not replace the animated element');
@@ -782,7 +782,7 @@ test('cancelled runs show a previously waiting approval as cancelled without cha
   const gateCard = () => host.querySelector('[data-run-node="node-1"]');
   const nodeStatus = () => host.querySelector('.node-inspector-status');
   assert.match(gateCard().textContent, /待确认/);
-  assert.equal(nodeStatus().textContent, '待确认');
+  assert.equal(nodeStatus().textContent, "Cần xem xét lại");
 
   for (const status of ['cancelled', 'canceled']) {
     await t.test(status, () => {
@@ -792,17 +792,17 @@ test('cancelled runs show a previously waiting approval as cancelled without cha
       `);
       assert.ok(gateCard().classList.contains('cancelled'));
       assert.match(gateCard().textContent, /已取消/);
-      assert.equal(nodeStatus().textContent, '已取消');
+      assert.equal(nodeStatus().textContent, "Đã hủy");
       assert.ok(nodeStatus().classList.contains('cancelled'));
       assert.equal(host.querySelector('.node-activity-inline').hidden, true);
       assert.equal(host.querySelector('[data-approve],[data-reject]'), null);
       assert.match(host.querySelector('.run-progress-cell').textContent, /2 \/ 2 节点已结束/);
       assert.equal(app.evaluate("runMatchesFilter(state.activeRun,'cancelled')"), true);
-      assert.equal(app.evaluate('runDisplayStatus(state.activeRun)'), '已取消');
+      assert.equal(app.evaluate('runDisplayStatus(state.activeRun)'), "Đã hủy");
       assert.equal(app.evaluate("state.activeRun.nodes['node-1'].status"), 'waiting_approval');
 
       app.evaluate(`applyRunPayload({...state.activeRun,status:'waiting'},{list:false})`);
-      assert.equal(nodeStatus().textContent, '待确认');
+      assert.equal(nodeStatus().textContent, "Cần xem xét lại");
       assert.match(gateCard().textContent, /待确认/);
     });
   }
@@ -826,7 +826,7 @@ test('a parent node only animates while its child LOOP is executing', async (t) 
   assertInspectorMotion(app, false, 'child approval node overrides its stale running status');
 
   app.evaluate(`state.childRuns['child-activity'].run.status='cancelled';renderRunDetail(state.activeRun)`);
-  assert.equal(app.document.querySelector('.child-sop-row .status').textContent, '已取消');
+  assert.equal(app.document.querySelector('.child-sop-row .status').textContent, "Đã hủy");
   assert.equal(app.document.querySelector('.child-sop-callout.waiting_approval'), null);
 });
 
@@ -856,7 +856,7 @@ test('run detail and artifact preview display strict two-layer knowledge citatio
 
   const workflow = {
     ...app.evaluate('structuredClone(state.data.workflows[0])'),
-    nodes: [{ id: 'node-1', name: '方案设计', type: 'agent' }],
+    nodes: [{ id: 'node-1', name: "Thiết kế giải pháp", type: 'agent' }],
   };
   const knowledgeReads = [
     {

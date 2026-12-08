@@ -17,7 +17,7 @@ import (
 
 func TestMaterializeInvocationInjectsBrowserMCP(t *testing.T) {
 	workspace := t.TempDir()
-	browser := domain.MCPServerDefinition{ID: BrowserMCPServerID, Name: "Agent 浏览器", Transport: "http", URL: "http://127.0.0.1:8931/mcp"}
+	browser := domain.MCPServerDefinition{ID: BrowserMCPServerID, Name: "Trình duyệt Agent", Transport: "http", URL: "http://127.0.0.1:8931/mcp"}
 	compiled, err := materializeInvocation(workspace, "invoke-browser", domain.ExecutorDefinition{Kind: "codebuddy"}, domain.AgentDefinition{ID: "dev", Name: "Dev"}, domain.AgentAssetBundle{}, InvocationOptions{BrowserMCP: &browser})
 	if err != nil {
 		t.Fatal(err)

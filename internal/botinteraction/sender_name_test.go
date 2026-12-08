@@ -13,11 +13,11 @@ import (
 func TestDingTalkEventCarriesSenderName(t *testing.T) {
 	bot := domain.NotificationBot{ID: "cfg", Channel: domain.BotChannelDingTalk, BotID: "ding-app"}
 	ev, reason := dingtalkEvent(bot, dingtalkCallbackJSON("msg-n1", "1", "text", "建个需求", map[string]any{"senderNick": "  张三  "}), "frame-n1", officialDingTalkWebhook)
-	if reason != "" || ev.SenderID != "staff-1" || ev.SenderName != "张三" {
+	if reason != "" || ev.SenderID != "staff-1" || ev.SenderName != "Jane Doe" {
 		t.Fatalf("event = %+v %s", ev, reason)
 	}
 	item, drop := interactionFromEvent(bot, ev)
-	if drop != "" || item.SenderName != "张三" {
+	if drop != "" || item.SenderName != "Jane Doe" {
 		t.Fatalf("interaction = %+v %s", item, drop)
 	}
 	// A message without a nick must not invent one.

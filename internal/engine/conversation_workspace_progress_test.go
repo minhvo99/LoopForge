@@ -89,7 +89,7 @@ func TestMaterializeConversationWorkspaceReportsSlowCloneProgress(t *testing.T) 
 	}
 	events := <-during
 	if len(events) < 2 || events[0].Type != "workspace.clone.started" || events[1].Type != "workspace.clone.progress" ||
-		!strings.Contains(events[1].Message, "克隆仓库 web：Receiving objects") || !strings.Contains(events[1].Message, "KiB/s") {
+		!strings.Contains(events[1].Message, "Sao chép kho web：Receiving objects") || !strings.Contains(events[1].Message, "KiB/s") {
 		t.Fatalf("no visible progress while cloning: %+v", events)
 	}
 	after := runEvents(e, run.ID, "workspace.clone.")
@@ -116,7 +116,7 @@ func TestMaterializeConversationWorkspaceStopsAStalledClone(t *testing.T) {
 	if elapsed := time.Since(started); elapsed > 3500*time.Millisecond {
 		t.Fatalf("stalled clone held the open for %s", elapsed)
 	}
-	if err == nil || !strings.Contains(err.Error(), "没有任何输出") || !strings.Contains(err.Error(), gitwork.CloneStallEnv) {
+	if err == nil || !strings.Contains(err.Error(), "không có đầu ra") || !strings.Contains(err.Error(), gitwork.CloneStallEnv) {
 		t.Fatalf("stall not explained: %v", err)
 	}
 	events := runEvents(e, run.ID, "workspace.clone.failed")

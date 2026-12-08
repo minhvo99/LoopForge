@@ -45,7 +45,7 @@ func (h *runnersHandlers) runnerMaintenance(c *gin.Context) {
 			return rt.Provider == input.Provider && (rt.SupportsCLIUpdate() || input.StatusOnly)
 		})
 		if !canUpdate {
-			c.JSON(http.StatusConflict, gin.H{"error": "请在执行机器上使用该 CLI 原来的安装方式更新"})
+			c.JSON(http.StatusConflict, gin.H{"error": "Vui lòng sử dụng phương pháp cài đặt gốc của CLI để cập nhật trên máy thực thi."})
 			return
 		}
 	}

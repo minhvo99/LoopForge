@@ -121,7 +121,7 @@ test('native chat bridge validates messages and updates session, project, and re
   await new Promise(resolve => setTimeout(resolve, 400));
   await settle(3);
   assert.equal(app.evaluate(`state.currentView`), 'settings');
-  assert.equal(app.document.querySelector('#pageTitle').textContent, '个人配置');
+  assert.equal(app.document.querySelector('#pageTitle').textContent, "Cài đặt cá nhân");
   send({ type: 'agentflow-chat-open-view', view: 'runs', runId: 'run-1' });
   await settle(3);
   assert.match(app.window.location.hash, /runs\/run-1/);
@@ -148,7 +148,7 @@ test('the chat opens personal until a project is picked and follows projects cre
     return shell;
   };
   // The chat just created okr-system; the shell has not loaded it yet.
-  app.router.get('/api/bootstrap', withProject({ id: 'okr-system', name: 'OKR系统', key: 'OKR' }));
+  app.router.get('/api/bootstrap', withProject({ id: 'okr-system', name: "Hệ thống OKR", key: 'OKR' }));
   send({ type: 'agentflow-chat-project', projectId: 'okr-system' });
   await settle(8);
   assert.equal(app.evaluate(`state.projectFilter`), 'okr-system');
@@ -158,7 +158,7 @@ test('the chat opens personal until a project is picked and follows projects cre
   await settle(8);
   assert.equal(app.evaluate(`state.projectFilter`), 'okr-system');
 
-  app.router.get('/api/bootstrap', withProject({ id: 'okr-system', name: 'OKR系统', key: 'OKR' }, { id: 'crm', name: 'CRM', key: 'CRM' }));
+  app.router.get('/api/bootstrap', withProject({ id: 'okr-system', name: "Hệ thống OKR", key: 'OKR' }, { id: 'crm', name: 'CRM', key: 'CRM' }));
   send({ type: 'agentflow-projects-changed' });
   await settle(8);
   assert.ok(app.evaluate(`state.data.projects.some(p => p.id === 'crm')`));
@@ -459,7 +459,7 @@ test('boot exchanges an authentication callback, cleans the URL, and loads the s
   assert.equal(app.evaluate(`state.projectFilter`), 'project-1');
   assert.doesNotMatch(app.window.location.search, /code=/);
   assert.match(app.window.location.hash, /issues/);
-  assert.equal(app.document.querySelector('#pageTitle').textContent, '需求列表');
+  assert.equal(app.document.querySelector('#pageTitle').textContent, "Danh sách yêu cầu");
 });
 
 test('boot selects a project the signed-in user belongs to before an unrelated first project', async (t) => {

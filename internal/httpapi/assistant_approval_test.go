@@ -198,7 +198,7 @@ func TestWorkflowDraftNodeWarnings(t *testing.T) {
 	h := &assistantHandlers{deps: &deps{repo: st}}
 	unbound := assistantDraft{Tool: "workflows_save", Body: json.RawMessage(`{"id":"p-wf","name":"WF","projectId":"p","nodes":[{"id":"n1","name":"澄清","type":"agent"},{"id":"n2","name":"评审","type":"agent","agentId":"p-reviewer"},{"id":"n3","name":"检查","type":"agent","agentId":"p-ghost"}]}`)}
 	warnings := h.assistantDraftWarnings(unbound)
-	if len(warnings) != 2 || !strings.Contains(warnings[0], "未绑定角色") || !strings.Contains(warnings[1], "不存在") {
+	if len(warnings) != 2 || !strings.Contains(warnings[0], "Không có vai trò ràng buộc") || !strings.Contains(warnings[1], "不存在") {
 		t.Fatalf("unbound/missing agent warnings = %#v", warnings)
 	}
 	bound := assistantDraft{Tool: "workflows_save", Body: json.RawMessage(`{"id":"p-wf","name":"WF","projectId":"p","nodes":[{"id":"n2","name":"评审","type":"agent","agentId":"p-reviewer"},{"id":"n4","name":"脚本","type":"script","script":"echo ok"}]}`)}
@@ -226,7 +226,7 @@ func TestAutoModeDowngradesDraftsWithWarnings(t *testing.T) {
 	if len(out) != 1 || out[0].Auto {
 		t.Fatalf("auto mode must downgrade drafts with warnings to confirmation: %#v", out)
 	}
-	if len(out[0].Warnings) != 1 || !strings.Contains(out[0].Warnings[0], "未绑定角色") {
+	if len(out[0].Warnings) != 1 || !strings.Contains(out[0].Warnings[0], "Không có vai trò ràng buộc") {
 		t.Fatalf("downgraded draft should carry warnings: %#v", out[0])
 	}
 }

@@ -80,14 +80,14 @@
     const zone = el('div', 'hui-upload');
     zone.appendChild(icon('paperclip'));
     const line = el('div', 'hui-upload-line');
-    line.appendChild(doc.createTextNode ? doc.createTextNode(folder ? '选择要上传的文件夹 ' : '拖拽文件到此处，或 ') : el('span', null, folder ? '选择要上传的文件夹 ' : '拖拽文件到此处，或 '));
-    const pick = el('button', 'hui-upload-pick', folder ? '选择文件夹' : '选择文件');
+    line.appendChild(doc.createTextNode ? doc.createTextNode(folder ? "Chọn thư mục upload " : "Kéo thả file vào đây hoặc ") : el('span', null, folder ? "Chọn thư mục upload " : "Kéo thả file vào đây hoặc "));
+    const pick = el('button', 'hui-upload-pick', folder ? "Chọn thư mục" : "Chọn tập tin");
     pick.type = 'button';
     const own = input.getAttribute('aria-label') || ownText(input.labels?.[0]);
     if (own) pick.setAttribute('aria-label', own + '：' + pick.textContent);
     line.appendChild(pick);
     zone.appendChild(line);
-    const hintText = [input.accept ? '支持 ' + input.accept.split(',').map(s => s.trim()).filter(Boolean).join(' / ') : '', input.multiple || folder ? '' : '单个文件'].filter(Boolean).join('，');
+    const hintText = [input.accept ? "Hỗ trợ " + input.accept.split(',').map(s => s.trim()).filter(Boolean).join(' / ') : '', input.multiple || folder ? '' : "tập tin duy nhất"].filter(Boolean).join('，');
     const hint = el('small', 'hui-upload-hint', hintText);
     hint.hidden = !hintText;
     const error = el('small', 'hui-upload-error');
@@ -118,7 +118,7 @@
         item.appendChild(el('small', null, size(file.size)));
         return item;
       });
-      if (files.length > LIST_LIMIT) items.push(el('li', 'hui-upload-more', '等 ' + files.length + ' 个文件'));
+      if (files.length > LIST_LIMIT) items.push(el('li', 'hui-upload-more', "và những người khác " + files.length + " tập tin"));
       list.replaceChildren(...items);
       list.hidden = !files.length;
       const disabled = !!input.disabled;
@@ -129,12 +129,12 @@
     }
     function take(files) {
       if (input.disabled) return false;
-      if (folder) { fail('文件夹请点击「选择文件夹」上传'); return false; }
+      if (folder) { fail("Vui lòng nhấp vào \"Chọn thư mục\" để tải thư mục lên."); return false; }
       if (!files.length) return false;
-      if (!input.multiple && files.length > 1) { fail('只能选择一个文件'); return false; }
+      if (!input.multiple && files.length > 1) { fail("Chỉ có thể chọn một tệp"); return false; }
       const rejected = files.filter(file => !accepts(input.accept, file));
-      if (rejected.length) { fail('不支持的文件类型：' + rejected.map(file => file.name).join('、')); return false; }
-      if (typeof DataTransfer !== 'function') { fail('当前浏览器不支持拖放，请点击选择'); return false; }
+      if (rejected.length) { fail("Loại tệp không được hỗ trợ:" + rejected.map(file => file.name).join('、')); return false; }
+      if (typeof DataTransfer !== 'function') { fail("Trình duyệt hiện tại chưa hỗ trợ kéo thả, vui lòng click chọn"); return false; }
       const transfer = new DataTransfer();
       files.forEach(file => transfer.items.add(file));
       input.files = transfer.files;

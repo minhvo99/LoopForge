@@ -1,7 +1,7 @@
 import { elapsedSeconds, formatElapsed } from "./api.js";
 import { replyEngineLabel } from "./engines.js";
 
-export const NOT_REPORTED = "未上报";
+export const NOT_REPORTED = "Chưa báo cáo";
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -53,10 +53,10 @@ export const formatTokens = (n) =>
   Math.max(0, Number(n) || 0).toLocaleString("en-US");
 
 const tokenParts = [
-  ["input", "输入", "inputTokens"],
-  ["output", "输出", "outputTokens"],
-  ["cacheRead", "缓存读", "cacheReadTokens"],
-  ["cacheWrite", "缓存写", "cacheWriteTokens"],
+  ["input", "Đầu vào", "inputTokens"],
+  ["output", "Đầu ra", "outputTokens"],
+  ["cacheRead", "Đọc bộ đệm", "cacheReadTokens"],
+  ["cacheWrite", "Ghi vào bộ nhớ đệm", "cacheWriteTokens"],
 ];
 
 /** Card fields for one saved assistant reply; missing data reads 「未上报」. */
@@ -67,19 +67,19 @@ export function messageInfo(message = {}, sessionExecutor = "") {
   const rows = [
     {
       key: "time",
-      label: "时间",
+      label: "Thời gian",
       value: fullTime(message.startedAt || message.createdAt),
     },
     {
       key: "agent",
       label: "Agent",
-      value: String(message.speakerName || "").trim() || "主 Bot",
+      value: String(message.speakerName || "").trim() || "Bot chính",
     },
-    { key: "tool", label: "编码工具", value: tool || NOT_REPORTED },
-    { key: "model", label: "模型", value: model || NOT_REPORTED },
+    { key: "tool", label: "Công cụ lập trình", value: tool || NOT_REPORTED },
+    { key: "model", label: "Mô hình", value: model || NOT_REPORTED },
     {
       key: "elapsed",
-      label: "用时",
+      label: "Thời gian sử dụng",
       value: seconds === null ? NOT_REPORTED : formatElapsed(seconds),
     },
   ].map((row) => ({ ...row, missing: row.value === NOT_REPORTED }));

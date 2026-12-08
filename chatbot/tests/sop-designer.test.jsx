@@ -39,7 +39,7 @@ describe("sop-designer helpers", () => {
   });
 
   test("read the workflows_save draft of a reply", () => {
-    const body = { name: "交付", nodes: [{ id: "a" }, { id: "b" }], edges: [{ source: "a", target: "b" }] };
+    const body = { name: "Bàn giao", nodes: [{ id: "a" }, { id: "b" }], edges: [{ source: "a", target: "b" }] };
     expect(replyDraft(draftReply(body, ["节点 a 未绑定角色"]))).toEqual({ tool: "workflows_save", body, warnings: ["节点 a 未绑定角色"] });
     expect(replyDraft({ content: JSON.stringify({ message: "x", drafts: [{ tool: "workflows_save", body: JSON.stringify(body) }] }) }).body).toEqual(body);
     expect(replyDraft({ content: JSON.stringify({ message: "x", drafts: [{ tool: "issues_save", body }] }) })).toBe(null);
@@ -134,8 +134,8 @@ describe("SopDesigner", () => {
     expect((await screen.findByRole("menuitemradio", { name: "CodeBuddy" })).getAttribute("aria-disabled")).toBe("true");
     expect(screen.getByText("需要 API Key")).toBeTruthy();
     expect(screen.getByRole("menuitemradio", { name: "Codex" }).getAttribute("aria-checked")).toBe("true");
-    fireEvent.change(screen.getByLabelText("描述要编排的流程"), { target: { value: "生成一个验收步骤" } });
-    fireEvent.click(screen.getByLabelText("发送编排要求"));
+    fireEvent.change(screen.getByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "生成一个验收步骤" } });
+    fireEvent.click(screen.getByLabelText("Gửi yêu cầu điều phối"));
     await waitFor(() => expect(send).toHaveBeenCalled());
     expect(send.mock.calls[0][1]).toMatchObject({ model: "codex:local-model", executionTarget: target, approvalMode: "confirm" });
   });
@@ -155,11 +155,11 @@ describe("SopDesigner", () => {
     });
     render(<SopDesigner search="?surface=sop-designer&projectId=p1&workflowId=sop-a" canvas={canvas} />);
     expect(posted[0].type).toBe(READY);
-    await screen.findByText("需求交付 · 澄清到放行");
-    fireEvent.click(screen.getByText("需求交付 · 澄清到放行"));
-    expect(screen.getByLabelText("描述要编排的流程").value).toMatch(/需求澄清/);
-    fireEvent.change(screen.getByLabelText("描述要编排的流程"), { target: { value: "在实现后加人工评审" } });
-    fireEvent.click(screen.getByLabelText("发送编排要求"));
+    await screen.findByText("Giao yêu cầu · làm rõ để phát hành");
+    fireEvent.click(screen.getByText("Giao yêu cầu · làm rõ để phát hành"));
+    expect(screen.getByLabelText("Mô tả quy trình làm việc soạn thảo").value).toMatch(/需求澄清/);
+    fireEvent.change(screen.getByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "在实现后加人工评审" } });
+    fireEvent.click(screen.getByLabelText("Gửi yêu cầu điều phối"));
 
     await waitFor(() => expect(send).toHaveBeenCalled());
     const request = send.mock.calls[0][1];
@@ -170,9 +170,9 @@ describe("SopDesigner", () => {
     expect(request.messages).toEqual([expect.objectContaining({ role: "user", content: "在实现后加人工评审" })]);
     expect(await screen.findByText("在实现后加人工评审")).toBeTruthy();
     await waitFor(() => expect(posted.some((m) => m.type === DRAFT && m.buffer.includes("operations"))).toBe(true));
-    expect(screen.getByLabelText("停止生成")).toBeTruthy();
+    expect(screen.getByLabelText("Dừng tạo")).toBeTruthy();
 
-    const body = { id: "sop-a", name: "交付", nodes: [{ id: "plan" }, { id: "review" }], edges: [{ source: "plan", target: "review" }] };
+    const body = { id: "sop-a", name: "Bàn giao", nodes: [{ id: "plan" }, { id: "review" }], edges: [{ source: "plan", target: "review" }] };
     stored = { ...stored, messages: [...stored.messages, draftReply(body, ["节点 review 未绑定角色"])] };
     generation = { ...generation, status: "completed", events: [] };
     await waitFor(() => expect(posted.some((m) => m.type === REPLY)).toBe(true), { timeout: 3000 });
@@ -180,12 +180,12 @@ describe("SopDesigner", () => {
     expect(handed).toMatchObject({ generationId: "g1", message: "已加上评审", draft: { body, warnings: ["节点 review 未绑定角色"] } });
     expect(await screen.findByText("交付 · 2 个节点 · 1 条连线")).toBeTruthy();
     expect(screen.getByText("节点 review 未绑定角色")).toBeTruthy();
-    fireEvent.click(screen.getByText("重新放到画布"));
+    fireEvent.click(screen.getByText("Đưa lại vào canvas"));
     expect(posted.at(-1)).toEqual({ type: PLACE, draft: body });
   });
 
   test("reopening the panel shows the conversation without replaying its draft", async () => {
-    const body = { id: "sop-a", name: "交付", nodes: [], edges: [] };
+    const body = { id: "sop-a", name: "Bàn giao", nodes: [], edges: [] };
     stored = { id: "chat-old", projectId: "p1", workflowId: "sop-a", messages: [{ role: "user", content: "搭一条流程" }, draftReply(body)] };
     generation = { id: "g-old", status: "completed", events: [] };
     render(<SopDesigner search="?surface=sop-designer&projectId=p1&workflowId=sop-a" canvas={canvas} />);
@@ -198,7 +198,7 @@ describe("SopDesigner", () => {
     await waitFor(() => expect(read).toHaveBeenCalledWith("/api/assistant/sessions?surface=sop-designer&workflowId=sop-a&projectId=p2"));
     expect(screen.queryByText("搭一条流程")).toBeNull();
     reply({ type: NEW_CONVERSATION });
-    expect(await screen.findByText("需求交付 · 澄清到放行")).toBeTruthy();
+    expect(await screen.findByText("Giao yêu cầu · làm rõ để phát hành")).toBeTruthy();
     expect(posted.at(-1).type).toBe(RESET);
 
     stored = null;
@@ -216,7 +216,7 @@ describe("SopDesigner", () => {
     };
     generation = { id: "g-role", status: "completed", events: [] };
     render(<SopDesigner search="?surface=sop-designer&projectId=p1&workflowId=sop-a" canvas={canvas} />);
-    fireEvent.click(await screen.findByRole("button", { name: "配置并创建角色" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Cấu hình và tạo vai trò" }));
     expect(posted.at(-1)).toEqual({ type: CONFIGURE_ROLE, projectId: "p1", workflowId: "sop-a", role });
     expect(send).not.toHaveBeenCalled();
   });
@@ -240,16 +240,16 @@ describe("SopDesigner", () => {
     });
     stored = null;
 
-    fireEvent.change(screen.getByLabelText("描述要编排的流程"), { target: { value: "恢复后的第一轮" } });
-    fireEvent.click(screen.getByLabelText("发送编排要求"));
+    fireEvent.change(screen.getByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "恢复后的第一轮" } });
+    fireEvent.click(screen.getByLabelText("Gửi yêu cầu điều phối"));
     await screen.findByText("已收到");
     const newSession = send.mock.calls[0][1].sessionId;
     expect(newSession).not.toBe("chat-deleted");
     expect(posted.some((m) => m.type === RESET)).toBe(true);
     expect(screen.queryByText("上一轮")).toBeNull();
 
-    fireEvent.change(screen.getByLabelText("描述要编排的流程"), { target: { value: "恢复后的第二轮" } });
-    fireEvent.click(screen.getByLabelText("发送编排要求"));
+    fireEvent.change(screen.getByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "恢复后的第二轮" } });
+    fireEvent.click(screen.getByLabelText("Gửi yêu cầu điều phối"));
     await waitFor(() => expect(send).toHaveBeenCalledTimes(2));
     expect(send.mock.calls[1][1].sessionId).toBe(newSession);
     expect(screen.queryByRole("alert")).toBeNull();
@@ -259,8 +259,8 @@ describe("SopDesigner", () => {
     let finish;
     send.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
     render(<SopDesigner search="?surface=sop-designer&projectId=p1&workflowId=sop-a" canvas={canvas} />);
-    fireEvent.change(await screen.findByLabelText("描述要编排的流程"), { target: { value: "只给项目一的消息" } });
-    fireEvent.click(screen.getByLabelText("发送编排要求"));
+    fireEvent.change(await screen.findByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "只给项目一的消息" } });
+    fireEvent.click(screen.getByLabelText("Gửi yêu cầu điều phối"));
     await waitFor(() => expect(send).toHaveBeenCalled());
     reply({ type: CONTEXT, projectId: "p2", workflowId: "sop-a" });
     await waitFor(() => expect(read).toHaveBeenCalledWith("/api/assistant/sessions?surface=sop-designer&workflowId=sop-a&projectId=p2"));
@@ -272,26 +272,26 @@ describe("SopDesigner", () => {
   test("a refused or failed turn is reported and the canvas is told to restore", async () => {
     canvas.postMessage = vi.fn((message) => {
       posted.push(message);
-      if (message.type === BEGIN) queueMicrotask(() => reply({ type: BEGUN, requestId: message.requestId, ok: false, error: "画布还在生成上一轮的流程，请稍候" }));
+      if (message.type === BEGIN) queueMicrotask(() => reply({ type: BEGUN, requestId: message.requestId, ok: false, error: "Canvas vẫn đang tạo vòng xử lý trước đó, vui lòng đợi." }));
     });
     render(<SopDesigner search="?surface=sop-designer&projectId=p1&workflowId=sop-a" canvas={canvas} />);
-    fireEvent.change(await screen.findByLabelText("描述要编排的流程"), { target: { value: "改一下" } });
-    fireEvent.click(screen.getByLabelText("发送编排要求"));
-    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "画布还在生成上一轮的流程，请稍候");
+    fireEvent.change(await screen.findByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "改一下" } });
+    fireEvent.click(screen.getByLabelText("Gửi yêu cầu điều phối"));
+    expect(await screen.findByRole("alert")).toHaveProperty("textContent", "Canvas vẫn đang tạo vòng xử lý trước đó, vui lòng đợi.");
     expect(send).not.toHaveBeenCalled();
-    expect(posted.at(-1)).toEqual({ type: END, error: "画布还在生成上一轮的流程，请稍候" });
+    expect(posted.at(-1)).toEqual({ type: END, error: "Canvas vẫn đang tạo vòng xử lý trước đó, vui lòng đợi." });
   });
 
   test("without a project the turn does not start", async () => {
     render(<SopDesigner search="?surface=sop-designer&workflowId=sop-a" canvas={canvas} />);
-    fireEvent.change(await screen.findByLabelText("描述要编排的流程"), { target: { value: "搭一条" } });
-    expect(screen.getByLabelText("发送编排要求").disabled).toBe(true);
-    expect(screen.getByText("先在顶栏选择项目")).toBeTruthy();
+    fireEvent.change(await screen.findByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "搭一条" } });
+    expect(screen.getByLabelText("Gửi yêu cầu điều phối").disabled).toBe(true);
+    expect(screen.getByText("Chọn dự án ở thanh trên cùng trước")).toBeTruthy();
     expect(posted.some((m) => m.type === BEGIN)).toBe(false);
   });
 
   test("another CLI starts a new conversation and keeps the choice", async () => {
-    const body = { id: "sop-a", name: "交付", nodes: [], edges: [] };
+    const body = { id: "sop-a", name: "Bàn giao", nodes: [], edges: [] };
     stored = { id: "chat-old", projectId: "p1", workflowId: "sop-a", messages: [{ role: "user", content: "搭一条流程" }, draftReply(body)] };
     send.mockImplementation(async (path, request) => ({ id: "g2", status: "running", events: [], sessionId: request.sessionId }));
     render(<SopDesigner search="?surface=sop-designer&projectId=p1&workflowId=sop-a" canvas={canvas} />);
@@ -302,8 +302,8 @@ describe("SopDesigner", () => {
     fireEvent.click(await screen.findByRole("menuitemradio", { name: "Codex" }));
     await waitFor(() => expect(localStorage.getItem("agentflow.orchestratorModel")).toBe("codex:gpt"));
     expect(localStorage.getItem("agentflow.orchestratorModel.codex")).toBe("codex:gpt");
-    fireEvent.change(screen.getByLabelText("描述要编排的流程"), { target: { value: "再加一步" } });
-    fireEvent.click(screen.getByLabelText("发送编排要求"));
+    fireEvent.change(screen.getByLabelText("Mô tả quy trình làm việc soạn thảo"), { target: { value: "再加一步" } });
+    fireEvent.click(screen.getByLabelText("Gửi yêu cầu điều phối"));
     await waitFor(() => expect(send).toHaveBeenCalled());
     const request = send.mock.calls[0][1];
     expect(request.model).toBe("codex:gpt");

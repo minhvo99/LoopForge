@@ -120,7 +120,7 @@ var assistantCredentialRules = append([]assistantCredentialRule{
 		"到 LoopForge「个人配置 → CodeBuddy API Key」选择同一网络环境，粘贴 Key 并保存；DeepSeek、OpenAI 等第三方模型的 Key 不能用作 CodeBuddy Key",
 		"回到运行重试失败节点",
 	}},
-	{"gitSshKey", "Git SSH 密钥", regexp.MustCompile(`Git SSH (密钥|私钥)`), "", []string{
+	{"gitSshKey", "Khóa SSH Git", regexp.MustCompile(`Git SSH (密钥|私钥)`), "", []string{
 		"把公钥添加到代码托管账号，并按需授予仓库写权限",
 		"到 LoopForge「个人配置 → Git SSH 密钥」为该主机添加无口令私钥，同一主机的仓库自动共用",
 		"请管理员信任仓库的 SSH 主机，然后重试",
@@ -339,7 +339,7 @@ func assistantRunProblems(run domain.Run, owner string, limit int) []assistantRu
 		case "waiting_approval":
 			reason := ""
 			if gate := node.GateResult; gate != nil {
-				reason = strings.TrimSpace(strings.Join(nonEmpty(gate.Reason, gate.ActionRequired), "；需要处理："))
+				reason = strings.TrimSpace(strings.Join(nonEmpty(gate.Reason, gate.ActionRequired), ";Cần xử lý:"))
 			}
 			if reason == "" {
 				reason = strings.TrimSpace(strings.TrimPrefix(strings.TrimSpace(node.Error), "agent requested human confirmation:"))
@@ -348,7 +348,7 @@ func assistantRunProblems(run domain.Run, owner string, limit int) []assistantRu
 				reason = domain.ApprovalWaitReason(run, id)
 			}
 			if reason == "" {
-				reason = "等待人工确认"
+				reason = "Đang chờ phê duyệt của con người"
 			}
 			out = append(out, assistantRunProblem{NodeID: id, NodeName: name, Kind: "waiting_approval", Reason: truncateRunes(reason, limit), Credential: assistantCredentialProblem(reason, owner)})
 		}
@@ -373,8 +373,8 @@ func assistantRunProblems(run domain.Run, owner string, limit int) []assistantRu
 // workspace.<stage>.<started|progress|completed|failed> events, in the order
 // they run.
 var workspacePreparationStages = []struct{ key, name string }{
-	{"clone", "克隆仓库"},
-	{"image", "构建沙箱镜像"},
+	{"clone", "Sao chép kho"},
+	{"image", "Dựng ảnh sandbox"},
 	{"preparation", "工作区准备脚本"},
 }
 
@@ -407,7 +407,7 @@ func workspacePreparationProblems(run domain.Run, owner string, limit int) []ass
 			continue
 		}
 		if reason == "" {
-			reason = stage.name + "失败"
+			reason = stage.name + "Thất bại"
 		}
 		out = append(out, assistantRunProblem{NodeName: stage.name, Kind: "failed", Reason: truncateRunes(reason, limit), Credential: assistantCredentialProblem(reason, owner)})
 	}

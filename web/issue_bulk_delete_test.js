@@ -4,7 +4,7 @@ const assert = require('assert/strict');
 const source = fs.readFileSync(process.argv[2], 'utf8');
 const model = fs.readFileSync(require('path').join(require('path').dirname(process.argv[2]), 'issue-model.js'), 'utf8');
 const helpers = model.slice(model.indexOf('function issueDeletePath('), model.indexOf('function issueDeletionContextHTML('));
-const issue = (id, extra = {}) => ({id, title: `需求 ${id}`, deletionAllowed: true, ...extra});
+const issue = (id, extra = {}) => ({id, title: `Yêu cầu ${id}`, deletionAllowed: true, ...extra});
 const ids = items => Array.from(items, i => typeof i === 'string' ? i : i.id);
 const escapeHTML = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -20,7 +20,7 @@ function setup(items, options = {}) {
     issueSelectionMode:false, issueSelection:new Set(), issueBulkDeleting:false, issueView:'table'};
   const c = {state, Set, escapeHTML, $:s => s === '#issueBulkActions' ? host : s === '#startIssueSelection' ? (buttons[s] ||= {}) : root,
     issueCanDelete:i => i?.deletionAllowed === true && i.clarification?.status !== 'analyzing',
-    issueDeletionBlock:i => i.deletionBlock || {reason:'暂时无法确认删除条件，请刷新后重试'},
+    issueDeletionBlock:i => i.deletionBlock || {reason:"Không thể xác nhận quy tắc xóa. Hãy làm mới và thử lại."},
     issueDeletionContextHTML:() => '', bindIssueDeletionContext:() => {},
     filteredIssues:() => state.data.issues.filter(i => !state.projectFilter || i.projectId === state.projectFilter),
     toast:(...args) => notices.push(args),
@@ -43,7 +43,7 @@ const deletes = f => f.calls.filter(call => call[1] === 'DELETE');
   assert.equal(f.state.issueSelectionMode,false);
   assert.equal(f.host.hidden,true, 'batch controls are hidden during normal browsing');
   assert.equal(f.c.issueSelectionCheckbox(issue('a')),'');
-  assert.equal(f.c.issueSelectAllCheckbox('全选'),'');
+  assert.equal(f.c.issueSelectAllCheckbox("Chọn tất cả"),'');
   await f.c.deleteSelectedIssues();
   assert.equal(f.calls.length,0, 'normal browsing cannot submit a batch');
   f.buttons['#startIssueSelection'].onclick();

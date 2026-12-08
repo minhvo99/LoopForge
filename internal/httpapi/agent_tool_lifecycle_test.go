@@ -178,7 +178,7 @@ func TestAgentToolSessionFinalSurvivesCancellationAndClose(t *testing.T) {
 	}
 	defer session.Close()
 	defer files.Cleanup()
-	reply := assistantReply{Message: "完成", Drafts: []assistantDraft{}}
+	reply := assistantReply{Message: "Xong", Drafts: []assistantDraft{}}
 	if err := session.commitFinal(AgentTerminalResult{Kind: AgentTerminalAssistant, Assistant: &reply}); err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func TestAgentToolSessionFinalSurvivesCancellationAndClose(t *testing.T) {
 		t.Fatal("successful terminal submission was lost during cleanup")
 	}
 	result, ok := session.takeFinal()
-	if !ok || result.Assistant == nil || result.Assistant.Message != "完成" {
+	if !ok || result.Assistant == nil || result.Assistant.Message != "Xong" {
 		t.Fatalf("cleanup lost the committed result: %+v", result)
 	}
 }

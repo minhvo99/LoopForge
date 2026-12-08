@@ -19,7 +19,7 @@ func TestNodeMetricStage(t *testing.T) {
 		{
 			name:       "explicit stage from frozen snapshot",
 			nodeID:     "build",
-			definition: domain.WorkflowNode{Name: "需求澄清", MetricStage: " development "},
+			definition: domain.WorkflowNode{Name: "Làm rõ yêu cầu", MetricStage: " development "},
 			frozen:     true,
 			wantStage:  "development",
 			wantSource: "explicit",
@@ -35,7 +35,7 @@ func TestNodeMetricStage(t *testing.T) {
 		{
 			name:       "explicit none is passed through",
 			nodeID:     "notify",
-			definition: domain.WorkflowNode{Name: "测试通知", MetricStage: "none"},
+			definition: domain.WorkflowNode{Name: "Thông báo kiểm tra", MetricStage: "none"},
 			frozen:     true,
 			wantStage:  "none",
 			wantSource: "explicit",
@@ -43,7 +43,7 @@ func TestNodeMetricStage(t *testing.T) {
 		{
 			name:       "blank stage on frozen snapshot falls back to name inference",
 			nodeID:     "verify",
-			definition: domain.WorkflowNode{Name: "测试验证", MetricStage: "   "},
+			definition: domain.WorkflowNode{Name: "Kiểm thử", MetricStage: "   "},
 			frozen:     true,
 			wantStage:  "testing",
 			wantSource: "inferred",

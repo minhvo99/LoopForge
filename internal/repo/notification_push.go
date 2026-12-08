@@ -139,7 +139,7 @@ func (r *NotificationsRepo) FinishNotificationPush(item domain.NotificationDeliv
 // delivery with an unknown outcome was in fact received.
 func (r *NotificationsRepo) ConfirmNotificationReceived(projectID, id string, actor int64) error {
 	now := time.Now().UTC()
-	result := r.DB.Model(&domain.NotificationDelivery{}).Where("id = ? AND project_id = ? AND status = ?", id, projectID, "send_unknown").Updates(map[string]any{"status": "sent", "sent_at": now, "receipt_source": "manual", "confirmed_by": actor, "confirmed_at": now, "last_error": "管理员已确认收到"})
+	result := r.DB.Model(&domain.NotificationDelivery{}).Where("id = ? AND project_id = ? AND status = ?", id, projectID, "send_unknown").Updates(map[string]any{"status": "sent", "sent_at": now, "receipt_source": "manual", "confirmed_by": actor, "confirmed_at": now, "last_error": "Quản trị viên xác nhận đã nhận"})
 	if result.Error != nil {
 		return result.Error
 	}

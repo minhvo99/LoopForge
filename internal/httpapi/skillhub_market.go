@@ -320,7 +320,7 @@ func (h *skillhubHandlers) file(c *gin.Context) {
 	content, err := h.client.file(c.Request.Context(), slug, namespace, version, filePath, h.userKey(c), skillhubFilePreviewLimit)
 	var se *skillhubError
 	if errors.As(err, &se) && se.Upstream == http.StatusRequestEntityTooLarge {
-		c.JSON(http.StatusOK, map[string]any{"path": filePath, "previewable": false, "reason": "文件超过 1MB，不支持预览"})
+		c.JSON(http.StatusOK, map[string]any{"path": filePath, "previewable": false, "reason": "Tệp vượt quá 1MB, không hỗ trợ xem trước"})
 		return
 	}
 	if err != nil {
@@ -422,7 +422,7 @@ func (h *skillhubHandlers) install(c *gin.Context) {
 	}
 	projectID := strings.TrimSpace(input.ProjectID)
 	if projectID == "" {
-		c.JSON(http.StatusBadRequest, map[string]string{"error": "请先选择项目"})
+		c.JSON(http.StatusBadRequest, map[string]string{"error": "Chọn dự án trước"})
 		return
 	}
 	if _, exists := h.repo.Project(projectID); !exists {
@@ -504,11 +504,11 @@ func (h *skillhubHandlers) installConflict(projectID, namespace, slug, id string
 		return HTTPError{Status: http.StatusConflict, Message: fmt.Sprintf("本项目已安装该技能（标识 %s），如需新版本请使用更新", existing.ID)}
 	}
 	if existing, found := h.repo.Skill(id); found {
-		owner := "其他项目"
+		owner := "Các mặt hàng khác"
 		if existing.ProjectID == projectID {
-			owner = "本项目"
+			owner = "Dự án này"
 		} else if p, ok := h.repo.Project(existing.ProjectID); ok && strings.TrimSpace(p.Name) != "" {
-			owner = "项目「" + p.Name + "」"
+			owner = "Dự án \"" + p.Name + "」"
 		}
 		return HTTPError{Status: http.StatusConflict, Message: fmt.Sprintf("技能标识「%s」已被%s使用，请换一个", id, owner)}
 	}

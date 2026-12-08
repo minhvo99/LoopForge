@@ -170,7 +170,7 @@ func (h *assistantHandlers) normalizeScheduledReferencesIn(ctx context.Context, 
 		return nil, nil
 	}
 	if len(refs) > 12 {
-		return nil, fmt.Errorf("AI 定时任务最多引用 12 个项目资产")
+		return nil, fmt.Errorf("Nhiệm vụ theo lịch trình AI tham chiếu tối đa 12 nội dung dự án")
 	}
 	// Scheduled prompts use the same reference resolver as the homepage. The
 	// stricter shareability check is applied only when a job is published as a

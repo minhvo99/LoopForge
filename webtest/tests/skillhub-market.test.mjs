@@ -59,7 +59,7 @@ const sampleDetail = {
     downloads: 12500,
     stars: 340,
     labels: { requires_api_key: true },
-    subCategories: [{ key: 'lint', name: '静态检查' }, '安全'],
+    subCategories: [{ key: 'lint', name: '静态检查' }, "An ninh"],
   },
   owner: { displayName: 'Tencent Dev' },
   latestVersion: { version: '1.2.0', createdAt: 1730000000, changelog: 'Initial release' },

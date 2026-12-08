@@ -53,7 +53,7 @@ func TestDingTalkExpiredReplyResentAsPush(t *testing.T) {
 	service.Start(ctx)
 	defer func() { cancel(); <-service.Done }()
 	conn := waitConn(t, fake)
-	conn.push(t, InboundEvent{Channel: ChannelDingTalk, AppID: "ding-app", TenantKey: "ding-corp", EventID: "f-x", MessageID: "mx", SenderID: "staff-1", ChatID: "cid-1", ChatType: "single", MsgType: "text", Text: "进度", Route: ReplyRoute{Webhook: "https://oapi.dingtalk.com/robot/sendBySession?session=s", ExpiresAt: time.Now().Add(5 * time.Second)}})
+	conn.push(t, InboundEvent{Channel: ChannelDingTalk, AppID: "ding-app", TenantKey: "ding-corp", EventID: "f-x", MessageID: "mx", SenderID: "staff-1", ChatID: "cid-1", ChatType: "single", MsgType: "text", Text: "Tiến độ", Route: ReplyRoute{Webhook: "https://oapi.dingtalk.com/robot/sendBySession?session=s", ExpiresAt: time.Now().Add(5 * time.Second)}})
 	id := repo.BotMessageID(bot.ID, "mx")
 	eventually(t, func() bool { it, _ := store.BotInteraction(id); return it.Status == domain.BotReplyFailed })
 	expired, _ := store.BotInteraction(id)

@@ -234,7 +234,7 @@ func (h *roomsHandlers) dispatchRoomIssue(c *gin.Context, room domain.ChatRoom, 
 	// Roles stay inside the LOOP. A room can only start work by dispatching
 	// one or more workflows; a bare agentId does not assign or run anything.
 	if len(workflowIDs) == 0 {
-		c.JSON(http.StatusBadRequest, gin.H{"error": "请选择要派发的 LOOP"})
+		c.JSON(http.StatusBadRequest, gin.H{"error": "Chọn LOOP để điều động"})
 		return roomIssueResult{}, false
 	}
 	if len(workflowIDs) > roomMaxSOPs {
@@ -423,11 +423,11 @@ func (h *roomsHandlers) roomAccess(c *gin.Context, projectID string, write bool)
 func (h *roomsHandlers) roomActor(c *gin.Context) (int64, string) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok || current == nil {
-		return 0, "群成员"
+		return 0, "Thành viên phòng"
 	}
 	name, id := actorLabel(current)
 	if name == "" {
-		name = "群成员"
+		name = "Thành viên phòng"
 	}
 	return id, name
 }

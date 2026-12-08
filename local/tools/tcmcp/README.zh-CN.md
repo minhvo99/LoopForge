@@ -4,7 +4,7 @@
 
 MIT。Copyright (C) 2026 Tencent。本目录是 LoopForge 的可选工具，适用仓库根目录 [`LICENSE`](../../LICENSE)。
 
-类似 [start.spring.io](https://start.spring.io/)：在页面上勾选腾讯云产品与**真实资源**，下载一个精简的 Python MCP 项目。
+类似 [start.spring.io](https://start.spring.io/)：在页面上勾选腾讯云产品与**真实资源**，下载一个精简的 Python MCP Dự án。
 
 资源 ID 写入生成项目的 `config.yaml`，工具入参只有别名 enum（`prod` / `api` / `cache`）。右侧 Schema Inspector 预览的 `tools/list` 与 zip 里注册的工具同源，避免一次挂上过多工具让模型幻觉。
 
@@ -59,7 +59,7 @@ docker run --rm -p 127.0.0.1:8088:8088 tcmcp
 1. 填项目名、target 别名、地域，以及仅用于当次请求的云 API 密钥（**不写入 zip**）。
 2. 勾选产品，拉取资源，勾选实例 / 日志主题，可改别名。
 3. 右侧查看每个工具的 JSON Schema 与 enum；可关掉单个工具。
-4. 点击「生成安装命令」，选择 Cursor / CodeBuddy / Codex / WorkBuddy，将命令粘贴到终端运行。
+4. 点击「Tạo lệnh cài đặt」，选择 Cursor / CodeBuddy / Codex / WorkBuddy，将命令粘贴到终端运行。
 5. 在终端输入 SecretId / SecretKey（输入内容正常显示），自动下载项目、创建虚拟环境、安装依赖、检查 MCP 并合并客户端配置。
 6. 在客户端刷新 MCP 或重启；如出现信任提示，在客户端确认。安装页仍可下载 ZIP 或复制 Docker 部署命令。
 
@@ -68,10 +68,10 @@ docker run --rm -p 127.0.0.1:8088:8088 tcmcp
 在页面选择资源后，每份配置生成独立安装 ID，有效期 24 小时。页面直接提供完整命令：
 
 ```bash
-curl -fsSL 'http://127.0.0.1:8088/codebuddy?project=<安装ID>' | bash
-curl -fsSL 'http://127.0.0.1:8088/cursor?project=<安装ID>' | bash
-curl -fsSL 'http://127.0.0.1:8088/codex?project=<安装ID>' | bash
-curl -fsSL 'http://127.0.0.1:8088/workbuddy?project=<安装ID>' | bash
+curl -fsSL 'http://127.0.0.1:8088/codebuddy?project=<Cài đặtID>' | bash
+curl -fsSL 'http://127.0.0.1:8088/cursor?project=<Cài đặtID>' | bash
+curl -fsSL 'http://127.0.0.1:8088/codex?project=<Cài đặtID>' | bash
+curl -fsSL 'http://127.0.0.1:8088/workbuddy?project=<Cài đặtID>' | bash
 ```
 
 也可以使用短入口，脚本会通过终端提示输入页面给出的安装 ID：
@@ -82,7 +82,7 @@ curl -fsSL http://127.0.0.1:8088/codebuddy | bash
 
 支持 macOS / Linux，需 Bash、Python 3.11+（含 venv / pip）及访问 Python 包索引的网络。
 原生 Windows 暂不支持；WSL 安装只修改 WSL 用户配置。
-不需要 sudo。项目装到 `~/.local/share/tcmcp/install-*/<项目名>`，依赖安装完成后才写入客户端。
+不需要 sudo。项目装到 `~/.local/share/tcmcp/install-*/<Tên dự án>`，依赖安装完成后才写入客户端。
 
 | 客户端 | 默认用户级配置 |
 | --- | --- |
@@ -91,7 +91,7 @@ curl -fsSL http://127.0.0.1:8088/codebuddy | bash
 | Codex | `${CODEX_HOME:-~/.codex}/config.toml` |
 | WorkBuddy | `~/.workbuddy/mcp.json` |
 
-服务名为 `tcmcp-<项目名>`。重复安装替换同名服务，保留其他 MCP 和客户端设置。
+服务名为 `tcmcp-<Tên dự án>`。重复安装替换同名服务，保留其他 MCP 和客户端设置。
 每次安装都会生成相邻的安装前快照 `*.bak-<随机ID>`，即使此前没有配置文件也会生成空配置快照；配置和快照权限为 `0600`。
 安装完成后终端会打印该版本的 `rollback.sh` 命令。执行回滚时，原配置恢复前还会保留一份 `*.before-rollback-<随机ID>`。
 如果安装后客户端配置又被修改，脚本会拒绝自动覆盖，提示人工合并。JSON 配置支持注释和尾逗号，写回标准 JSON；Codex TOML 保留其他设置与注释。
@@ -128,7 +128,7 @@ python -m tcmcp_server --config ./config.yaml
 
 把 `mcp.json` 片段拷到 Cursor。生成的 zip 内有 CAM 草稿 `deploy/cam-policy.json`（把 `$uin` 换成主账号 UIN）。该文件不在本源码树中。
 
-## 测试
+## kiểm thử
 
 ```bash
 pytest

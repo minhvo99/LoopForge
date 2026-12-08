@@ -25,7 +25,7 @@ const insightIngestPath = "/api/insights/v1/ingest"
 func (h *insightsHandlers) manageProject(c *gin.Context, projectID string) bool {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return false
 	}
 	project, ok := h.repo.Project(projectID)

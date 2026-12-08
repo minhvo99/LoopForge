@@ -82,7 +82,7 @@ func BuildWorkflowNotificationResult(run Run) string {
 		status, result, errorText := lang.Text("未执行", "Not started"), "", ""
 		if nr := run.Nodes[node.ID]; nr != nil {
 			status = nr.Status
-			if label, ok := map[string]string{"succeeded": lang.Text("已完成", "Completed"), "failed": lang.Text("失败", "Failed"), "skipped": lang.Text("已跳过", "Skipped"), "pending": lang.Text("未执行", "Not started"), "running": lang.Text("执行中", "Running"), "waiting_approval": lang.Text("待人工处理", "Waiting for approval")}[status]; ok {
+			if label, ok := map[string]string{"succeeded": lang.Text("Đã hoàn thành", "Completed"), "failed": lang.Text("Thất bại", "Failed"), "skipped": lang.Text("bỏ qua", "Skipped"), "pending": lang.Text("未执行", "Not started"), "running": lang.Text("Đang chạy", "Running"), "waiting_approval": lang.Text("待人工处理", "Waiting for approval")}[status]; ok {
 				status = label
 			}
 			result = nr.Output

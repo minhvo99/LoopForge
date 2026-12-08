@@ -170,7 +170,7 @@ func (e *Engine) forceTerminate(runID, status, msg string) {
 }
 
 func orphanSettleStatus(reason string) string {
-	if strings.Contains(reason, "手动终止") || strings.Contains(reason, "取消") {
+	if strings.Contains(reason, "手动终止") || strings.Contains(reason, "Hủy") {
 		return "cancelled"
 	}
 	return "failed"

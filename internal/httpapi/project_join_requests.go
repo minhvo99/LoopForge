@@ -13,7 +13,7 @@ import (
 func (h *projectsHandlers) joinRequestUser(c *gin.Context) (int64, bool) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok || user.ID <= 0 {
-		c.JSON(http.StatusUnauthorized, gin.H{"error": "请先登录"})
+		c.JSON(http.StatusUnauthorized, gin.H{"error": "Đăng nhập trước"})
 		return 0, false
 	}
 	return user.ID, true

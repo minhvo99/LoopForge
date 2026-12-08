@@ -37,7 +37,7 @@ const (
 func (h *assistantHandlers) listTasks(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录后使用 AI 助手"})
+		c.JSON(401, gin.H{"error": "Vui lòng đăng nhập để sử dụng trợ lý AI"})
 		return
 	}
 	items, err := listAssistantTasks(h.repo, current.ID)
@@ -60,7 +60,7 @@ func (h *assistantHandlers) listTasks(c *gin.Context) {
 func (h *assistantHandlers) putTask(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录后使用 AI 助手"})
+		c.JSON(401, gin.H{"error": "Vui lòng đăng nhập để sử dụng trợ lý AI"})
 		return
 	}
 	var in assistantTask
@@ -122,7 +122,7 @@ func (h *assistantHandlers) putTask(c *gin.Context) {
 func (h *assistantHandlers) deleteTask(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录后使用 AI 助手"})
+		c.JSON(401, gin.H{"error": "Vui lòng đăng nhập để sử dụng trợ lý AI"})
 		return
 	}
 	id := c.Param("id")
@@ -141,7 +141,7 @@ func (h *assistantHandlers) deleteTask(c *gin.Context) {
 func (h *assistantHandlers) runTaskNow(c *gin.Context) {
 	current, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录后使用 AI 助手"})
+		c.JSON(401, gin.H{"error": "Vui lòng đăng nhập để sử dụng trợ lý AI"})
 		return
 	}
 	user, ok := h.repo.User(current.ID)
@@ -262,7 +262,7 @@ func (h *assistantHandlers) executeAssistantTask(ctx context.Context, user domai
 	machineOffline := machine.ID != "" && machine.Status != domain.RunnerStatusOnline
 	fail := func(msg string) error {
 		if errors.Is(ctx.Err(), context.DeadlineExceeded) {
-			task.LastStatus, task.LastError = "error", "定时任务执行超时"
+			task.LastStatus, task.LastError = "error", "Đã hết thời gian thực hiện nhiệm vụ theo lịch trình"
 			return context.DeadlineExceeded
 		}
 		if machineOffline {

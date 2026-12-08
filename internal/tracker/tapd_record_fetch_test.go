@@ -40,7 +40,7 @@ func TestUpsertTAPDByKindDispatchesByRecordKind(t *testing.T) {
 		{"task", "3003", "task"},
 		{"", "3004", "story"},
 	} {
-		issue, err := svc.upsertTAPDByKind(store, tc.kind, "dp", "10000000", tapdStory{ID: tc.id, Name: "记录" + tc.id}, 0, false)
+		issue, err := svc.upsertTAPDByKind(store, tc.kind, "dp", "10000000", tapdStory{ID: tc.id, Name: "Ghi âm" + tc.id}, 0, false)
 		if err != nil {
 			t.Fatalf("kind=%q: %v", tc.kind, err)
 		}

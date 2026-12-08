@@ -118,8 +118,8 @@ test('bot pure helpers enforce permissions, filtering, and status labels', async
     allowed:botStepAllowed({id:'b',target:{id:'c'}},3)
   })`);
   assert.equal(JSON.stringify(values.filtered), JSON.stringify(['研发群']));
-  assert.equal(values.type, '群聊');
-  assert.equal(values.failed, '发送失败');
+  assert.equal(values.type, "Trò chuyện nhóm");
+  assert.equal(values.failed, "Gửi không thành công");
   assert.match(values.message, /回复失败/);
   assert.match(values.target, /Alice/);
   assert.equal(values.allowed, true);

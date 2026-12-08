@@ -207,7 +207,7 @@ func (n *NodeRun) Question() string {
 	if n == nil || n.Status != "waiting_approval" || n.GateResult == nil || n.GateResult.Decision != "human" {
 		return ""
 	}
-	if n.Activity != "等待人工确认" && n.Activity != "Waiting for human confirmation" {
+	if n.Activity != "等待人工确认" && n.Activity != "Đang chờ phê duyệt của con người" && n.Activity != "Waiting for human confirmation" {
 		return ""
 	}
 	return strings.TrimSpace(n.GateResult.ActionRequired)

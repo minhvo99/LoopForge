@@ -123,7 +123,7 @@ func TestRunnerReportedOutputsKeepFailedNodeArtifacts(t *testing.T) {
 	wf := domain.WorkflowDefinition{
 		ID: "runner-reported-failure", Name: "Runner reported failure", SandboxProfileID: "test-native",
 		Nodes: []domain.WorkflowNode{
-			{ID: "diagnose", Name: "诊断", Type: "script", ScriptLanguage: "shell", MaxAttempts: 1,
+			{ID: "diagnose", Name: "Chẩn đoán", Type: "script", ScriptLanguage: "shell", MaxAttempts: 1,
 				Script:          "printf 'what went wrong\\n' > diagnosis.md && exit 3",
 				ArtifactOutputs: []domain.ArtifactContract{{Name: "diagnosis", Path: "diagnosis.md", MediaType: "text/markdown", Required: true}}},
 		},

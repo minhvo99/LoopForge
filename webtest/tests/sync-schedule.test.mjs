@@ -22,11 +22,11 @@ test('schedule helpers and job list describe timing, status, blockers, and proje
   assert.match(app.document.querySelector('#aiScheduleJobList').textContent, /Daily summary.*运行中/s);
   assert.doesNotMatch(app.document.querySelector('#aiScheduleJobList').textContent, /Hourly dispatch|Hidden/);
   assert.doesNotMatch(text, /Hidden/);
-  assert.equal(app.document.querySelector('#scheduleJobCount').textContent, '已启用');
+  assert.equal(app.document.querySelector('#scheduleJobCount').textContent, "Đã bật");
   assert.equal(app.evaluate(`scheduleIntervalLabel(172800)`), '每 2 天');
   assert.equal(app.evaluate(`scheduleIntervalLabel(120)`), '每 2 分钟');
   assert.equal(app.evaluate(`scheduleJobTimingLabel({cron:'0 8 * * *'})`), '0 8 * * *');
-  assert.equal(app.evaluate(`scheduleSourceLabel({source:'tapd'})`), '只同步 TAPD');
+  assert.equal(app.evaluate(`scheduleSourceLabel({source:'tapd'})`), "Chỉ đồng bộ hóa TAPD");
   assert.equal(JSON.stringify(app.evaluate(`scheduleIssueStatusValues({id:'old'})`)), JSON.stringify(['backlog', 'todo', 'in_progress', 'in_review', 'blocked']));
   assert.match(app.evaluate(`alignConflictPanelHTML(state.data.runs[0])`), /resolved package\.json|让 Agent 重新对齐/);
 });
@@ -249,7 +249,7 @@ test('AI job rows keep 立即运行 visible and move the rest into a ⋯ menu', 
   const list = app.document.querySelector('#aiScheduleJobList');
   const row = list.querySelector('.schedule-job-row');
   const visible = [...row.querySelectorAll(':scope > button')].map(b => b.textContent.trim());
-  assert.deepEqual(visible, [visible[0], '立即运行'], 'only the row main and 立即运行 stay as row buttons');
+  assert.deepEqual(visible, [visible[0], "Chạy ngay"], 'only the row main and 立即运行 stay as row buttons');
   assert.match(row.textContent, /同一会话/);
   const trigger = row.querySelector('[data-schedule-menu="job-ai"]');
   const menu = row.querySelector('.schedule-row-menu');
@@ -257,7 +257,7 @@ test('AI job rows keep 立即运行 visible and move the rest into a ⋯ menu', 
   trigger.click();
   assert.equal(menu.hidden, false);
   assert.equal(trigger.getAttribute('aria-expanded'), 'true');
-  assert.deepEqual([...menu.querySelectorAll('[role="menuitem"]')].map(b => b.textContent.trim()), ['编辑', '执行记录', '发布共享', '删除']);
+  assert.deepEqual([...menu.querySelectorAll('[role="menuitem"]')].map(b => b.textContent.trim()), ["Chỉnh sửa", "Lịch sử thực thi", "Xuất bản và chia sẻ", "Xóa"]);
   assert.equal(app.document.activeElement, menu.querySelector('[data-edit-schedule]'));
   menu.dispatchEvent(new app.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
   assert.equal(app.document.activeElement, menu.querySelector('[data-schedule-history]'));
@@ -319,7 +319,7 @@ test('a job that opens a conversation per execution chooses how many to keep', a
   })()`);
   const form = app.document.querySelector('#scheduleJobForm');
   const field = app.document.querySelector('#scheduleSessionKeepField');
-  assert.deepEqual([...form.elements.sessionKeep.options].map(o => o.textContent), ['最近 10 个', '最近 50 个', '最近 100 个', '不限']);
+  assert.deepEqual([...form.elements.sessionKeep.options].map(o => o.textContent), ["10 cuối cùng", "50 cuối cùng", "100 cuối cùng", "Không giới hạn"]);
   assert.equal(form.elements.sessionKeep.value, '50', 'new jobs keep 50 by default');
   assert.equal(field.hidden, false);
   form.elements.sessionMode.value = 'fixed';
@@ -491,7 +491,7 @@ test('AI schedule navigation separates existing tasks and preserves editor kind 
   assert.equal(app.document.body.classList.contains('management-mode'), true);
   assert.match(app.document.querySelector('#aiScheduleJobList').textContent, /Existing AI job/);
   assert.doesNotMatch(app.document.querySelector('#aiScheduleJobList').textContent, /Existing trigger|Other AI job/);
-  assert.equal(app.document.querySelector('#scheduleJobCount').textContent, '已启用');
+  assert.equal(app.document.querySelector('#scheduleJobCount').textContent, "Đã bật");
   assert.equal(app.document.querySelector('#issueHeadingMenu #newScheduleJob'), null, 'LOOP 触发 moved out of the issue list menu');
   app.document.querySelector('#aiScheduleTriggerTab').click();
   await settle(2);
@@ -510,7 +510,7 @@ test('AI schedule navigation separates existing tasks and preserves editor kind 
   assert.equal(form.elements.id.value, 'ai-old');
   assert.equal(form.elements.assistantPrompt.value, 'Review issues');
   assert.equal(form.elements.jobKind.value, 'assistant');
-  assert.equal(app.document.querySelector('#scheduleModalTitle').textContent, 'AI 定时任务');
+  assert.equal(app.document.querySelector('#scheduleModalTitle').textContent, "Nhiệm vụ theo lịch trình AI");
   assert.match(app.document.querySelector('#scheduleModalHint').textContent, /完全权限/);
   assert.match(app.document.querySelector('#scheduleModalHint').textContent, /保存人的身份/);
   assert.doesNotMatch(app.document.querySelector('#aiScheduleRuntimeHint').textContent, /不直接运行|不会派发/);
@@ -527,7 +527,7 @@ test('AI schedule navigation separates existing tasks and preserves editor kind 
   assert.equal(form.elements.jobKind.value, 'dispatch');
   assert.equal(form.elements.workflowId.required, true);
   assert.equal(app.document.querySelector('#scheduleJobList').hidden, false);
-  assert.equal(app.document.querySelector('#scheduleModalTitle').textContent, '触发配置');
+  assert.equal(app.document.querySelector('#scheduleModalTitle').textContent, "Cấu hình kích hoạt");
   assert.equal(app.document.querySelector('#scheduleKindTabs'), null);
   assert.ok(app.document.querySelector('#issueHeadingMenu #importTAPDIssue[data-legacy-tracker][hidden]'));
   assert.equal(app.document.querySelectorAll('#importTAPDIssue').length, 1);
@@ -538,7 +538,7 @@ test('AI schedule navigation separates existing tasks and preserves editor kind 
   assert.equal(app.document.querySelector('#scheduleModal').classList.contains('open'), false);
   assert.match(app.document.querySelector('#aiScheduleJobList').textContent, /Other AI job/);
   assert.doesNotMatch(app.document.querySelector('#aiScheduleJobList').textContent, /Existing AI job/);
-  assert.equal(app.document.querySelector('#scheduleJobCount').textContent, '未配置');
+  assert.equal(app.document.querySelector('#scheduleJobCount').textContent, "Chưa cấu hình");
 });
 
 test('AI schedule actions retain task ids, notifications, scheduler availability and failed status', async (t) => {
@@ -612,7 +612,7 @@ test('first trigger save reuses its id on reopen while AI schedules retain indep
   await app.evaluate("openScheduleJobModal('dispatch')");
   const f=app.document.querySelector('#scheduleJobForm');
   assert.equal(app.document.querySelector('#scheduleJobList').innerHTML,'');
-  assert.equal(f.elements.name.value,'触发配置');
+  assert.equal(f.elements.name.value,"Cấu hình kích hoạt");
   f.dispatchEvent(new app.window.Event('submit',{bubbles:true,cancelable:true}));
   await settle(4);
   assert.equal(f.elements.id.value,'single-trigger');

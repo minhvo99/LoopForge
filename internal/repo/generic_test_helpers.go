@@ -9,7 +9,7 @@ func SeedTestGenericTemplates(s *Store) error {
 	if s == nil {
 		return nil
 	}
-	for _, template := range []GenericTemplate{testBackendGenericTemplate(), testNamedGenericTemplate(GenericProductDeliveryWorkflowID, "通用产品交付 LOOP", GenericAgentProductPRD), testNamedGenericTemplate(GenericFrontendDeliveryWorkflowID, "通用前端交付 LOOP", GenericAgentFrontendShape)} {
+	for _, template := range []GenericTemplate{testBackendGenericTemplate(), testNamedGenericTemplate(GenericProductDeliveryWorkflowID, "通用产品交付 LOOP", GenericAgentProductPRD), testNamedGenericTemplate(GenericFrontendDeliveryWorkflowID, "LOOP bàn giao frontend tổng quát", GenericAgentFrontendShape)} {
 		if err := s.PutGenericTemplate(template); err != nil {
 			return err
 		}
@@ -21,14 +21,14 @@ func testNamedGenericTemplate(id, name, agentID string) GenericTemplate {
 	return GenericTemplate{
 		Workflow: domain.WorkflowDefinition{
 			ID: id, Name: name, Version: 1, Revision: 1, Status: "published",
-			Owner: "平台", Description: name, SandboxProfileID: GenericDockerSandboxID,
+			Owner: "Nền tảng", Description: name, SandboxProfileID: GenericDockerSandboxID,
 			Generic: true,
 			Nodes: []domain.WorkflowNode{
-				{ID: "work", Name: "执行", Type: "agent", AgentID: agentID, MaxAttempts: 1, ArtifactOutputs: []domain.ArtifactContract{{Name: "report", Path: "report.md", Required: true}}},
+				{ID: "work", Name: "Chạy", Type: "agent", AgentID: agentID, MaxAttempts: 1, ArtifactOutputs: []domain.ArtifactContract{{Name: "report", Path: "report.md", Required: true}}},
 			},
 		},
 		Agents: []domain.AgentDefinition{{
-			ID: agentID, Name: name + "角色", Version: 1, ExecutorID: "codebuddy",
+			ID: agentID, Name: name + "Vai trò", Version: 1, ExecutorID: "codebuddy",
 			Prompt: "完成任务\n\n任务输入：{{input}}",
 		}},
 	}
@@ -40,13 +40,13 @@ func testBackendGenericTemplate() GenericTemplate {
 		mcp      []string
 		skills   []string
 	}{
-		{GenericAgentRequirement, "需求定型", nil, []string{GenericSkillClarifyRequirements}},
-		{GenericAgentDesign, "方案设计", nil, []string{GenericSkillTechDesign, GenericSkillWritingPlans}},
-		{GenericAgentImplement, "实现", nil, []string{GenericSkillBrainstorming}},
-		{GenericAgentReview, "独立评审", nil, []string{GenericSkillKnowledgeDistill}},
-		{GenericAgentTest, "测试验证", nil, nil},
-		{GenericAgentMR, "发起 MR", []string{"gongfeng"}, nil},
-		{GenericAgentSummary, "交付汇总", nil, nil},
+		{GenericAgentRequirement, "Xác định yêu cầu", nil, []string{GenericSkillClarifyRequirements}},
+		{GenericAgentDesign, "Thiết kế giải pháp", nil, []string{GenericSkillTechDesign, GenericSkillWritingPlans}},
+		{GenericAgentImplement, "Thực hiện", nil, []string{GenericSkillBrainstorming}},
+		{GenericAgentReview, "Đánh giá độc lập", nil, []string{GenericSkillKnowledgeDistill}},
+		{GenericAgentTest, "Kiểm thử", nil, nil},
+		{GenericAgentMR, "Tạo MR", []string{"gongfeng"}, nil},
+		{GenericAgentSummary, "Tổng hợp bàn giao", nil, nil},
 	}
 	outAgents := make([]domain.AgentDefinition, 0, len(agents))
 	nodes := make([]domain.WorkflowNode, 0, len(agents))
@@ -84,12 +84,12 @@ func testBackendGenericTemplate() GenericTemplate {
 	return GenericTemplate{
 		Workflow: domain.WorkflowDefinition{
 			ID: GenericBackendDeliveryWorkflowID, Name: "通用后端交付 LOOP（LoopForge）",
-			Version: 1, Revision: 1, Status: "published", Owner: "平台",
+			Version: 1, Revision: 1, Status: "published", Owner: "Nền tảng",
 			Description:      "测试用通用后端 LOOP",
 			SandboxProfileID: GenericDockerSandboxID, Generic: true,
 			Requirements: []domain.WorkflowRequirement{
 				{Key: RequirementGongfengGitToken, NodeID: "mr", Label: "工蜂 Git Token", Hint: "push 需要 Git Token", Setup: "settings"},
-				{Key: RequirementGongfengMCP, NodeID: "mr", Label: "工蜂 MCP", Hint: "创建 MR 需要工蜂 MCP", Setup: "mcp"},
+				{Key: RequirementGongfengMCP, NodeID: "mr", Label: "Gongfeng MCP", Hint: "创建 MR 需要工蜂 MCP", Setup: "mcp"},
 			},
 			Nodes: nodes,
 			Edges: []domain.WorkflowEdge{

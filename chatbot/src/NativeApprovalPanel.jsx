@@ -18,21 +18,21 @@ export function hasHiddenFields(text) {
 }
 
 const repoWrites = {
-  "GitHub CLI 写操作": "GitHub CLI write",
-  "GitHub API 写请求": "GitHub API write",
-  "GitLab CLI 写操作": "GitLab CLI write",
-  "GitLab API 写请求": "GitLab API write",
-  "Gitea CLI 写操作": "Gitea CLI write",
+  "Thao tác ghi qua GitHub CLI": "GitHub CLI write",
+  "Yêu cầu ghi qua GitHub API": "GitHub API write",
+  "Thao tác ghi qua GitLab CLI": "GitLab CLI write",
+  "Yêu cầu ghi qua GitLab API": "GitLab API write",
+  "Thao tác ghi qua Gitea CLI": "Gitea CLI write",
 };
-const releases = { "发布软件包": "Publish package", "推送镜像": "Push container image" };
+const releases = { "Phát hành gói phần mềm": "Publish package", "Đẩy image": "Push container image" };
 // The server words every label of an external write in Chinese and appends a
 // hidden-fields note to MCP write summaries. English mode rewords both; the
 // names the user configured (MCP server and tool) stay as they were named.
 const summaryLabels = {
   ...repoWrites,
-  "HTTP 写请求": "HTTP write request",
+  "Yêu cầu ghi HTTP": "HTTP write request",
   ...releases,
-  "集群或基础设施变更": "Cluster or infrastructure change",
+  "Thay đổi cụm hoặc hạ tầng": "Cluster or infrastructure change",
   "知识库写入操作：": "Knowledge base write: ",
 };
 const hiddenFieldsNote = /（(\d+) 个字段已隐藏：(.*)）$/;
@@ -54,22 +54,22 @@ export function approvalKind(summary) {
   const text = String(summary || "").trim();
   const display = localizedSummary(text);
   if (text.includes(" · "))
-    return { kind: uiText("外部 MCP 写入", "External MCP write"), risk: uiText("会通过平台网关写入第三方系统，影响该 MCP 服务中的数据。", "Writes to a third-party system through the platform gateway.") };
+    return { kind: uiText("Thao tác ghi qua MCP bên ngoài", "External MCP write"), risk: uiText("Ghi vào hệ thống bên thứ ba qua cổng nền tảng, ảnh hưởng đến dữ liệu trong dịch vụ MCP đó.", "Writes to a third-party system through the platform gateway.") };
   if (text.startsWith("git push"))
-    return { kind: "git push", risk: uiText("会把本地提交推送到远端仓库，推送后无法在平台侧撤销。", "Pushes the local commits to the remote repository. LoopForge cannot undo the push.") };
+    return { kind: "git push", risk: uiText("Đẩy commit cục bộ lên kho mã từ xa. Sau khi đẩy, không thể hoàn tác trên nền tảng.", "Pushes the local commits to the remote repository. LoopForge cannot undo the push.") };
   if (Object.keys(repoWrites).some((prefix) => text.startsWith(prefix)))
     return {
       kind: display,
       summary: display,
-      risk: uiText("会创建或修改远端仓库记录（PR、Issue、评论、Release 等），对他人可见。", "Creates or modifies records in the remote repository, where other people with access can see them."),
+      risk: uiText("Tạo hoặc sửa dữ liệu trên kho mã từ xa (PR, Issue, bình luận, Release…). Người khác có thể xem các thay đổi này.", "Creates or modifies records in the remote repository, where other people with access can see them."),
     };
-  if (text.startsWith("HTTP 写请求"))
-    return { kind: display, summary: display, risk: uiText("会向外部服务发起写请求，可能修改远端数据。", "Sends a write request to an external service and may change its data.") };
+  if (text.startsWith("Yêu cầu ghi HTTP"))
+    return { kind: display, summary: display, risk: uiText("Gửi yêu cầu ghi tới dịch vụ bên ngoài, có thể thay đổi dữ liệu từ xa.", "Sends a write request to an external service and may change its data.") };
   if (Object.keys(releases).some((prefix) => text.startsWith(prefix)))
-    return { kind: display, summary: display, risk: uiText("会把产物发布到外部仓库或镜像库，通常不可回收。", "Publishes the artifact to an external package or container registry.") };
-  if (text.startsWith("集群或基础设施变更"))
-    return { kind: display, summary: display, risk: uiText("会改动外部集群或基础设施资源。", "Changes resources in an external cluster or infrastructure service.") };
-  return { kind: uiText("外部写入", "External write"), risk: uiText("会写入本会话沙箱之外的系统。", "Writes to a system outside this conversation's sandbox.") };
+    return { kind: display, summary: display, risk: uiText("Phát hành sản phẩm lên kho bên ngoài hoặc kho image, thường không thể thu hồi.", "Publishes the artifact to an external package or container registry.") };
+  if (text.startsWith("Thay đổi cụm hoặc hạ tầng"))
+    return { kind: display, summary: display, risk: uiText("Thay đổi tài nguyên của cụm hoặc hạ tầng bên ngoài.", "Changes resources in an external cluster or infrastructure service.") };
+  return { kind: uiText("Ghi ra hệ thống bên ngoài", "External write"), risk: uiText("Ghi vào hệ thống bên ngoài sandbox của cuộc trò chuyện này.", "Writes to a system outside this conversation's sandbox.") };
 }
 
 function waitedSeconds(item, now) {
@@ -102,7 +102,7 @@ export default function NativeApprovalPanel({ approvals, onChange }) {
   return (
     <section
       className="native-approvals"
-      aria-label={uiText("待审批的外部写入", "External writes awaiting approval")}
+      aria-label={uiText("Thao tác ghi bên ngoài chờ phê duyệt", "External writes awaiting approval")}
       aria-live="polite"
       data-count={items.length}
     >
@@ -113,8 +113,8 @@ export default function NativeApprovalPanel({ approvals, onChange }) {
         return (
           <div className="native-approval" key={item.id} data-approval-id={item.id} data-tool={item.tool}>
             <div className="native-approval-head">
-              <span className="native-approval-badge">{uiText("待审批", "Awaiting approval")}</span>
-              <strong className="native-approval-summary" data-i18n-skip="">{summary || localizedSummary(item.summary) || uiText("外部写入", "External write")}</strong>
+              <span className="native-approval-badge">{uiText("Chờ phê duyệt", "Awaiting approval")}</span>
+              <strong className="native-approval-summary" data-i18n-skip="">{summary || localizedSummary(item.summary) || uiText("Ghi ra hệ thống bên ngoài", "External write")}</strong>
               <span className="native-approval-kind" data-i18n-skip="">{kind}</span>
             </div>
             <div className="native-approval-meta">

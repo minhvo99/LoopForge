@@ -15,14 +15,14 @@ import {
 const src = (name) => readFileSync(new URL(`../src/${name}`, import.meta.url), "utf8");
 
 test("normalizes option shapes and finds the selected one", () => {
-  const options = normalizeOptions([{ value: "light", label: "浅色" }, "dark", { value: 3, label: "三", disabled: true, meta: 2 }]);
+  const options = normalizeOptions([{ value: "light", label: "Sáng" }, "dark", { value: 3, label: "ba", disabled: true, meta: 2 }]);
   assert.deepEqual(options, [
-    { value: "light", label: "浅色", meta: "", disabled: false },
+    { value: "light", label: "Sáng", meta: "", disabled: false },
     { value: "dark", label: "dark", meta: "", disabled: false },
-    { value: "3", label: "三", meta: "2", disabled: true },
+    { value: "3", label: "ba", meta: "2", disabled: true },
   ]);
   assert.equal(selectedOption(options, "dark").label, "dark");
-  assert.equal(selectedOption(options, 3).label, "三");
+  assert.equal(selectedOption(options, 3).label, "ba");
   assert.equal(selectedOption(options, "missing"), null);
 });
 
@@ -42,10 +42,10 @@ test("search shows above five options and filters by label, value and meta", () 
   assert.equal(showsSearch(few), false);
   assert.equal(showsSearch(many), true);
   assert.equal(showsSearch(few, true), true);
-  const runs = normalizeOptions([{ value: "run-1", label: "需求澄清" }, { value: "run-2", label: "缺陷修复", meta: "失败" }]);
+  const runs = normalizeOptions([{ value: "run-1", label: "Làm rõ yêu cầu" }, { value: "run-2", label: "Sửa lỗi", meta: "Thất bại" }]);
   assert.deepEqual(filterOptions(runs, "run-2").map((o) => o.value), ["run-2"]);
-  assert.deepEqual(filterOptions(runs, "澄清").map((o) => o.value), ["run-1"]);
-  assert.deepEqual(filterOptions(runs, "失败").map((o) => o.value), ["run-2"]);
+  assert.deepEqual(filterOptions(runs, "Làm rõ").map((o) => o.value), ["run-1"]);
+  assert.deepEqual(filterOptions(runs, "Thất bại").map((o) => o.value), ["run-2"]);
   assert.equal(filterOptions(runs, "  ").length, 2);
 });
 

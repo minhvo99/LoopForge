@@ -33,7 +33,7 @@ func TestIssueCloseSource(t *testing.T) {
 	if !legacy.ManuallyClosed() {
 		t.Fatal("older manually closed issues must remain manual")
 	}
-	external := Issue{Source: "tapd", Status: "closed", CloseSource: "external", ExternalRef: &ExternalRef{ExternalState: "已关闭"}}
+	external := Issue{Source: "tapd", Status: "closed", CloseSource: "external", ExternalRef: &ExternalRef{ExternalState: "Đã đóng"}}
 	if external.ManuallyClosed() || !external.TrackerClosed() {
 		t.Fatalf("external close classification: %+v", external)
 	}
@@ -47,44 +47,44 @@ func TestMergedDeliveryBlocksUntilReopened(t *testing.T) {
 	if !merged.DeliveryLocked() || merged.ExecutionBlockedReason() == "" {
 		t.Fatal("merged delivery must block execution")
 	}
-	if !strings.Contains(merged.ExecutionBlockedReason(), "交付闭环") {
+	if !strings.Contains(merged.ExecutionBlockedReason(), "Đã bàn giao") {
 		t.Fatalf("expected delivery-closed wording without merged MR, got %q", merged.ExecutionBlockedReason())
 	}
-	if merged.DeliveryLockedLabel() != "交付闭环" {
+	if merged.DeliveryLockedLabel() != "Đã bàn giao" {
 		t.Fatalf("expected delivery-closed label without merged MR, got %q", merged.DeliveryLockedLabel())
 	}
 	merged.DeliveryMRURL = "https://git.example.com/org/repo/merge_requests/1"
 	merged.DeliveryMRState = "opened"
-	if strings.Contains(merged.ExecutionBlockedReason(), "MR 已合入") {
+	if strings.Contains(merged.ExecutionBlockedReason(), "MR đã được sáp nhập") {
 		t.Fatalf("opened MR must not read as merged, got %q", merged.ExecutionBlockedReason())
 	}
 	merged.DeliveryMRState = "merged"
-	if !strings.Contains(merged.ExecutionBlockedReason(), "MR 已合入") {
+	if !strings.Contains(merged.ExecutionBlockedReason(), "MR đã được sáp nhập") {
 		t.Fatalf("expected MR merged wording, got %q", merged.ExecutionBlockedReason())
 	}
-	if merged.DeliveryLockedLabel() != "MR 已合入" {
+	if merged.DeliveryLockedLabel() != "MR đã được sáp nhập" {
 		t.Fatalf("expected MR merged label, got %q", merged.DeliveryLockedLabel())
 	}
 	merged.DeliveryMRState = "integrated"
-	if merged.DeliveryLockedLabel() != "已合入基线" {
+	if merged.DeliveryLockedLabel() != "Merged into base" {
 		t.Fatalf("expected baseline label, got %q", merged.DeliveryLockedLabel())
 	}
-	if !strings.Contains(merged.ExecutionBlockedReason(), "已合入基线") {
+	if !strings.Contains(merged.ExecutionBlockedReason(), "Merged into base") {
 		t.Fatalf("expected baseline block reason, got %q", merged.ExecutionBlockedReason())
 	}
 	merged.DeliveryMRState = "closed"
-	if merged.DeliveryLockedLabel() != "MR 已关闭" {
+	if merged.DeliveryLockedLabel() != "MR đã đóng" {
 		t.Fatalf("expected closed label, got %q", merged.DeliveryLockedLabel())
 	}
 	noLink := Issue{Status: "done", DeliveryState: "merged", DeliveryMRState: "closed"}
-	if noLink.DeliveryLockedLabel() != "已关闭" || !strings.Contains(noLink.ExecutionBlockedReason(), "工作项已关闭") {
+	if noLink.DeliveryLockedLabel() != "Đã đóng" || !strings.Contains(noLink.ExecutionBlockedReason(), "工作项已关闭") {
 		t.Fatalf("closed MR state without a link is a manual close, label=%q reason=%q", noLink.DeliveryLockedLabel(), noLink.ExecutionBlockedReason())
 	}
-	if !strings.Contains(merged.ExecutionBlockedReason(), "MR 已关闭") {
+	if !strings.Contains(merged.ExecutionBlockedReason(), "MR đã đóng") {
 		t.Fatalf("expected closed block reason, got %q", merged.ExecutionBlockedReason())
 	}
 	merged.Status = "closed"
-	if merged.DeliveryLockedLabel() != "关闭" || !strings.Contains(merged.ExecutionBlockedReason(), "工作项已关闭") {
+	if merged.DeliveryLockedLabel() != "Đóng" || !strings.Contains(merged.ExecutionBlockedReason(), "工作项已关闭") {
 		t.Fatalf("persisted manual close must override MR state: label=%q reason=%q", merged.DeliveryLockedLabel(), merged.ExecutionBlockedReason())
 	}
 	merged.Status = "done"

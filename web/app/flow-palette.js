@@ -55,15 +55,15 @@ const flowPalette=(()=>{
   const initial=name=>(String(name||'?').trim()[0]||'?').toUpperCase();
   function roleDesc(a,owners){
     const exec=(state.data?.executors||[]).find(x=>x.id===a.executorId);
-    const model=a.model||exec?.model||exec?.name||'未选模型';
-    if(catalogGeneric(state.workflow))return `${model} · 通用模板`;
+    const model=a.model||exec?.model||exec?.name||"Chưa chọn model";
+    if(catalogGeneric(state.workflow))return `${model} · Mẫu phổ quát`;
     const projectId=state.workflow?.projectId||state.projectFilter||'';
     // Same-named roles, owned here or shared in, lead with what tells them apart
     // so the narrow palette does not cut it off.
     const lead=owners?.has(a.id)?`${owners.get(a.id)} · `:'';
-    if(a.projectId===projectId)return lead?`${lead}${model}`:`${model} · 本项目`;
+    if(a.projectId===projectId)return lead?`${lead}${model}`:`${model} · Dự án này`;
     const owner=(state.data?.projects||[]).find(p=>p.id===a.projectId)?.name||a.projectId;
-    return lead+lfT(`${model} · 共享自 ${owner}`,`${model} · Shared from ${owner}`);
+    return lead+lfT(`${model} · Chia sẻ từ ${owner}`,`${model} · Shared from ${owner}`);
   }
   const matches=(q,...texts)=>!q||texts.join(' ').toLowerCase().includes(q);
 
@@ -88,7 +88,7 @@ const flowPalette=(()=>{
       group.hidden=!visibleItems;shown+=visibleItems;
     });
     const empty=document.getElementById('flowPaletteEmpty');
-    if(empty){empty.hidden=!!shown||!q;empty.textContent=window.lfT(`没有匹配「${raw}」的节点`,`No nodes match “${raw}”`)}
+    if(empty){empty.hidden=!!shown||!q;empty.textContent=window.lfT(`Không${raw}》nút`,`No nodes match “${raw}”`)}
     const pal=document.getElementById('flowPalette');
     pal?.classList.toggle('readonly',typeof flowReadOnly==='function'&&flowReadOnly());
   }
@@ -97,7 +97,7 @@ const flowPalette=(()=>{
     const pal=document.getElementById('flowPalette');if(!pal)return;
     pal.classList.toggle('collapsed',on);
     localStorage.setItem(COLLAPSE_KEY,on?'1':'0');
-    const btn=document.getElementById('flowPaletteCollapse');if(btn)btn.dataset.tip=on?'展开节点库':'收起节点库';
+    const btn=document.getElementById('flowPaletteCollapse');if(btn)btn.dataset.tip=on?"Mở rộng thư viện nút":"Thu gọn thư viện nút";
     flowViewport.paletteToggled();
     setTimeout(()=>flowViewport.layoutTight(),220);
   }
@@ -146,17 +146,17 @@ const flowPalette=(()=>{
 
   // ---- LOOP switcher ----
   function workflowStatus(w){
-    if(catalogGeneric(w))return {cls:'ro',label:'只读模板'};
-    if(catalogForeign(w.projectId))return {cls:'ro',label:'共享 · 只读'};
-    if(w.status==='published')return {cls:'ok',label:'已发布'};
-    if(w.status==='archived')return {cls:'ro',label:'已归档'};
-    return {cls:'draft',label:'草稿'};
+    if(catalogGeneric(w))return {cls:'ro',label:"Mẫu chỉ đọc"};
+    if(catalogForeign(w.projectId))return {cls:'ro',label:"Được chia sẻ · Chỉ đọc"};
+    if(w.status==='published')return {cls:'ok',label:"Đã phát hành"};
+    if(w.status==='archived')return {cls:'ro',label:"Đã lưu trữ"};
+    return {cls:'draft',label:"Bản nháp"};
   }
   function switcherGroups(){
     const wf=state.workflow,listed=catalogWorkflows(),generic=(state.data?.workflows||[]).filter(catalogGeneric);
     const own=listed.filter(w=>!catalogForeign(w.projectId)),shared=listed.filter(w=>catalogForeign(w.projectId));
     if(wf&&!listed.some(w=>w.id===wf.id)&&!generic.some(w=>w.id===wf.id))own.unshift(wf);
-    return [{title:'本项目',items:own},{title:'共享给本项目',items:shared},{title:'通用模板 · 只读',items:generic}];
+    return [{title:"Dự án này",items:own},{title:"Chia sẻ dự án này",items:shared},{title:"Mẫu phổ quát · Chỉ đọc",items:generic}];
   }
   function renderSwitcher(){
     const host=document.getElementById('flowSwitchList');if(!host)return;
@@ -165,11 +165,11 @@ const flowPalette=(()=>{
       const items=g.items.filter(w=>matches(q,w.name||'',w.id||''));
       if(!items.length)return '';
       return `<div class="fd-pop-gh">${escapeHTML(g.title)}</div>`+items.map(w=>{
-        const status=workflowStatus(w),current=w.id===cur,name=w.name||'未命名 LOOP';
+        const status=workflowStatus(w),current=w.id===cur,name=w.name||"LOOP không có tiêu đề";
         const meta=[status.label,workflowVersionLabel(w),`${(w.nodes||[]).length} 步`].filter(Boolean).join(' · ');
         return `<button type="button" class="fd-pop-item ${current?'cur':''}" role="option" aria-selected="${current}" data-switch-workflow="${escapeHTML(w.id)}"><span class="fd-sd ${status.cls}"></span><span class="fd-pop-text"><span class="fd-pop-title"><b${w.name?' data-i18n-skip':''}>${escapeHTML(name)}</b><span class="fd-pop-copy" role="button" tabindex="0" data-copy-sop-name="${escapeHTML(name)}" aria-label="复制 LOOP 名称" title="复制 LOOP 名称">${icon('copy',14,1.7)}</span></span><small>${escapeHTML(meta)}</small></span>${current?`<span class="fd-ck">${icon('check',15,2.2)}</span>`:''}</button>`;
       }).join('');
-    }).join('')||`<div class="fd-pal-empty">没有匹配的 LOOP</div>`;
+    }).join('')||`<div class="fd-pal-empty">Không có LOOP phù hợp</div>`;
   }
   function isSwitcherOpen(){const p=document.getElementById('flowSwitchPop');return !!p&&!p.hidden}
   function setSwitcher(open){
@@ -186,9 +186,9 @@ const flowPalette=(()=>{
     ident.addEventListener('click',e=>{if(e.target.closest('#sandboxChip,#copyWorkflowName'))return;setSwitcher(!isSwitcherOpen())});
     document.getElementById('copyWorkflowName')?.addEventListener('click',e=>{
       e.preventDefault();e.stopPropagation();
-      const name=(state.workflow?.name||'').trim()||'未命名流程';
+      const name=(state.workflow?.name||'').trim()||"SOP không có tiêu đề";
       if(!state.workflow||typeof copyText!=='function')return;
-      copyText(name,'LOOP 名称已复制');
+      copyText(name,"Sao chép tên LOOP");
     });
     const q=document.getElementById('flowSwitchQ');
     q?.addEventListener('input',renderSwitcher);
@@ -197,8 +197,8 @@ const flowPalette=(()=>{
       const copy=e.target.closest('[data-copy-sop-name]');
       if(copy){
         e.preventDefault();e.stopPropagation();
-        const name=(copy.getAttribute('data-copy-sop-name')||'').trim()||'未命名流程';
-        if(typeof copyText==='function')copyText(name,'LOOP 名称已复制');
+        const name=(copy.getAttribute('data-copy-sop-name')||'').trim()||"LOOP không có tiêu đề";
+        if(typeof copyText==='function')copyText(name,"Sao chép tên LOOP");
         return;
       }
       const item=e.target.closest('[data-switch-workflow]');if(!item)return;

@@ -1,7 +1,7 @@
 export function sessionProjectName(projectId, projects) {
   return projectId
     ? projects.find((project) => project.id === projectId)?.name || projectId
-    : "个人对话";
+    : "Trò chuyện riêng tư";
 }
 
 // What a history search matches: the names shown for the row, the LOOP a run

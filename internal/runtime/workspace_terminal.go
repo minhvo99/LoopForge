@@ -48,7 +48,7 @@ type TerminalResult struct {
 func (p *TerminalPool) Handle(root, scope string, req domain.WorkspaceTerminalRequest, release func()) (TerminalResult, error) {
 	return p.handle(scope, req, release, func() (*exec.Cmd, string, error) {
 		if info, err := os.Stat(root); err != nil || !info.IsDir() {
-			return nil, "", fmt.Errorf("工作区不可用")
+			return nil, "", fmt.Errorf("Không gian làm việc không khả dụng")
 		}
 		home, err := os.MkdirTemp("", "agentflow-terminal-home-")
 		if err != nil {

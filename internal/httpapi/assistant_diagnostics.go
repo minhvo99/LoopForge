@@ -524,7 +524,7 @@ func englishDiagnosticTimeline(timeline []domain.AssistantDiagnosticEvent) []dom
 func (h *assistantHandlers) generationDiagnostics(c *gin.Context) {
 	user, ok := h.requestUser(c.Request, true)
 	if !ok {
-		c.JSON(401, gin.H{"error": "请先登录"})
+		c.JSON(401, gin.H{"error": "Đăng nhập trước"})
 		return
 	}
 	// Like attachments outside the transcript, error excerpts require project

@@ -49,8 +49,8 @@ func TestLanguageSwitchOptionsAreRadios(t *testing.T) {
 				}
 			}
 			slices.Sort(languages)
-			if !slices.Equal(languages, []string{"en", "zh"}) || checked != 1 {
-				t.Errorf("%s #%s has languages %v and %d selected; want English and Chinese with one selected", path, id, languages, checked)
+			if !slices.Equal(languages, []string{"en", "vi", "zh"}) || checked != 1 {
+				t.Errorf("%s #%s has languages %v and %d selected; want English, Vietnamese and Chinese with one selected", path, id, languages, checked)
 			}
 		}
 		slices.Sort(groups)

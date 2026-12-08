@@ -37,10 +37,10 @@ func (r *AssistantRepo) updateNativeApprovals(owner int64, session, generation s
 	return r.DB.Transaction(func(tx *gorm.DB) error {
 		var row assistantGenerationRow
 		if err := tx.Clauses(clause.Locking{Strength: "UPDATE"}).Where("session_id = ? AND user_id = ? AND generation_id = ?", session, owner, generation).Take(&row).Error; err != nil {
-			return fmt.Errorf("本轮已结束，审批已失效")
+			return fmt.Errorf("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực")
 		}
 		if requireLive && !r.nativeApprovalGenerationActive(tx, row) {
-			return fmt.Errorf("本轮已结束，审批已失效")
+			return fmt.Errorf("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực")
 		}
 		payload := generationPayload(row)
 		if err := update(&payload); err != nil {
@@ -110,7 +110,7 @@ func (r *AssistantRepo) DecideNativeApproval(owner, actor int64, session, id, de
 	}
 	var row assistantGenerationRow
 	if err := r.DB.Where("session_id = ? AND user_id = ?", session, owner).Take(&row).Error; err != nil {
-		return fmt.Errorf("本轮已结束，审批已失效")
+		return fmt.Errorf("Vòng này đã kết thúc, phê duyệt đã hết hiệu lực")
 	}
 	return r.updateNativeApprovals(owner, session, row.GenerationID, true, func(payload *assistantGenerationPayload) error {
 		for i := range payload.NativeApprovals {

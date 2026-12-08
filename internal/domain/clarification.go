@@ -7,7 +7,7 @@ const (
 	ClarificationReady      = "ready"
 	ClarificationNeedsUser  = "needs_user"
 	ClarificationAnalyzing  = "analyzing"
-	ClarificationKickoff    = "请先检查这张工作项的描述和相关代码，告诉我还缺哪些关键信息。"
+	ClarificationKickoff    = "Kiểm tra mô tả và mã liên quan của mục công việc này và cho tôi biết thông tin chính nào bị thiếu."
 )
 
 // ShouldResumeClarification reports whether the server should resume an AI

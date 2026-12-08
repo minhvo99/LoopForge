@@ -62,7 +62,7 @@ func TestSessionIssueBindingContextAndPrivacy(t *testing.T) {
 	if bound.IssueID != "primary" {
 		t.Fatal("transcript save lost binding")
 	}
-	req := assistantRequest{SessionID: old.ID, ProjectID: "workbench", Messages: []assistantMessage{{Role: "user", Content: "继续"}}}
+	req := assistantRequest{SessionID: old.ID, ProjectID: "workbench", Messages: []assistantMessage{{Role: "user", Content: "cho"}}}
 	c, _ := workbenchContext(u, "POST", "/", bytes.NewBuffer(nil))
 	if err := h.prepareWorkbenchContext(c, &req, u); err != nil || !strings.Contains(req.contextText, "主需求初版") {
 		t.Fatal(err, req.contextText)

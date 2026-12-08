@@ -196,7 +196,7 @@ function fireVisible(ctx) {
   for (const mode of ['tokens', 'cost', 'runs', 'issues', 'rate']) {
     const o = ctx.obsTrendOption(points, mode, '2026-09', prev, opts);
     assert.equal(o.series.length, 2, mode);
-    assert.equal(o.series[0].name, '上一周期');
+    assert.equal(o.series[0].name, "Kỳ trước");
     assert.equal(o.series[0].lineStyle.type, 'dashed', 'previous period is dashed');
     same(o.series[0].data, prev.map(p => p ? ctx.obsTrendModeValue(p, mode) : null), 'dashed line comes from prev');
     assert.equal(o.series[1].data.length, points.length);
@@ -205,12 +205,12 @@ function fireVisible(ctx) {
     assert.equal(o.aria.enabled, true);
     const bare = ctx.obsTrendOption(points, mode, '2026-09', null, opts);
     assert.equal(bare.series.length, 1, 'no prev → no dashed line');
-    assert.equal(bare.series[0].name, '本期');
+    assert.equal(bare.series[0].name, "Kỳ hiện tại");
   }
   assert.equal(ctx.obsTrendOption(points, 'tokens', '', [null, null, null], opts).series.length, 1, 'all-null prev → no dashed line');
   const prevTip = ctx.obsTrendOption(points, 'tokens', '', prev, { ...opts, label: p => p.date }).tooltip.formatter([{ dataIndex: 1 }]);
   assert.ok(prevTip.includes('上一周期 2026-05') && prevTip.includes('>40<'), 'tooltip shows previous-period value');
-  assert.ok(!ctx.obsTrendOption(points, 'tokens', '', prev, opts).tooltip.formatter([{ dataIndex: 0 }]).includes('上一周期'));
+  assert.ok(!ctx.obsTrendOption(points, 'tokens', '', prev, opts).tooltip.formatter([{ dataIndex: 0 }]).includes("Kỳ trước"));
   same(ctx.obsTrendOption(points, 'tokens', '', null, opts).series[0].data, [100, 300, 200]);
   same(ctx.obsTrendOption(points, 'rate', '', null, opts).series[0].data, [100, 75, 100]);
   const costs = ctx.obsTrendOption(points, 'cost', '', prev, opts);
@@ -287,44 +287,44 @@ function fireVisible(ctx) {
     { label: '10/30', clarification: null, development: 5 * 60000, testing: 0, total: 5 * 60000, deliveries: 1 },
   ];
   const stack = ctx.obsPhaseStackOption(phase, opts);
-  const bars = stack.series.filter(s => s.name !== '合计');
-  same(bars.map(s => s.name), ['澄清', '研发', '测试']);
+  const bars = stack.series.filter(s => s.name !== "Tổng cộng");
+  same(bars.map(s => s.name), ["Làm rõ", "Phát triển", "Kiểm tra"]);
   same(bars.map(s => s.itemStyle.color), [theme.c1, theme.c2, theme.c3], 'phases use c1/c2/c3');
   assert.ok(stack.series.every(s => s.stack === 'phase'));
   same(bars.map(s => s.data[0]), [null, null, null], 'day without samples has no bar');
   same(bars.map(s => s.data[1]), [360000, 180000, 240000]);
   same(bars.map(s => s.data[2]), [0, 300000, 0], 'missing phase on a sampled day is 0 height');
   same(ctx.obsPhaseSums(phase), [null, 13 * 60000, 5 * 60000]);
-  const top = stack.series.find(s => s.name === '合计');
+  const top = stack.series.find(s => s.name === "Tổng cộng");
   assert.equal(top.label.show, true);
   assert.equal(top.label.formatter({ dataIndex: 1 }), '13m', 'bar top shows sum of phase averages');
   assert.equal(top.label.formatter({ dataIndex: 0 }), '');
-  same(stack.legend.data, ['澄清', '研发', '测试'], 'legend toggles phases only');
+  same(stack.legend.data, ["Làm rõ", "Phát triển", "Kiểm tra"], 'legend toggles phases only');
   same([stack.yAxis.interval, stack.yAxis.max], [5 * 60000, 15 * 60000], 'duration axis snaps to whole minutes');
   same(ctx.obsDurationAxis(100 * 60000), { interval: 30 * 60000, max: 120 * 60000 });
   same(ctx.obsDurationAxis(0), {});
   const tip = stack.tooltip.formatter([{ dataIndex: 1 }]);
-  assert.ok(tip.includes('三阶段均值之和') && tip.includes('>13m<'));
-  assert.ok(tip.includes('已采集耗时（按条平均）') && tip.includes('>10m<'), 'collected total comes from point.total');
-  assert.ok(tip.includes('完成项样本') && tip.includes('>2<') && tip.includes('6m (1)'));
+  assert.ok(tip.includes("Tổng phương tiện ba giai đoạn") && tip.includes('>13m<'));
+  assert.ok(tip.includes("Thời gian thu thập (trung bình theo hạng mục)") && tip.includes('>10m<'), 'collected total comes from point.total');
+  assert.ok(tip.includes("Mẫu vật phẩm hoàn chỉnh") && tip.includes('>2<') && tip.includes('6m (1)'));
   const partial = stack.tooltip.formatter([{ dataIndex: 2 }]);
-  assert.ok(partial.includes('未采集'), 'missing phase is marked unrecorded');
+  assert.ok(partial.includes("Chưa thu thập"), 'missing phase is marked unrecorded');
   assert.ok(partial.includes('>0m<'), 'observed zero is not 待采集');
   assert.ok(stack.tooltip.formatter([{ dataIndex: 0 }]).includes('没有完成项样本'));
   const missingTimings=ctx.obsPhaseStackOption([{...phase[0],deliveries:1}],opts);
   assert.ok(missingTimings.tooltip.formatter([{dataIndex:0}]).includes('完成项未采集阶段耗时'));
   const year = Array.from({ length: 46 }, (_, i) => ({ label: String(i), development: 60000, deliveries: 1 }));
-  assert.equal(ctx.obsPhaseStackOption(year, opts).series.find(s => s.name === '合计').label.show, false, '>45 days hides bar-top labels');
-  assert.equal(ctx.obsPhaseStackOption(year.slice(0, 45), opts).series.find(s => s.name === '合计').label.show, true);
+  assert.equal(ctx.obsPhaseStackOption(year, opts).series.find(s => s.name === "Tổng cộng").label.show, false, '>45 days hides bar-top labels');
+  assert.equal(ctx.obsPhaseStackOption(year.slice(0, 45), opts).series.find(s => s.name === "Tổng cộng").label.show, true);
   assert.equal(ctx.obsPhaseStackOption(phase, { theme, reduced: true }).animation, false);
 
   const trend = [{ label: 'a', deliveries: 0, firstPass: 0 }, { label: 'b', deliveries: 2, firstPass: 50 }, { label: 'c', deliveries: 1, firstPass: 100 }];
-  const bar = ctx.obsMetricTrendOption(trend, { name: '交付', kind: 'bar', integer: true, get: p => p.deliveries, format: v => String(v) }, opts);
+  const bar = ctx.obsMetricTrendOption(trend, { name: "Bàn giao", kind: 'bar', integer: true, get: p => p.deliveries, format: v => String(v) }, opts);
   assert.equal(bar.series[0].type, 'bar');
   same(bar.series[0].data, [0, 2, 1]);
   assert.equal(bar.yAxis.minInterval, 1);
   assert.equal(bar.series[0].label.formatter({ value: 0 }), '', 'zero bars carry no label');
-  const line = ctx.obsMetricTrendOption(trend, { name: '一次通过率', kind: 'line', percent: true, get: p => p.deliveries ? p.firstPass : null, format: v => v + '%', rows: p => [['完成项', String(p.deliveries)]] }, opts);
+  const line = ctx.obsMetricTrendOption(trend, { name: "Tỷ lệ vượt qua lần đầu", kind: 'line', percent: true, get: p => p.deliveries ? p.firstPass : null, format: v => v + '%', rows: p => [['完成项', String(p.deliveries)]] }, opts);
   assert.equal(line.series[0].type, 'line');
   assert.ok(line.series[0].areaStyle, 'line has light area');
   same(line.series[0].data, [null, 50, 100]);
@@ -335,12 +335,12 @@ function fireVisible(ctx) {
   assert.ok(lineTip.includes('—') && lineTip.includes('完成项'));
   assert.equal(ctx.obsMetricTrendOption([], {}, opts).series[0].data.length, 0);
 
-  const slices = [{ label: '一次通过', value: 2 }, { label: '返工后完成', value: 0 }, { label: '<进行中>', value: 1 }];
-  const donut = ctx.obsSliceDonutOption(slices, { ...opts, center: { value: 3, unit: '需求' } });
-  same(donut.series[0].data.map(d => [d.name, d.value]), [['一次通过', 2], ['<进行中>', 1]], 'zero slices are not drawn');
+  const slices = [{ label: "Vượt qua lần đầu", value: 2 }, { label: "Hoàn thành sau khi làm lại", value: 0 }, { label: '<进行中>', value: 1 }];
+  const donut = ctx.obsSliceDonutOption(slices, { ...opts, center: { value: 3, unit: "Yêu cầu" } });
+  same(donut.series[0].data.map(d => [d.name, d.value]), [["Vượt qua lần đầu", 2], ['<进行中>', 1]], 'zero slices are not drawn');
   assert.equal(donut.series[0].data[1].itemStyle.color, ctx.obsBreakdownPalette(theme)[2], 'color follows the original slice index');
   assert.equal(donut.title.text, '3');
-  assert.equal(donut.title.subtext, '需求');
+  assert.equal(donut.title.subtext, "Yêu cầu");
   const donutTip = donut.tooltip.formatter({ name: '<进行中>', value: 1 });
   assert.ok(donutTip.includes('33.3%') && !donutTip.includes('<进行中>'), 'tooltip shows share and escapes names');
   assert.equal(ctx.obsSliceDonutOption([], opts).title, undefined);
@@ -419,7 +419,7 @@ function fireVisible(ctx) {
   assert.ok(inserted && inserted.src.startsWith('/vendor/echarts/echarts.min.js?v=6.1.0'), 'loads same-origin echarts');
   assert.ok(slot.innerHTML.includes('obs-chart-line'), 'falls back to SVG trend');
   assert.ok(slot.classList.contains('is-fallback'));
-  assert.ok(head.querySelector('.obs-card-tools').innerHTML.includes('简版图表'));
+  assert.ok(head.querySelector('.obs-card-tools').innerHTML.includes("Biểu đồ đơn giản"));
   assert.equal(ctx.obsChartCount(), 0);
   const firstScript = inserted;
   ctx.obsMountCharts(card);
@@ -464,24 +464,24 @@ function fireVisible(ctx) {
   assert.equal(modal.hidden, false);
   assert.ok(doc.body.classList.contains('obs-expand-open'));
   assert.ok(card.classList.contains('is-expanded'));
-  assert.equal(btn.attrs['aria-label'], '关闭放大窗口');
+  assert.equal(btn.attrs['aria-label'], "Đóng cửa sổ phóng to");
   doc.listeners.keydown.forEach(fn => fn({ key: 'Escape' }));
   assert.equal(card.parentNode, grid);
   assert.ok(grid.children.length === 3 && grid.children[0] === before && grid.children[1] === card && grid.children[2] === after, 'card returns to its slot');
   assert.equal(modal.hidden, true);
   assert.ok(!doc.body.classList.contains('obs-expand-open'));
   assert.ok(!card.classList.contains('is-expanded'));
-  assert.equal(btn.attrs['aria-label'], '放大查看');
+  assert.equal(btn.attrs['aria-label'], "Phóng to xem");
 }).then(() => {
   // ---------- CSV ----------
   const ctx = makeContext();
-  const csv = ctx.obsCsvContent([{ headers: ['名称', '值'], rows: [ctx.obsRow(['<b>=SUM(A1)</b>', '1,2']), ctx.obsRow(['a &amp; b', '"q"'])] }]);
+  const csv = ctx.obsCsvContent([{ headers: ["Tên", "Giá trị"], rows: [ctx.obsRow(['<b>=SUM(A1)</b>', '1,2']), ctx.obsRow(['a &amp; b', '"q"'])] }]);
   assert.ok(csv.startsWith('\ufeff'), 'BOM for Excel');
   assert.ok(csv.includes("'=SUM(A1)"), 'formula injection guarded');
   assert.ok(csv.includes('"1,2"'));
   assert.ok(csv.includes('a & b'));
   assert.ok(csv.includes('"""q"""'));
-  assert.match(ctx.obsCsvFileName('LOOP 一览'), /^LOOP_一览-P-\d{4}-\d{2}-\d{2}\.csv$/);
+  assert.match(ctx.obsCsvFileName("Sơ lược về LOOP"), /^SOP_一览-P-\d{4}-\d{2}-\d{2}\.csv$/);
 }).then(() => {
   // ---------- 改版不丢统计：原表头全部仍在明细中 ----------
   const ctx = makeContext();
@@ -500,26 +500,26 @@ function fireVisible(ctx) {
   const tables = groups.flatMap(g => g.items).flatMap(i => i.tables || []);
   const has = headers => tables.some(t => headers.every((h, i) => t.headers[i] === h));
   const legacy = {
-    '关联与追溯': ['TAPD / 需求', 'workflow_task_id', 'Run / Trace', '状态', '耗时', 'Tokens', '成本', '工具', '人工', '错误位置'],
-    '最近运行': ['需求 / 流程', '状态', '耗时', 'Tokens', '成本'],
-    '趋势': ['月', '运行', '需求', '成功', '失败', 'Tokens', '输入 / 输出', '成本', '执行耗时'],
-    'LOOP 一览': ['LOOP', '运行', '成功率', '返工率', '取消率', 'Tokens', '输入 / 输出', 'Token 占比', '成本', '成本占比', '均执行'],
-    '各模型用量': ['模型', '调用', 'Tokens', '输入 / 输出', 'Token 占比', '成本', '成本占比', '成功率', '均执行'],
-    '成员汇总': ['成员', '运行', '成功', '失败', 'Tokens', '输入 / 输出', '成本', '执行耗时'],
-    '每人每日用量': ['日期', '成员', '运行', 'Tokens', '输入 / 输出', '成本', '执行耗时'],
-    '需求类型分布': ['来源', '关联执行', 'LOOP 成功', '完成需求', 'Tokens', '成本', '平均执行'],
-    '编排类型分布': ['统计标签', '执行', '成功', '完成需求', 'Tokens', '成本'],
-    'LOOP 版本对比': ['LOOP', '版本', '运行', '成功率', '均执行耗时', 'Tokens', '成本', '提示'],
-    'LOOP 编排画像': ['LOOP', '节点数', '节点类型构成', '统计标签', '使用频次'],
-    '节点质量明细': ['节点', '节点状态', '已启动', '返工', '重试率', '均执行耗时', 'Tokens', '工具调用'],
-    '失败原因': ['节点', '错误', '次数'],
-    '慢节点': ['节点', '状态', '已启动', '均耗时', 'P95', '成功率', 'Tokens'],
+    "Truy xuất nguồn gốc": ["TAPD / Yêu cầu", 'workflow_task_id', 'Run / Trace', "Trạng thái", "Thời lượng", 'Tokens', "Chi phí", "Công cụ", "Con người", "Lỗi vị trí"],
+    "Lần chạy cuối cùng": ["Yêu cầu/LOOP", "Trạng thái", "Thời lượng", 'Tokens', "Chi phí"],
+    "Xu hướng": ["Tháng", "Lượt chạy", "Yêu cầu", "Thành công", "Thất bại", 'Tokens', "Đầu vào / Đầu ra", "Chi phí", "Thời lượng chạy"],
+    "Sơ lược về LOOP": ['LOOP', "Lượt chạy", "Tỷ lệ thành công", "Tốc độ làm lại", "Tỷ lệ hủy", 'Tokens', "Đầu vào / Đầu ra", "Tỷ lệ token", "Chi phí", "Chia sẻ chi phí", "Thời gian chạy trung bình"],
+    "Cách sử dụng theo model": ["Mô hình", "Cuộc gọi", 'Tokens', "Đầu vào / Đầu ra", "Tỷ lệ token", "Chi phí", "Chia sẻ chi phí", "Tỷ lệ thành công", "Thời gian chạy trung bình"],
+    "Thành viên": ["Thành viên", "Lượt chạy", "Thành công", "Thất bại", 'Tokens', "Đầu vào / Đầu ra", "Chi phí", "Thời lượng chạy"],
+    "Mức sử dụng hàng ngày của mỗi thành viên": ["Ngày", "Thành viên", "Lượt chạy", 'Tokens', "Đầu vào / Đầu ra", "Chi phí", "Thời lượng chạy"],
+    "Các loại yêu cầu": ["Nguồn", "Chạy liên kết", "LOOP thành công", "Đã hoàn thành", 'Tokens', "Chi phí", "Số lần chạy trung bình"],
+    "Các kiểu phối hợp": ["Nhãn", "Chạy", "Thành công", "Đã hoàn thành", 'Tokens', "Chi phí"],
+    "So sánh phiên bản LOOP": ['LOOP', "Phiên bản", "Lượt chạy", "Tỷ lệ thành công", "Thời gian chạy trung bình", 'Tokens', "Chi phí", "Thông báo"],
+    "Chân dung sắp xếp LOOP": ['LOOP', "Bậc thang", "Các loại bước", "Nhãn", "Cách sử dụng"],
+    "Chất lượng bước": ["Bước", '节点状态', '已启动', "Làm lại", "Tốc độ thử lại", "Thời gian chạy trung bình", 'Tokens', "Lệnh gọi công cụ"],
+    "Lý do hỏng hóc": ["Bước", "Lỗi", "Đếm"],
+    "Bước chậm": ["Bước", "Trạng thái", '已启动', "Thời lượng trung bình", 'P95', "Tỷ lệ thành công", 'Tokens'],
   };
   for (const [name, headers] of Object.entries(legacy)) assert.ok(has(headers), `detail keeps ${name}`);
-  const pendingNode = tables.find(t => t.title === '节点质量明细').rows[0];
+  const pendingNode = tables.find(t => t.title === "Chất lượng bước").rows[0];
   assert.deepEqual(Array.from(pendingNode.cells.slice(1, 3)), ['未启动 1', '0']);
-  assert.equal(tables.find(t => t.title === '慢节点').rows[0].cells[5], '—');
-  assert.equal(tables.find(t => t.title === 'LOOP 版本对比').rows[0].cells[3], '—');
+  assert.equal(tables.find(t => t.title === "Bước chậm").rows[0].cells[5], '—');
+  assert.equal(tables.find(t => t.title === "So sánh phiên bản LOOP").rows[0].cells[3], '—');
   const keys = groups.flatMap(g => g.items).map(i => i.key);
   for (const key of ['traces', 'recent', 'trend', 'sops', 'models', 'users', 'dist', 'nodes', 'fails', 'versions']) assert.ok(keys.includes(key), key);
   const delivery = ctx.obsDeliveryTableDef();
@@ -529,13 +529,13 @@ function fireVisible(ctx) {
   const insights = ctx.obsInsights(ctx.obsScopedView(), 'usage');
   assert.ok(insights.includes('1 次失败'));
   ctx.state.analytics.failures = [{ nodeId: 'n', code: 'max tokens exceeded', count: 1 }];
-  assert.ok(!ctx.obsInsights(ctx.obsScopedView(), 'usage').includes('配置凭据'), 'token-limit errors are not credential errors');
+  assert.ok(!ctx.obsInsights(ctx.obsScopedView(), 'usage').includes("Cấu hình thông tin đăng nhập"), 'token-limit errors are not credential errors');
   ctx.state.analytics.failures = [{ nodeId: 'n', code: '401 Unauthorized: invalid api key', count: 1 }];
-  assert.ok(ctx.obsInsights(ctx.obsScopedView(), 'usage').includes('配置凭据'));
+  assert.ok(ctx.obsInsights(ctx.obsScopedView(), 'usage').includes("Cấu hình thông tin đăng nhập"));
   ctx.state.analytics.delivery = { issues: 2, delivered: 1, averageDurationMs: 7 * 60000, averageExecutionDurationMs: 21 * 60000 };
   const deliveryInsights = ctx.obsInsights(ctx.obsScopedView(), 'delivery');
-  assert.ok(!deliveryInsights.includes('其中') && !deliveryInsights.includes('等待'), 'per-issue and per-run averages are not nested');
-  assert.ok(deliveryInsights.includes('需求平均端到端'));
+  assert.ok(!deliveryInsights.includes("—") && !deliveryInsights.includes("Chờ đợi"), 'per-issue and per-run averages are not nested');
+  assert.ok(deliveryInsights.includes("Nhu cầu trung bình từ đầu đến cuối"));
   ctx.state.analytics = { summary: {}, trend: [] };
   assert.equal(ctx.obsInsights(ctx.obsScopedView(), 'usage'), '', 'no data, no insights');
   console.log('obs charts ok');

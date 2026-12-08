@@ -16,18 +16,18 @@ import { actionName } from "../src/platform.js";
 import { collectArtifacts } from "../src/api.js";
 
 test("mentions replace only the active token and retain the surrounding user text", () => {
-  const text = "请参考@排版继续分析";
-  const range = mentionAt(text, 6);
-  assert.deepEqual(range, { start: 3, end: 6, query: "排版" });
-  assert.deepEqual(insertMention(text, range, { name: "排版 LOOP" }), {
-    text: "请参考@排版 LOOP 继续分析",
-    caret: 12,
+  const text = "Vui lòng tham khảo @Bố cục và tiếp tục phân tích";
+  const range = mentionAt(text, 26);
+  assert.deepEqual(range, { start: 19, end: 26, query: "Bố cục" });
+  assert.deepEqual(insertMention(text, range, { name: "LOOP bố cục" }), {
+    text: "Vui lòng tham khảo @LOOP bố cục  và tiếp tục phân tích",
+    caret: 32,
   });
   assert.equal(mentionAt("mail@example.com", 16), null);
-  assert.equal(mentionAt("@排版 LOOP 后续", 10, [{ name: "排版 LOOP" }]), null);
+  assert.equal(mentionAt("@LOOP bố cục tiếp theo", 15, [{ name: "LOOP bố cục" }]), null);
   assert.deepEqual(
-    mentionAt("@排版 LOOP 后续 @角", 14, [{ name: "排版 LOOP" }]),
-    { start: 12, end: 14, query: "角" },
+    mentionAt("@LOOP bố cục tiếp theo @vai", 27, [{ name: "LOOP bố cục" }]),
+    { start: 23, end: 27, query: "vai" },
   );
 });
 const draft = {
@@ -86,41 +86,41 @@ test("operation summaries identify the action, real project and target instead o
     { ...draft, body: { ...draft.body, repositoryIds: ["r"] } },
     {
       projects: [{ id: "p", name: "Payments" }],
-      references: [{ type: "repository", id: "r", name: "后台仓库" }],
+      references: [{ type: "repository", id: "r", name: "Kho mã backend" }],
     },
   );
-  assert.equal(summary.title, "导入 TAPD 需求");
+  assert.equal(summary.title, "Yêu cầu TAPD nhập khẩu");
   assert.deepEqual(summary.fields.slice(0, 3), [
-    ["项目", "Payments"],
-    ["TAPD 链接", draft.body.url],
-    ["代码仓库", "后台仓库"],
+    ["Dự án", "Payments"],
+    ["liên kết TAPD", draft.body.url],
+    ["Kho mã nguồn", "Kho mã backend"],
   ]);
-  assert.equal(actionName("mcp_servers_save"), "保存MCP 服务");
-  assert.equal(actionName("unknown_tool"), "执行 unknown_tool");
+  assert.equal(actionName("mcp_servers_save"), "Lưu dịch vụ MCP");
+  assert.equal(actionName("unknown_tool"), "Thực thi unknown_tool");
   assert.equal(
     operationError('{"error":"请至少选择一个代码仓库"}'),
-    "请至少选择一个代码仓库",
+    "Chọn ít nhất một kho lưu trữ",
   );
-  assert.equal(operationError("连接失败"), "连接失败");
+  assert.equal(operationError("Kết nối thất bại"), "Kết nối thất bại");
 });
 test("a new project drafted inside another project's chat is not shown as belonging to it", () => {
   const projects = [{ id: "skillhub", name: "SkillHub" }];
   // Drafts stored before the fix still carry the session project in the body.
   for (const body of [
-    { id: "okr", name: "OKR系统" },
-    { id: "okr", name: "OKR系统", projectId: "skillhub" },
+    { id: "okr", name: "Hệ thống OKR" },
+    { id: "okr", name: "Hệ thống OKR", projectId: "skillhub" },
   ]) {
     const summary = operationSummary(
       { tool: "projects_save", body },
       { projects, projectId: "skillhub" },
     );
     assert.equal(
-      summary.fields.find(([label]) => label === "项目"),
+      summary.fields.find(([label]) => label === "Dự án"),
       undefined,
     );
     assert.deepEqual(summary.fields.slice(0, 2), [
-      ["名称", "OKR系统"],
-      ["目标", "okr"],
+      ["Tên", "Hệ thống OKR"],
+      ["Mục tiêu", "okr"],
     ]);
     assert.match(summary.effect, /新建一个独立项目/);
   }
@@ -136,14 +136,14 @@ test("a new project drafted inside another project's chat is not shown as belong
   const sopOf = (body, references = []) =>
     operationSummary({ tool: "projects_save", body }, { projects, references, projectId: "skillhub" })
       .fields.find(([label]) => label === "LOOP")?.[1];
-  assert.equal(sopOf({ id: "okr", name: "OKR系统" }), "通用后端交付 LOOP（默认）");
+  assert.equal(sopOf({ id: "okr", name: "Hệ thống OKR" }), "LOOP bàn giao backend tổng quát (mặc định)");
   assert.equal(
-    sopOf({ id: "okr", name: "OKR系统" }, [{ type: "sop", id: "generic-backend-delivery", name: "通用后端交付 LOOP（LoopForge）" }]),
-    "通用后端交付 LOOP（LoopForge）（默认）",
+    sopOf({ id: "okr", name: "Hệ thống OKR" }, [{ type: "sop", id: "generic-backend-delivery", name: "LOOP bàn giao backend tổng quát (LoopForge)" }]),
+    "LOOP bàn giao backend tổng quát (LoopForge) (mặc định)",
   );
   assert.equal(
-    sopOf({ id: "okr", name: "OKR系统", workflowId: "generic-frontend-delivery" }, [{ type: "sop", id: "generic-frontend-delivery", name: "通用前端交付 LOOP" }]),
-    "通用前端交付 LOOP",
+    sopOf({ id: "okr", name: "Hệ thống OKR", workflowId: "generic-frontend-delivery" }, [{ type: "sop", id: "generic-frontend-delivery", name: "LOOP bàn giao frontend tổng quát" }]),
+    "LOOP bàn giao frontend tổng quát",
   );
   assert.equal(sopOf({ id: "skillhub", name: "SkillHub" }), undefined);
   // Project-scoped resources still show the session project.
@@ -152,7 +152,7 @@ test("a new project drafted inside another project's chat is not shown as belong
       { tool: "agents_save", body: { id: "a", name: "A" } },
       { projects, projectId: "skillhub" },
     ).fields[0],
-    ["项目", "SkillHub"],
+    ["Dự án", "SkillHub"],
   );
 });
 test("every write tool's card shows the chat's project only for project resources", () => {
@@ -174,9 +174,9 @@ test("every write tool's card shows the chat's project only for project resource
       const row = operationSummary(
         { tool, body },
         { projects, projectId: "skillhub" },
-      ).fields.find(([label]) => label === "项目");
+      ).fields.find(([label]) => label === "Dự án");
       if (scope === "global") assert.equal(row, undefined, tool);
-      else assert.deepEqual(row, ["项目", "SkillHub"], tool);
+      else assert.deepEqual(row, ["Dự án", "SkillHub"], tool);
     }
   }
 });

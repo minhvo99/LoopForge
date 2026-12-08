@@ -39,22 +39,22 @@ func ActionsForDelivery(store *repo.Store, item domain.NotificationDelivery) []m
 		if run.CancelRequested || (run.Status != "waiting" && run.Status != "running") {
 			return nil
 		}
-		if run.PauseRequested || strings.Contains(node.Activity, "用户暂停") {
-			button("继续", "resume")
+		if run.PauseRequested || (strings.Contains(node.Activity, "Người dùng tạm dừng") || strings.Contains(node.Activity, "用户暂停")) {
+			button("cho", "resume")
 		} else if node.RecoveryKind() == domain.RunRecoveryRepositoryMismatch {
 			button("修复工作区后重试", "retry")
 		} else if node.RecoveryKind() == domain.RunRecoveryMissingResult {
-			button("重试节点", "retry")
+			button("Nút thử lại", "retry")
 		} else if node.Question() != "" {
 			// A question wants an answer, not approve or a bare retry.
 			button("提交答案", "answer")
 		} else if node.AwaitingRetryDecision() {
-			button("重试", "retry")
-			button("不重试", "decline")
+			button("Thử lại", "retry")
+			button("Đừng thử lại", "decline")
 		} else {
-			button("通过", "approve")
+			button("Phê duyệt", "approve")
 			if run.Status != "running" {
-				button("重试", "retry")
+				button("Thử lại", "retry")
 			}
 			if n, ok := snapshotNode(run, item.NodeID); ok && n.RejectTo != "" {
 				button("退回", "reject")
@@ -64,7 +64,7 @@ func ActionsForDelivery(store *repo.Store, item domain.NotificationDelivery) []m
 		if node.RecoveryKind() == domain.RunRecoveryRepositoryMismatch {
 			button("修复工作区后重试", "retry")
 		} else {
-			button("重试", "retry")
+			button("Thử lại", "retry")
 		}
 	default:
 		return nil
@@ -124,7 +124,7 @@ func (s *Service) QueueNotificationCard(ctx context.Context, bot domain.Notifica
 		}
 	}
 	if len(detailsURL) > 0 && detailsURL[0] != "" {
-		card["jump_list"] = []map[string]any{{"type": 1, "title": "查看详情", "url": detailsURL[0]}}
+		card["jump_list"] = []map[string]any{{"type": 1, "title": "Xem chi tiết", "url": detailsURL[0]}}
 	}
 	data, _ := json.Marshal(card)
 	id := notificationInteractionID(bot.ID, "notification", item)
@@ -159,7 +159,7 @@ func (s *Service) waitSent(ctx context.Context, id, what string) (domain.BotInte
 			case domain.BotTerminalNotificationExpired:
 				return record, ErrCardExpired
 			}
-			return record, errors.New("企业微信" + what + "发送失败，请检查会话和 Bot 授权")
+			return record, errors.New("WeChat doanh nghiệp" + what + "发送失败，请检查会话和 Bot 授权")
 		case domain.BotReplyUnknown:
 			return record, ErrCardDeliveryUnknown
 		case domain.BotCancelled:
@@ -197,25 +197,25 @@ func (s *Service) NotificationCardTask(bot domain.NotificationBot, item domain.B
 	return delivery, ErrCardExpired
 }
 func actionLabel(action string) string {
-	return map[string]string{"approve": "通过并继续", "retry": "重试节点", "pass": "手动通过"}[strings.TrimSpace(action)]
+	return map[string]string{"approve": "通过并继续", "retry": "Nút thử lại", "pass": "Phê duyệt thủ công"}[strings.TrimSpace(action)]
 }
 
 // Card text fields are plain text. Keep the reason visible above context rows,
 // instead of embedding a long Markdown notification in the clipped subtitle.
 func notificationCard(run domain.Run, item domain.NotificationDelivery, actions []map[string]any, content string) map[string]any {
 	reason, required := cardReason(run, item, content)
-	body := "原因：" + cardText(reason, 76)
+	body := "Lý do:" + cardText(reason, 76)
 	if required != "" {
 		body += "\n待处理：" + cardText(required, 27)
 	}
 	issue := notificationCardIssue(content)
 	title := issue
-	if title == "未关联需求" {
+	if title == "Không có yêu cầu liên kết" || title == "未关联需求" {
 		title = run.WorkflowSnapshot.Name
 	}
 	rows := []map[string]string{
-		{"keyname": "需求", "value": cardText(issue, 26)},
-		{"keyname": "节点", "value": cardText(item.SourceName, 26)},
+		{"keyname": "Yêu cầu", "value": cardText(issue, 26)},
+		{"keyname": "Bước", "value": cardText(item.SourceName, 26)},
 		{"keyname": "LOOP", "value": cardText(run.WorkflowSnapshot.Name, 26)},
 	}
 	for _, action := range actions {
@@ -228,8 +228,8 @@ func notificationCard(run domain.Run, item domain.NotificationDelivery, actions 
 	}
 	buttons, menu := notificationCardActions(actions)
 	card := map[string]any{"card_type": "button_interaction", "task_id": item.ID,
-		"source":         map[string]any{"desc": map[string]string{"waiting": "待人工确认", "failed": "执行失败"}[item.EventType], "desc_color": 2},
-		"main_title":     map[string]string{"title": cardText(title, 26), "desc": "节点：" + cardText(item.SourceName, 26)},
+		"source":         map[string]any{"desc": map[string]string{"waiting": "待人工确认", "failed": "Thực thi không thành công"}[item.EventType], "desc_color": 2},
+		"main_title":     map[string]string{"title": cardText(title, 26), "desc": "Bước:" + cardText(item.SourceName, 26)},
 		"sub_title_text": body, "horizontal_content_list": rows, "button_list": buttons}
 	if menu != nil {
 		card["action_menu"] = menu
@@ -260,7 +260,7 @@ func cardReason(run domain.Run, item domain.NotificationDelivery, content string
 	if strings.TrimSpace(reason) == "" {
 		for _, line := range strings.Split(content, "\n") {
 			line = strings.TrimSpace(line)
-			if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "需求：") || strings.HasPrefix(line, "LOOP：") || strings.HasPrefix(line, "SOP：") || strings.HasPrefix(line, "节点：") || strings.HasPrefix(line, "查看详情：") {
+			if line == "" || strings.HasPrefix(line, "#") || strings.HasPrefix(line, "需求：") || strings.HasPrefix(line, "LOOP：") || strings.HasPrefix(line, "SOP：") || (strings.HasPrefix(line, "Bước:") || strings.HasPrefix(line, "节点：")) || strings.HasPrefix(line, "查看详情：") {
 				continue
 			}
 			reason = line
@@ -282,7 +282,7 @@ func notificationCardIssue(content string) string {
 			return strings.TrimSpace(issue)
 		}
 	}
-	return "未关联需求"
+	return "Không có yêu cầu liên kết"
 }
 
 // Keep long evidence intact in a companion Markdown message; the enterprise
@@ -360,9 +360,9 @@ func (s *socket) updateActionCard(ctx context.Context, item domain.BotInteractio
 // Keep every available operation visible. Three-column cards need short
 // labels; the card's context row explicitly identifies the rework target.
 func notificationCardActions(actions []map[string]any) ([]map[string]any, map[string]any) {
-	labels := map[string]string{"answer": "提交答案", "approve": "通过并继续", "retry": "重新执行", "reject": "返工", "pass": "手动通过", "resume": "继续运行", "decline": "不再重试"}
+	labels := map[string]string{"answer": "提交答案", "approve": "通过并继续", "retry": "重新执行", "reject": "Làm lại", "pass": "Phê duyệt thủ công", "resume": "Tiếp tục chạy", "decline": "不再重试"}
 	if len(actions) > 2 {
-		labels = map[string]string{"answer": "提交答案", "approve": "通过", "retry": "重试", "reject": "返工", "pass": "放行", "resume": "继续", "decline": "不重试"}
+		labels = map[string]string{"answer": "提交答案", "approve": "Phê duyệt", "retry": "Thử lại", "reject": "Làm lại", "pass": "Cho phép", "resume": "cho", "decline": "Đừng thử lại"}
 	}
 	buttons := []map[string]any{}
 	for _, action := range actions {

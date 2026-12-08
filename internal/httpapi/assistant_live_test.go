@@ -43,7 +43,7 @@ func TestAssistantSSERecoversEvictedTokensAndDisconnectKeepsModelRunning(t *test
 	h.generate = func(ctx context.Context, _ string, _ domain.User) (string, error) {
 		sink := ctx.Value(assistantGenerationSinkKey{}).(func(string, any))
 		for i := 0; i < 700; i++ {
-			sink("thought", assistantStreamEvent{Kind: "answer", Text: "字"})
+			sink("thought", assistantStreamEvent{Kind: "answer", Text: "chữ"})
 		}
 		close(ready)
 		select {
@@ -58,7 +58,7 @@ func TestAssistantSSERecoversEvictedTokensAndDisconnectKeepsModelRunning(t *test
 		case <-ctx.Done():
 			return "", ctx.Err()
 		}
-		return strings.Repeat("字", 700) + "后", nil
+		return strings.Repeat("chữ", 700) + "后", nil
 	}
 	c, rec := workbenchContext(user, "POST", "/api/assistant/generations", bytes.NewBufferString(`{"sessionId":"sse-recovery","projectId":"workbench","messages":[{"role":"user","content":"写一段话"}]}`))
 	h.startGeneration(c)
@@ -101,7 +101,7 @@ func TestAssistantSSERecoversEvictedTokensAndDisconnectKeepsModelRunning(t *test
 		return domain.AssistantGeneration{}
 	}
 	first := read()
-	if first.Stream == nil || first.Stream.Sequence < 700 || first.Stream.Answer != strings.Repeat("字", 700) || len(first.Events) != 0 {
+	if first.Stream == nil || first.Stream.Sequence < 700 || first.Stream.Answer != strings.Repeat("chữ", 700) || len(first.Events) != 0 {
 		t.Fatal("reconnect lost prefix", first.Stream)
 	}
 	close(next)
@@ -116,7 +116,7 @@ func TestAssistantSSERecoversEvictedTokensAndDisconnectKeepsModelRunning(t *test
 	for {
 		g, _ := h.repo.AssistantGeneration(user.ID, "sse-recovery")
 		if g.Status == "completed" {
-			if g.Stream == nil || g.Stream.Sequence != first.Stream.Sequence+1 || g.Stream.Answer != strings.Repeat("字", 700)+"后" {
+			if g.Stream == nil || g.Stream.Sequence != first.Stream.Sequence+1 || g.Stream.Answer != strings.Repeat("chữ", 700)+"后" {
 				t.Fatal("persisted snapshot lost output")
 			}
 			break

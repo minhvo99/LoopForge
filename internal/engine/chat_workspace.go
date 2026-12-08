@@ -25,6 +25,6 @@ func (e *Engine) StartConversationWorkspace(input string, actor domain.Telemetry
 	if _, err := e.repo.ConversationSandbox(actor.ProjectID, sandboxID); err != nil {
 		return domain.Run{}, err
 	}
-	wf := domain.WorkflowDefinition{ID: domain.ConversationWorkspaceWorkflowID, Name: "对话工作区", Version: 1, ProjectID: actor.ProjectID, SandboxProfileID: sandboxID, Nodes: []domain.WorkflowNode{}, Edges: []domain.WorkflowEdge{}}
+	wf := domain.WorkflowDefinition{ID: domain.ConversationWorkspaceWorkflowID, Name: "Không gian hội thoại", Version: 1, ProjectID: actor.ProjectID, SandboxProfileID: sandboxID, Nodes: []domain.WorkflowNode{}, Edges: []domain.WorkflowEdge{}}
 	return e.startWorkflowDefinition(context.Background(), wf, input, nil, actor, true)
 }

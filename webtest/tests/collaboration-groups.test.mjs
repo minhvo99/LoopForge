@@ -52,11 +52,11 @@ test('creating a collaboration room uses the existing prompt and posts the room'
 
   app.document.querySelector('#newRoom').click();
   await settle(4);
-  assert.equal(app.document.querySelector('#confirmTitle').textContent, '新建协作群');
-  assert.equal(app.document.querySelector('#confirmMessage').textContent, '群名称会显示在当前项目的群列表里。');
-  assert.equal(app.document.querySelector('#confirmPromptLabel').textContent, '群名称');
-  assert.equal(app.document.querySelector('#confirmPromptInput').placeholder, '例如：需求值班群');
-  assert.equal(app.document.querySelector('#confirmOkBtn').textContent, '创建');
+  assert.equal(app.document.querySelector('#confirmTitle').textContent, "Phòng mới");
+  assert.equal(app.document.querySelector('#confirmMessage').textContent, "Tên phòng xuất hiện trong danh sách phòng của dự án này.");
+  assert.equal(app.document.querySelector('#confirmPromptLabel').textContent, "Tên phòng");
+  assert.equal(app.document.querySelector('#confirmPromptInput').placeholder, "ví dụ: Yêu cầu khi gọi");
+  assert.equal(app.document.querySelector('#confirmOkBtn').textContent, "Tạo");
 
   app.document.querySelector('#confirmPromptInput').value = '  需求值班群  ';
   app.document.querySelector('#confirmOkBtn').click();

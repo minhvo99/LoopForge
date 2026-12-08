@@ -1,40 +1,40 @@
 ---
 name: report-workflow-usage
-description: 将外部工作流已结束执行的真实模型用量上报到 AgentFlow 用量分析。用于工作流结束后的上报节点、补报或重试，支持多模型汇总和项目限定凭据；不用于重新上报 AgentFlow 已原生统计的执行。
+description: Báo cáo mức sử dụng mô hình thực tế của lượt thực thi workflow bên ngoài đã kết thúc vào phân tích sử dụng AgentFlow. Dành cho nút báo cáo cuối workflow, gửi bổ sung hoặc thử lại; hỗ trợ tổng hợp nhiều mô hình và thông tin xác thực giới hạn theo dự án; không báo cáo lại lượt thực thi đã được AgentFlow thống kê trực tiếp.
 ---
 
-# 上报外部工作流用量
+# Báo cáo mức sử dụng workflow bên ngoài
 
-读取宿主提供的完整执行汇总，校验后调用本 Skill 的脚本上报。默认只处理当前工作流明确指定的那次执行。
+Đọc bản tổng hợp thực thi đầy đủ do môi trường chủ cung cấp, kiểm tra rồi gọi tập lệnh của Skill để báo cáo. Mặc định chỉ xử lý lượt thực thi được workflow hiện tại chỉ định rõ.
 
-## 工作流输入
+## Đầu vào workflow
 
-- `AGENTFLOW_URL`：目标 AgentFlow 基础地址。
-- `AGENTFLOW_INSIGHT_TOKEN`：宿主通过密钥环境变量注入的数据源 Token；不要把 Token 放进提示词、命令参数、产物或日志，也不要打印环境变量。
-- `AGENTFLOW_USAGE_FILE`：宿主已生成的终态汇总 JSON 文件路径；也可显式指定文件参数。
-- Python 3：脚本只依赖标准库。
+- `AGENTFLOW_URL`: địa chỉ gốc của AgentFlow đích.
+- `AGENTFLOW_INSIGHT_TOKEN`: Token nguồn dữ liệu được môi trường chủ truyền qua biến môi trường bí mật; không đưa Token vào prompt, tham số lệnh, sản phẩm hay nhật ký, và không in biến môi trường.
+- `AGENTFLOW_USAGE_FILE`: đường dẫn tệp JSON tổng hợp trạng thái kết thúc đã được môi trường chủ tạo; cũng có thể truyền tham số tệp tường minh.
+- Python 3: tập lệnh chỉ dùng thư viện chuẩn.
 
-挂载到工作流时，参考 [工作流集成](references/workflow-integration.md)。首次生成或转换输入时，读取 [上报契约](references/contract.md)。
+Khi gắn vào workflow, xem [Tích hợp workflow](references/workflow-integration.md). Khi tạo hoặc chuyển đổi đầu vào lần đầu, đọc [Hợp đồng báo cáo](references/contract.md).
 
-## 执行
+## Thực thi
 
-1. 确认汇总属于本次指定的外部执行，状态为 `succeeded`、`failed` 或 `cancelled`。不要为收尾节点另造一次“业务执行”，也不要把上报成功改写为业务成功。
-2. 使用执行器/API 返回的真实模型用量。若宿主已给出符合契约的文件，直接使用；若给出其他格式，仅按已知字段含义转换。不要估算 Token、读取本机其他无关会话或用零填补未知用量。缺少真实用量时停止上报并说明需要的宿主数据；费用未知可以使用 `null` / `unknown`。
-3. 从本 Skill 根目录调用以下脚本。脚本路径相对 Skill 根目录，输入文件路径相对工作目录；工作目录可以与 Skill 目录不同。
+1. Xác nhận bản tổng hợp thuộc lượt thực thi bên ngoài được chỉ định lần này, có trạng thái `succeeded`, `failed` hoặc `cancelled`. Không tạo thêm một “lượt thực thi nghiệp vụ” cho nút kết thúc, cũng không đổi báo cáo thành công thành nghiệp vụ thành công.
+2. Dùng mức sử dụng mô hình thực tế do executor/API trả về. Nếu môi trường chủ đã cung cấp tệp đúng hợp đồng, dùng trực tiếp; nếu ở định dạng khác, chỉ chuyển đổi theo ý nghĩa trường đã biết. Không ước lượng Token, đọc phiên cục bộ không liên quan hay điền số không cho mức sử dụng chưa biết. Khi thiếu số liệu thực, dừng báo cáo và nêu dữ liệu cần từ môi trường chủ; chi phí chưa biết có thể dùng `null` / `unknown`.
+3. Gọi tập lệnh sau từ thư mục gốc Skill này. Đường dẫn tập lệnh tính từ thư mục gốc Skill, đường dẫn tệp đầu vào tính từ thư mục làm việc; hai thư mục có thể khác nhau.
 
 ```sh
 python3 /absolute/path/to/report-workflow-usage/scripts/report_usage.py --check
 python3 /absolute/path/to/report-workflow-usage/scripts/report_usage.py
 ```
 
-实际使用时将路径替换为当前已加载 Skill 的根目录。若没有设置 `AGENTFLOW_USAGE_FILE`，在脚本后传入宿主提供的 JSON 文件路径。`--check` 只校验文件，不联网、不要求 Token。
+Khi dùng, thay đường dẫn bằng thư mục gốc của Skill đang được nạp. Nếu chưa đặt `AGENTFLOW_USAGE_FILE`, truyền đường dẫn tệp JSON do môi trường chủ cung cấp sau tập lệnh. `--check` chỉ kiểm tra tệp, không truy cập mạng, không cần Token.
 
-4. `accepted` 或 `duplicate` 是已持久化的成功回执。返回上报状态、记录 ID 和执行 ID；不要声称业务执行因此成功。失败时保留原文件，说明可补报。
+4. `accepted` hoặc `duplicate` là biên nhận thành công đã được lưu bền vững. Trả về trạng thái báo cáo, ID bản ghi và ID thực thi; không khẳng định lượt nghiệp vụ vì thế thành công. Khi thất bại giữ tệp gốc, nêu có thể gửi bổ sung.
 
-## 重试与边界
+## Thử lại và giới hạn
 
-- 同一来源、相同记录 ID、相同内容可安全重试。记录 ID 和执行 ID 在首次上报前固定，重试不要刷新时间、ID 或改用另一数据源 Token。
-- 脚本对网络错误、429、5xx 默认最多尝试 5 次；用尽后停止本次上报，交给宿主重试策略。400、401、403、409、413 不自动重试；409 要核对原事实，不能生成新 ID 绕过去重。
-- 不创建数据源、不扩大用户映射、不修改工作流主任务结果。接入时明确使用哪个项目的数据源；用户显式调用本 Skill，或宿主明确配置该上报步骤，即可按既有配置执行，不需要每次重复确认。
-- 一次执行只由一个来源上报。AgentFlow 原生 Run 已被统计；不要把同一 Run 再作为外部执行上报。
-- Agent 的最终 Token 往往在该 Agent 退出后才完整可得。若要包含收尾 Agent 本身的消耗，必须由宿主在会话结束后调用脚本，不能在该 Agent 尚未结束时声称上报了完整用量。
+- Cùng nguồn, cùng ID bản ghi và cùng nội dung có thể thử lại an toàn. Cố định ID bản ghi và ID thực thi trước lần báo cáo đầu; khi thử lại không cập nhật thời gian, ID hoặc dùng Token nguồn dữ liệu khác.
+- Với lỗi mạng, 429, 5xx, mặc định tập lệnh thử tối đa 5 lần; hết lượt thì dừng báo cáo này và giao cho chiến lược thử lại của môi trường chủ. Không tự thử lại 400, 401, 403, 409, 413; với 409 phải đối chiếu sự kiện gốc, không tạo ID mới để vượt cơ chế chống trùng.
+- Không tạo nguồn dữ liệu, mở rộng ánh xạ người dùng hay sửa kết quả tác vụ chính. Khi tích hợp, xác định rõ nguồn dữ liệu của dự án nào; khi người dùng gọi Skill tường minh hoặc môi trường chủ cấu hình bước báo cáo rõ ràng, thực thi theo cấu hình hiện có mà không cần xác nhận lặp lại.
+- Mỗi lượt thực thi chỉ được một nguồn báo cáo. Run gốc của AgentFlow đã được thống kê; không báo cáo lại cùng Run dưới dạng lượt thực thi bên ngoài.
+- Token cuối cùng của Agent thường chỉ đầy đủ sau khi Agent thoát. Nếu cần tính cả mức sử dụng của Agent kết thúc, môi trường chủ phải gọi tập lệnh sau khi phiên kết thúc, không được khẳng định đã báo cáo đầy đủ khi Agent vẫn đang chạy.

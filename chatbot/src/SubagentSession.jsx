@@ -11,7 +11,7 @@ export function subagentStatus(agent, live) {
 }
 
 export function subagentName(agent) {
-  return agent.role || agent.subagent || uiText("子 Agent", "Subagent");
+  return agent.role || agent.subagent || uiText("Agent phụ", "Subagent");
 }
 
 // The subagent's last paragraph is its report, which also comes back as the
@@ -37,14 +37,14 @@ function SubagentDispatch({ step, model, live, hasMore = false }) {
   return (
     <>
       {step.input || step.detail ? (
-        <article className="node-message node-message-user" aria-label="收到的任务">
+        <article className="node-message node-message-user" aria-label="Nhận nhiệm vụ">
           <span className="node-message-sender">AI 助手</span>
           <RichContent message={step.input || step.detail} />
         </article>
       ) : null}
       {model ? (
-        <p className="muted subagent-model" data-i18n-skip="" aria-label={uiText("运行模型", "Model")}>
-          {uiText("模型", "Model")} · {model}
+        <p className="muted subagent-model" data-i18n-skip="" aria-label={uiText("Chạy mô hình", "Model")}>
+          {uiText("Mô hình", "Model")} · {model}
         </p>
       ) : null}
       {resumeMissed(step) ? (
@@ -63,7 +63,7 @@ function SubagentDispatch({ step, model, live, hasMore = false }) {
         />
       ) : null}
       {report ? (
-        <article className="node-message node-message-assistant node-result" aria-label="子 Agent 汇报">
+        <article className="node-message node-message-assistant node-result" aria-label="Báo cáo Agent phụ">
           <RichContent message={report} />
         </article>
       ) : status.tone === "failed" ? <p className="error">这次派发失败了。</p> : null}
@@ -81,7 +81,7 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
   // not an older file of the same name. Until that reply is saved there is
   // no attachment yet.
   const published = agent.published.map((item) => {
-    const pending = item.source === "交付物" && !item.missing && item.messageIndex == null;
+    const pending = item.source === "Sản phẩm bàn giao" && !item.missing && item.messageIndex == null;
     const artifact =
       item.missing || pending
         ? null
@@ -90,24 +90,24 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
             .find(
               (artifact) =>
                 artifact.name === item.title &&
-                (item.source !== "交付物" || artifact.messageIndex === item.messageIndex),
+                (item.source !== "Sản phẩm bàn giao" || artifact.messageIndex === item.messageIndex),
             );
     return { ...item, pending, artifact };
   });
   return (
     <section
       className="sop-run-embedded sop-run-panel node-conversation-view subagent-session"
-      aria-label="子 Agent 会话"
+      aria-label="Phiên Agent con"
     >
       <div className="sop-panel-scroll">
-        <SlidingTabs className="node-tabs" aria-label="子 Agent 详情">
+        <SlidingTabs className="node-tabs" aria-label="Chi tiết Agent phụ">
           <button
             role="tab"
             aria-selected={tab === "conversation"}
             onClick={() => setTab("conversation")}
           >
             <HarnessIcon name="chat" size={14} />
-            会话过程
+            Quá trình phiên
           </button>
           <button
             role="tab"
@@ -115,7 +115,7 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
             onClick={() => setTab("artifacts")}
           >
             <HarnessIcon name="doc" size={14} />
-            产物 {published.length || ""}
+            Hiện vật {published.length || ""}
           </button>
         </SlidingTabs>
         {tab === "conversation" ? (
@@ -154,13 +154,13 @@ export function SubagentSession({ agent, live = false, artifacts = [], onOpenArt
                   <HarnessIcon name={missing ? "alert" : "doc"} size={17} />
                   <span>
                     <strong data-i18n-skip="">{title}</strong>
-                    <small>{missing ? "缺少必需交付物" : pending ? "交付物 · 回复完成后可打开" : source}</small>
+                    <small>{missing ? "Thiếu sản phẩm bàn giao cần thiết" : pending ? "Có thể bàn giao · Có thể mở sau khi trả lời xong" : source}</small>
                   </span>
                 </div>
               ),
             )}
             {!published.length ? (
-              <p className="muted">这个子 Agent 没有交付物或发布的产物。</p>
+              <p className="muted">Agent con chưa có sản phẩm bàn giao hoặc đầu ra đã phát hành.</p>
             ) : null}
           </div>
         )}

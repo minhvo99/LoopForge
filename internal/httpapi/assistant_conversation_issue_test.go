@@ -232,7 +232,7 @@ func TestConversationFirstTurnLinksRequirementAfterSave(t *testing.T) {
 	if _, ok := st.AssistantSession(s.UserID, "chat-new"); ok {
 		t.Fatal("fixture: the conversation must not exist before its first turn is saved")
 	}
-	if err := st.PutAssistantSession(s.UserID, domain.AssistantSession{ID: "chat-new", ProjectID: "p", Title: "新会话", WorkspaceRunID: "ws-1"}); err != nil {
+	if err := st.PutAssistantSession(s.UserID, domain.AssistantSession{ID: "chat-new", ProjectID: "p", Title: "Phiên mới", WorkspaceRunID: "ws-1"}); err != nil {
 		t.Fatal(err)
 	}
 	attributeConversationUsage(h.deps, s, "glm-5", nil)
@@ -327,7 +327,7 @@ func TestTurnEndRegistersWorkspacePullRequests(t *testing.T) {
 	}
 	s.rememberGitCredential("github.com", domain.GitPlatformGitHub, domain.GitTokenHTTPUser, "gh-token")
 	note := h.registerTurnDeliveries(context.Background(), s)
-	if !strings.Contains(note, "PR #9") || strings.Contains(note, "#8") || strings.Contains(note, "#7") || strings.Contains(note, "#5") || !strings.Contains(note, "新建需求") {
+	if !strings.Contains(note, "PR #9") || strings.Contains(note, "#8") || strings.Contains(note, "#7") || strings.Contains(note, "#5") || !strings.Contains(note, "Tạo yêu cầu") {
 		t.Fatalf("note = %q", note)
 	}
 	stored, _ := st.RunState("ws-1")

@@ -62,7 +62,7 @@ func (h *botIdentityHandlers) binding(c *gin.Context) {
 		Token string `json:"token"`
 	}
 	if c.ShouldBindJSON(&input) != nil || len(input.Token) != 64 {
-		c.JSON(400, gin.H{"error": "绑定链接无效"})
+		c.JSON(400, gin.H{"error": "Liên kết ràng buộc không hợp lệ"})
 		return
 	}
 	status, err := h.repo.BotBindingChallengeStatus(input.Token, user.ID, time.Now().UTC())
@@ -194,7 +194,7 @@ func (h *botIdentityHandlers) message(bot domain.NotificationBot, item domain.Bo
 	if text == "/unbind" || text == "解除绑定" {
 		binding, err := h.repo.BotUserBinding(scope, item.SenderID)
 		if errors.Is(err, gorm.ErrRecordNotFound) {
-			return true, lang.Text("当前", "This ") + channel + lang.Text("账号尚未绑定平台账号。发送“绑定账号”可进行关联。", " account is not linked. Send /bind to link it."), nil
+			return true, lang.Text("Hiện tại", "This ") + channel + lang.Text("账号尚未绑定平台账号。发送“绑定账号”可进行关联。", " account is not linked. Send /bind to link it."), nil
 		}
 		if err != nil {
 			return true, "", err

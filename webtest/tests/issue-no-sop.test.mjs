@@ -14,7 +14,7 @@ test('no-LOOP requirements go to the chat and run a LOOP only when one is picked
     state.data.issues=[noSOPIssue];state.data.tasks=[];state.data.runs=[];
     JSON.stringify({sop:issueSOPLabel(noSOPIssue),fallback:defaultSOPForIssue(noSOPIssue),actions:issueActionButtons(noSOPIssue),trigger:triggerSOPButton(noSOPIssue),pane:sopPane(noSOPIssue,{issue:noSOPIssue,run:null,requirement:null})});
   `));
-  assert.equal(out.sop, '不使用 LOOP');
+  assert.equal(out.sop, "Không có LOOP");
   assert.equal(out.fallback, '', 'no project LOOP is filled in');
   assert.match(out.actions, /data-chat-issue="iss-nosop"[^>]*>去对话/);
   assert.doesNotMatch(out.actions, /data-trigger-issue/);

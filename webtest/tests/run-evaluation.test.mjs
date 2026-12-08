@@ -6,7 +6,7 @@ const run = {
   id: 'run-eval', status: 'succeeded', workflowId: 'sop',
   executionContext: { projectId: 'project' },
   workflowSnapshot: {
-    id: 'sop', name: '交付流程',
+    id: 'sop', name: "Quy trình bàn giao",
     nodes: [{ id: 'verify', name: '验证交付', agentId: 'reviewer' }],
   },
 };
@@ -31,13 +31,13 @@ test('evaluation follows server stages and ignores partial model output', async 
   const pane = mount(app);
   await app.evaluate(`loadRunEval('${run.id}')`);
   assert.equal(pane.querySelector('[data-start-run-eval]').disabled, true);
-  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), '等待执行');
+  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), "Đang chờ chạy");
 
   const [source] = app.window.EventSource.instances.filter(stream => stream.url.endsWith('/eval/stream'));
   source.emit({ stage: 'collecting' }, 'thought');
   source.emit({ stage: 'evaluating' }, 'thought');
   const status = pane.querySelector('.run-eval-live [role="status"]');
-  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), '分析并评分');
+  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), "Phân tích và chấm điểm");
   assert.equal(pane.querySelectorAll('.run-eval-steps .is-complete').length, 2);
   for (const text of ['can', 'use', 'descriptive', 'IDs']) source.emit({ kind: 'thinking', text }, 'thought');
   source.emit({ stage: 'collecting' }, 'thought'); // Replay after reconnect.
@@ -52,11 +52,11 @@ test('evaluation follows server stages and ignores partial model output', async 
   assert.match(status.textContent, /正在检查/);
 
   source.emit({ stage: 'validating' }, 'thought');
-  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), '校验并保存');
+  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), "Xác minh và lưu");
   source.emit({ ...running, status: 'succeeded', score: 84, passed: true, result: { summary: '已完成验证。' } }, 'done');
   assert.equal(source.readyState, app.window.EventSource.CLOSED);
   assert.match(pane.querySelector('.run-eval-verdict').textContent, /84[\s\S]*已完成验证/);
-  assert.equal(pane.querySelector('[data-start-run-eval]').textContent, '重新评测');
+  assert.equal(pane.querySelector('[data-start-run-eval]').textContent, "Đánh giá lại");
 });
 
 test('evaluation updates are scoped to the selected run', async (t) => {
@@ -74,7 +74,7 @@ test('evaluation updates are scoped to the selected run', async (t) => {
   const currentSource = app.window.EventSource.instances.at(-1);
   assert.equal(originalSource.readyState, app.window.EventSource.CLOSED);
   originalSource.emit({ ...running, status: 'succeeded', score: 82 }, 'done');
-  assert.equal(otherPane.querySelector('[aria-current="step"]').textContent.trim(), '等待执行');
+  assert.equal(otherPane.querySelector('[aria-current="step"]').textContent.trim(), "Đang chờ chạy");
 
   currentSource.emit({ error: '执行器不可用' }, 'error');
   assert.match(otherPane.querySelector('.run-eval-failed').textContent, /执行器不可用/);
@@ -206,11 +206,11 @@ test('a rejected start follows the evaluation that is already running', async (t
   await app.evaluate(`loadRunEval('${run.id}')`);
 
   // Another tab started an evaluation that this page has not seen yet.
-  app.router.post('/api/runs/run-eval/eval', { status: 409, body: { error: '这次运行已有评测在进行' } });
+  app.router.post('/api/runs/run-eval/eval', { status: 409, body: { error: "Lượt chạy này đang được đánh giá" } });
   app.router.get('/api/runs/run-eval/eval', { id: 'eval-new', runId: run.id, status: 'running' });
   await app.evaluate(`startRunEval(state.activeRun)`);
   assert.equal(pane.querySelector('[data-start-run-eval]').disabled, true);
-  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), '等待执行');
+  assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), "Đang chờ chạy");
   assert.ok(app.window.EventSource.instances.some(stream => stream.url.endsWith('/eval/stream') && stream.readyState !== 2));
 });
 
@@ -220,11 +220,11 @@ test('the gate preview translates its yes and no values without a dictionary ent
   const preview = () => app.evaluate(`runEvalChange({
     gate: { id: 'unit', name: '单元测试', mode: 'mr', required: false },
   }, 'agent.upsert_gate')`);
-  const required = () => preview().fields.find(([label]) => label === '是否必需')[1];
-  assert.equal(required(), '否');
+  const required = () => preview().fields.find(([label]) => label === "Bắt buộc")[1];
+  assert.equal(required(), "Không");
   app.evaluate('window.lfT = (_zh, en) => en');
   assert.equal(required(), 'No');
-  assert.equal(app.window.LF_I18N_EN['否'], undefined); // A typed 「否」 must not be rewritten.
+  assert.equal(app.window.LF_I18N_EN["Không"], undefined); // A typed 「否」 must not be rewritten.
 });
 
 test('a LOOP trace detection record is titled with the LOOP wording', async (t) => {

@@ -178,7 +178,7 @@ func (r *AssistantRepo) backfillAssistantTitles(rows []assistantSessionRow) {
 				title = AssistantTitleFromMessages(item.Messages)
 			}
 			if title == "" {
-				title = "新对话"
+				title = "Cuộc trò chuyện mới"
 			}
 			if err := r.DB.Exec("UPDATE assistant_sessions SET title = ? WHERE id = ? AND (title = '' OR title IS NULL)", title, row.ID).Error; err != nil {
 				log.Printf("assistant title backfill write failed id=%s: %v", row.ID, err)

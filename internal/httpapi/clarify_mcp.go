@@ -96,7 +96,7 @@ func classifyClarifyMCP(item domain.MCPServerDefinition) string {
 	switch {
 	case mid == "70" || mid == "tapd" || strings.Contains(blob, "tapd"):
 		return "tapd"
-	case mid == "61" || mid == "gongfeng" || strings.Contains(blob, "gongfeng") || strings.Contains(blob, "工蜂"):
+	case mid == "61" || mid == "gongfeng" || strings.Contains(blob, "gongfeng") || strings.Contains(blob, "Gongfeng"):
 		return "gongfeng"
 	default:
 		return "other"

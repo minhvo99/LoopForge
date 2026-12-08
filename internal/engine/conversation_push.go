@@ -27,7 +27,7 @@ const (
 func (e *Engine) PushConversationWorkspace(ctx context.Context, runID string, requesterID int64, gitUserName, gitUserEmail, message, sharedTarget string) ([]domain.RunnerWorkBranchHead, error) {
 	run, ok := e.repo.RunState(runID)
 	if !ok {
-		return nil, fmt.Errorf("运行不存在")
+		return nil, fmt.Errorf("Không tìm thấy lệnh chạy")
 	}
 	if WorkspaceRunID(run) != run.ID {
 		return nil, fmt.Errorf("子 LOOP 共享父任务工作区，请从父任务提交")

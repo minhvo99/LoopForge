@@ -941,7 +941,7 @@ func (h *streamHandlers) handleIssueClarify(c *gin.Context, issue domain.Issue, 
 		status := http.StatusBadRequest
 		if strings.Contains(err.Error(), "not found") {
 			status = http.StatusNotFound
-		} else if strings.Contains(err.Error(), "项目未配置") || strings.Contains(err.Error(), "责任人") {
+		} else if strings.Contains(err.Error(), "项目未配置") || (strings.Contains(err.Error(), "Người phụ trách") || strings.Contains(err.Error(), "责任人")) {
 			status = http.StatusConflict
 		}
 		c.JSON(status, map[string]string{"error": err.Error()})

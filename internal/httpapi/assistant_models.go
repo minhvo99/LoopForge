@@ -480,7 +480,7 @@ func assistantFixedCatalog() assistantModelCatalog {
 	}
 	defaultName := defaultID
 	if defaultID == assistantDefaultModel {
-		defaultName = "CLI 默认模型"
+		defaultName = "Mô hình mặc định CLI"
 	}
 	models := []assistantModel{assistantListedModel(defaultID, defaultName, "")}
 	seen := map[string]bool{defaultID: true}

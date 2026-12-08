@@ -54,7 +54,7 @@ func TestNotificationCardFailureAndLengthLimits(t *testing.T) {
 
 func TestLongCardKeepsContextAndEvidenceInCompanionMessage(t *testing.T) {
 	reason := strings.Repeat("回滚验证未完成，当前不能自动批准。\n", 35)
-	run := domain.Run{WorkflowSnapshot: domain.WorkflowDefinition{Name: "后端交付 LOOP"}, Nodes: map[string]*domain.NodeRun{"review": {GateResult: &domain.GateResult{Summary: "缺少回滚验证，需要负责人确认", Reason: reason, ActionRequired: "补充回滚演练结果", Findings: []domain.GateFinding{{Title: "回滚测试缺失", Evidence: "未找到 rollback-test.log"}}}}}}
+	run := domain.Run{WorkflowSnapshot: domain.WorkflowDefinition{Name: "LOOP bàn giao phụ trợ"}, Nodes: map[string]*domain.NodeRun{"review": {GateResult: &domain.GateResult{Summary: "缺少回滚验证，需要负责人确认", Reason: reason, ActionRequired: "补充回滚演练结果", Findings: []domain.GateFinding{{Title: "回滚测试缺失", Evidence: "未找到 rollback-test.log"}}}}}}
 	item := domain.NotificationDelivery{NodeID: "review", SourceName: "上线风险审查", EventType: "waiting"}
 	content := "需求：DNS 消息去重与可靠投递优化"
 	card := notificationCard(run, item, nil, content)
@@ -133,7 +133,7 @@ func TestPrivateCardCallbackResolvesExactTaskToFrozenRecipient(t *testing.T) {
 }
 
 func TestCardActionLayoutAdaptsToOperationCount(t *testing.T) {
-	all := []map[string]any{{"key": "approve", "text": "通过", "style": 1}, {"key": "retry", "text": "重试", "style": 4}, {"key": "reject", "text": "退回", "style": 4}}
+	all := []map[string]any{{"key": "approve", "text": "Phê duyệt", "style": 1}, {"key": "retry", "text": "Thử lại", "style": 4}, {"key": "reject", "text": "退回", "style": 4}}
 	for count := 1; count <= 3; count++ {
 		buttons, menu := notificationCardActions(all[:count])
 		if len(buttons) != count || menu != nil {
@@ -145,13 +145,13 @@ func TestCardActionLayoutAdaptsToOperationCount(t *testing.T) {
 					t.Fatal(button)
 				}
 			}
-			if buttons[2]["text"] != "返工" || buttons[2]["key"] != "reject" {
+			if buttons[2]["text"] != "Làm lại" || buttons[2]["key"] != "reject" {
 				t.Fatal(buttons)
 			}
 		} else if buttons[0]["text"] != "通过并继续" {
 			t.Fatal(buttons)
 		}
-		if all[0]["text"] != "通过" {
+		if all[0]["text"] != "Phê duyệt" {
 			t.Fatal("mutated actions")
 		}
 	}

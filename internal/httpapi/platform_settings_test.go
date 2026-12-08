@@ -183,8 +183,8 @@ func TestPlatformAdminsConfigureSharedCodeBuddyKey(t *testing.T) {
 	for body, want := range map[string]string{
 		`{"apiKey":"","internetEnvironment":"","models":["glm-5.1"]}`:                "API Key",
 		`{"apiKey":"ck_x","internetEnvironment":"","models":[]}`:                     "至少选择",
-		`{"apiKey":"ck_x","internetEnvironment":"private-net","models":["glm-5.1"]}`: "网络环境",
-		`{"apiKey":"ck_x","internetEnvironment":"","models":["bad model"]}`:          "模型 ID",
+		`{"apiKey":"ck_x","internetEnvironment":"private-net","models":["glm-5.1"]}`: "Mạng",
+		`{"apiKey":"ck_x","internetEnvironment":"","models":["bad model"]}`:          "ID mẫu",
 		`{"apiKey":"ck x","internetEnvironment":"","models":["glm-5.1"]}`:            "API Key",
 	} {
 		if w := client.call(owner, "PUT", "/api/platform/codebuddy-key", origin, body); w.Code != 400 || !strings.Contains(w.Body.String(), want) {

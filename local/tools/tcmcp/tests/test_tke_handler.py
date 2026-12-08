@@ -69,7 +69,7 @@ def test_generated_pool_detail_preserves_fallback_error(generated_tke, regular_f
     result = pool_detail(mcp)
 
     assert result == {
-        "error": f"读取节点池失败: {failure}", "hint": "确认 CAM 有 tke:DescribeNodePools",
+        "error": f"Không thể đọc nhóm nút: {failure}", "hint": "Xác nhận CAM có tke:DescribeNodePools",
     }
     request = native.DescribeNodePools.call_args.args[0]
     assert request.ClusterId == "cls-example"

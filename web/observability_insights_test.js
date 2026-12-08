@@ -71,7 +71,7 @@ const usage={sessionUsage:{tokens:123,reportedReplies:1,missingReplies:2},collab
 assert.equal(ctx.obsActivityUsageCard(usage,false).value,'123');
 assert.equal(ctx.obsActivityUsageCard(usage,true).value,'50');
 assert.match(ctx.obsActivityUsageCard(usage,false).foot,/2 条回复未采集/);
-assert.equal(ctx.obsActivityUsageCard({sessionUsage:{missingReplies:1}},false).value,'未采集');
+assert.equal(ctx.obsActivityUsageCard({sessionUsage:{missingReplies:1}},false).value,"Chưa thu thập");
 assert.equal(ctx.obsActivityUsageCard({sessionUsage:{}},false).value,'0');
 assert.equal(ctx.obsActivityUsageCard(null,false).value,'—');
 

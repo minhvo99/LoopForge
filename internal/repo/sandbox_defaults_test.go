@@ -84,7 +84,7 @@ func TestStoredDefaultSandboxWinsWithoutDuplicatesAndCannotBeDeleted(t *testing.
 	if count != 1 {
 		t.Fatalf("default appears %d times", count)
 	}
-	if err := s.DeleteSandbox(configured.ID); err == nil || !strings.Contains(err.Error(), "不能删除") {
+	if err := s.DeleteSandbox(configured.ID); err == nil || !strings.Contains(err.Error(), "không thể xóa được") {
 		t.Fatalf("default deletion must be explicit: %v", err)
 	}
 	profile, _ = s.Sandbox(configured.ID)

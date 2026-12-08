@@ -22,7 +22,7 @@ import (
 func BaselineAlignResolverAgent() domain.AgentDefinition {
 	return domain.AgentDefinition{
 		ID:          domain.BaselineAlignAgentID,
-		Name:        "基线对齐执行员",
+		Name:        "Agent đồng bộ baseline",
 		Version:     1,
 		ProjectID:   "platform",
 		Shared:      true,
@@ -606,7 +606,7 @@ func (r *CatalogRepo) DeleteSandbox(id string) error {
 		return err
 	}
 	if reserved {
-		return errors.New("默认运行沙箱不能删除；可编辑配置或新建其他沙箱")
+		return errors.New("Không thể xóa sandbox mặc định; chỉnh sửa cài đặt của nó hoặc tạo một sandbox khác.")
 	}
 	profile, ok := r.Sandbox(id)
 	if !ok {

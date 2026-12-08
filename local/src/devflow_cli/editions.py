@@ -51,10 +51,10 @@ def spec(edition: str) -> dict:
 
 
 def hosts_for(edition: str) -> Tuple[str, ...]:
-    """返回某个 edition 支持的宿主集合。
+    """Trả về tập hợp ứng dụng chủ được một phiên bản hỗ trợ.
 
-    Classic 只覆盖有完整宿主原生包的宿主；Portable 覆盖所有支持 Agent Skills
-    的宿主，包括只有声明型 adapter 的 pi。
+    Classic chỉ bao gồm ứng dụng chủ có gói gốc đầy đủ; Portable bao gồm mọi ứng dụng chủ hỗ trợ Agent Skills
+    , bao gồm pi chỉ có adapter dạng khai báo.
     """
     return tuple(spec(edition).get("hosts", HOSTS))
 

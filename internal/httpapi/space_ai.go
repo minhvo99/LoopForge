@@ -129,7 +129,7 @@ func (h *spacesHandlers) askAI(c *gin.Context, room domain.ChatRoom, space domai
 // same requirement, artifacts, LOOPs and recent discussion the members see.
 func (h *spacesHandlers) aiPrompt(room domain.ChatRoom, space domain.RequirementSpace, msg domain.ChatMessage) string {
 	var b strings.Builder
-	fmt.Fprintf(&b, "你是会话「%s」里的 AI 协作者。回答要具体、简洁，用中文；不确定就直说。\n", room.Name)
+	fmt.Fprintf(&b, "你是会话「%s」里的 AI 协作者。回答要具体、简洁，用越南语；不确定就直说。\n", room.Name)
 	if req := h.requirementOf(space); req != nil {
 		fmt.Fprintf(&b, "\n这个会话关联了平台需求 #%d「%s」，状态 %s，优先级 %s。\n", req.Number, req.Title, req.Status, req.Priority)
 		if issue, ok := h.repo.Issue(req.ID); ok && issue.Description != "" {
@@ -203,17 +203,17 @@ func indent(s string) string {
 func laneStatusText(status string) string {
 	switch status {
 	case "running":
-		return "运行中"
+		return "Đang chạy"
 	case "waiting_approval":
-		return "等待审批"
+		return "Đang chờ phê duyệt"
 	case "succeeded":
-		return "已完成"
+		return "Đã hoàn thành"
 	case "failed":
-		return "失败"
+		return "Thất bại"
 	case "cancelled":
-		return "已取消"
+		return "Đã hủy"
 	case "pending", "queued":
-		return "排队中"
+		return "Đang xếp hàng"
 	}
 	return status
 }

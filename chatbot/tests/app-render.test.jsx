@@ -5,11 +5,11 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { modelProviderFor } from "../src/ModelProviderIcon";
 
 const chat = {
-  user: { id: "u1", loginName: "tester", chineseName: "测试用户" },
-  users: [{ id: "u1", loginName: "tester", chineseName: "测试用户" }],
+  user: { id: "u1", loginName: "tester", chineseName: "Người dùng kiểm thử" },
+  users: [{ id: "u1", loginName: "tester", chineseName: "Người dùng kiểm thử" }],
   projects: [
-    { id: "p1", name: "示例项目", ownerId: "u1", members: ["u1"] },
-    { id: "p2", name: "未加入项目", ownerId: "u2", members: [] },
+    { id: "p1", name: "Dự án mẫu", ownerId: "u1", members: ["u1"] },
+    { id: "p2", name: "Chưa tham gia dự án", ownerId: "u2", members: [] },
   ],
   models: [
     { id: "m1", name: "GPT-Test", provider: "openai", effort: true },
@@ -93,21 +93,21 @@ describe("App", () => {
       const notice = screen.getByText("原关联需求不可用，可以直接继续对话。").closest(".linked-issue-notice");
       expect(notice).toBeInTheDocument();
       expect(notice.closest(".composer-stack")).toBeNull();
-      await user.type(screen.getByRole("textbox", { name: "消息" }), "继续");
+      await user.type(screen.getByRole("textbox", { name: "Tin nhắn" }), "cho");
       await user.click(within(notice).getByRole("button", { name: "重新关联" }));
-      const picker = screen.getByRole("dialog", { name: "会话主需求" });
-      expect(within(picker).getByRole("button", { name: "解除关联" })).toBeInTheDocument();
+      const picker = screen.getByRole("dialog", { name: "Yêu cầu chính của phiên" });
+      expect(within(picker).getByRole("button", { name: "Tách rời" })).toBeInTheDocument();
       expect(within(picker).queryByRole("link")).not.toBeInTheDocument();
-      await user.click(within(picker).getByRole("button", { name: "关闭" }));
-      expect(screen.getByRole("textbox", { name: "消息" })).toHaveValue("继续");
-      await user.click(within(notice).getByRole("button", { name: "解除关联" }));
+      await user.click(within(picker).getByRole("button", { name: "Đóng" }));
+      expect(screen.getByRole("textbox", { name: "Tin nhắn" })).toHaveValue("cho");
+      await user.click(within(notice).getByRole("button", { name: "Tách rời" }));
       expect(chat.linkIssue).toHaveBeenCalledWith("");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
-      expect(chat.send).toHaveBeenCalledWith(expect.objectContaining({ text: "继续" }));
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
+      expect(chat.send).toHaveBeenCalledWith(expect.objectContaining({ text: "cho" }));
 
       chat.busy = true;
       rerender(<App />);
-      expect(within(notice).getByRole("button", { name: "解除关联" })).toBeDisabled();
+      expect(within(notice).getByRole("button", { name: "Tách rời" })).toBeDisabled();
       expect(within(notice).getByRole("button", { name: "重新关联" })).toBeDisabled();
     } finally {
       Object.assign(chat, original);
@@ -122,8 +122,8 @@ describe("App", () => {
     try {
       Object.assign(chat, { executor: "pi", executors: [{ id: "pi", icon: "terminal", label: "Pi" }], models: [], model: "", canEnterCustomModel: false });
       render(<App />);
-      await userEvent.setup().click(screen.getByRole("button", { name: "选择模型" }));
-      const menu = await screen.findByRole("menu", { name: "模型" });
+      await userEvent.setup().click(screen.getByRole("button", { name: "Chọn model" }));
+      const menu = await screen.findByRole("menu", { name: "Mô hình" });
       expect(within(menu).getByText(/尚未提供具体模型/)).toBeInTheDocument();
       fireEvent.click(within(menu).getByRole("menuitem", { name: "去添加模型" }));
       expect(parent.postMessage).toHaveBeenCalledWith({ type: "agentflow-chat-open-view", view: "settings", credential: "agentCli.pi" }, location.origin);
@@ -182,7 +182,7 @@ describe("App", () => {
       role: "user", content: "Message " + index,
     }));
     const open = (id, rows) => Object.assign(chat, { activeId: id, session: { id, messages: rows } });
-    const more = () => screen.queryByRole("button", { name: "显示更早的消息" });
+    const more = () => screen.queryByRole("button", { name: "Hiển thị tin nhắn cũ hơn" });
     open("long", messages.slice(0, 39));
     try {
       const view = render(<App />);
@@ -202,9 +202,9 @@ describe("App", () => {
       expect(rows().at(-1)).toHaveTextContent("New reply");
       fireEvent.click(more());
       expect(rows()[0].dataset.messageIndex).toBe("5");
-      fireEvent.click(within(rows()[0]).getByRole("button", { name: "编辑消息" }));
+      fireEvent.click(within(rows()[0]).getByRole("button", { name: "Chỉnh sửa tin nhắn" }));
       expect(within(screen.getByRole("dialog")).getByRole("textbox")).toHaveValue("Message 5");
-      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "关闭" }));
+      fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Đóng" }));
       fireEvent.click(more());
       expect(rows()).toHaveLength(86);
       expect(more()).toBeNull();
@@ -221,17 +221,17 @@ describe("App", () => {
     const previous = { ...chat };
     Object.assign(chat, { activeId: "stopping-chat", busy: true, stopping: true,
       generation: { id: "g-stop", status: "running" },
-      session: { id: "stopping-chat", messages: [{ role: "user", content: "检查目录" }] } });
+      session: { id: "stopping-chat", messages: [{ role: "user", content: "Kiểm tra thư mục" }] } });
     let view;
     try {
       view = render(<App />);
       expect(screen.queryByText(/正在停止/)).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "停止生成" })).toBeDisabled();
-      expect(screen.queryByRole("button", { name: "发送消息" })).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Dừng tạo" })).toBeDisabled();
+      expect(screen.queryByRole("button", { name: "Gửi tin nhắn" })).not.toBeInTheDocument();
       Object.assign(chat, { busy: false, stopping: false, generation: { id: "g-stop", status: "cancelled" } });
       view.rerender(<App />);
-      expect(screen.queryByText("正在停止…")).not.toBeInTheDocument();
-      expect(screen.getByRole("button", { name: "发送消息" })).toBeInTheDocument();
+      expect(screen.queryByText("Đang dừng…")).not.toBeInTheDocument();
+      expect(screen.getByRole("button", { name: "Gửi tin nhắn" })).toBeInTheDocument();
     } finally {
       view?.unmount();
       for (const key of Object.keys(chat)) if (!(key in previous)) delete chat[key];
@@ -242,42 +242,42 @@ describe("App", () => {
     const original = { activeId: chat.activeId, session: chat.session };
     const user = userEvent.setup();
     const first = render(<App />);
-    await user.click(screen.getByRole("button", { name: "操作确认方式" }));
-    await user.click(screen.getByRole("menuitemradio", { name: "帮我批准" }));
-    expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("帮我批准");
+    await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
+    await user.click(screen.getByRole("menuitemradio", { name: "Phê duyệt cho tôi" }));
+    expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Phê duyệt cho tôi");
     first.unmount();
     const reloaded = render(<App />);
     try {
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("帮我批准");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Phê duyệt cho tôi");
       chat.send.mockImplementationOnce(async ({ onSessionCreated }) => {
         onSessionCreated({ id: "new-session" });
         return true;
       });
-      await user.type(screen.getByRole("textbox", { name: /消息|输入/ }), "你好");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await user.type(screen.getByRole("textbox", { name: /消息|输入/ }), "Xin chào");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       expect(chat.send).toHaveBeenLastCalledWith(expect.objectContaining({ approvalMode: "assisted" }));
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("请求批准");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Xin phê duyệt");
       Object.assign(chat, { activeId: "new-session", session: { id: "new-session", messages: [] } });
       reloaded.rerender(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("帮我批准");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Phê duyệt cho tôi");
     } finally {
       Object.assign(chat, original);
     }
   });
   test.each([
-    { name: "moves a downgrade", submitted: "auto", changed: "请求批准", saved: "请求批准" },
-    { name: "moves an upgrade", submitted: "confirm", changed: "完全权限", saved: "完全权限" },
-    { name: "keeps the current tab's approval", submitted: "confirm", otherTab: true, changed: "完全权限", saved: "请求批准" },
+    { name: "moves a downgrade", submitted: "auto", changed: "Xin phê duyệt", saved: "Xin phê duyệt" },
+    { name: "moves an upgrade", submitted: "confirm", changed: "Toàn quyền", saved: "Toàn quyền" },
+    { name: "keeps the current tab's approval", submitted: "confirm", otherTab: true, changed: "Toàn quyền", saved: "Xin phê duyệt" },
   ])("$name while the first session saves", async ({ submitted, changed, saved, otherTab }) => {
     const original = { activeId: chat.activeId, session: chat.session };
     const user = userEvent.setup();
     const view = render(<App />);
     const select = async (name) => {
-      await user.click(screen.getByRole("button", { name: "操作确认方式" }));
+      await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
       await user.click(screen.getByRole("menuitemradio", { name }));
     };
     try {
-      if (submitted === "auto") await select("完全权限");
+      if (submitted === "auto") await select("Toàn quyền");
       let finish;
       chat.send.mockImplementationOnce(({ onSessionCreated }) => new Promise((resolve) => {
         finish = () => {
@@ -285,18 +285,18 @@ describe("App", () => {
           resolve(true);
         };
       }));
-      await user.type(screen.getByRole("textbox", { name: "消息" }), "你好");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await user.type(screen.getByRole("textbox", { name: "Tin nhắn" }), "Xin chào");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       expect(chat.send).toHaveBeenLastCalledWith(expect.objectContaining({ approvalMode: submitted }));
       if (otherTab)
         localStorage.setItem("loopforge.assistant.conversation.u1.approval.new:", JSON.stringify({ mode: "auto" }));
       else
         await select(changed);
       await act(async () => finish());
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent(otherTab ? changed : "请求批准");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent(otherTab ? changed : "Xin phê duyệt");
       Object.assign(chat, { activeId: "new-session", session: { id: "new-session", messages: [] } });
       view.rerender(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent(saved);
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent(saved);
     } finally {
       Object.assign(chat, original);
     }
@@ -312,15 +312,15 @@ describe("App", () => {
         resolve(true);
       };
     }));
-    const input = () => screen.getByRole("textbox", { name: "消息" });
+    const input = () => screen.getByRole("textbox", { name: "Tin nhắn" });
     try {
-      await user.type(input(), "原草稿");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await user.type(input(), "Bản nháp ban đầu");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       Object.assign(chat, { activeId: "s1", session: { id: "s1", messages: [] } });
       view.rerender(<App />);
-      await user.type(input(), "另一个会话的草稿");
+      await user.type(input(), "Bản nháp của cuộc trò chuyện khác");
       await act(async () => finish());
-      expect(input()).toHaveValue("另一个会话的草稿");
+      expect(input()).toHaveValue("Bản nháp của cuộc trò chuyện khác");
     } finally {
       Object.assign(chat, original);
     }
@@ -335,12 +335,12 @@ describe("App", () => {
       accept = () => resolve(true);
       wasSubmittedDraft = isDraftActive;
     }));
-    const input = () => screen.getByRole("textbox", { name: "消息" });
+    const input = () => screen.getByRole("textbox", { name: "Tin nhắn" });
     try {
       chat.projectId = "p1";
       const view = render(<App />);
-      await user.type(input(), "原草稿");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await user.type(input(), "Bản nháp ban đầu");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       if (!beforeSave) {
         await act(async () => create());
         Object.assign(chat, { activeId: saved.id, session: saved });
@@ -349,18 +349,18 @@ describe("App", () => {
         view.rerender(<App />);
       }
       await user.clear(input());
-      await user.type(input(), "另一份新草稿");
+      await user.type(input(), "Một bản nháp mới khác");
       expect(wasSubmittedDraft()).toBe(false);
-      await user.click(screen.getByRole("button", { name: "操作确认方式" }));
-      await user.click(screen.getByRole("menuitemradio", { name: "完全权限" }));
+      await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
+      await user.click(screen.getByRole("menuitemradio", { name: "Toàn quyền" }));
       if (beforeSave) await act(async () => create());
       await act(async () => accept());
-      expect(input()).toHaveValue("另一份新草稿");
-      expect(JSON.parse(localStorage.getItem("agentflow.native-chat.draft.u1.new:p1")).text).toBe("另一份新草稿");
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("完全权限");
+      expect(input()).toHaveValue("Một bản nháp mới khác");
+      expect(JSON.parse(localStorage.getItem("agentflow.native-chat.draft.u1.new:p1")).text).toBe("Một bản nháp mới khác");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Toàn quyền");
       Object.assign(chat, { activeId: saved.id, session: saved });
       view.rerender(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("请求批准");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Xin phê duyệt");
     } finally {
       Object.assign(chat, original);
     }
@@ -372,27 +372,27 @@ describe("App", () => {
     try {
       open("s1");
       const first = render(<App />);
-      await user.click(screen.getByRole("button", { name: "操作确认方式" }));
-      await user.click(screen.getByRole("menuitemradio", { name: "完全权限" }));
+      await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
+      await user.click(screen.getByRole("menuitemradio", { name: "Toàn quyền" }));
       open("s2");
       first.rerender(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("请求批准");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Xin phê duyệt");
       open(null);
       first.rerender(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("请求批准");
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Xin phê duyệt");
       first.unmount();
 
       open("s1");
       const reloaded = render(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("完全权限");
-      await user.type(screen.getByRole("textbox", { name: "消息" }), "你好");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Toàn quyền");
+      await user.type(screen.getByRole("textbox", { name: "Tin nhắn" }), "Xin chào");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       expect(chat.send).toHaveBeenLastCalledWith(expect.objectContaining({ approvalMode: "auto" }));
       chat.user = { id: "u2", loginName: "another-user" };
       reloaded.rerender(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("请求批准");
-      await user.type(screen.getByRole("textbox", { name: "消息" }), "新账号");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Xin phê duyệt");
+      await user.type(screen.getByRole("textbox", { name: "Tin nhắn" }), "Tài khoản mới");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       expect(chat.send).toHaveBeenLastCalledWith(expect.objectContaining({ approvalMode: "confirm" }));
     } finally {
       Object.assign(chat, original);
@@ -405,14 +405,14 @@ describe("App", () => {
     try {
       Object.assign(chat, { activeId: session.id, session });
       const view = render(<App />);
-      await user.click(screen.getByRole("button", { name: "操作确认方式" }));
-      await user.click(screen.getByRole("menuitemradio", { name: "完全权限" }));
+      await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
+      await user.click(screen.getByRole("menuitemradio", { name: "Toàn quyền" }));
       chat.session = { ...session, projectId: "p1" };
       chat.projectId = "p1";
       view.rerender(<App />);
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("请求批准");
-      await user.type(screen.getByRole("textbox", { name: "消息" }), "项目内继续");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Xin phê duyệt");
+      await user.type(screen.getByRole("textbox", { name: "Tin nhắn" }), "Tiếp tục trong dự án");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       expect(chat.send).toHaveBeenLastCalledWith(expect.objectContaining({ approvalMode: "confirm" }));
     } finally {
       Object.assign(chat, original);
@@ -431,9 +431,9 @@ describe("App", () => {
     const user = userEvent.setup();
     const saved = { id: "new-session", messages: [], projectId: "p1" };
     const failedDraft = {
-      text: "@订单导出 请继续",
+      text: "@Xuất đơn hàng Vui lòng tiếp tục",
       attachments: [{ id: "upload-1", name: "说明.txt", mimeType: "text/plain" }],
-      references: [{ type: "issue", id: "i1", name: "订单导出", projectId: "p1" }],
+      references: [{ type: "issue", id: "i1", name: "Xuất đơn hàng", projectId: "p1" }],
     };
     const originKey = "agentflow.native-chat.draft.u1.new:p1";
     localStorage.setItem(originKey, JSON.stringify(failedDraft));
@@ -445,28 +445,28 @@ describe("App", () => {
     try {
       chat.projectId = "p1";
       let view = render(<App />);
-      await user.click(screen.getByRole("button", { name: "操作确认方式" }));
-      await user.click(screen.getByRole("menuitemradio", { name: "帮我批准" }));
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
+      await user.click(screen.getByRole("menuitemradio", { name: "Phê duyệt cho tôi" }));
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       await act(async () => create());
       chat.session = away ? { id: "other-session", messages: [], projectId: "p1" } : saved;
       chat.activeId = chat.session.id;
       view.rerender(<App />);
-      const nextPrompt = "会话里另写的一条消息";
-      if (differentPrompt) await user.type(screen.getByRole("textbox", { name: "消息" }), nextPrompt);
+      const nextPrompt = "Một tin nhắn khác trong cuộc trò chuyện";
+      if (differentPrompt) await user.type(screen.getByRole("textbox", { name: "Tin nhắn" }), nextPrompt);
       await act(async () => rejectGeneration());
       if (away) {
         Object.assign(chat, { activeId: null, session: null });
         view.rerender(<App />);
       } else {
         view.unmount();
-        if (edited) localStorage.setItem(originKey, JSON.stringify({ ...failedDraft, text: "另一份草稿" }));
+        if (edited) localStorage.setItem(originKey, JSON.stringify({ ...failedDraft, text: "Bản nháp khác" }));
         view = render(<App />);
       }
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("帮我批准");
-      expect(screen.getByRole("textbox", { name: "消息" })).toHaveValue(differentPrompt ? nextPrompt : failedDraft.text);
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Phê duyệt cho tôi");
+      expect(screen.getByRole("textbox", { name: "Tin nhắn" })).toHaveValue(differentPrompt ? nextPrompt : failedDraft.text);
       if (replacesCopy) {
-        const input = screen.getByRole("textbox", { name: "消息" });
+        const input = screen.getByRole("textbox", { name: "Tin nhắn" });
         await user.clear(input);
         await user.type(input, nextPrompt);
       }
@@ -474,7 +474,7 @@ describe("App", () => {
       if (returnDuringRetry) chat.send.mockImplementationOnce(() => new Promise((resolve) => {
         acceptRetry = () => resolve(true);
       }));
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       const submitted = differentPrompt ? { text: nextPrompt, attachments: [], references: [] }
         : replacesCopy ? { text: nextPrompt, attachments: failedDraft.attachments } : failedDraft;
       expect(chat.send).toHaveBeenLastCalledWith(expect.objectContaining({ ...submitted, approvalMode: "assisted" }));
@@ -482,12 +482,12 @@ describe("App", () => {
         Object.assign(chat, { activeId: null, session: null });
         view.rerender(<App />);
         if (acceptRetry) {
-          expect(screen.getByRole("textbox", { name: "消息" })).toHaveValue(failedDraft.text);
+          expect(screen.getByRole("textbox", { name: "Tin nhắn" })).toHaveValue(failedDraft.text);
           await act(async () => acceptRetry());
         }
-        const remaining = edited ? "另一份草稿" : (differentPrompt || replacesCopy) ? failedDraft.text : "";
-        expect(screen.getByRole("textbox", { name: "消息" })).toHaveValue(remaining);
-        expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent(remaining ? "帮我批准" : "请求批准");
+        const remaining = edited ? "Bản nháp khác" : (differentPrompt || replacesCopy) ? failedDraft.text : "";
+        expect(screen.getByRole("textbox", { name: "Tin nhắn" })).toHaveValue(remaining);
+        expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent(remaining ? "Phê duyệt cho tôi" : "Xin phê duyệt");
       }
     } finally {
       Object.assign(chat, original);
@@ -499,14 +499,14 @@ describe("App", () => {
     try {
       chat.model = "codex:retired-model";
       render(<App />);
-      expect(screen.getByRole("button", { name: "选择模型" })).toHaveTextContent("codex:retired-model");
+      expect(screen.getByRole("button", { name: "Chọn model" })).toHaveTextContent("codex:retired-model");
     } finally {
       chat.model = original;
     }
   });
   test("waits for the selected conversation before allowing model settings to change", () => {
     const original = { activeId: chat.activeId, session: chat.session };
-    const settings = ["CLI", "选择模型", "思考强度"];
+    const settings = ["CLI", "Chọn model", "Nỗ lực suy luận"];
     try {
       Object.assign(chat, { activeId: "s1", session: null });
       const view = render(<App />);
@@ -521,25 +521,25 @@ describe("App", () => {
   test("regenerates an edited shared branch with the returned main conversation's approval mode", async () => {
     const original = { activeId: chat.activeId, session: chat.session };
     const user = userEvent.setup();
-    const main = { id: "sop-main", shared: true, messages: [{ role: "user", content: "原消息" }] };
+    const main = { id: "sop-main", shared: true, messages: [{ role: "user", content: "Tin nhắn ban đầu" }] };
     const branch = { ...main, id: "sop-branch", parentSessionId: main.id, rootSessionId: main.id };
     const select = async (name) => {
-      await user.click(screen.getByRole("button", { name: "操作确认方式" }));
+      await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
       await user.click(screen.getByRole("menuitemradio", { name }));
     };
     try {
       Object.assign(chat, { activeId: main.id, session: main });
       const view = render(<App />);
-      await select("帮我批准");
+      await select("Phê duyệt cho tôi");
       Object.assign(chat, { activeId: branch.id, session: branch });
       view.rerender(<App />);
-      await select("完全权限");
-      await user.click(screen.getByLabelText("编辑消息"));
+      await select("Toàn quyền");
+      await user.click(screen.getByLabelText("Chỉnh sửa tin nhắn"));
       const edit = within(screen.getByRole("dialog")).getByRole("textbox");
       await user.clear(edit);
-      await user.type(edit, "修改后的消息");
+      await user.type(edit, "Tin nhắn đã sửa");
       chat.edit.mockResolvedValueOnce(main);
-      await user.click(screen.getByText("保存并重新生成"));
+      await user.click(screen.getByText("Lưu và tạo lại"));
       expect(chat.regenerate).toHaveBeenLastCalledWith(main, "assisted");
     } finally {
       Object.assign(chat, original);
@@ -547,25 +547,25 @@ describe("App", () => {
   });
   test("does not ask for per-command native approval in a working conversation", () => {
     const previous = {...chat};
-    Object.assign(chat,{activeId:"workspace-chat",busy:true,session:{id:"workspace-chat",runtimeMode:"workspace",messages:[{role:"user",content:"检查目录"}]}});
+    Object.assign(chat,{activeId:"workspace-chat",busy:true,session:{id:"workspace-chat",runtimeMode:"workspace",messages:[{role:"user",content:"Kiểm tra thư mục"}]}});
     let view;
     try {
       view=render(<App />);
-      expect(screen.queryByRole("region",{name:"待确认的原生操作"})).not.toBeInTheDocument();
+      expect(screen.queryByRole("region",{name:"Thao tác nguyên bản chờ xác nhận"})).not.toBeInTheDocument();
     } finally { view?.unmount(); Object.assign(chat,previous); }
   });
   test("offers execution machine selection on the home page and moves it into the conversation header", async () => {
     const previous = { ...chat };
     const selectMachine = vi.fn();
     Object.assign(chat, {
-      machinesReady: true, defaultRunnerId: "mac", machines: [{ id: "mac", name: "开发 Mac", status: "online" }],
+      machinesReady: true, defaultRunnerId: "mac", machines: [{ id: "mac", name: "Mac phát triển", status: "online" }],
       selectMachine, refreshMachines: vi.fn(),
     });
     const user = userEvent.setup();
     let view;
     try {
       view = render(<App />);
-      let trigger = screen.getByRole("button", { name: "执行机器：开发 Mac" });
+      let trigger = screen.getByRole("button", { name: "Máy thực thi: Mac phát triển" });
       expect(trigger.closest(".composer-context")).not.toBeNull();
       trigger.getBoundingClientRect = () => ({ top: 500, bottom: 528, left: 200, right: 400, width: 200, height: 28 });
       await user.click(trigger);
@@ -573,12 +573,12 @@ describe("App", () => {
       expect(selectMachine).toHaveBeenCalledWith("");
       Object.assign(chat, { activeId: "s1", session: { id: "s1", messages: [] } });
       view.rerender(<App />);
-      expect(screen.getAllByRole("button", { name: "执行机器：开发 Mac" })).toHaveLength(1);
-      chat.session.messages = [{ role: "user", content: "检查项目" }];
+      expect(screen.getAllByRole("button", { name: "Máy thực thi: Mac phát triển" })).toHaveLength(1);
+      chat.session.messages = [{ role: "user", content: "Kiểm tra dự án" }];
       chat.session.executionTarget = {pool:"runner",runnerId:"mac"};
       view.rerender(<App />);
-      expect(screen.queryByRole("button", { name: "执行机器：开发 Mac" })).not.toBeInTheDocument();
-      expect(screen.getByText("开发 Mac").closest(".header-actions")).not.toBeNull();
+      expect(screen.queryByRole("button", { name: "Máy thực thi: Mac phát triển" })).not.toBeInTheDocument();
+      expect(screen.getByText("Mac phát triển").closest(".header-actions")).not.toBeNull();
     } finally {
       view?.unmount();
       for (const key of Object.keys(chat)) if (!(key in previous)) delete chat[key];
@@ -593,13 +593,13 @@ describe("App", () => {
     const user = userEvent.setup();
     let view = render(<App />);
     expect(screen.queryByRole("button", { name: /^运行环境/ })).not.toBeInTheDocument();
-    await user.click(screen.getByLabelText("添加"));
-    await user.click(screen.getByRole("menuitem", { name: "高级设置" }));
+    await user.click(screen.getByLabelText("Thêm"));
+    await user.click(screen.getByRole("menuitem", { name: "Cài đặt nâng cao" }));
     await user.click(screen.getByRole("button", { name: /^高级环境选项/ }));
-    await user.click(screen.getByRole("option", { name: "显示", exact: true }));
-    await user.click(screen.getByRole("button", { name: "完成", exact: true }));
+    await user.click(screen.getByRole("option", { name: "Hiển thị", exact: true }));
+    await user.click(screen.getByRole("button", { name: "Xong", exact: true }));
     const environment = screen.getByRole("button", { name: /^运行环境/ });
-    expect(environment.closest(".composer-context")).toContainElement(screen.getByLabelText("选择项目"));
+    expect(environment.closest(".composer-context")).toContainElement(screen.getByLabelText("Chọn dự án"));
     expect(environment.closest(".composer-toolbar")).toBeNull();
     view.unmount();
     view = render(<App />);
@@ -623,8 +623,8 @@ describe("App", () => {
     const previous = { ...chat };
     const originalFetch = globalThis.fetch;
     const issues = {
-      i1: { id: "i1", title: "个人主页徽章", projectId: "p1" },
-      i2: { id: "i2", title: "导出报表", projectId: "p1" },
+      i1: { id: "i1", title: "Huy hiệu trang cá nhân", projectId: "p1" },
+      i2: { id: "i2", title: "Xuất báo cáo", projectId: "p1" },
     };
     globalThis.fetch = vi.fn(async (path) => ({
       ok: true,
@@ -637,8 +637,8 @@ describe("App", () => {
     try {
       view = render(<App />);
       const box = screen.getByRole("textbox");
-      await waitFor(() => expect(box.value).toBe("@个人主页徽章 "));
-      expect(screen.getByLabelText("移除引用 个人主页徽章")).toBeInTheDocument();
+      await waitFor(() => expect(box.value).toBe("@Huy hiệu trang cá nhân "));
+      expect(screen.getByLabelText("Xóa tham chiếu Huy hiệu trang cá nhân")).toBeInTheDocument();
       expect(globalThis.fetch).toHaveBeenCalledWith("/api/issues/i1", expect.anything());
       expect(new URLSearchParams(location.search).has("mentionIssue")).toBe(false);
 
@@ -648,9 +648,9 @@ describe("App", () => {
         source: window.parent,
       }));
       expect(chat.startProjectDraft).toHaveBeenCalledWith("p1");
-      await waitFor(() => expect(box.value).toBe("@导出报表 "));
-      expect(screen.queryByLabelText("移除引用 个人主页徽章")).not.toBeInTheDocument();
-      expect(screen.getByLabelText("移除引用 导出报表")).toBeInTheDocument();
+      await waitFor(() => expect(box.value).toBe("@Xuất báo cáo "));
+      expect(screen.queryByLabelText("Xóa tham chiếu Huy hiệu trang cá nhân")).not.toBeInTheDocument();
+      expect(screen.getByLabelText("Xóa tham chiếu Xuất báo cáo")).toBeInTheDocument();
     } finally {
       view?.unmount();
       globalThis.fetch = originalFetch;
@@ -711,13 +711,13 @@ describe("App", () => {
     globalThis.fetch = vi.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => ({ issue: { id: "i3", title: "订单导出", projectId: "p1" } }),
+      json: async () => ({ issue: { id: "i3", title: "Xuất đơn hàng", projectId: "p1" } }),
     }));
     Object.assign(chat, { projectId: "p1", startProjectDraft: vi.fn() });
     const owner = chat.user?.id || "guest";
     const projectDraftKey = `agentflow.native-chat.draft.${owner}.new:p1`;
     const projectDraft = JSON.stringify({
-      text: "写了一半的问题",
+      text: "Câu hỏi đang viết dở",
       attachments: [{ id: "att-1", name: "spec.pdf", type: "application/pdf", size: 12 }],
       references: [],
     });
@@ -727,24 +727,24 @@ describe("App", () => {
     try {
       view = render(<App />);
       const box = screen.getByRole("textbox");
-      await waitFor(() => expect(box.value).toBe("@订单导出 "));
+      await waitFor(() => expect(box.value).toBe("@Xuất đơn hàng "));
       expect(screen.queryByText("spec.pdf")).not.toBeInTheDocument();
       expect(localStorage.getItem(projectDraftKey)).toBe(projectDraft);
       // The draft is saved by an effect that runs after the mention renders;
       // on a slow runner the box can already show it while storage does not.
       await waitFor(() => {
         const issueDraft = JSON.parse(localStorage.getItem(`agentflow.native-chat.draft.${owner}.issue:i3`));
-        expect(issueDraft.references).toEqual([{ type: "issue", id: "i3", name: "订单导出", projectId: "p1" }]);
+        expect(issueDraft.references).toEqual([{ type: "issue", id: "i3", name: "Xuất đơn hàng", projectId: "p1" }]);
       });
 
-      fireEvent.change(box, { target: { value: "@订单导出 先聊范围" } });
+      fireEvent.change(box, { target: { value: "@Xuất đơn hàng Trao đổi phạm vi trước" } });
       window.dispatchEvent(new MessageEvent("message", {
         data: { type: "agentflow-chat-mention-issue", issueId: "i3", projectId: "p1" },
         origin: location.origin,
         source: window.parent,
       }));
       await waitFor(() => expect(globalThis.fetch).toHaveBeenCalledTimes(2));
-      expect(box.value).toBe("@订单导出 先聊范围");
+      expect(box.value).toBe("@Xuất đơn hàng Trao đổi phạm vi trước");
     } finally {
       view?.unmount();
       globalThis.fetch = originalFetch;
@@ -762,26 +762,26 @@ describe("App", () => {
     globalThis.fetch = vi.fn(async () => ({
       ok: true,
       status: 200,
-      json: async () => ({ issue: { id: "moved-issue", title: "迁移需求", projectId: chat.projectId } }),
+      json: async () => ({ issue: { id: "moved-issue", title: "Yêu cầu di chuyển", projectId: chat.projectId } }),
     }));
     try {
       chat.projects = original.projects.map((project) => ({ ...project, members: ["u1"] }));
       chat.projectId = "p1";
       history.replaceState({}, "", "/?projectId=p1&mentionIssue=moved-issue");
       const first = render(<App />);
-      await waitFor(() => expect(screen.getByRole("textbox", { name: "消息" })).toHaveValue("@迁移需求 "));
-      await user.click(screen.getByRole("button", { name: "操作确认方式" }));
+      await waitFor(() => expect(screen.getByRole("textbox", { name: "Tin nhắn" })).toHaveValue("@Yêu cầu di chuyển "));
+      await user.click(screen.getByRole("button", { name: "Chế độ phê duyệt" }));
       // The handoff's focus request can run after the user opens the menu.
       act(() => { vi.advanceTimersToNextFrame(); });
-      await user.click(screen.getByRole("menuitemradio", { name: "完全权限" }));
+      await user.click(screen.getByRole("menuitemradio", { name: "Toàn quyền" }));
       first.unmount();
 
       chat.projectId = "p2";
       history.replaceState({}, "", "/?projectId=p2&mentionIssue=moved-issue");
       render(<App />);
-      await waitFor(() => expect(screen.getByRole("textbox", { name: "消息" })).toHaveValue("@迁移需求 "));
-      expect(screen.getByRole("button", { name: "操作确认方式" })).toHaveTextContent("请求批准");
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await waitFor(() => expect(screen.getByRole("textbox", { name: "Tin nhắn" })).toHaveValue("@Yêu cầu di chuyển "));
+      expect(screen.getByRole("button", { name: "Chế độ phê duyệt" })).toHaveTextContent("Xin phê duyệt");
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       expect(chat.send).toHaveBeenLastCalledWith(expect.objectContaining({ approvalMode: "confirm" }));
     } finally {
       vi.useRealTimers();
@@ -799,13 +799,13 @@ describe("App", () => {
       resolveIssue = () => resolve({
         ok: true,
         status: 200,
-        json: async () => ({ issue: { id: "i4", title: "慢需求", projectId: "p1" } }),
+        json: async () => ({ issue: { id: "i4", title: "Yêu cầu chậm", projectId: "p1" } }),
       });
     }));
     Object.assign(chat, { projectId: "p1", startProjectDraft: vi.fn() });
     const owner = chat.user?.id || "guest";
     const projectDraftKey = `agentflow.native-chat.draft.${owner}.new:p1`;
-    const projectDraft = JSON.stringify({ text: "原来的草稿", attachments: [], references: [] });
+    const projectDraft = JSON.stringify({ text: "Bản nháp trước đó", attachments: [], references: [] });
     localStorage.setItem(projectDraftKey, projectDraft);
     history.replaceState({}, "", "/?projectId=p1&mentionIssue=i4");
     let view;
@@ -815,10 +815,10 @@ describe("App", () => {
       fireEvent.keyDown(window, { key: "O", ctrlKey: true, shiftKey: true });
       expect(chat.newChat).toHaveBeenCalled();
       const box = screen.getByRole("textbox");
-      await waitFor(() => expect(box.value).toBe("原来的草稿"));
+      await waitFor(() => expect(box.value).toBe("Bản nháp trước đó"));
       resolveIssue();
       await new Promise((resolve) => setTimeout(resolve, 50));
-      expect(box.value).toBe("原来的草稿");
+      expect(box.value).toBe("Bản nháp trước đó");
       expect(globalThis.fetch).toHaveBeenCalledTimes(1);
       expect(localStorage.getItem(projectDraftKey)).toBe(projectDraft);
     } finally {
@@ -837,21 +837,21 @@ describe("App", () => {
     expect(screen.getByText("项目快速接入")).toBeInTheDocument();
     // The home delivery example entry point is gone, so the starter grid is the only hint row.
     expect(screen.queryByRole("button", { name: "查看交付示例" })).not.toBeInTheDocument();
-    const settings = screen.queryByLabelText("设置");
+    const settings = screen.queryByLabelText("Cài đặt");
     if (settings) await user.click(settings);
     fireEvent.keyDown(document, { key: "k", ctrlKey: true });
     expect(screen.getByRole("dialog")).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
-    await user.click(screen.getByLabelText("选择项目"));
-    expect(screen.getByRole("listbox", { name: "项目" })).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Chọn dự án"));
+    expect(screen.getByRole("listbox", { name: "Dự án" })).toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     // With no project the picker is highlighted so newcomers notice it.
-    expect(screen.getByLabelText("选择项目")).toHaveClass("is-unset");
+    expect(screen.getByLabelText("Chọn dự án")).toHaveClass("is-unset");
     expect(screen.queryByText(/要检查代码仓库与交付流程，先选择项目/)).not.toBeInTheDocument();
     await user.click(screen.getByText("检查运行环境"));
-    expect(screen.getByRole("listbox", { name: "项目" })).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Dự án" })).toBeInTheDocument();
     expect(screen.getByRole("textbox").value).toBe("");
-    expect(screen.queryByText("接入测试环境")).not.toBeInTheDocument();
+    expect(screen.queryByText("Truy cập môi trường thử nghiệm")).not.toBeInTheDocument();
     fireEvent.keyDown(document, { key: "Escape" });
     const previousProject = chat.projectId;
     try {
@@ -874,8 +874,8 @@ describe("App", () => {
     Object.assign(chat, { sponsored: true, modelCredentialSource: "平台共享模型" });
     try {
       const view = render(<App />);
-      await user.click(screen.getByRole("button", { name: "选择模型" }));
-      const menu = screen.getByRole("menu", { name: "模型" });
+      await user.click(screen.getByRole("button", { name: "Chọn model" }));
+      const menu = screen.getByRole("menu", { name: "Mô hình" });
       expect(within(menu).getAllByText("平台共享模型")).toHaveLength(2);
       expect(within(menu).getByRole("menuitem", { name: "配置个人 CodeBuddy Key" })).toBeInTheDocument();
       Object.assign(chat, { user: { ...chat.user, codeBuddyApiKeyConfigured: true }, sponsored: false, modelCredentialSource: "个人 API Key" });
@@ -931,10 +931,10 @@ describe("App", () => {
     try {
       render(<App />);
       await user.click(screen.getByRole("button", { name: "存为流程草稿 发布方案.md" }));
-      expect(screen.getByRole("textbox", { name: "消息" }).value).toContain("保留步骤、人工门禁及交付产物");
+      expect(screen.getByRole("textbox", { name: "Tin nhắn" }).value).toContain("保留步骤、人工门禁及交付产物");
       expect(screen.getByText(/本条消息将生成待确认的 LOOP 草稿/)).toBeInTheDocument();
       expect(chat.send).not.toHaveBeenCalled();
-      await user.click(screen.getByRole("button", { name: "发送消息" }));
+      await user.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       expect(chat.send).toHaveBeenCalledWith(expect.objectContaining({
         approvalMode: "confirm", attachments: [], text: expect.stringContaining(file.id),
       }));
@@ -978,7 +978,7 @@ describe("App", () => {
     openSearch("https://unrelated.test");
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     openSearch(location.origin);
-    expect(screen.getByRole("dialog", { name: "搜索会话" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Tìm kiếm cuộc trò chuyện" })).toBeInTheDocument();
   });
 
   test("ordinary project conversations explain who can read sent files and link access", () => {
@@ -1007,19 +1007,19 @@ describe("App", () => {
       return d.toISOString();
     };
     Object.assign(chat, {
-      sessions: [{ id: "s9", title: "带时间", projectId: "p1", updatedAt: today(9, 0), messages: [] }],
+      sessions: [{ id: "s9", title: "Kèm thời gian", projectId: "p1", updatedAt: today(9, 0), messages: [] }],
       activeId: "s9",
       session: {
         id: "s9",
-        title: "带时间",
+        title: "Kèm thời gian",
         projectId: "p1",
         model: "m1",
         messages: [
           // Saved before questions were stamped: falls back to the reply start.
-          { role: "user", content: "旧问题", createdAt: "0001-01-01T00:00:00Z" },
-          { role: "assistant", content: "旧回答", startedAt: today(8, 5), createdAt: today(8, 6), activity: [] },
-          { role: "user", content: "新问题", createdAt: today(9, 1) },
-          { role: "assistant", content: "新回答", startedAt: today(9, 1), createdAt: today(9, 2), activity: [] },
+          { role: "user", content: "Câu hỏi cũ", createdAt: "0001-01-01T00:00:00Z" },
+          { role: "assistant", content: "Câu trả lời cũ", startedAt: today(8, 5), createdAt: today(8, 6), activity: [] },
+          { role: "user", content: "Câu hỏi mới", createdAt: today(9, 1) },
+          { role: "assistant", content: "Câu trả lời mới", startedAt: today(9, 1), createdAt: today(9, 2), activity: [] },
         ],
       },
       projectId: "p1",
@@ -1030,11 +1030,11 @@ describe("App", () => {
     expect(document.querySelectorAll(".message-author time.message-time")).toHaveLength(2);
     expect(document.querySelectorAll(".message-actions time.message-time")).toHaveLength(2);
 
-    const switcher = screen.getByRole("button", { name: "当前项目：示例项目，切换项目" });
+    const switcher = screen.getByRole("button", { name: "Dự án hiện tại: Dự án mẫu, chuyển dự án" });
     // jsdom has no layout; give the anchor a box so the menu stays open.
     switcher.getBoundingClientRect = () => ({ top: 10, bottom: 30, left: 600, right: 700, width: 100, height: 20 });
     await user.click(switcher);
-    const list = screen.getByRole("listbox", { name: "切换项目" });
+    const list = screen.getByRole("listbox", { name: "Chuyển dự án" });
     expect(list).toBeInTheDocument();
     fireEvent.click(screen.getByRole("option", { name: /个人对话/ }));
     expect(chat.selectProject).toHaveBeenCalledWith("");
@@ -1049,7 +1049,7 @@ describe("App", () => {
       sessions: [
         {
           id: "s1",
-          title: "已有会话",
+          title: "Cuộc trò chuyện hiện có",
           projectId: "p1",
           userId: "another-creator",
           updatedAt: new Date().toISOString(),
@@ -1059,15 +1059,15 @@ describe("App", () => {
       activeId: "s1",
       session: {
         id: "s1",
-        title: "已有会话",
+        title: "Cuộc trò chuyện hiện có",
         projectId: "p1",
         userId: "another-creator",
         model: "m1",
         messages: [
-          { role: "user", content: "你好", createdAt: new Date().toISOString() },
+          { role: "user", content: "Xin chào", createdAt: new Date().toISOString() },
           {
             role: "assistant",
-            content: "回答内容",
+            content: "Nội dung trả lời",
             createdAt: new Date().toISOString(),
             activity: [],
           },
@@ -1076,65 +1076,65 @@ describe("App", () => {
       projectId: "p1",
     });
     const view = render(<App />);
-    expect(screen.getAllByText("已有会话").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Cuộc trò chuyện hiện có").length).toBeGreaterThan(0);
     const textbox = screen.getByRole("textbox");
-    await user.type(textbox, "继续");
-    const send = screen.queryByRole("button", { name: "发送消息" });
+    await user.type(textbox, "cho");
+    const send = screen.queryByRole("button", { name: "Gửi tin nhắn" });
     if (send) await user.click(send);
     expect(chat.send).toHaveBeenCalled();
 
-    await user.click(screen.getByLabelText("编辑消息"));
+    await user.click(screen.getByLabelText("Chỉnh sửa tin nhắn"));
     const edit = screen.getByRole("dialog");
     await user.clear(edit.querySelector("textarea"));
-    await user.type(edit.querySelector("textarea"), "修改后的消息");
+    await user.type(edit.querySelector("textarea"), "Tin nhắn đã sửa");
     chat.edit.mockResolvedValueOnce({ id: "s1", messages: [] });
-    await user.click(screen.getByText("保存并重新生成"));
+    await user.click(screen.getByText("Lưu và tạo lại"));
     expect(chat.edit).toHaveBeenCalled();
 
-    await user.click(screen.getByLabelText("重命名会话"));
-    const renameDialog = screen.getByRole("dialog", { name: "重命名会话" });
-    const rename = within(renameDialog).getByRole("textbox", { name: "会话名称" });
+    await user.click(screen.getByLabelText("Đổi tên cuộc trò chuyện"));
+    const renameDialog = screen.getByRole("dialog", { name: "Đổi tên cuộc trò chuyện" });
+    const rename = within(renameDialog).getByRole("textbox", { name: "Tên cuộc trò chuyện" });
     await user.clear(rename);
-    await user.type(rename, "新会话名");
+    await user.type(rename, "Tên cuộc trò chuyện mới");
     let failRename;
     chat.rename.mockReturnValueOnce(new Promise((_, reject) => { failRename = reject; }));
     await user.keyboard("{Enter}");
-    expect(within(renameDialog).getByRole("button", { name: "保存中…" })).toBeDisabled();
+    expect(within(renameDialog).getByRole("button", { name: "Đang lưu…" })).toBeDisabled();
     expect(chat.rename).toHaveBeenCalledTimes(1);
-    await act(async () => failRename(new Error("保存会话名称失败")));
-    expect(within(renameDialog).getByRole("alert")).toHaveTextContent("保存会话名称失败");
-    expect(rename).toHaveValue("新会话名");
+    await act(async () => failRename(new Error("Không thể lưu tên cuộc trò chuyện")));
+    expect(within(renameDialog).getByRole("alert")).toHaveTextContent("Không thể lưu tên cuộc trò chuyện");
+    expect(rename).toHaveValue("Tên cuộc trò chuyện mới");
     chat.rename.mockResolvedValueOnce(true);
-    await user.click(within(renameDialog).getByRole("button", { name: "保存" }));
+    await user.click(within(renameDialog).getByRole("button", { name: "Lưu" }));
     expect(renameDialog).not.toBeInTheDocument();
 
-    const showSidebar = screen.queryByLabelText("显示会话侧边栏");
+    const showSidebar = screen.queryByLabelText("Hiện thanh danh sách trò chuyện");
     if (showSidebar) await user.click(showSidebar);
     // Pinning moves the row to another section; query the live row each time.
     const openSessionMenu = async () => {
       const sessionLink = document.querySelector(".session-link");
       expect(sessionLink).toBeInTheDocument();
       fireEvent.contextMenu(sessionLink, { clientX: 20, clientY: 20 });
-      return screen.findByRole("menu", { name: "会话操作" });
+      return screen.findByRole("menu", { name: "Hoạt động phiên" });
     };
-    await user.click(within(await openSessionMenu()).getByRole("menuitem", { name: "置顶" }));
-    await user.click(within(await openSessionMenu()).getByRole("menuitem", { name: "归档" }));
+    await user.click(within(await openSessionMenu()).getByRole("menuitem", { name: "Ghim" }));
+    await user.click(within(await openSessionMenu()).getByRole("menuitem", { name: "Lưu trữ" }));
     expect(chat.archive).toHaveBeenCalled();
-    await waitFor(() => expect(screen.queryByRole("menu", { name: "会话操作" })).not.toBeInTheDocument());
-    await user.click(within(await openSessionMenu()).getByRole("menuitem", { name: "删除" }));
-    const deleteDialog = await screen.findByRole("dialog", { name: "删除会话" });
-    await user.click(within(deleteDialog).getByRole("button", { name: "删除" }));
+    await waitFor(() => expect(screen.queryByRole("menu", { name: "Hoạt động phiên" })).not.toBeInTheDocument());
+    await user.click(within(await openSessionMenu()).getByRole("menuitem", { name: "Xóa" }));
+    const deleteDialog = await screen.findByRole("dialog", { name: "Xóa cuộc trò chuyện" });
+    await user.click(within(deleteDialog).getByRole("button", { name: "Xóa" }));
     expect(chat.remove).toHaveBeenCalled();
-    await user.click(await screen.findByLabelText("筛选会话"));
-    await user.click(screen.getByText("已归档"));
-    await user.click(screen.getByLabelText("搜索会话"));
-    await user.type(screen.getByLabelText("搜索会话标题、项目或消息"), "已有");
+    await user.click(await screen.findByLabelText("Lọc cuộc trò chuyện"));
+    await user.click(screen.getByText("Đã lưu trữ"));
+    await user.click(screen.getByLabelText("Tìm kiếm cuộc trò chuyện"));
+    await user.type(screen.getByLabelText("搜索会话标题、项目或消息"), "Đã có");
     fireEvent.keyDown(document, { key: "Escape" });
-    await user.click(screen.getByLabelText("搜索会话"));
-    expect(screen.getByLabelText("搜索会话标题、项目或消息")).toHaveValue("已有");
+    await user.click(screen.getByLabelText("Tìm kiếm cuộc trò chuyện"));
+    expect(screen.getByLabelText("搜索会话标题、项目或消息")).toHaveValue("Đã có");
     fireEvent.keyDown(document, { key: "Escape" });
     fireEvent.keyDown(document, { key: ",", ctrlKey: true });
-    expect(screen.getByText("个人配置与模型凭据")).toBeInTheDocument();
+    expect(screen.getByText("Cài đặt cá nhân và thông tin xác thực mô hình")).toBeInTheDocument();
     view.unmount();
     Object.assign(chat, previous);
   });
@@ -1144,20 +1144,20 @@ describe("App", () => {
     const previous = { ...chat };
     Object.assign(chat, {
       sessions: [
-        { id: "s2", title: "运行会话", projectId: "p1", updatedAt: new Date().toISOString(), messages: [] },
+        { id: "s2", title: "Cuộc trò chuyện của lượt chạy", projectId: "p1", updatedAt: new Date().toISOString(), messages: [] },
       ],
       activeId: "s2",
       session: {
         id: "s2",
-        title: "运行会话",
+        title: "Cuộc trò chuyện của lượt chạy",
         projectId: "p1",
         model: "m1",
         messages: [
           {
             role: "assistant",
             content: JSON.stringify({
-              message: "生成了产物",
-              drafts: [{ tool: "workflows_save", body: { name: "交付 LOOP", projectId: "p1" } }],
+              message: "Đã tạo sản phẩm",
+              drafts: [{ tool: "workflows_save", body: { name: "LOOP bàn giao", projectId: "p1" } }],
             }),
             attachments: [{ id: "img1", name: "result.png", mimeType: "image/png" }],
             createdAt: new Date().toISOString(),
@@ -1167,24 +1167,24 @@ describe("App", () => {
       projectId: "p1",
       generation: { id: "g1", status: "running", startedAt: new Date().toISOString(), updatedAt: new Date().toISOString() },
       live: {
-        answer: "流式回答",
-        thinking: "思考中",
+        answer: "Câu trả lời dạng luồng",
+        thinking: "Đang suy nghĩ",
         tools: [],
-        activity: [{ id: "live1", kind: "thinking", text: "分析", startedAt: new Date().toISOString() }],
+        activity: [{ id: "live1", kind: "thinking", text: "Phân tích", startedAt: new Date().toISOString() }],
       },
-      error: "出现测试错误",
+      error: "Có lỗi kiểm thử",
       busy: true,
     });
     render(<App />);
-    expect(screen.getByText("流式回答")).toBeInTheDocument();
-    expect(screen.getByText("出现测试错误")).toBeInTheDocument();
-    await user.click(screen.getByLabelText("查看会话产物"));
-    expect(screen.getByLabelText("会话产物")).toBeInTheDocument();
-    const add = screen.queryByLabelText("添加");
+    expect(screen.getByText("Câu trả lời dạng luồng")).toBeInTheDocument();
+    expect(screen.getByText("Có lỗi kiểm thử")).toBeInTheDocument();
+    await user.click(screen.getByLabelText("Xem sản phẩm đầu ra của cuộc trò chuyện"));
+    expect(screen.getByLabelText("Sản phẩm phiên")).toBeInTheDocument();
+    const add = screen.queryByLabelText("Thêm");
     if (add) await user.click(add);
-    const project = screen.queryByLabelText("选择项目");
+    const project = screen.queryByLabelText("Chọn dự án");
     if (project) await user.click(project);
-    const stop = screen.queryByLabelText("停止生成");
+    const stop = screen.queryByLabelText("Dừng tạo");
     if (stop) await user.click(stop);
     expect(chat.stop).toHaveBeenCalled();
     Object.assign(chat, previous);
@@ -1219,16 +1219,16 @@ describe("App", () => {
     expect(modelProviderFor({ id: "kimi:deepseek-v4-pro" })).toBe("deepseek");
     await user.click(await screen.findByRole("menuitemradio", { name: "Codex" }));
     expect(chat.setExecutor).toHaveBeenCalledWith("codex");
-    expect(screen.getByRole("button", { name: "思考强度" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nỗ lực suy luận" })).toBeInTheDocument();
     chat.executor = "codex";
     view.rerender(<App />);
-    expect(screen.getByRole("button", { name: "思考强度" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Nỗ lực suy luận" })).toBeInTheDocument();
     // A saved reply locks the CLI: the switch leaves the composer and the
     // title shows which CLI this conversation uses.
     Object.assign(chat, {
       session: {
         id: "s1",
-        title: "已开始",
+        title: "Đã bắt đầu",
         executor: "codex",
         messages: [{ id: "a1", role: "assistant", model: "m1", content: "hi" }],
       },
@@ -1240,7 +1240,7 @@ describe("App", () => {
     Object.assign(chat, {
       busy: true,
       executor: "codebuddy",
-      session: { id: "s2", title: "生成中", executor: "codebuddy", messages: [] },
+      session: { id: "s2", title: "Đang tạo", executor: "codebuddy", messages: [] },
     });
     view.rerender(<App />);
     expect(screen.queryByRole("button", { name: "CLI" })).not.toBeInTheDocument();
@@ -1267,13 +1267,13 @@ describe("App", () => {
       error: "",
     });
     const view = render(<App />);
-    expect(screen.getByRole("button", { name: "新增执行器" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Thêm trình thực thi" })).toBeInTheDocument();
     expect(screen.queryByText(/CodeBuddy API Key/)).toBeNull();
-    expect(screen.getByRole("button", { name: "选择模型" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Chọn model" })).toBeDisabled();
     chat.executor = "codex";
     chat.executors = previous.executors.filter(item => item.id === "codex");
     view.rerender(<App />);
-    expect(screen.queryByRole("button", { name: "新增执行器" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Thêm trình thực thi" })).toBeNull();
     expect(screen.getByRole("button", { name: "CLI" })).toHaveTextContent("Codex");
     chat.executor = "codebuddy";
     chat.local = true;
@@ -1301,32 +1301,32 @@ describe("App", () => {
       local: false,
       activeId: "readonly",
       session: {
-        id: "readonly", title: "共享会话", projectId: "p2", readOnly: true,
-        messages: [{ role: "assistant", content: "只读内容", createdAt: new Date().toISOString() }],
+        id: "readonly", title: "Cuộc trò chuyện được chia sẻ", projectId: "p2", readOnly: true,
+        messages: [{ role: "assistant", content: "Nội dung chỉ đọc", createdAt: new Date().toISOString() }],
       },
       projectId: "p2",
       readOnly: true,
     });
     view.rerender(<App />);
-    expect(document.querySelector(".readonly-notice")?.textContent).toContain("只能查看这个会话");
-    expect(screen.queryByLabelText("重命名会话")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "共享会话" })).toBeDisabled();
+    expect(document.querySelector(".readonly-notice")?.textContent).toContain("Chỉ có thể xem cuộc trò chuyện này");
+    expect(screen.queryByLabelText("Đổi tên cuộc trò chuyện")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cuộc trò chuyện được chia sẻ" })).toBeDisabled();
 
     Object.assign(chat, {
       session: { ...chat.session, readOnly: false, shared: true },
       readOnly: false,
-      generation: { id: "g2", status: "failed", error: "中断原因" },
+      generation: { id: "g2", status: "failed", error: "Nguyên nhân gián đoạn" },
       live: {
-        answer: "部分内容",
+        answer: "Nội dung một phần",
         thinking: "",
         tools: [],
         activity: [{ id: "a", kind: "command", detail: "test", startedAt: new Date().toISOString() }],
       },
     });
     view.rerender(<App />);
-    expect(screen.getByText("中断原因")).toBeInTheDocument();
-    expect(screen.queryByLabelText("重命名会话")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "共享会话" })).toBeDisabled();
+    expect(screen.getByText("Nguyên nhân gián đoạn")).toBeInTheDocument();
+    expect(screen.queryByLabelText("Đổi tên cuộc trò chuyện")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Cuộc trò chuyện được chia sẻ" })).toBeDisabled();
     Object.assign(chat, previous);
   });
 
@@ -1346,28 +1346,28 @@ describe("App", () => {
     const view = render(<App />);
     let acknowledge;
     try {
-      fireEvent.paste(screen.getByLabelText("消息"), {
+      fireEvent.paste(screen.getByLabelText("Tin nhắn"), {
         clipboardData: {
           items: [{ kind: "file", getAsFile: () => new File(["png"], "shot.png", { type: "image/png" }) }],
         },
       });
-      const composerImage = await screen.findByLabelText("查看图片 shot.png");
+      const composerImage = await screen.findByLabelText("Xem ảnh shot.png");
       expect(within(composerImage).getByAltText("shot.png")).toHaveAttribute("src", "blob:composer-preview");
       fireEvent.click(composerImage);
-      const lightbox = screen.getByLabelText("查看大图 shot.png");
-      fireEvent.click(within(lightbox).getByRole("button", { name: "关闭大图" }));
+      const lightbox = screen.getByLabelText("Xem ảnh lớn shot.png");
+      fireEvent.click(within(lightbox).getByRole("button", { name: "Đóng ảnh lớn" }));
 
       chat.send.mockImplementationOnce(({ attachments }) => {
         expect(attachments).toEqual([attachment]);
         chat.session = { ...session, messages: [{ role: "user", content: "截图", attachments }] };
         return new Promise((resolve) => { acknowledge = resolve; });
       });
-      fireEvent.click(screen.getByRole("button", { name: "发送消息" }));
+      fireEvent.click(screen.getByRole("button", { name: "Gửi tin nhắn" }));
       view.rerender(<App />);
       const messageImage = () => view.container.querySelector(".message-attachments img");
       expect(messageImage()).toHaveAttribute("src", "blob:composer-preview");
       await act(async () => acknowledge(true));
-      expect(screen.queryByLabelText("查看图片 shot.png")).toBeNull();
+      expect(screen.queryByLabelText("Xem ảnh shot.png")).toBeNull();
       chat.session = JSON.parse(JSON.stringify(chat.session));
       view.rerender(<App />);
       expect(messageImage()).toHaveAttribute("src", "blob:composer-preview");
@@ -1411,7 +1411,7 @@ describe("App", () => {
     });
     try {
       const view = render(<App />);
-      fireEvent.paste(screen.getByLabelText("消息"), {
+      fireEvent.paste(screen.getByLabelText("Tin nhắn"), {
         clipboardData: {
           items: [
             {
@@ -1421,7 +1421,7 @@ describe("App", () => {
           ],
         },
       });
-      await screen.findByLabelText("查看图片 http.png");
+      await screen.findByLabelText("Xem ảnh http.png");
       expect(chat.setError).not.toHaveBeenCalledWith(
         expect.stringContaining("randomUUID"),
       );
@@ -1438,7 +1438,7 @@ describe("App", () => {
 
   const artifactSessions = (messages) => ({
     id: "session-artifacts",
-    title: "产物会话",
+    title: "Cuộc trò chuyện có sản phẩm",
     projectId: "p1",
     messages,
   });
@@ -1455,7 +1455,7 @@ describe("App", () => {
       generation: null,
       live: { answer: "", thinking: "", tools: [], activity: [] },
       session: artifactSessions([
-        { id: "msg-1", role: "assistant", content: "先看一下现状" },
+        { id: "msg-1", role: "assistant", content: "Trước tiên xem hiện trạng" },
       ]),
     });
     const view = render(<App />);
@@ -1463,11 +1463,11 @@ describe("App", () => {
 
     Object.assign(chat, {
       session: artifactSessions([
-        { id: "msg-1", role: "assistant", content: "先看一下现状" },
+        { id: "msg-1", role: "assistant", content: "Trước tiên xem hiện trạng" },
         {
           id: "msg-2",
           role: "assistant",
-          content: "脚本已经生成",
+          content: "Đã tạo script",
           attachments: [
             { id: "att-1", name: "代码-1.bash", mimeType: "text/x-shellscript", size: 32 },
           ],
@@ -1500,7 +1500,7 @@ describe("App", () => {
         {
           id: "msg-1",
           role: "assistant",
-          content: "上次生成的脚本",
+          content: "Script đã tạo lần trước",
           attachments: [
             { id: "att-1", name: "代码-1.bash", mimeType: "text/x-shellscript", size: 32 },
           ],
@@ -1508,7 +1508,7 @@ describe("App", () => {
       ]),
     });
     const view = render(<App />);
-    expect(screen.getByLabelText("查看会话产物")).toBeInTheDocument();
+    expect(screen.getByLabelText("Xem sản phẩm đầu ra của cuộc trò chuyện")).toBeInTheDocument();
     await new Promise((resolve) => setTimeout(resolve, 320));
     expect(document.getElementById("conversation-artifacts")).toBeNull();
     view.unmount();
@@ -1572,7 +1572,7 @@ describe("App", () => {
     const applyDraft = vi.fn(async () => {});
     chat.applyDraft = applyDraft;
     const view = render(<App />);
-    await userEvent.click(screen.getByLabelText("查看会话产物"));
+    await userEvent.click(screen.getByLabelText("Xem sản phẩm đầu ra của cuộc trò chuyện"));
     const drawer = await waitFor(() => {
       const panel = document.getElementById("conversation-artifacts");
       expect(panel).toBeTruthy();
@@ -1614,7 +1614,7 @@ describe("App", () => {
       generation: null,
       live: { answer: "", thinking: "", tools: [], activity: [] },
       session: artifactSessions([
-        { id: "msg-1", role: "user", content: "看下这个文件" },
+        { id: "msg-1", role: "user", content: "Xem tệp này" },
       ]),
     });
     const view = render(<App />);
@@ -1624,7 +1624,7 @@ describe("App", () => {
         {
           id: "msg-1",
           role: "user",
-          content: "看下这个文件",
+          content: "Xem tệp này",
           attachments: [
             { id: "att-upload", name: "截图.png", mimeType: "image/png", size: 64 },
           ],
@@ -1651,22 +1651,22 @@ describe("sidebar conversation filter", () => {
       sessions: [
         {
           id: "mine",
-          title: "我参与的项目会话",
+          title: "Cuộc trò chuyện trong dự án tôi tham gia",
           projectId: "p1",
           shared: true,
           participants: [
             { id: "u1", name: "tester" },
-            { id: "u2", name: "同事" },
+            { id: "u2", name: "Đồng nghiệp" },
           ],
           updatedAt: now,
           messages: [],
         },
         {
           id: "theirs",
-          title: "同事独自发起的会话",
+          title: "Cuộc trò chuyện do đồng nghiệp tự tạo",
           projectId: "p1",
           shared: true,
-          participants: [{ id: "u2", name: "同事" }],
+          participants: [{ id: "u2", name: "Đồng nghiệp" }],
           updatedAt: now,
           messages: [],
         },
@@ -1674,22 +1674,22 @@ describe("sidebar conversation filter", () => {
     });
     const view = render(<App />);
     try {
-      const showSidebar = screen.queryByLabelText("显示会话侧边栏");
+      const showSidebar = screen.queryByLabelText("Hiện thanh danh sách trò chuyện");
       if (showSidebar) await user.click(showSidebar);
-      expect(screen.getAllByText("同事独自发起的会话").length).toBeGreaterThan(0);
+      expect(screen.getAllByText("Cuộc trò chuyện do đồng nghiệp tự tạo").length).toBeGreaterThan(0);
 
-      await user.click(screen.getByLabelText("筛选会话"));
-      await user.click(screen.getByText("仅我参与的对话"));
+      await user.click(screen.getByLabelText("Lọc cuộc trò chuyện"));
+      await user.click(screen.getByText("Chỉ trò chuyện với tôi"));
 
-      expect(screen.queryByText("同事独自发起的会话")).not.toBeInTheDocument();
-      expect(screen.getAllByText("我参与的项目会话").length).toBeGreaterThan(0);
+      expect(screen.queryByText("Cuộc trò chuyện do đồng nghiệp tự tạo")).not.toBeInTheDocument();
+      expect(screen.getAllByText("Cuộc trò chuyện trong dự án tôi tham gia").length).toBeGreaterThan(0);
 
-      await user.click(screen.getByLabelText("筛选会话"));
+      await user.click(screen.getByLabelText("Lọc cuộc trò chuyện"));
       expect(
-        screen.getByText("仅我参与的对话").closest("[role=menuitemradio]"),
+        screen.getByText("Chỉ trò chuyện với tôi").closest("[role=menuitemradio]"),
       ).toHaveAttribute("aria-checked", "true");
-      await user.click(screen.getByText("最近的会话"));
-      expect(screen.getAllByText("同事独自发起的会话").length).toBeGreaterThan(0);
+      await user.click(screen.getByText("Cuộc trò chuyện gần đây"));
+      expect(screen.getAllByText("Cuộc trò chuyện do đồng nghiệp tự tạo").length).toBeGreaterThan(0);
     } finally {
       view.unmount();
       Object.assign(chat, previous);
@@ -1712,24 +1712,24 @@ describe("sidebar reply status", () => {
       session: null,
       projectId: "p1",
       sessions: [
-        row("unread", "完成未读", "completed", "g2", true),
-        row("read", "完成已读", "completed", "g3"),
-        row("busy", "正在生成", "running", "g4"),
-        row("broken", "生成出错", "failed", "g5"),
+        row("unread", "Đã hoàn thành, chưa đọc", "completed", "g2", true),
+        row("read", "Đã hoàn thành, đã đọc", "completed", "g3"),
+        row("busy", "Đang tạo", "running", "g4"),
+        row("broken", "Lỗi khi tạo", "failed", "g5"),
       ],
     });
     const view = render(<App />);
     try {
-      const showSidebar = screen.queryByLabelText("显示会话侧边栏");
+      const showSidebar = screen.queryByLabelText("Hiện thanh danh sách trò chuyện");
       if (showSidebar) await user.click(showSidebar);
       const status = (title) =>
         screen.getAllByText(title)[0].closest(".session-link").querySelector(".session-status");
-      await waitFor(() => expect(status("完成未读")).toHaveAttribute("data-session-status", "unread"));
-      expect(status("完成未读")).toHaveAccessibleName("有新回复未读");
-      expect(status("完成未读").querySelector(".session-unread-dot")).not.toBeNull();
-      expect(status("完成已读")).toBeNull();
-      expect(status("正在生成").querySelector('[data-icon="arc-spinner"]')).not.toBeNull();
-      expect(status("生成出错").querySelector('[data-icon="alert"]')).not.toBeNull();
+      await waitFor(() => expect(status("Đã hoàn thành, chưa đọc")).toHaveAttribute("data-session-status", "unread"));
+      expect(status("Đã hoàn thành, chưa đọc")).toHaveAccessibleName("Có thư trả lời mới chưa đọc");
+      expect(status("Đã hoàn thành, chưa đọc").querySelector(".session-unread-dot")).not.toBeNull();
+      expect(status("Đã hoàn thành, đã đọc")).toBeNull();
+      expect(status("Đang tạo").querySelector('[data-icon="arc-spinner"]')).not.toBeNull();
+      expect(status("Lỗi khi tạo").querySelector('[data-icon="alert"]')).not.toBeNull();
 
       // Opening the conversation reports the reply read and clears its dot.
       Object.assign(chat, { activeId: "unread" });
@@ -1742,7 +1742,7 @@ describe("sidebar reply status", () => {
       );
       Object.assign(chat, { activeId: null });
       view.rerender(<App />);
-      await waitFor(() => expect(status("完成未读")).toBeNull());
+      await waitFor(() => expect(status("Đã hoàn thành, chưa đọc")).toBeNull());
     } finally {
       view.unmount();
       globalThis.fetch = originalFetch;

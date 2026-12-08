@@ -210,7 +210,7 @@ func TestImportTAPDStoryKeepsExistingAssignee(t *testing.T) {
 	svc.Configure(domain.SyncConfig{TAPDMCPURL: gateway.URL})
 	store := &memIssueStore{
 		projects: map[string]domain.Project{"dp": {ID: "dp", OwnerID: 42}},
-		users:    []domain.User{{ID: 8, LoginName: "zhangsan", ChineseName: "张三"}},
+		users:    []domain.User{{ID: 8, LoginName: "zhangsan", ChineseName: "Jane Doe"}},
 		issues: map[string]domain.Issue{
 			"tapd-2005": {ID: "tapd-2005", ProjectID: "dp", Title: "old", Source: "tapd", AssigneeUserID: 5, ExternalRef: &domain.ExternalRef{Source: "tapd", ExternalID: "2005"}},
 		},

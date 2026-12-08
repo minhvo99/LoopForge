@@ -31,7 +31,7 @@ func TestNotificationTemplateDefaults(t *testing.T) {
 
 func TestRenderNotificationUsesScheduleDefaultTemplate(t *testing.T) {
 	binding := NotificationBinding{Events: []string{"succeeded"}}
-	content, source, err := RenderNotification(binding, NotificationContext{SourceType: "schedule_job", Values: map[string]string{"task.name": "日报", "status": "已完成"}})
+	content, source, err := RenderNotification(binding, NotificationContext{SourceType: "schedule_job", Values: map[string]string{"task.name": "日报", "status": "Đã hoàn thành"}})
 	if err != nil || source != "template" || content != "### 日报 · 已完成\n\n"+NotificationURLMarker {
 		t.Fatalf("%q %s %v", content, source, err)
 	}

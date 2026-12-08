@@ -70,7 +70,7 @@ func (s *Service) checkPushTarget(bot domain.NotificationBot, sender string, req
 // test delivery. Unknown outcomes do not verify the target.
 func (s *Service) VerifyPushTarget(ctx context.Context, bot domain.NotificationBot, sender string) (domain.BotChat, error) {
 	if !bot.Enabled {
-		return domain.BotChat{}, errors.New("机器人已停用")
+		return domain.BotChat{}, errors.New("Robot bị vô hiệu hóa")
 	}
 	binding, err := s.checkPushTarget(bot, sender, false)
 	if err != nil {

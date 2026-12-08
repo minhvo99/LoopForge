@@ -23,7 +23,7 @@ test('project credentials use placeholder hints on create, save write-only value
   assert.deepEqual([...form.querySelectorAll('[name=env]')].map(input => input.value), ['', '']);
   assert.deepEqual(
     [...form.querySelectorAll('[name=env]')].map(input => input.placeholder),
-    ['例如 SERVICE_USERNAME', '例如 SERVICE_PASSWORD'],
+    ["Ví dụ: SERVICE_USERNAME", "Ví dụ: SERVICE_PASSWORD"],
   );
   assert.match(panel.textContent, /沙箱环境变量说明/);
 
@@ -32,14 +32,14 @@ test('project credentials use placeholder hints on create, save write-only value
   assert.deepEqual([...form.querySelectorAll('[name=env]')].map(input => input.value), ['', '', '']);
   assert.deepEqual(
     [...form.querySelectorAll('[name=env]')].map(input => input.placeholder),
-    ['例如 ACCESS_KEY_ID', '例如 SECRET_ACCESS_KEY', '例如 SESSION_TOKEN'],
+    ["Ví dụ: ACCESS_KEY_ID", "Ví dụ: SECRET_ACCESS_KEY", "Ví dụ: SESSION_TOKEN"],
   );
   form.querySelector('[data-remove-variable]').click();
   assert.equal(form.querySelectorAll('[name=env]').length, 2);
 
   chooseOption(form.elements.kind, 'token');
   assert.equal(form.elements.env.value, '');
-  assert.equal(form.elements.env.placeholder, '例如 SERVICE_API_TOKEN');
+  assert.equal(form.elements.env.placeholder, "Ví dụ: SERVICE_API_TOKEN");
   form.elements.name.value = 'Artifact registry';
   form.elements.env.value = 'SERVICE_API_TOKEN';
   form.elements.env.dispatchEvent(new window.Event('input', { bubbles: true }));

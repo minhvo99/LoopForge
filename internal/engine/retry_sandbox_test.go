@@ -216,7 +216,7 @@ func TestRetryFromInterruptedNodeKeepsSandbox(t *testing.T) {
 	sandbox := &recordingSandbox{workspace: engine.sandboxes.RunWorkspace(run.ID)}
 	engine.runEnvs[run.ID] = &runEnvironment{sandbox: sandbox}
 
-	if err := engine.Retry(run.ID, "b", "从中断处继续", ""); err != nil {
+	if err := engine.Retry(run.ID, "b", "Tiếp tục từ thất bại", ""); err != nil {
 		t.Fatal(err)
 	}
 

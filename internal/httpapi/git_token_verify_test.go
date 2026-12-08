@@ -38,7 +38,7 @@ func TestVerifyGongfengTokenRejectsPrivateToken(t *testing.T) {
 	if got.Valid {
 		t.Fatal("a private token that can open /user must not count as a clone credential")
 	}
-	if !strings.Contains(got.Error, "个人访问令牌") {
+	if !strings.Contains(got.Error, "Token truy cập cá nhân") {
 		t.Fatalf("error=%q", got.Error)
 	}
 	if userHits != 1 {
@@ -108,7 +108,7 @@ func TestVerifyGongfengToken(t *testing.T) {
 		{name: "fallback upstream error", selfStatus: 404, userStatus: 503, errorContains: "HTTP 503"},
 		{name: "valid PAT scopes", selfStatus: 200, selfBody: `{"active":true,"scopes":["read_repository","write_repository"],"user":{"username":"alice"}}`, valid: true, login: "alice"},
 		{name: "missing write scope", selfStatus: 200, selfBody: `{"active":true,"scopes":["read_repository"]}`},
-		{name: "revoked PAT", selfStatus: 200, selfBody: `{"active":true,"revoked":true}`, errorContains: "撤销"},
+		{name: "revoked PAT", selfStatus: 200, selfBody: `{"active":true,"revoked":true}`, errorContains: "Thu hồi"},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -175,7 +175,7 @@ func TestVerifyGitTokenAcceptsUnsavedToken(t *testing.T) {
 		json.Unmarshal(w.Body.Bytes(), &got)
 		return w.Code, got
 	}
-	if code, got := call(u, "GET", ""); code != 200 || got.Valid || !strings.Contains(got.Error, "尚未配置") {
+	if code, got := call(u, "GET", ""); code != 200 || got.Valid || !strings.Contains(got.Error, "Chưa được cấu hình") {
 		t.Fatalf("no saved token: %d %+v", code, got)
 	}
 	if code, got := call(u, "POST", `{"token":" typed-token "}`); code != 200 || !got.Valid || seen[len(seen)-1] != "typed-token" {
@@ -184,7 +184,7 @@ func TestVerifyGitTokenAcceptsUnsavedToken(t *testing.T) {
 	if saved, _ := h.repo.User(u.ID); saved.GitToken != "" {
 		t.Fatal("verification must not save the token")
 	}
-	if code, got := call(u, "POST", `{"token":""}`); code != 200 || !strings.Contains(got.Error, "尚未配置") {
+	if code, got := call(u, "POST", `{"token":""}`); code != 200 || !strings.Contains(got.Error, "Chưa được cấu hình") {
 		t.Fatalf("empty typed token: %d %+v", code, got)
 	}
 	other := domain.User{ID: u.ID + 1000, LoginName: "intruder"}

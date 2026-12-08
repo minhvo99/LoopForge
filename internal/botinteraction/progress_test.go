@@ -147,12 +147,12 @@ func TestCanceledProgressStillFinishesOriginalStream(t *testing.T) {
 	}
 	defer ws.close()
 	item := domain.BotInteraction{ID: "original-stream", RequestID: "callback"}
-	if err = ws.stream(ctx, item, "正在处理", false); err != nil {
+	if err = ws.stream(ctx, item, "Đang xử lý", false); err != nil {
 		t.Fatal(err)
 	}
 	expired, stop := context.WithCancel(ctx)
 	stop()
-	if err = ws.stream(expired, item, "正在处理", false); err == nil {
+	if err = ws.stream(expired, item, "Đang xử lý", false); err == nil {
 		t.Fatal("expected cancellation")
 	}
 	if err = ws.stream(ctx, item, "本次处理已超时", true); err != nil {

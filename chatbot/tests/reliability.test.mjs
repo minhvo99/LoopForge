@@ -57,7 +57,7 @@ test("snapshot plus future tokens restores all output, including partial draft t
   ]);
   assert.equal(merged.answer, "第一行\n第二行");
   assert.equal(merged.tools.length, 1);
-  assert.equal(partialReplyMessage('{"message":"你好\\u4f'), "你好");
+  assert.equal(partialReplyMessage('{"message":"你好\\u4f'), "Xin chào");
 });
 test("only explicit conversation runs are considered; unconfirmed drafts do not start a rail", () => {
   const session = {

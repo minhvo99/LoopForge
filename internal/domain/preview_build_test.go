@@ -11,8 +11,8 @@ func TestAttachPreviewBuildUsesSelectedExecutor(t *testing.T) {
 		ID:      "front",
 		Preview: &PreviewContract{Enabled: true, ExecutorID: "codex", Model: "test-model"},
 		Nodes: []WorkflowNode{
-			{ID: "impl", Name: "实现", Type: "script"},
-			{ID: "test", Name: "测试", Type: "script"},
+			{ID: "impl", Name: "Thực hiện", Type: "script"},
+			{ID: "test", Name: "Kiểm tra", Type: "script"},
 		},
 		Edges: []WorkflowEdge{{ID: "e1", Source: "impl", Target: "test", When: "success"}},
 	}

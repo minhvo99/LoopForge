@@ -67,7 +67,7 @@ func TestLiveImportTAPDStoryWithExplicitCredentials(t *testing.T) {
 	if issue.Source != "tapd" || issue.ExternalRef == nil || issue.ExternalRef.ExternalID != "1010000000100000555" {
 		t.Fatalf("imported issue identity: id=%s source=%s ref=%+v", issue.ID, issue.Source, issue.ExternalRef)
 	}
-	if !strings.Contains(issue.Title, "国际站") {
+	if !strings.Contains(issue.Title, "Quốc tế") {
 		t.Fatalf("imported title %q does not match the TAPD story", issue.Title)
 	}
 
@@ -185,7 +185,7 @@ func TestMySQLImportTAPDAndSanitizeClarifyOptions(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(issue.Title, "国际站") {
+	if !strings.Contains(issue.Title, "Quốc tế") {
 		t.Fatalf("title=%q", issue.Title)
 	}
 	if strings.TrimSpace(issue.Description) == "" {
@@ -241,7 +241,7 @@ func TestMySQLImportTAPDAndSanitizeClarifyOptions(t *testing.T) {
 	if opts := got.Clarification.Questions[0].Options; len(opts) != 2 || opts[0] != wantOpts[0] || opts[1] != wantOpts[1] {
 		t.Fatalf("reloaded options=%v", opts)
 	}
-	if !strings.Contains(got.Description, "国际站") && !strings.Contains(got.Description, "套餐") {
+	if !strings.Contains(got.Description, "Quốc tế") && !strings.Contains(got.Description, "套餐") {
 		t.Fatalf("reloaded description missing TAPD body: %q", got.Description)
 	}
 }

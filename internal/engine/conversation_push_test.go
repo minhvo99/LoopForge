@@ -41,7 +41,7 @@ func TestPushConversationWorkspaceCommitsAndPushesWorkBranch(t *testing.T) {
 		ID:               "run-direct-push",
 		Status:           "waiting",
 		Input:            "改文案",
-		WorkflowSnapshot: domain.WorkflowDefinition{ID: "free-collaboration", Name: "自由协作", CollaborationMode: "group"},
+		WorkflowSnapshot: domain.WorkflowDefinition{ID: "free-collaboration", Name: "Hợp tác miễn phí", CollaborationMode: "group"},
 		ExecutionContext: domain.TelemetryContext{ProjectID: "platform", ExecutionMode: domain.ExecutionModeCloud},
 		Repositories:     []domain.RepositoryContext{{RepositoryID: "repo-1", Name: "app", CloneURL: remote, BaseBranch: "master", WorkBranch: "feature/direct", WorkspaceDir: "app"}},
 		Nodes:            map[string]*domain.NodeRun{},

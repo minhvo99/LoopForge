@@ -4,96 +4,96 @@ Preserve the platform architecture; keep deployment-specific adapters isolated. 
 
 # AGENTS.md
 
-本文件面向所有在仓库内工作的 AI agent 与人类贡献者，约定 repo 层与 handler 层的结构规则。
-新增代码必须遵守；发现历史偏差时先归位再继续。
+Tài liệu này dành cho mọi AI agent và người đóng góp làm việc trong kho mã, quy định cấu trúc tầng repo và handler.
+Mã mới phải tuân thủ; khi phát hiện sai lệch cũ, hãy đưa về đúng cấu trúc trước khi tiếp tục.
 
-## repo 层（internal/repo）
+## Tầng repo (`internal/repo`)
 
-每个领域一个 Repo，文件与方法一一归属：
+Mỗi miền có một Repo; mỗi tệp và phương thức chỉ thuộc một miền:
 
-| 领域 Repo | 拥有 |
+| Repo miền | Sở hữu |
 |---|---|
-| `CatalogRepo` | agents/rules/skills/MCP servers/executors/sandboxes（docker 内嵌 Dockerfile，native 只有环境变量）/workflows/repositories/sync config/schedule jobs/definition revisions/generic templates |
-| `ProjectsRepo` | projects、project members |
-| `IssuesRepo` | issues、issue comments |
-| `TasksRepo` | tasks（跨实例幂等记录） |
-| `UsersRepo` | users、credentials（含平台共享 CodeBuddy Key）、platform admins |
+| `CatalogRepo` | agents/rules/skills/MCP servers/executors/sandboxes (docker nhúng Dockerfile, native chỉ có biến môi trường)/workflows/repositories/sync config/schedule jobs/definition revisions/generic templates |
+| `ProjectsRepo` | projects, project members |
+| `IssuesRepo` | issues, issue comments |
+| `TasksRepo` | tasks (bản ghi bảo đảm tính lũy đẳng giữa các instance) |
+| `UsersRepo` | users, credentials (gồm CodeBuddy Key dùng chung của nền tảng), platform admins |
 | `TokensRepo` | API tokens |
-| `AssistantRepo` | Studio 助手会话、定时 prompts |
-| `RunsRepo` | runs 及其子资源、run leases、workflow metrics、run evals |
-| `RunnersRepo` | CLI runner 注册表、runner tasks/events |
-| `DeliveryRepo` | MR delivery 状态与锁 |
-| `AnalyticsRepo` | 只读运营分析视图 |
+| `AssistantRepo` | Phiên trợ lý Studio, prompts theo lịch |
+| `RunsRepo` | runs và tài nguyên con, run leases, workflow metrics, run evals |
+| `RunnersRepo` | Danh bạ CLI runner, runner tasks/events |
+| `DeliveryRepo` | Trạng thái và khóa MR delivery |
+| `AnalyticsRepo` | Khung nhìn phân tích vận hành chỉ đọc |
 | `PreviewsRepo` | run previews |
 | `EngineInstancesRepo` | engine instances |
 | `EvolutionRepo` | 资产进化：evo policies/findings/proposals/replays/signals/samples、asset versions、run asset pins |
 
-规则：
+Quy tắc:
 
-1. **禁止在 `Store` 上新增领域方法。** `Store`（repo.go）只做两件事：
-   - 组合各领域 Repo（匿名嵌入）与连接生命周期（`Open`/`Close`）；
-   - 必须跨领域合并的视图（现已全部降级进领域 Repo，如
-     `CatalogRepo.Workflow`/`Workflows` 合并 generic_templates）。
-   - 合并视图的行为契约：`CatalogRepo.Workflows` 先按 `UpdatedAt` 排序
-     workflows 表行，generic 模板恒追加在尾部（不得混入排序）；
-     `Workflow(id)` generic 模板优先于同 ID 物理行；写路径
-     （`PutWorkflow`/`DeleteWorkflow`）经 `storedWorkflow` 只看物理表。
-2. 新实体先找所属领域 Repo；确实没有就新建一个 `XxxRepo`，并在 `newStore`
-   中装配。领域间协作用 `newStore` 里的显式指针注入（如 `RunsRepo` 持有
-   `issues`/`catalog`），不允许循环依赖。
-3. 领域 Repo 的共享依赖只有 gorm 句柄（`deps`），不要往 `deps` 加别的。
-4. 写一个文件挂多个领域 receiver 是坏味道；同一领域的方法可分布在多个文件
-   （如 `runs.go`/`run_evals.go` 都属 `RunsRepo`），但文件不得为其他领域定义方法。
+1. **Không thêm phương thức miền vào `Store`.** `Store` (`repo.go`) chỉ làm hai việc:
+   - Kết hợp các Repo miền (nhúng ẩn danh) và quản lý vòng đời kết nối (`Open`/`Close`);
+   - Các khung nhìn bắt buộc phải hợp nhất nhiều miền (hiện đã chuyển hết xuống Repo miền, chẳng hạn
+     `CatalogRepo.Workflow`/`Workflows` hợp nhất generic_templates).
+   - Hợp đồng hành vi của khung nhìn hợp nhất: `CatalogRepo.Workflows` sắp xếp các hàng trong bảng
+     workflows theo `UpdatedAt` trước, luôn nối mẫu generic ở cuối (không trộn vào phần sắp xếp);
+     `Workflow(id)` ưu tiên mẫu generic hơn hàng vật lý có cùng ID; đường ghi
+     (`PutWorkflow`/`DeleteWorkflow`) đi qua `storedWorkflow` và chỉ xét bảng vật lý.
+2. Với thực thể mới, trước tiên tìm Repo miền sở hữu; nếu thực sự chưa có thì tạo `XxxRepo` và lắp ráp
+   trong `newStore`. Các miền cộng tác bằng cách tiêm con trỏ tường minh trong `newStore` (ví dụ `RunsRepo`
+   giữ `issues`/`catalog`); không cho phép phụ thuộc vòng.
+3. Phụ thuộc dùng chung của Repo miền chỉ gồm handle gorm (`deps`); không thêm thứ khác vào `deps`.
+4. Một tệp có receiver thuộc nhiều miền là dấu hiệu cấu trúc kém; phương thức cùng miền có thể nằm trong nhiều tệp
+   (ví dụ `runs.go`/`run_evals.go` đều thuộc `RunsRepo`), nhưng tệp không được định nghĩa phương thức cho miền khác.
 
-## 迁移与 seed（migrations/）
+## Migration và seed (`migrations/`)
 
-1. **代码不做迁移、不做 seed。** `repo.Open()` 只负责连接和 gorm
-   AutoMigrate 的增量 DDL（补缺失的表/列/索引）。基线 schema、数据迁移
-   （改数据、删行、删列）和 seed 数据一律写成 `migrations/` 下的 SQL
-   脚本。官方 Compose 安装与升级按部署文档执行指定的 SQL。迁移 041 由
-   `./start.sh pull` 在确认目标镜像兼容且数据库仍有旧资产表后、启动新版前执行。
-   其余需要运维处理的迁移按发布说明手动执行。
-2. 每个分支自带自己的迁移脚本，不做任何自动化生成（没有 seedgen 之类的
-   工具）。脚本命名 `NNN_描述.sql`，按序号递增。
-3. 禁止新增 `ensureXxx`/`migrateXxx`/`seedXxx` 之类的启动自愈逻辑写入
-   生产路径。测试专用的默认数据只存在于 `internal/repo/opentest.go`
-   （`OpenTest`，仅测试调用，生产代码不得引用）。
+1. **Mã không thực hiện migration hay seed.** `repo.Open()` chỉ kết nối và chạy DDL bổ sung của gorm
+   AutoMigrate (bổ sung bảng/cột/chỉ mục còn thiếu). Schema nền, migration dữ liệu
+   (sửa dữ liệu, xóa hàng, xóa cột) và dữ liệu seed đều phải viết thành tập lệnh SQL trong `migrations/`.
+   Khi cài đặt hoặc nâng cấp Compose chính thức, chạy SQL được chỉ định trong tài liệu triển khai.
+   Migration 041 do `./start.sh pull` thực hiện trước khi khởi động phiên bản mới, sau khi xác nhận image đích tương thích
+   và cơ sở dữ liệu vẫn có các bảng tài nguyên cũ. Các migration khác cần vận hành xử lý phải chạy thủ công theo ghi chú phát hành.
+2. Mỗi nhánh mang theo tập lệnh migration riêng, không sinh tự động (không có công cụ kiểu seedgen).
+   Đặt tên tập lệnh `NNN_mô_tả.sql`, tăng dần theo số thứ tự.
+3. Không thêm logic tự sửa khi khởi động như `ensureXxx`/`migrateXxx`/`seedXxx` ghi vào đường chạy production.
+   Dữ liệu mặc định chỉ dành cho kiểm thử chỉ được đặt trong `internal/repo/opentest.go`
+   (`OpenTest`, chỉ kiểm thử gọi; mã production không được tham chiếu).
 
-## handler 层（internal/httpapi）
+## Tầng handler (`internal/httpapi`)
 
-1. 每个领域一个 handler struct（`authHandlers`、`usersHandlers`、
-   `catalogHandlers`、`issuesHandlers`、`tasksHandlers`、`runsHandlers`、
-   `previewsHandlers`、`streamHandlers`、`runnersHandlers`、
-   `scheduleHandlers`、`tokenHandlers`、`syncHandlers`、
-   `assistantHandlers`、`mcpHandlers`、
-   `marketHandlers`、`evolutionHandlers`…），在 `server.go` 的 `Server` 中以指针装配。
-2. **新领域必须新建自己的 handler struct**，不要把方法挂到现有领域 handler
-   或 `Server` 上。
-3. 同一领域的多个文件允许（`run_eval.go`/`run_workspace.go` 属
-   `runsHandlers`），但一个文件不得为别的领域 handler 定义方法。
-   纯共享的包级 helper（无 receiver）可以放独立 helper 文件。
-4. `Server` 只保留服务级端点与入口装配（`health`、`capabilities`、
-   `openAPI`、`bootstrap`、`observabilitySpec`、`otel` 等）。
-5. 跨领域协作走显式注入（如 `issuesHandlers` 持有 `tasks`/`stream`），
-   与 repo 层同构。
+1. Mỗi miền có một struct handler (`authHandlers`, `usersHandlers`,
+   `catalogHandlers`, `issuesHandlers`, `tasksHandlers`, `runsHandlers`,
+   `previewsHandlers`, `streamHandlers`, `runnersHandlers`,
+   `scheduleHandlers`, `tokenHandlers`, `syncHandlers`,
+   `assistantHandlers`, `mcpHandlers`,
+   `marketHandlers`, `evolutionHandlers`…), được lắp ráp bằng con trỏ trong `Server` của `server.go`.
+2. **Miền mới phải tạo struct handler riêng**, không gắn phương thức vào handler miền hiện có
+   hoặc vào `Server`.
+3. Một miền có thể có nhiều tệp (`run_eval.go`/`run_workspace.go` thuộc
+   `runsHandlers`), nhưng một tệp không được định nghĩa phương thức cho handler miền khác.
+   Helper cấp package thuần dùng chung (không có receiver) có thể đặt trong tệp helper riêng.
+4. `Server` chỉ giữ endpoint cấp dịch vụ và phần lắp ráp đầu vào (`health`, `capabilities`,
+   `openAPI`, `bootstrap`, `observabilitySpec`, `otel`, v.v.).
+5. Cộng tác giữa các miền dùng tiêm phụ thuộc tường minh (ví dụ `issuesHandlers` giữ `tasks`/`stream`),
+   tương tự cấu trúc tầng repo.
 
-## 前端设计参考（chatbot/、web/）
+## Tham chiếu thiết kế giao diện (`chatbot/`, `web/`)
 
-1. 前端改动先读根目录 `design.md`，沿用其中的布局、图标、动效与交付约定。
-2. 视觉结构与布局参考 Grasp（MIT，许可见 `chatbot/src/assets/provider-logos/LICENSE.grasp`）。
-3. 图标、动效与组件设计语言参考 Harness UI（MIT，许可见 `web/app/harness-ui-LICENSE.txt`）。
-4. 引入上游素材或代码时保留 MIT 许可与来源说明，许可文件位置见
-   `design.md`「设计参考」。
+1. Trước khi sửa giao diện, đọc `design.md` ở thư mục gốc và tuân theo quy ước bố cục, biểu tượng, chuyển động và bàn giao trong đó.
+2. Tham khảo Grasp cho cấu trúc và bố cục trực quan (MIT, giấy phép tại `chatbot/src/assets/provider-logos/LICENSE.grasp`).
+3. Tham khảo Harness UI cho ngôn ngữ thiết kế biểu tượng, chuyển động và component (MIT, giấy phép tại `web/app/harness-ui-LICENSE.txt`).
+4. Khi đưa tài nguyên hoặc mã upstream vào, giữ giấy phép MIT và ghi nguồn; vị trí tệp giấy phép được nêu
+   tại phần “Tham chiếu thiết kế” trong `design.md`.
 
-## 历史整改记录
+## Lịch sử chỉnh lý
 
-- 2026-09：`platform_admin.go` 全部并入 `UsersRepo`；`generic_store.go`
-  模板 CRUD 并入 `CatalogRepo`；`run_preview.go` 拆出 `previewsHandlers`
-  （runner 侧上传端点归还 `runners.go`）；`agent_tool_native.go` 的领域
-  方法归还 `assistant.go`/`clarify_mcp.go`，只留包级 helper；
-  `Workflow`/`Workflows` 合并视图降级进 `CatalogRepo`（写路径经
-  `storedWorkflow` 只看物理表）；删除全部代码内 seed/数据迁移
-  （`seed`/`ensureGenericDockerDefaults`/`ensurePlatformAdmins`/
-  `migrateLegacyProjectTapd`），`Open` 只留连接 + gorm AutoMigrate，
-  `migrations/` 清空为手动 SQL 脚本目录，测试默认数据移入
-  `internal/repo/opentest.go`。
+- 2026-09: Toàn bộ `platform_admin.go` được nhập vào `UsersRepo`; CRUD mẫu của `generic_store.go`
+  được nhập vào `CatalogRepo`; tách `previewsHandlers` khỏi `run_preview.go`
+  (endpoint tải lên phía runner trả về `runners.go`); phương thức miền của `agent_tool_native.go`
+  trả về `assistant.go`/`clarify_mcp.go`, chỉ giữ helper cấp package;
+  khung nhìn hợp nhất `Workflow`/`Workflows` chuyển xuống `CatalogRepo` (đường ghi đi qua
+  `storedWorkflow`, chỉ xét bảng vật lý); xóa toàn bộ seed/migration dữ liệu trong mã
+  (`seed`/`ensureGenericDockerDefaults`/`ensurePlatformAdmins`/
+  `migrateLegacyProjectTapd`); `Open` chỉ giữ kết nối + gorm AutoMigrate;
+  `migrations/` trở thành thư mục tập lệnh SQL thủ công; dữ liệu mặc định cho kiểm thử chuyển vào
+  `internal/repo/opentest.go`.

@@ -125,7 +125,7 @@ func (s *Service) send(ctx context.Context, bot domain.NotificationBot, targetID
 	ctx, cancel := context.WithTimeout(ctx, 90*time.Second)
 	defer cancel()
 	if !bot.Enabled {
-		return errors.New("机器人已停用")
+		return errors.New("Robot bị vô hiệu hóa")
 	}
 	chats, err := s.Sessions(ctx, bot)
 	if err != nil {
@@ -262,10 +262,10 @@ func (s *Service) ProcessOne(ctx context.Context) (bool, error) {
 	}
 	bot, err := s.Store.NotificationBot(item.BotID)
 	if err != nil {
-		return finish("cancelled", "机器人已删除")
+		return finish("cancelled", "Robot đã bị xóa")
 	}
 	if !bot.Enabled {
-		return finish("cancelled", "机器人已停用")
+		return finish("cancelled", "Robot bị vô hiệu hóa")
 	}
 	if bot.ProjectID != item.ProjectID {
 		return finish("cancelled", "通知项目不匹配")

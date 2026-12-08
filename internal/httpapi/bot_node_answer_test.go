@@ -52,9 +52,9 @@ func (f *nodeQuestionFixture) ask(runID, question string) {
 	if err := f.s.RecordBotChatOrigin(domain.BotChatOrigin{ConfigID: f.bot.ID, ProjectID: "p", ConversationID: f.conv.ID, ChatType: "group", ChatID: "oc_group", SenderID: "ou-member", RunID: runID}); err != nil {
 		f.t.Fatal(err)
 	}
-	node := domain.WorkflowNode{ID: "define", Name: "需求定型", Type: "agent"}
+	node := domain.WorkflowNode{ID: "define", Name: "Xác định yêu cầu", Type: "agent"}
 	run := domain.Run{ID: runID, WorkflowID: "wf", Status: "waiting", ExecutionContext: domain.TelemetryContext{ProjectID: "p", IssueID: "iss-q"}, WorkflowSnapshot: domain.WorkflowDefinition{ID: "wf", ProjectID: "p", Name: "通用交付", Nodes: []domain.WorkflowNode{node}},
-		Nodes:  map[string]*domain.NodeRun{"define": {NodeID: "define", Status: "waiting_approval", Attempt: 1, Activity: "等待人工确认", GateResult: &domain.GateResult{Decision: "human", Reason: "需求没写登录方式", ActionRequired: question}}},
+		Nodes:  map[string]*domain.NodeRun{"define": {NodeID: "define", Status: "waiting_approval", Attempt: 1, Activity: "Đang chờ phê duyệt của con người", GateResult: &domain.GateResult{Decision: "human", Reason: "需求没写登录方式", ActionRequired: question}}},
 		Events: []domain.RunEvent{{ID: runID + "-e1", NodeID: "define", Type: "gate.waiting", Message: "Agent 请求人工确认：" + question, Timestamp: time.Now().UTC()}}}
 	if err := f.s.PutRun(run); err != nil {
 		f.t.Fatal(err)
@@ -193,7 +193,7 @@ func TestNodeQuestionOfCancelledRunIsRefused(t *testing.T) {
 	if err := f.h.engine.Cancel("run-q"); err != nil {
 		t.Fatal(err)
 	}
-	if reply := f.say("ou-member", "回答：都要", sent); !strings.Contains(reply, "运行已取消") {
+	if reply := f.say("ou-member", "回答：都要", sent); !strings.Contains(reply, "Hủy chạy") {
 		t.Fatalf("reply = %q", reply)
 	}
 	if node := f.node("run-q"); node.Feedback != "" {
@@ -206,7 +206,7 @@ func TestNodeQuestionOfCancelledRunIsRefused(t *testing.T) {
 func TestNodeAnswerChecksProjectPermission(t *testing.T) {
 	f := newNodeQuestionFixture(t, domain.BotChannelFeishu)
 	f.ask("run-q", nodeQuestionText)
-	if reply := f.say("ou-stranger", "回答：都要"); !strings.Contains(reply, "关联你的平台账号") {
+	if reply := f.say("ou-stranger", "回答：都要"); !strings.Contains(reply, "Liên kết tài khoản nền tảng của bạn") {
 		t.Fatalf("unbound = %q", reply)
 	}
 	if reply := f.say("ou-viewer", "回答：都要"); !strings.Contains(reply, "没有该项目的执行权限") {
@@ -432,7 +432,7 @@ func TestWeComQuoteOfAnotherNodeInTheSameRunRequiresANumber(t *testing.T) {
 	run, _ := f.s.RunState("run-q")
 	run.Status = "waiting"
 	run.WorkflowSnapshot.Nodes = append(run.WorkflowSnapshot.Nodes, domain.WorkflowNode{ID: "check", Name: "验收核对", Type: "agent"})
-	run.Nodes["check"] = &domain.NodeRun{NodeID: "check", Status: "waiting_approval", Attempt: 1, Activity: "等待人工确认",
+	run.Nodes["check"] = &domain.NodeRun{NodeID: "check", Status: "waiting_approval", Attempt: 1, Activity: "Đang chờ phê duyệt của con người",
 		GateResult: &domain.GateResult{Decision: "human", ActionRequired: nodeQuestionText}}
 	run.Events = append(run.Events, domain.RunEvent{ID: "run-q-check", NodeID: "check", Type: "gate.waiting", Timestamp: time.Now().UTC()})
 	if err := f.s.PutRun(run); err != nil {
@@ -478,7 +478,7 @@ func TestWeComQuoteOfPreviousAttemptCannotAnswerTheCurrentAttempt(t *testing.T) 
 
 	run, _ := f.s.RunState("run-q")
 	run.Status = "waiting"
-	run.Nodes["define"] = &domain.NodeRun{NodeID: "define", Status: "waiting_approval", Attempt: 2, Activity: "等待人工确认",
+	run.Nodes["define"] = &domain.NodeRun{NodeID: "define", Status: "waiting_approval", Attempt: 2, Activity: "Đang chờ phê duyệt của con người",
 		GateResult: &domain.GateResult{Decision: "human", ActionRequired: nodeQuestionText}}
 	run.Events = append(run.Events, domain.RunEvent{ID: "run-q-second", NodeID: "define", Type: "gate.waiting", Timestamp: time.Now().UTC()})
 	if err := f.s.PutRun(run); err != nil {

@@ -18,22 +18,22 @@ import (
 
 func TestNotificationCardRendering(t *testing.T) {
 	run := domain.Run{
-		WorkflowSnapshot: domain.WorkflowDefinition{Name: "Workflow", Nodes: []domain.WorkflowNode{{ID: "review", RejectTo: "fix"}, {ID: "fix", Name: "修复"}}},
+		WorkflowSnapshot: domain.WorkflowDefinition{Name: "Workflow", Nodes: []domain.WorkflowNode{{ID: "review", RejectTo: "fix"}, {ID: "fix", Name: "Sửa"}}},
 		Nodes: map[string]*domain.NodeRun{"review": {
 			NodeID: "review", Error: "fallback",
 			GateResult: &domain.GateResult{Reason: strings.Repeat("reason ", 20), ActionRequired: "fix it", Findings: []domain.GateFinding{{Title: "finding", Evidence: "evidence"}}},
 		}},
 	}
 	item := domain.NotificationDelivery{ID: "d", NodeID: "review", SourceName: "Review", EventType: "waiting"}
-	actions := []map[string]any{{"text": "通过", "key": "approve", "style": 1}, {"text": "重试", "key": "retry", "style": 4}, {"text": "退回", "key": "reject", "style": 4}}
-	card := notificationCard(run, item, actions, "需求：Issue\nLOOP：Workflow")
+	actions := []map[string]any{{"text": "Phê duyệt", "key": "approve", "style": 1}, {"text": "Thử lại", "key": "retry", "style": 4}, {"text": "退回", "key": "reject", "style": 4}}
+	card := notificationCard(run, item, actions, "需求：Issue\nSOP：Workflow")
 	if card["action_menu"] != nil {
 		t.Fatal("unexpected action menu")
 	}
 	if got := notificationCardIssue("x\n需求： Issue "); got != "Issue" {
 		t.Fatalf("issue = %q", got)
 	}
-	if got := cardReworkTarget(run, "review"); got != "修复" {
+	if got := cardReworkTarget(run, "review"); got != "Sửa" {
 		t.Fatalf("target = %q", got)
 	}
 	details := notificationCardDetails(run, item, "需求：Issue", "https://example.test/run")
@@ -528,7 +528,7 @@ func TestActionsForDeliveryBranches(t *testing.T) {
 		event    string
 		min      int
 	}{
-		{"pause", "用户暂停", "waiting_approval", "waiting", 1},
+		{"pause", "Người dùng tạm dừng", "waiting_approval", "waiting", 1},
 		{"turns", "轮次用尽", "waiting_approval", "waiting", 2},
 		{"approval", "review", "waiting_approval", "waiting", 2},
 		{"failed", "", "failed", "failed", 1},

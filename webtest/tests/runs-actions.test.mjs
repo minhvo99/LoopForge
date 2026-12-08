@@ -150,7 +150,7 @@ test('run helpers merge streams and format timing, output, logs, telemetry, prev
   assert.deepEqual(result.stages, [['a'],['b','c']]);
   assert.equal(result.timing.execution, 300000);
   assert.match(result.timingTitle, /端到端/);
-  assert.deepEqual(result.trigger.map(x => x.label), ['直接运行','手动重跑','定时触发 · night']);
+  assert.deepEqual(result.trigger.map(x => x.label), ["Chạy ngay","Chạy lại thủ công",'定时触发 · night']);
   assert.deepEqual(result.tokens, ['12','13k','2.5M']);
   assert.deepEqual(result.outputs.slice(0,3), ['Final answer','Done','partial\ntext']);
   assert.match(result.outputs[3], /"x": 1/);
@@ -168,7 +168,7 @@ test('run helpers merge streams and format timing, output, logs, telemetry, prev
   assert.deepEqual(result.urls, ['/vscode.html?run=run+x&embed=1','agentflow-vscode-runx','https://example.com/path']);
   assert.deepEqual(result.clean, [false,true]);
   assert.equal(result.page[0].runId, 'run-x');
-  assert.equal(result.page[1], '已暂停');
+  assert.equal(result.page[1], "Đã tạm dừng");
   assert.equal(result.page[2], true);
   app.evaluate(`
     state.activeRun={...state.activeRun,status:'failed',artifacts:[

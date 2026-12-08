@@ -59,7 +59,7 @@ func TestRenameAssistantSessionDuringGeneration(t *testing.T) {
 	}
 
 	before, _ := h.repo.AssistantSession(owner.ID, id)
-	title := strings.Repeat("会话", 30)
+	title := strings.Repeat("Cuộc trò chuyện", 30)
 	code, response := callRenameSession(h, peer, id, "  "+title+"  ")
 	if code != 200 {
 		t.Fatalf("rename: %d %s", code, response)
@@ -118,12 +118,12 @@ func TestRenameAssistantSessionPermissionsAndValidation(t *testing.T) {
 		code  int
 	}{
 		{"private owner", owner, "private-title", strings.Repeat("🙂", 128), 200},
-		{"private outsider", peer, "private-title", "改名", 404},
+		{"private outsider", peer, "private-title", "Đổi tên", 404},
 		{"project member", peer, "project-title", "项目新名称", 200},
-		{"project outsider", outsider, "project-title", "改名", 403},
-		{"legacy run owner outside the project", outsider, "old-run-title", "改名", 403},
-		{"shared flow run", owner, flowRun.ID, "改名", 403},
-		{"missing conversation", owner, "missing-title", "改名", 404},
+		{"project outsider", outsider, "project-title", "Đổi tên", 403},
+		{"legacy run owner outside the project", outsider, "old-run-title", "Đổi tên", 403},
+		{"shared flow run", owner, flowRun.ID, "Đổi tên", 403},
+		{"missing conversation", owner, "missing-title", "Đổi tên", 404},
 		{"blank title", owner, "private-title", " \t　", 400},
 		{"long title", owner, "private-title", strings.Repeat("会", 129), 400},
 	} {
@@ -147,7 +147,7 @@ func TestScheduledNotificationReplyKeepsLongManualTitle(t *testing.T) {
 		t.Fatal(err)
 	}
 	owner, _ := s.UserByLoginName("rename-owner")
-	if err := s.PutProject(domain.Project{ID: "rename-project", Name: "项目", OwnerID: owner.ID}); err != nil {
+	if err := s.PutProject(domain.Project{ID: "rename-project", Name: "Dự án", OwnerID: owner.ID}); err != nil {
 		t.Fatal(err)
 	}
 	task := assistantTask{ID: "rename-task", ProjectID: "rename-project", Name: "巡检", Prompt: "巡检服务", IntervalSec: 3600}
