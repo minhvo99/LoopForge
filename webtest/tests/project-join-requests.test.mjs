@@ -162,7 +162,7 @@ test('the wizard members step replaces the roster it loaded, not a newer one', a
   assert.equal(app.evaluate('state.data.projects[0].members.some(m=>Number(m.userId)===3)'), true, 'the approved member survives');
   assert.equal(app.evaluate('projectWizard.draft.membersVersion'), approved.membersVersion, 'the step reloads the current roster');
   assert.equal(app.evaluate('projectWizard.draft.members.some(m=>Number(m.userId)===3)'), true);
-  assert.match(app.document.querySelector('#projectWizard [role="alert"]').textContent, /项目成员已经变化/);
+  assert.match(app.document.querySelector('#projectWizard [role="alert"]').textContent, /Các thành viên dự án đã thay đổi/);
 });
 
 test('a failed read after a late save reports the page is out of sync', async t => {
@@ -181,7 +181,7 @@ test('a failed read after a late save reports the page is out of sync', async t 
   await saving;
   assert.equal(reads, 2, 'the save response is reconciled through an authoritative read');
   assert.notEqual(app.evaluate('state.data.projects[0].description'), 'saved description', 'the cache never adopted the save snapshot');
-  assert.match(app.document.querySelector('#toastContainer').textContent, /没能同步到最新内容/);
+  assert.match(app.document.querySelector('#toastContainer').textContent, /không thể được đồng bộ hóa với nội dung mới nhất/);
   assert.equal(app.evaluate('state.projectDraft.description'), 'saved description', 'the edit is kept for a retry');
   assert.equal(app.evaluate('projectAdminDirty()'), true);
 });
@@ -209,7 +209,7 @@ test('a save waits for the refresh that superseded its own read', async t => {
   await approving;
   await saving;
   assert.notEqual(app.evaluate('state.data.projects[0].description'), 'saved description', 'no read installed the save snapshot');
-  assert.match(app.document.querySelector('#toastContainer').textContent, /没能同步到最新内容/);
+  assert.match(app.document.querySelector('#toastContainer').textContent, /không thể được đồng bộ hóa với nội dung mới nhất/);
   assert.equal(app.evaluate('state.projectDraft.description'), 'saved description', 'the edit is kept for a retry');
   assert.equal(app.evaluate('projectAdminDirty()'), true);
 });

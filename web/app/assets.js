@@ -49,7 +49,7 @@ function assetMetaHTML(a){
 }
 function assetDisplayName(a,type=state.assetType){
   const name=a?.name||a?.id||'';
-  if(type==='sandboxes'&&a?.id==='generic-docker'&&(name==='Sandbox cách ly Docker'||name==='通用后端容器沙箱')){
+  if(type==='sandboxes'&&a?.id==='generic-docker'&&(name==='Sandbox cách ly Docker'||name==='Docker 隔离沙箱'||name==='通用后端容器沙箱')){
     return typeof lfT==='function'?lfT(name,'Docker sandbox'):name;
   }
   return name;
@@ -422,7 +422,7 @@ function sandboxSetupHTML(a){
     <div class="asset-switch-row">
       <label for="assetReadOnlyRootFS"><b>容器根文件系统只读</b><small>开启后系统目录只读、/tmp 使用内存盘，仅工作区 /workspace 可写；默认建议关闭。</small></label>
       <span class="asset-switch-controls">
-        <button type="button" class="field-help" aria-label="Mô tả chỉ đọc hệ thống tệp gốc vùng chứa" title="Sau khi mở, /usr, /etc và các thư mục hệ thống khác ở chế độ chỉ đọc, /tmp sử dụng đĩa bộ nhớ tạm thời và CLI bị thiếu không thể được cài đặt tự động trong vùng chứa; không gian làm việc/không gian làm việc vẫn có thể ghi được. Nên tắt theo mặc định.">?</button>
+        <button type="button" class="field-help" aria-label="Mô tả chỉ đọc hệ thống tệp gốc vùng chứa" title="Sau khi mở, /usr, /etc và các thư mục hệ thống khác ở chế độ chỉ đọc, /tmp sử dụng đĩa bộ nhớ tạm thời và CLI bị thiếu không thể được cài đặt tự động trong vùng chứa; /workspace vẫn có thể ghi được. Nên tắt theo mặc định.">?</button>
         <input id="assetReadOnlyRootFS" name="readOnlyRootFS" type="checkbox" class="asset-switch" role="switch" ${a.readOnlyRootFS?'checked':''}>
       </span>
     </div>

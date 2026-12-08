@@ -37,7 +37,7 @@ function assertAdoptedRolesResolve(app) {
   assert.equal(app.evaluate(`state.data.workflows.filter(w=>w.id==='${id}').length`), 1, 'the adopted SOP is listed once');
   assert.equal(app.evaluate(`workflowAgent('generic-delivery-build')?.name`), '开发实现');
   assert.equal(app.evaluate(`state.data.rules.some(r=>r.id==='generic-delivery-rule')`), true);
-  assert.doesNotMatch(app.document.querySelector('#canvas')?.textContent || '', /角色不可用/);
+  assert.doesNotMatch(app.document.querySelector('#canvas')?.textContent || '', /Vai trò không có sẵn/);
 }
 
 test('copying a built-in template from the SOP catalog reloads the roles and rules it brought', async t => {
@@ -118,7 +118,7 @@ test('opening a LOOP copied outside the page loads its roles instead of calling 
   const before = bootstrapCalls(app);
   app.evaluate(`openSOPDesigner('sop-copied-elsewhere')`);
   assert.match(app.document.querySelector('#canvas').textContent, /正在读取角色/);
-  assert.doesNotMatch(app.document.querySelector('#canvas').textContent, /角色不可用/);
+  assert.doesNotMatch(app.document.querySelector('#canvas').textContent, /Vai trò không có sẵn/);
   await rolesSettled(app);
   assert.equal(bootstrapCalls(app), before + 1);
   assertAdoptedRolesResolve(app);
@@ -130,7 +130,7 @@ test('a role still missing after the reload is shown as unavailable and not fetc
   const before = bootstrapCalls(app);
   app.evaluate(`openSOPDesigner('sop-copied-elsewhere')`);
   await rolesSettled(app);
-  assert.match(app.document.querySelector('#canvas').textContent, /角色不可用/);
+  assert.match(app.document.querySelector('#canvas').textContent, /Vai trò không có sẵn/);
   app.evaluate(`switchView('sops');openSOPDesigner('sop-copied-elsewhere')`);
   await rolesSettled(app);
   assert.equal(bootstrapCalls(app), before + 1, 'the same missing roles are not reloaded again');

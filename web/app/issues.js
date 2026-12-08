@@ -380,7 +380,7 @@ function issueStageTone(stage){
   if(key==='clarifying')return {tone:'warn',icon:'user-hold'};
   if(key==='prerequisites')return {tone:'warn',icon:'clock'};
   if(key==='attention')return {tone:'error',icon:'alert'};
-  if(key==='closed')return ["Đã hoàn thành","Đã bàn giao","MR đã được sáp nhập","Merged into base"].includes(label)?{tone:'success',icon:'check'}:{tone:'neutral',icon:'close'};
+  if(key==='closed')return ["Đã hoàn thành","Đã bàn giao","MR đã hợp nhất","Đã hợp nhất vào nhánh tích hợp"].includes(label)?{tone:'success',icon:'check'}:{tone:'neutral',icon:'close'};
   return {tone:'neutral',icon:'circle'};
 }
 function issueStageBadge(stage){
@@ -447,7 +447,7 @@ function issueStatusBucket(issue){
   if(stage.key==='closed'){
     const label=stage.label||'';
     if(label==="Đã đóng"||label==="Đóng"||label==="MR đã đóng"||label==="Gongfeng đã ngừng hoạt động")return 'closed';
-    if(label==="Đã hoàn thành"||label==="Đã bàn giao"||label==="MR đã được sáp nhập"||label==="Merged into base")return 'done';
+    if(label==="Đã hoàn thành"||label==="Đã bàn giao"||label==="MR đã hợp nhất"||label==="Đã hợp nhất vào nhánh tích hợp")return 'done';
   }
   return issue.status||'backlog';
 }

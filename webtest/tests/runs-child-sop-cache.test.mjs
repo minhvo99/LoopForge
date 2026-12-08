@@ -283,7 +283,7 @@ test('English project repo card and project header keep user Chinese names intac
   const { dom: repoDom, host: repoHost } = await translateHTML(repoHTML);
   t.after(() => repoDom.window.close());
   assert.match(repoHost.textContent, /No integration branch/);
-  assert.match(repoHost.textContent, /Add repository/);
+  assert.match(repoHost.textContent, /Thêm kho lưu trữ/);
   assert.equal(repoHost.querySelector('[data-repo-edit]')?.getAttribute('aria-label'), 'Edit repository demo-repo');
   assert.equal(repoHost.querySelector('[data-repo-delete]')?.getAttribute('aria-label'), 'Delete repository demo-repo');
   assert.doesNotMatch(repoHost.textContent, HAN);

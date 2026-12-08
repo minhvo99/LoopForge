@@ -47,7 +47,7 @@ test('automatic sandbox selection saves and reopens in the LOOP designer', async
   select.value=automatic.value;
   select.dispatchEvent(new app.window.Event('change',{bubbles:true}));
   app.evaluate('setSOPWizardStep(3)');
-  assert.match(app.document.querySelector('#sopCreateSummary').textContent,/由 Agent 选择/);
+  assert.match(app.document.querySelector('#sopCreateSummary').textContent,/Để Agent lựa chọn/);
   app.router.put('/api/workflows',call=>({status:200,body:{...call.body,revision:1}}));
   await submit(app);
   const call=app.router.calls.find(c=>c.path==='/api/workflows'&&c.method==='PUT');
@@ -100,7 +100,7 @@ test('missing sandboxes block submission and refresh keeps the entered LOOP fiel
   const app=await loadApp();t.after(app.close);
   const form=openBlank(app,[{id:'foreign-private',projectId:'other',name:'Private',driver:'docker'}]);
   assert.equal(app.document.querySelector('#sopFinish').disabled,true);
-  assert.match(app.document.querySelector('#sopSandboxHint').textContent,/没有可用.*沙箱/);
+  assert.match(app.document.querySelector('#sopSandboxHint').textContent,/Không có sandbox đang chạy/);
   await submit(app);
   assert.equal(app.router.calls.some(c=>c.path==='/api/workflows'&&c.method==='PUT'),false);
   assert.equal(form.elements.name.value,'Custom LOOP');
@@ -123,7 +123,7 @@ test('template sandbox is preserved and a missing template sandbox requires an e
   const form=app.document.querySelector('#sopCreateForm');form.elements.name.value='Copied LOOP';
   assert.equal(app.document.querySelector('#sopCreateSandbox').value,'template-box');
   app.evaluate(`state.data.sandboxes=[{id:'local',name:'Local',driver:'local'},{id:'another-box',name:'Another Box',driver:'docker'}];setSOPWizardStep(2)`);
-  assert.match(app.document.querySelector('#sopSandboxHint').textContent,/模板原有沙箱不可用/);
+  assert.match(app.document.querySelector('#sopSandboxHint').textContent,/Sandbox ban đầu của mẫu không có sẵn/);
   assert.equal(app.document.querySelector('#sopCreateSandbox').value,'');
   assert.equal(app.document.querySelector('#sopFinish').disabled,true);
   await submit(app);

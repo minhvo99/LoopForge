@@ -31,7 +31,7 @@ test('closed issue with active work shows the reason and links to the active run
   assert.equal(deletion.disabled, true);
   assert.equal(app.document.getElementById(deletion.getAttribute('aria-describedby')).textContent, reason);
   assert.match(menu.textContent, /重新打开/);
-  assert.match(menu.textContent, /查看相关运行/);
+  assert.match(menu.textContent, /Xem lần chạy liên quan/);
   assert.equal(menu.querySelector('[data-action="edit"]'), null);
   assert.equal(app.document.activeElement, menu.querySelector('[data-action="reopen"]'));
   app.document.dispatchEvent(new app.window.KeyboardEvent('keydown', { key: 'End', bubbles: true }));
@@ -53,14 +53,14 @@ test('ordinary, forced, clarifying, and unknown deletion states are shown in the
   assert.equal(menu.querySelector('.issue-delete-reason'), null);
   menu = showMenu(app, { ...blockedIssue, deletionAllowed: true, clarification: { status: 'analyzing' } });
   assert.equal(menu.querySelector('[data-action="delete"]').disabled, true);
-  assert.match(menu.querySelector('.issue-delete-reason').textContent, /正在澄清/);
-  assert.match(menu.querySelector('[data-issue-deletion-context]').textContent, /查看澄清/);
+  assert.match(menu.querySelector('.issue-delete-reason').textContent, /Đang chạy quá trình làm rõ/);
+  assert.match(menu.querySelector('[data-issue-deletion-context]').textContent, /Xem làm rõ/);
   menu = showMenu(app, { ...blockedIssue, status: 'done', deletionAllowed: true, deletionRequiresForce: true, deletionBlock: undefined });
   assert.equal(menu.querySelector('[data-action="delete"]').textContent, "Buộc xóa");
   assert.equal(menu.querySelector('[data-action="delete"]').disabled, false);
   menu = showMenu(app, { ...blockedIssue, deletionAllowed: undefined, deletionBlock: undefined });
-  assert.match(menu.querySelector('.issue-delete-reason').textContent, /刷新后重试/);
-  assert.doesNotMatch(menu.querySelector('.issue-delete-reason').textContent, /成功/);
+  assert.match(menu.querySelector('.issue-delete-reason').textContent, /làm mới và thử lại/);
+  assert.doesNotMatch(menu.querySelector('.issue-delete-reason').textContent, /thành công/);
 });
 
 test('drawer uses fresh server restrictions and displays the task that prevents deletion', async t => {
@@ -83,9 +83,9 @@ test('drawer uses fresh server restrictions and displays the task that prevents 
   drawer.querySelector('[data-issue-deletion-context]').click();
   await settle(4);
   assert.equal(app.evaluate('state.issueDetailTab'), 'activity');
-  assert.match(drawer.textContent, /阻止删除的任务/);
+  assert.match(drawer.textContent, /Xóa chặn tác vụ/);
   assert.match(drawer.textContent, /queued-task/);
-  assert.match(drawer.textContent, /排队中/);
+  assert.match(drawer.textContent, /Đang xếp hàng/);
   await app.evaluate(`deleteIssueById('delete-feedback')`);
   assert.equal(app.router.calls.some(c => c.method === 'DELETE'), false);
 
@@ -98,7 +98,7 @@ test('drawer uses fresh server restrictions and displays the task that prevents 
   assert.equal(drawer.querySelector('.issue-delete-reason'), null);
   force.click();
   assert.equal(app.document.querySelector('#confirmTitle').textContent, "Yêu cầu buộc xóa");
-  assert.match(app.document.querySelector('#confirmMessage').textContent, /日志、产物和执行工作区.*无法恢复/);
+  assert.match(app.document.querySelector('#confirmMessage').textContent, /nhật ký, kết quả đầu ra và không gian làm việc[\s\S]*không thể hoàn tác/);
   assert.doesNotMatch(app.document.querySelector('#confirmMessage').textContent, /TAPD|工蜂/);
   app.document.querySelector('#confirmCancelBtn').click();
   await settle(4);

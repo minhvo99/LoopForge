@@ -62,14 +62,14 @@ test('drawer clarification, activity, delivery, and operation helpers render mea
   assert.equal(result.recovered.questions[0].question, 'OS?');
   assert.doesNotMatch(result.pane, /信息完整度|准入线|clarify-score/);
   assert.match(result.pane, /只围绕这张单本身/);
-  assert.match(result.overview, /继续/);
+  assert.match(result.overview, /Tiếp tục/);
   assert.match(result.operations, /编辑需求|changed title/);
   assert.match(result.activity, /Automated note/);
-  assert.match(result.activity, /节点失败/);
+  assert.match(result.activity, /Bước không thành công/);
   assert.match(result.artifacts, /Report/);
   assert.match(result.delivery, /feature\/chart/);
-  assert.match(result.acceptance, /门禁失败/);
-  assert.deepEqual(result.labels, ["Bước không thành công",'运行 · custom',"Mở lại"]);
+  assert.match(result.acceptance, /Gate failed/);
+  assert.deepEqual(result.labels, ["Bước không thành công",'Run · custom',"Mở lại"]);
   assert.equal(result.badTime, '—');
 
   // HTML prototype deliverables render inline preview in artifactsPane & approvals.
@@ -119,8 +119,8 @@ test('acceptance gates follow the LOOP edges, so a node inserted by a LOOP updat
       unordered:nodesInExecutionOrder({nodes:wf.nodes}).map(n=>n.id),
       cyclic:nodesInExecutionOrder(cyclic).map(n=>n.id)};
   })()`));
-  assert.deepEqual(result.names, ["Thiết kế giải pháp","Kiểm thử","Xây dựng trang web tĩnh","Nghiệm thu thủ công","Tổng hợp bàn giao"]);
-  assert.match(result.cancelled, /status cancelled[^>]*>已取消/);
+  assert.deepEqual(result.names, ['方案设计','测试验证','构建静态站点','人工验收','交付汇总']);
+  assert.match(result.cancelled, /status cancelled[^>]*>Đã hủy/);
   assert.doesNotMatch(result.cancelled, /等待人工判断/);
   assert.deepEqual(result.unordered, ['design','test','accept','summary','preview']);
   assert.equal(result.cyclic.length, 5);

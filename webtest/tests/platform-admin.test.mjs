@@ -21,7 +21,7 @@ test('platform admin panel loads metrics, searches, filters, grants, revokes, an
   const search = host.querySelector('#platformAdminSearch');
   search.value = '不存在';
   search.dispatchEvent(new app.window.Event('input', { bubbles: true }));
-  assert.match(host.textContent, /未找到/);
+  assert.match(host.textContent, /Không có quản trị viên phù hợp/);
   search.value = '';
   search.dispatchEvent(new app.window.Event('input', { bubbles: true }));
   host.querySelector('[data-source-filter="builtin"]')?.click();
@@ -65,7 +65,7 @@ test('platform admin tabs separate all five settings sections and support keyboa
   assert.equal(tab('admins').querySelector('[data-platform-tab-count]').textContent, '1');
   assert.match(tab('sharedKey').querySelector('[data-platform-tab-state]').className, /is-on/);
   assert.ok(host.querySelector('[data-shared-key-badge]').classList.contains('is-on'));
-  assert.match(host.querySelector('[data-shared-models-count]').textContent, /已选 1 个/);
+  assert.match(host.querySelector('[data-shared-models-count]').textContent, /Đã chọn 1 mục/);
 
   tab('sharedKey').click();
   assert.deepEqual(shown(), ['sharedKey']);
@@ -126,8 +126,8 @@ test('clearing the public address requires confirmation and reports the resultin
       assert.equal(deletes().length, 1);
       assert.equal(clear.hidden, true);
       assert.equal(card.querySelector('input').value, '');
-      assert.match(card.querySelector('[data-public-url-current]').textContent, env ? /deployment\.example\.com/ : /未配置/);
-      assert.match(app.document.querySelector('#toastContainer').textContent, env ? /改回使用环境变量/ : /外部访问地址未配置/);
+      assert.match(card.querySelector('[data-public-url-current]').textContent, env ? /deployment\.example\.com/ : /Chưa cấu hình/);
+      assert.match(app.document.querySelector('#toastContainer').textContent, env ? /Đã xóa, quay lại dùng biến môi trường/ : /chưa cấu hình địa chỉ truy cập bên ngoài/);
     });
   }
 });
@@ -166,9 +166,9 @@ test('platform admins can read a host key and save it only after confirming its 
   await settle(8);
 
   const row = host => [...card.querySelectorAll('.platform-admin-row')].find(item => item.textContent.includes(host));
-  assert.match(row(broken.host).querySelector('[data-ssh-host-edit]').textContent, /修复公钥/);
-  assert.match(card.textContent, /公钥格式无效/);
-  assert.match(card.textContent, /主机格式无效/);
+  assert.match(row(broken.host).querySelector('[data-ssh-host-edit]').textContent, /Sửa khóa công khai/);
+  assert.match(card.textContent, /Định dạng khóa công khai không hợp lệ/);
+  assert.match(card.textContent, /Định dạng máy chủ không hợp lệ/);
   assert.ok(!row('bad/endpoint').querySelector('[data-ssh-host-edit]'));
   const form = card.querySelector('form');
   card.querySelector('[data-ssh-host-add]').click();
@@ -230,7 +230,7 @@ test('platform admins create accounts and reset passwords from the page', async 
   await settle(8);
   const card = app.document.querySelector('#platformAccountsCard');
   assert.match(card.textContent, /自助注册已关闭/);
-  assert.match(card.textContent, /共 2 个账号/);
+  assert.match(card.textContent, /Tổng cộng 2 tài khoản/);
   assert.ok(card.querySelector('[data-reset-account="1"]'), 'password accounts can be reset');
   assert.ok(!card.querySelector('[data-reset-account="2"]'), 'GitHub accounts have no platform password');
   assert.match(card.querySelector('[data-account-row="2"]').textContent, /无平台密码/);
@@ -250,10 +250,10 @@ test('platform admins create accounts and reset passwords from the page', async 
   await settle(6);
   const created = app.router.calls.find((call) => call.method === 'POST' && call.path === '/api/platform/accounts');
   assert.deepEqual(created.body, { loginName: 'alice', password: generated, admin: false });
-  assert.match(card.textContent, /共 3 个账号/);
+  assert.match(card.textContent, /Tổng cộng 3 tài khoản/);
   const note = card.querySelector('[data-account-created]');
   assert.equal(note.hidden, false);
-  assert.match(note.textContent, /已创建账号 alice/);
+  assert.match(note.textContent, /Tài khoản đã được tạo alice/);
   assert.equal(note.querySelector('code').textContent, generated);
   assert.equal(form.elements.loginName.value, '', 'the form clears after creating');
 
@@ -264,7 +264,7 @@ test('platform admins create accounts and reset passwords from the page', async 
   await settle(6);
   const resetCall = app.router.calls.find((call) => call.path === '/api/platform/accounts/3/password');
   assert.deepEqual(resetCall.body, { password: 'second-pass' });
-  assert.match(note.textContent, /已重置账号 alice/);
+  assert.match(note.textContent, /Đặt lại tài khoản alice/);
   assert.ok(!card.querySelector('[data-reset-form]'), 'the inline reset closes');
 
   const search = card.querySelector('[data-account-search]');
@@ -355,7 +355,7 @@ test('platform admins share a CodeBuddy key limited to the models they pick', as
   await settle(8);
   const card = app.document.querySelector('#platformSharedKeyCard');
   const form = card.querySelector('#platformSharedKeyForm');
-  assert.match(card.querySelector('[data-shared-key-badge]').textContent, /使用旧配置/);
+  assert.match(card.querySelector('[data-shared-key-badge]').textContent, /Cài đặt kế thừa/);
   assert.match(card.querySelector('[data-shared-key-meta]').textContent, /AGENTFLOW_ASSISTANT_SPONSOR_LOGIN.*sponsor/);
   assert.ok(!card.querySelector('[data-shared-models] input[value="default"]'), 'the CLI default is not offered');
   assert.ok(card.querySelector('[data-shared-models] input[value="deepseek-v4.1-flash"]').checked, 'the legacy sponsor model starts selected');
@@ -389,8 +389,8 @@ test('platform admins share a CodeBuddy key limited to the models they pick', as
   assert.deepEqual(put.body, { apiKey: 'ck_shared', internetEnvironment: 'internal', models: ['glm-5.1', 'deepseek-v4.1-flash', 'custom-model'] });
   assert.equal(form.elements.apiKey.value, '', 'the key is not kept in the page');
   assert.equal(form.elements.apiKey.placeholder, "Đã định cấu hình; để trống để giữ nó");
-  assert.match(card.querySelector('[data-shared-key-badge]').textContent, /已启用/);
-  assert.match(card.querySelector('[data-shared-key-meta]').textContent, /国内站，3 个模型，默认 glm-5.1/);
+  assert.match(card.querySelector('[data-shared-key-badge]').textContent, /Đã bật/);
+  assert.match(card.querySelector('[data-shared-key-meta]').textContent, /Trung Quốc，3 kiểu máy, mặc định glm-5.1/);
   assert.deepEqual(app.evaluate(`state.data.sponsoredModels`), ['glm-5.1', 'deepseek-v4.1-flash', 'custom-model']);
   assert.equal(app.evaluate(`sharedModelSummary()`), 'glm-5.1、Deepseek-V4.1-Flash、custom-model');
 
@@ -401,7 +401,7 @@ test('platform admins share a CodeBuddy key limited to the models they pick', as
   app.document.querySelector('#confirmOkBtn').click();
   await settle(6);
   assert.ok(app.router.calls.some((call) => call.method === 'DELETE' && call.path === '/api/platform/codebuddy-key'));
-  assert.match(card.querySelector('[data-shared-key-badge]').textContent, /使用旧配置/);
+  assert.match(card.querySelector('[data-shared-key-badge]').textContent, /Cài đặt kế thừa/);
   assert.equal(app.evaluate(`state.data.sponsoredModel`), 'deepseek-v4.1-flash');
 });
 
@@ -433,7 +433,7 @@ test('platform admins authorize HTTPS and HTTP separately in the Git host trust 
   const card = panel.querySelector('#platformHTTPSHostTrustCard');
   card.querySelector('[data-https-host-add]').click();
   const form = card.querySelector('form');
-  assert.match(form.elements.host.closest('label').textContent, /IPv4 服务器请填域名，在「手动编辑地址」里填 IPv4/);
+  assert.match(form.elements.host.closest('label').textContent, /điền tên miền cho máy chủ IPv4 và điền IPv4 vào phần "Chỉnh sửa địa chỉ thủ công"/);
   form.elements.host.value = proposed.host;
   const resolve = form.querySelector('button[type="submit"]');
   resolve.click();
@@ -461,8 +461,8 @@ test('platform admins authorize HTTPS and HTTP separately in the Git host trust 
   const preview = app.router.calls.filter(call => call.path === `${endpoint}/preview`).at(-1);
   assert.deepEqual(preview.body, updated);
   const difference = app.document.querySelector('#confirmMessage').textContent;
-  assert.match(difference, /新增地址\n10\.20\.30\.41/);
-  assert.match(difference, /移除地址\n10\.20\.30\.40/);
+  assert.match(difference, /Thêm địa chỉ mới\n10\.20\.30\.41/);
+  assert.match(difference, /Xóa địa chỉ\n10\.20\.30\.40/);
   assert.ok(!app.router.calls.some(call => call.method === 'PUT' && call.path === path));
   app.document.querySelector('#confirmOkBtn').click();
   await settle();

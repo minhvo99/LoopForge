@@ -49,7 +49,7 @@ test('需要介入 counts gates waiting for approval and agrees with its filter 
   assert.equal(sets.cancelledOutcome, 'idle');
 
   app.evaluate(`renderDashboard()`);
-  const card = [...app.document.querySelectorAll('#dashStats .stat-card')].find(c => c.textContent.includes('需要介入'));
+  const card = [...app.document.querySelectorAll('#dashStats .stat-card')].find(c => c.textContent.includes('Cần chú ý'));
   assert.equal(card.querySelector('.value').textContent, '3');
   assert.match(card.textContent, /待审批/);
   assert.equal(app.document.querySelectorAll('#dashAttention [data-issue]').length, 3, 'the list under the card has the same items');

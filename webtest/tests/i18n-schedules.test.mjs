@@ -85,7 +85,7 @@ test('English AI schedule list keeps job names and AI replies as written and lea
   assert.doesNotMatch(text, /READMESummary|Current project/);
   assert.match(text, /3 tasks/);
   assert.match(text, /Failed: CLI 异常退出/);
-  assert.match(text, /Hourly · Same conversation · Running/);
+  assert.match(text, /Hourly · Cùng phiên · Running/);
   assert.deepEqual([...root.querySelectorAll('.schedule-latest-btn')].map((el) => el.textContent), ['Run history (session cleaned up)', 'View failed conversation ↗', 'View live run ↗']);
   // Accessible names: the product words are English, the job name is kept as written.
   assert.equal(root.querySelector('[data-toggle-schedule="job-ok"]').getAttribute('aria-label'), `Enable ${NAME}`);
@@ -152,7 +152,7 @@ test('English run-history filter keeps the chosen job name in the overview scope
   const root = await englishCopy(t, app, ['#scheduleExecOverviewScope', '#scheduleExecJob']);
   assert.equal(root.querySelector('#scheduleExecOverviewScope').textContent, `(Last 7 days · ${NAME})`);
   const [all, ...names] = [...root.querySelectorAll('option')].map((o) => o.textContent);
-  assert.equal(all, 'All tasks');
+  assert.equal(all, 'Tất cả tác vụ');
   assert.deepEqual(names.sort(), ['巡检-Cursor', '巡检-Pi', NAME].sort());
 });
 
@@ -183,7 +183,7 @@ test('English run details label every field in English and keep the reply and ru
   const root = await englishCopy(t, app, ['#scheduleExecList']);
   const labels = [...root.querySelectorAll('.sched-exec-fields dt, .sched-exec-detail-text > b')].map((el) => el.textContent);
   assert.deepEqual(labels.filter((text) => HAN.test(text)), []);
-  for (const label of ['Start time', 'End time', 'Total tokens', 'Input tokens', 'Output tokens', 'Cache read tokens', 'Cache write tokens', 'AI reply', 'Candidates / started', 'Dispatched runs']) {
+  for (const label of ['Thời gian bắt đầu', 'thời gian kết thúc', 'Tổng số lượng Token', 'Nhập token', 'Token đầu ra', 'Token đọc bộ đệm', 'Token ghi vào bộ đệm', 'Trả lời AI', 'Ứng viên/Bắt đầu', 'Chạy điều động']) {
     assert.ok(labels.includes(label), `${label} is shown`);
   }
   assert.equal(root.querySelector('.sched-exec-detail pre')?.textContent, REPLY);

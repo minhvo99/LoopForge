@@ -81,5 +81,5 @@ test('single SKILL.md upload accepts 10 MiB and rejects larger files', async (t)
   app.evaluate('skillMdUploadLastStart=0');
   await uploadMarkdown({ files: [{ name: 'SKILL.md', size: maxBytes + 1 }], value: 'selected' });
   assert.equal(app.router.calls.filter((call) => call.method === 'POST' && call.path === path).length, 1);
-  assert.match(app.document.querySelector('#toastContainer').textContent, /SKILL\.md 超过 10MB/);
+  assert.match(app.document.querySelector('#toastContainer').textContent, /SKILL\.md vượt quá giới hạn 10MB/);
 });

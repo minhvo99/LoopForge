@@ -74,7 +74,7 @@ test('role catalog reference column lists the LOOP behind the node count', async
   assert.match(uses('atlas-dev-delivery'), /后端交付 LOOP/);
   assert.match(uses('atlas-dev-fix'), /Issue 修复 LOOP/);
   assert.doesNotMatch(uses('atlas-dev-delivery'), /Issue 修复 LOOP/);
-  assert.equal(uses('atlas-verify'), '未使用');
+  assert.equal(uses('atlas-verify'), 'Chưa sử dụng');
 
   // Cross-realm arrays need JSON before deepEqual can compare them.
   const owners = JSON.parse(app.evaluate(`JSON.stringify([...agentReferenceWorkflows()].map(([id,list])=>[id,list.map(w=>w.name)]))`));
@@ -252,8 +252,8 @@ test('flow palette tells shared same-named roles apart and finds them by node', 
   app.evaluate(`${sharedSeed}flowPalette.render()`);
 
   const item = (id) => app.document.querySelector(`#flowPaletteRoles [data-agent-id="${id}"]`);
-  assert.equal(item('qa-api').querySelector('small').textContent, '联合验收 LOOP / 验证接口 · deepseek-v4 · 共享自 项目 A');
-  assert.equal(item('qa-ui').querySelector('small').textContent, '联合验收 LOOP / 验证界面 · deepseek-v4 · 共享自 项目 A');
+  assert.equal(item('qa-api').querySelector('small').textContent, '联合验收 LOOP / 验证接口 · deepseek-v4 · Chia sẻ từ 项目 A');
+  assert.equal(item('qa-ui').querySelector('small').textContent, '联合验收 LOOP / 验证界面 · deepseek-v4 · Chia sẻ từ 项目 A');
   assert.notEqual(item('qa-api').dataset.tip, item('qa-ui').dataset.tip);
 
   app.evaluate(`document.getElementById('flowPaletteQ').value = '验证接口'; flowPalette.render()`);

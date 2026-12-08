@@ -60,12 +60,12 @@ test('a finished LOOP the requirement no longer binds does not override the curr
   assert.equal(r.waiting.outcome, 'waiting', 'the drawer offers the approval panel');
   assert.equal(r.running.stage.key, 'active');
   assert.equal(r.running.stage.label, '开发实现');
-  assert.equal(r.done.stage.label, '交付闭环');
+  assert.equal(r.done.stage.label, 'Đã bàn giao');
   assert.equal(r.done.bucket, 'done');
   assert.equal(r.failed.stage.key, 'attention');
-  assert.equal(r.failed.stage.label, '失败 · 开发实现');
+  assert.equal(r.failed.stage.label, 'Thất bại · 开发实现');
   assert.equal(r.liveOrphan.stage.key, 'active');
-  assert.match(r.liveOrphan.stage.label, /通用后端交付 LOOP进行中/);
+  assert.match(r.liveOrphan.stage.label, /通用后端交付 LOOPĐang thực hiện/);
   assert.equal(r.notRunYet.stage.key, 'attention');
   assert.equal(r.drawer.stage.key, 'waiting');
   assert.equal(r.drawer.outcome, 'waiting');

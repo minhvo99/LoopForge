@@ -56,10 +56,10 @@ test('overview cost card keeps the recognised amount when only some runs are unp
   setup(app, { ...base, deliveries: [] });
   const cost = () => app.document.querySelector('[data-obs-stat="cost"] .num')?.textContent;
   app.evaluate(`state.obsTab='overview';renderObservability()`); await settle(3);
-  assert.equal(cost(), '¥2.13（部分未识别）');
-  assert.match(app.evaluate(`buildObsReportHTML()`), /¥2\.13（部分未识别）/, 'card and exported report agree');
+  assert.equal(cost(), '¥2.13 (một phần chưa nhận diện được)');
+  assert.match(app.evaluate(`buildObsReportHTML()`), /¥2\.13 \(một phần chưa nhận diện được\)/, 'card and exported report agree');
   app.evaluate(`state.analytics.summary.totalCostCny=0;renderObservability()`); await settle(3);
-  assert.equal(cost(), '未识别', 'nothing recognised is still shown as unknown');
+  assert.equal(cost(), 'Không được công nhận', 'nothing recognised is still shown as unknown');
   app.evaluate(`state.analytics.summary.totalCostCny=1.5;state.analytics.summary.costUnknownRuns=0;renderObservability()`); await settle(3);
   assert.equal(cost(), '¥1.50');
   assert.equal(app.evaluate(`window.lfT=(zh,en)=>en;obsDashboardCostText({cost:2.13,costKnown:false})`), '¥2.13 (partially unrecognized)');
@@ -74,8 +74,8 @@ test('cost card formats sub-cent amounts exactly like costLabel and the exported
   setup(app, { ...base, summary: { ...base.summary, totalCostCny: .004, costUnknownRuns: 1 }, deliveries: [] });
   const cost = () => app.document.querySelector('[data-obs-stat="cost"] .num')?.textContent;
   app.evaluate(`state.obsTab='overview';renderObservability()`); await settle(3);
-  assert.equal(cost(), '¥0.00400（部分未识别）', 'a partly priced ¥0.004 must not read as ¥0.00');
-  assert.match(app.evaluate(`buildObsReportHTML()`), /¥0\.00400（部分未识别）/);
+  assert.equal(cost(), '¥0.00400 (một phần chưa nhận diện được)', 'a partly priced ¥0.004 must not read as ¥0.00');
+  assert.match(app.evaluate(`buildObsReportHTML()`), /¥0\.00400 \(một phần chưa nhận diện được\)/);
   app.evaluate(`state.analytics.summary.costUnknownRuns=0;renderObservability()`); await settle(3);
   assert.equal(cost(), '¥0.00400');
 });
@@ -98,7 +98,7 @@ test('day / week / month views count in-progress runs whose finishedAt is the ze
     app.evaluate(`state.analytics.trend=${JSON.stringify(trend(key))};state.obsTrendGrain='${grain}';state.obsPeriodKey='${key}';state.obsTab='overview';renderObservability()`); await settle(3);
     const view = app.evaluate(`(()=>{const v=obsScopedView();return {n:v.traces.length,active:v.active,cost:Math.round(v.cost*100)/100}})()`);
     assert.deepEqual({ ...view }, { n: 3, active: 2, cost: 6.37 }, `${grain} view keeps the in-progress runs`);
-    assert.equal(cost(), '¥6.37（部分未识别）', `${grain} card matches the all-time card`);
+    assert.equal(cost(), '¥6.37 (một phần chưa nhận diện được)', `${grain} card matches the all-time card`);
   }
   assert.equal(app.evaluate(`obsTraceEventAt({createdAt:'2026-11-28T09:11:08Z',finishedAt:'${zero}'}).toISOString()`), '2026-11-28T09:11:08.000Z');
   assert.equal(app.evaluate(`obsTraceEventAt({createdAt:'${zero}'})`), null);

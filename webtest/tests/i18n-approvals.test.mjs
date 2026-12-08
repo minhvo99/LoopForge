@@ -100,7 +100,7 @@ test('Chinese approvals card keeps the original gate reason and stuck-at line', 
   const { app, html, reason } = await approvalCard('zh');
   t.after(app.close);
   assert.equal(reason,
-    `LOOP「${LOOP_NAME}」在这一步设置了人工门禁：「测试验证」已完成，需要有权限的成员检查结果后确认，确认后继续「发起 MR」；不通过可打回到「开发实现」重做。确认要求：只看测试报告`);
+    `LOOP「${LOOP_NAME}」在这一步设置了人工门禁：「测试验证」已完成，需要有权限的成员检查结果后确认，确认后继续「发起 MR」；不通过可打回到「开发实现」重做。Yêu cầu xác nhận:只看测试报告`);
   const card = new JSDOM(html).window.document.body.firstElementChild;
   assert.match(squash(card.querySelector('.ap-meta').textContent), /·卡在「人工验收」·刚刚进入等待$/);
   assert.match(card.textContent, /为什么需要人工确认/);
@@ -112,10 +112,10 @@ test('English approval displays the seeded welcome LOOP and its rework step in E
   t.after(app.close);
   const result = app.evaluate(`(() => {
     const workflow = {
-      id:'welcome-workflow', name:'平台验收 · 脚本与审批', nodes:[
-        {id:'prepare',name:'生成验收报告',type:'script'},
-        {id:'approve',name:'请确认验收报告',type:'approval',rejectTo:'prepare'},
-        {id:'finish',name:'完成验收',type:'script'},
+      id:'welcome-workflow', name:'Nghiệm thu nền tảng · Script và phê duyệt', nodes:[
+        {id:'prepare',name:'Tạo báo cáo nghiệm thu',type:'script'},
+        {id:'approve',name:'Vui lòng xác nhận báo cáo nghiệm thu',type:'approval',rejectTo:'prepare'},
+        {id:'finish',name:'Hoàn tất nghiệm thu',type:'script'},
       ],
     };
     const run={id:'run-welcome',status:'waiting',workflowSnapshot:workflow,nodes:{
@@ -133,7 +133,7 @@ test('English approval displays the seeded welcome LOOP and its rework step in E
   assert.match(result.reason, /Approving continues to “Finish acceptance”/);
   assert.match(result.button, /Send back to “Generate acceptance report” and rerun downstream/);
   assert.equal(result.customized, '用户自定义');
-  assert.equal(result.customLoop, '生成验收报告');
+  assert.equal(result.customLoop, 'Tạo báo cáo nghiệm thu');
 });
 
 test('gate reason without neighbours or LOOP name and waiting time read naturally in English', async (t) => {
@@ -335,5 +335,5 @@ test('bulk approve failures stay in Chinese in Chinese mode', async (t) => {
   await approve;
   await new Promise(r => setTimeout(r, 50));
   const last = [...app.document.querySelectorAll('.toast-item-msg')].pop();
-  assert.equal(last.textContent, `已通过 0 条，1 条失败：${LOOP_NAME}：工作项已交付闭环，请先重新打开后再触发 LOOP`);
+  assert.equal(last.textContent, `Đạt 0 Bài báo,1 Bài viết không thành công:${LOOP_NAME}：工作项已交付闭环，请先重新打开后再触发 LOOP`);
 });

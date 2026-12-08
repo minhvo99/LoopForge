@@ -37,7 +37,7 @@ test('Git HTTPS credentials are managed per host with write-only tokens and veri
   const dialog = app.document.querySelector('#gitHTTPCredentialDialog');
   const form = dialog.querySelector('form');
   assert.equal(form.elements.exposeToWorkspace, undefined, 'workspace credentials are always available');
-  assert.match(dialog.textContent, /Git 认证用户名（选填）/);
+  assert.match(dialog.textContent, /Tên người dùng xác thực Git/);
   assert.equal(dialog.querySelectorAll('.git-ssh-key-row').length, 2);
   assert.equal(dialog.querySelector('[data-http-cred-edit="managed-internal"]'), null, 'the managed credential is read-only');
   assert.equal(dialog.querySelector('[data-http-cred-delete="managed-internal"]'), null);
@@ -175,5 +175,5 @@ test('generic HTTP credentials select the authorized endpoint and check a reposi
   assert.equal(dialog.open, true);
   assert.equal(repoCheck.hidden, true);
   assert.deepEqual(app.router.calls.find(call => call.path === `${endpoint}/plain-token/verify`).body, {repoUrl:remote});
-  assert.match(dialog.querySelector('.git-ssh-status').textContent, /仓库可读/);
+  assert.match(dialog.querySelector('.git-ssh-status').textContent, /Có thể đọc kho mã/);
 });

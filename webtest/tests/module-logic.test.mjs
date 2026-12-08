@@ -70,7 +70,7 @@ test('node properties panel shows the selected agent node and its bound role', a
   app.evaluate(`switchView('flow');state.selectedNode='node-1';renderProperties()`);
   await settle(2);
   const text = app.document.querySelector('#properties').textContent;
-  assert.match(text, /Agent 步骤 · node-1/);
+  assert.match(text, /Bước Agent · node-1/);
   assert.match(text, /Developer/);
-  assert.match(text, /这个节点没有声明需要校验的产物/);
+  assert.match(text, /Bước này tuyên bố không có đầu ra nào để kiểm tra/);
 });

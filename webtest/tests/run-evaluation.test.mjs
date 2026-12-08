@@ -42,14 +42,14 @@ test('evaluation follows server stages and ignores partial model output', async 
   for (const text of ['can', 'use', 'descriptive', 'IDs']) source.emit({ kind: 'thinking', text }, 'thought');
   source.emit({ stage: 'collecting' }, 'thought'); // Replay after reconnect.
   assert.doesNotMatch(pane.textContent, /descriptive/);
-  assert.match(status.textContent, /正在检查/);
+  assert.match(status.textContent, /Đang kiểm tra/);
 
   source.readyState = app.window.EventSource.CONNECTING;
   source.dispatchEvent(new app.window.Event('error'));
-  assert.match(status.textContent, /正在重新连接/);
+  assert.match(status.textContent, /Đang kết nối lại/);
   source.readyState = app.window.EventSource.OPEN;
   source.dispatchEvent(new app.window.Event('open'));
-  assert.match(status.textContent, /正在检查/);
+  assert.match(status.textContent, /Đang kiểm tra/);
 
   source.emit({ stage: 'validating' }, 'thought');
   assert.equal(pane.querySelector('[aria-current="step"]').textContent.trim(), "Xác minh và lưu");
@@ -134,16 +134,16 @@ test('recommendations preview the actual change and show the server writeback ou
   await app.evaluate(`loadRunEval('${run.id}')`);
 
   const firstFinding = pane.querySelectorAll('.run-eval-list')[0].firstElementChild;
-  assert.match(firstFinding.textContent, /交付完整/);
+  assert.match(firstFinding.textContent, /Bàn giao hoàn thiện/);
   assert.equal(firstFinding.querySelector('details').open, false);
   assert.equal(firstFinding.querySelector('pre').textContent, 'seq 42: <missing>');
-  assert.match(pane.querySelector('.run-eval-verdict').textContent, /未达标/);
+  assert.match(pane.querySelector('.run-eval-verdict').textContent, /Dưới ngưỡng/);
 
   const row = (id) => pane.querySelector(`[data-eval-recommendation="${id}"]`);
-  assert.match(row('append').textContent, /追加角色任务说明[\s\S]*审查角色[\s\S]*验证交付/);
+  assert.match(row('append').textContent, /Bổ sung hướng dẫn tác vụ cho vai trò[\s\S]*审查角色[\s\S]*验证交付/);
   assert.equal(row('append').querySelector('pre').textContent, prompt);
-  assert.match(row('limit').querySelector('dl').textContent, /最大返工次数0/);
-  assert.match(row('partial').textContent, /仅供参考/);
+  assert.match(row('limit').querySelector('dl').textContent, /Số lần làm lại tối đa0/);
+  assert.match(row('partial').textContent, /Chỉ để tham khảo/);
   assert.equal(row('partial').querySelector('[data-apply-eval]'), null);
 
   row('append').querySelector('details').open = true;
@@ -154,16 +154,16 @@ test('recommendations preview the actual change and show the server writeback ou
 
   app.evaluate(`window.afConfirm = async (options) => { window.lastEvalConfirmation = options; return true; }`);
   await row('append').querySelector('[data-apply-eval]').onclick();
-  assert.match(app.window.lastEvalConfirmation.message, /角色 · 审查角色[\s\S]*项目的评测副本/);
+  assert.match(app.window.lastEvalConfirmation.message, /Vai trò · 审查角色[\s\S]*bản sao đánh giá của dự án/);
   assert.deepEqual(calls()[0].body, { evalId: 'eval-1', recommendationIds: ['append'] });
   assert.match(row('append').querySelector('[role="alert"]').textContent, /该角色已被移除/);
   assert.equal(row('append').querySelector('details').open, true);
-  assert.doesNotMatch(app.document.body.textContent, /建议已回写/);
+  assert.doesNotMatch(app.document.body.textContent, /Đã áp dụng đề xuất/);
 
   app.router.post('/api/runs/run-eval/eval/apply', resultWith({ status: 'applied', appliedTargetId: 'reviewer-project' }));
   app.router.get('/api/agents', [{ id: 'reviewer-project', name: '审查角色（评测副本）' }]);
   await row('append').querySelector('[data-apply-eval]').onclick();
-  assert.match(row('append').textContent, /已回写[\s\S]*审查角色（评测副本）/);
+  assert.match(row('append').textContent, /Đã áp dụng[\s\S]*审查角色（评测副本）/);
   assert.equal(row('append').querySelector('[data-open-eval-target]').dataset.openEvalId, 'reviewer-project');
   assert.equal(row('append').querySelector('[data-apply-eval]'), null);
 });
@@ -186,12 +186,12 @@ test('recommendations whose targetId names a node show the LOOP or role the serv
   const pane = mount(app);
   await app.evaluate(`loadRunEval('${run.id}')`);
   const row = (id) => pane.querySelector(`[data-eval-recommendation="${id}"]`);
-  assert.match(row('retry').querySelector('.run-eval-target').textContent, /LOOP\s*交付流程/);
-  assert.match(row('prompt').querySelector('.run-eval-target').textContent, /角色\s*审查角色/);
+  assert.match(row('retry').querySelector('.run-eval-target').textContent, /LOOP\s*Quy trình bàn giao/);
+  assert.match(row('prompt').querySelector('.run-eval-target').textContent, /Vai trò\s*审查角色/);
 
   app.evaluate(`window.afConfirm = async (options) => { window.lastEvalConfirmation = options; return true; }`);
   await row('retry').querySelector('[data-apply-eval]').onclick();
-  assert.match(app.window.lastEvalConfirmation.message, /LOOP · 交付流程/);
+  assert.match(app.window.lastEvalConfirmation.message, /LOOP · Quy trình bàn giao/);
 });
 
 test('a rejected start follows the evaluation that is already running', async (t) => {

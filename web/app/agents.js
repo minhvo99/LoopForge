@@ -393,11 +393,11 @@ function selectAgent(a,rerender=true){
 }
 function roleSharingImpact(role){
   const skills=(state.data?.skills||[]).filter(skill=>skill.projectId===role.projectId&&(role.skills||[]).includes(skill.id));
-  const sharing=skills.filter(skill=>!skill.shared).map(skill=>skill.name||skill.id).join(lfT('、',', '));
-  const shared=skills.filter(skill=>skill.shared).map(skill=>skill.name||skill.id).join(lfT('、',', '));
+  const sharing=skills.filter(skill=>!skill.shared).map(skill=>skill.name||skill.id).join(lfT('、',', ',', '));
+  const shared=skills.filter(skill=>skill.shared).map(skill=>skill.name||skill.id).join(lfT('、',', ',', '));
   const scope=lfT('其他项目可在共享角色中选用此角色。随角色共享的技能将装入平台上所有用户的对话和定时任务，包括其他项目和未选项目的对话。', 'Other projects can select this role. Sharing its skills loads them for conversations and scheduled tasks across the platform, including other projects and conversations without a project.');
-  const skillsToShare=sharing?lfT(`将同时共享的技能：${sharing}。`,`Skills this will share: ${sharing}.`):lfT('没有新增的随角色共享技能。','There are no additional skills to share.');
-  const existing=shared?lfT(`已共享的绑定技能：${shared}。`,`Already shared skills: ${shared}.`):'';
+  const skillsToShare=sharing?lfT(`将同时共享的技能：${sharing}。`,`Skills this will share: ${sharing}.`,`Kỹ năng sẽ được chia sẻ cùng: ${sharing}.`):lfT('没有新增的随角色共享技能。','There are no additional skills to share.');
+  const existing=shared?lfT(`已共享的绑定技能：${shared}。`,`Already shared skills: ${shared}.`,`Kỹ năng đã gắn và đã chia sẻ: ${shared}.`):'';
   const unshare=lfT('撤回角色后，其他项目将不能再选用它。请检查已引用它的流程。已共享的技能仍由能力资产中的共享状态控制，技能更新影响后续载入。','Unsharing removes the role from other projects’ choices. Review workflows already using it. Shared skills follow the sharing setting in Capability assets, and updates apply the next time they load.');
   return {sharing,description:[scope,skillsToShare,existing,unshare].filter(Boolean).join(' '),unshare};
 }
@@ -502,7 +502,7 @@ function openAgentWizard(agent=null,initialStep=1,{loaded=false}={}){
 }
 function agentSlugSuffix(){return Math.random().toString(36).slice(2,6).padEnd(4,'0')}
 function agentSlugFromName(name,suffix){
-  const base=String(name||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32).replace(/-+$/,'')||'role';
+  const base=String(name||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/gi,'d').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,32).replace(/-+$/,'')||'role';
   return `${base}-${suffix||agentSlugSuffix()}`;
 }
 function agentIdTaken(id){

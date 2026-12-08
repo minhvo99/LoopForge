@@ -78,14 +78,14 @@ function issueExecution(i){
   const p=(state.data.projects||[]).find(x=>x.id===i.projectId),task=latestIssueTask(i),run=latestIssueRun(i,task)||(state.issueDetailData?.run?.id&&state.issueDetailData.issue?.id===i.id?state.issueDetailData.run:null),workflowId=i.workflowId||defaultSOPForIssue(i),w=(state.data.workflows||[]).find(x=>x.id===workflowId);
   return {project:p,task,run,workflow:w}
 }
-const SOP_LANES=[{id:'product',label:"Sản phẩm"},{id:'frontend',label:"Frontend"},{id:'backend',label:"Backend"},{id:'design',label:"Nhà thiết kế"},{id:'repair',label:"Sửa"}];
+const SOP_LANES=[{id:'product',label:"Sản phẩm"},{id:'frontend',label:"Frontend"},{id:'backend',label:"Backend"},{id:'design',label:"Thiết kế"},{id:'repair',label:"Sửa"}];
 function normalizeSOPLane(raw){
   const v=String(raw||'').trim().toLowerCase();
-  if(['product',"Sản phẩm",'prd'].includes(v))return 'product';
-  if(['frontend','front',"Frontend"].includes(v))return 'frontend';
-  if(['backend','back',"Backend"].includes(v))return 'backend';
-  if(['design',"Nhà thiết kế",'uiux'].includes(v))return 'design';
-  if(['repair','fix','issue','bugfix',"Sửa","Bug"].includes(v))return 'repair';
+  if(['product','产品','sản phẩm','prd'].includes(v))return 'product';
+  if(['frontend','front','前端'].includes(v))return 'frontend';
+  if(['backend','back','后端'].includes(v))return 'backend';
+  if(['design','设计','thiết kế','uiux'].includes(v))return 'design';
+  if(['repair','fix','issue','bugfix','修复','缺陷','sửa','bug'].includes(v))return 'repair';
   return 'other';
 }
 function inferSOPLane(wf){
@@ -99,7 +99,7 @@ function inferSOPLane(wf){
   if(/issue-fix|缺陷修复/.test(hay))return 'repair';
   return 'other';
 }
-function sopLaneLabel(lane){return ({product:"Sản phẩm",frontend:"Frontend",backend:"Backend",design:"Nhà thiết kế",repair:"Sửa",other:"Khác"})[lane]||"Khác"}
+function sopLaneLabel(lane){return ({product:"Sản phẩm",frontend:"Frontend",backend:"Backend",design:"Thiết kế",repair:"Sửa",other:"Khác"})[lane]||"Khác"}
 function laneStatusLabel(status){return ({not_started:"Chưa bắt đầu",active:"Đang thực hiện",waiting:"Cần xem xét lại",attention:"Cần chú ý",succeeded:"Đã hoàn thành",closed:"Đã hoàn thành"})[status]||status||"Chưa bắt đầu"}
 function isRequirementWorkItem(issue){
   const kind=String(issue?.kind||'').toLowerCase();
@@ -343,7 +343,7 @@ function issueOutcome(i){
   const health=issueRunHealth(i),stage=issueCurrentStage(i);
   if(issueManuallyClosed(i))return{key:'closed',short:"Đã đóng",title:"Yêu cầu đã đóng",body:"Yêu cầu này được đóng thủ công trong LoopForge. Mở lại nó để tiếp tục chỉnh sửa hoặc chạy."};
   if(issueTrackerClosed(i)&&!issueMergedDelivery(i))return{key:'closed',short:"Đã đóng",title:gongfengIssueClosed(i)?"Gongfeng đã ngừng hoạt động":"Hạng mục công việc bên ngoài đã đóng",body:"Mở lại hạng mục công việc ở hệ thống bên ngoài và đợi đồng bộ trạng thái trước khi chạy."};
-  if(deliveryLocked(i)){const label=deliveryLockedLabel(i);const short=label==="MR đã được sáp nhập"?"Hợp nhất":label==="Merged into base"?"Merged into base":label==="Đóng"?"Đóng":"đã bàn giao";return{key:'closed',short,title:label,body:label==="MR đã được sáp nhập"?"MR liên quan đã được hợp nhất vào nhánh mặc định. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác.":label==="Merged into base"?"MR liên quan đã được sáp nhập vào nhánh tích hợp, nhưng chưa vào nhánh mặc định. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác.":label==="Đóng"?"Yêu cầu đã đóng. Để tiếp tục thay đổi hoặc chạy nó, hãy kích hoạt lại để bắt đầu chạy LOOP mới.":"Tất cả các LOOP đều được thông qua. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác."};}
+  if(deliveryLocked(i)){const label=deliveryLockedLabel(i);const short=label==="MR đã hợp nhất"?"Hợp nhất":label==="Đã hợp nhất vào nhánh tích hợp"?"Đã hợp nhất vào nhánh tích hợp":label==="Đóng"?"Đóng":"đã bàn giao";return{key:'closed',short,title:label,body:label==="MR đã hợp nhất"?"MR liên quan đã được hợp nhất vào nhánh mặc định. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác.":label==="Đã hợp nhất vào nhánh tích hợp"?"MR liên quan đã được sáp nhập vào nhánh tích hợp, nhưng chưa vào nhánh mặc định. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác.":label==="Đóng"?"Yêu cầu đã đóng. Để tiếp tục thay đổi hoặc chạy nó, hãy kích hoạt lại để bắt đầu chạy LOOP mới.":"Tất cả các LOOP đều được thông qua. Nếu bạn cần tiếp tục sửa đổi, vui lòng sử dụng trình kích hoạt lại để mở một LOOP khác."};}
   if((i.status||'')==='done')return{key:'closed',short:stage.label==="Đã bàn giao"?"đã bàn giao":"Đã hoàn thành",title:stage.label==="Đã bàn giao"?"Đã bàn giao":"Yêu cầu hoàn thành",body:stage.label==="Đã bàn giao"?"Tất cả các LOOP đều được thông qua. Nếu bạn cần tiếp tục sửa đổi, vui lòng mở lại nó trước khi kích hoạt LOOP mới.":"Yêu cầu hoàn thành."};
   if(clarificationNeedsConfirm(i)){
     return{key:'confirm',short:"Cần xem xét lại",title:"Xác nhận tóm tắt làm rõ và ghi lại số ban đầu",body:"Tóm tắt được thêm vào ghi chú nền tảng. Sau khi xác nhận việc ghi lại vấn đề ban đầu (dưới dạng nhận xét), bạn có thể kích hoạt LOOP yêu cầu."};
@@ -371,14 +371,14 @@ function issueTrackerClosed(i){
   if(String(i?.status||'').toLowerCase()==='closed'&&String(i?.closeSource||'').toLowerCase()==='external')return true;
   if(gongfengIssueClosed(i))return true;
   const s=issueExternalState(i);
-  return s==='closed'||s==="Đã đóng";
+  return s==='closed'||s==='已关闭'||s==='đã đóng';
 }
 function issueInPlanning(i){
   const s=issueExternalState(i);
-  return s==='planned'||s==="Kế hoạch"||s==='planning';
+  return s==='planned'||s==='规划中'||s==='planning';
 }
 function issueExternallyDone(i){
-  return ['done',"Đã hoàn thành","Xong","Hợp nhất","Hợp nhất"].includes(issueExternalState(i));
+  return ['done','已完成','完成','合入','已合入','đã hoàn thành'].includes(issueExternalState(i));
 }
 function deliveryMRLinked(i){return deliveryMRList(i).length>0}
 // 待处理 MR：已创建但还没合入的 MR（opened/reopened）。状态未知的历史 MR 不计入，避免数字虚高。
@@ -391,7 +391,7 @@ function deliveryMRList(i){
   const url=String(i?.deliveryMrUrl||'').trim();
   return url?[withRef({url,state:i?.deliveryMrState||''})]:[];
 }
-const deliveryMRStateText={merged:"Hợp nhất",integrated:"Merged into base",opened:"Đang chờ hợp nhất",reopened:"Đang chờ hợp nhất",closed:"Đã đóng"};
+const deliveryMRStateText={merged:"Hợp nhất",integrated:"Đã hợp nhất vào nhánh tích hợp",opened:"Đang chờ hợp nhất",reopened:"Đang chờ hợp nhất",closed:"Đã đóng"};
 function deliveryMRButtons(issue,{cls='button ghost small'}={}){
   const list=deliveryMRList(issue);
   return list.map(mr=>{
@@ -408,8 +408,8 @@ function deliveryLockedLabel(i){
   // 旧版手动关闭会写入 deliveryState=merged、deliveryMrState=closed，但没有 MR 链接。
   if(!deliveryMRLinked(i))return state==='closed'?"Đã đóng":"Đã bàn giao";
   switch(state){
-    case 'merged':return "MR đã được sáp nhập";
-    case 'integrated':return "Merged into base";
+    case 'merged':return "MR đã hợp nhất";
+    case 'integrated':return "Đã hợp nhất vào nhánh tích hợp";
     case 'closed':return "MR đã đóng";
     default:return "Đã bàn giao";
   }
@@ -418,7 +418,7 @@ function deliveryLockedLabel(i){
 function issueMergedDelivery(i){
   if(!deliveryLocked(i))return false;
   const label=deliveryLockedLabel(i);
-  return label==="MR đã được sáp nhập"||label==="Merged into base";
+  return label==="MR đã hợp nhất"||label==="Đã hợp nhất vào nhánh tích hợp";
 }
 // 对话里直接改代码的需求：只在对话工作区里做，没有派发过 LOOP。对话工作区没有节点，
 // 状态按 MR 交付推进；会话删除后工作区记录可能已经不在，所以也认需求上记的来源会话。
@@ -432,10 +432,10 @@ function conversationWorkspaceIssue(i,run=issueExecution(i).run){
 function conversationIssueStage(i){
   const states=deliveryMRList(i).map(m=>String(m.state||'').toLowerCase());
   if(states.length){
-    if(states.every(s=>s==='merged'))return{key:'closed',label:"MR đã được sáp nhập",short:"Hợp nhất",width:100,hint:"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh mặc định"};
-    if(states.every(s=>s==='merged'||s==='integrated'))return{key:'closed',label:"Merged into base",short:"Merged into base",width:100,hint:"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh tích hợp và chưa vào nhánh mặc định."};
+    if(states.every(s=>s==='merged'))return{key:'closed',label:"MR đã hợp nhất",short:"Hợp nhất",width:100,hint:"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh mặc định"};
+    if(states.every(s=>s==='merged'||s==='integrated'))return{key:'closed',label:"Đã hợp nhất vào nhánh tích hợp",short:"Đã hợp nhất vào nhánh tích hợp",width:100,hint:"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh tích hợp và chưa vào nhánh mặc định."};
     if(states.every(s=>s==='closed'))return{key:'closed',ended:true,label:"MR đã đóng",short:"MR đã đóng",width:100,hint:"MR đã bị đóng mà không được sáp nhập. Vui lòng gửi lại trong cuộc trò chuyện nếu bạn cần tiếp tục."};
-    return{key:'active',label:"MR được sáp nhập",short:"Đang chờ hợp nhất",width:60,hint:"Cuộc hội thoại đã được gửi tới MR và các yêu cầu sẽ tự động được hoàn thành sau khi sáp nhập vào nhánh mặc định."};
+    return{key:'active',label:"MR chờ hợp nhất",short:"Đang chờ hợp nhất",width:60,hint:"Cuộc hội thoại đã được gửi tới MR và các yêu cầu sẽ tự động được hoàn thành sau khi sáp nhập vào nhánh mặc định."};
   }
   const status=String(i?.status||'').toLowerCase();
   if(status==='done')return{key:'closed',label:"Đã hoàn thành",short:"Đã hoàn thành",width:100,hint:"Yêu cầu hoàn thành"};

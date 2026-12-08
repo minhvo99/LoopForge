@@ -26,13 +26,13 @@ test('stacked charts announce each category and its actual series value', async 
       return label;
     });
   })()`);
-  for (const [label, category] of [[labels[0], '12月'], [labels[1], 'Alice']]) {
+  for (const [label, category] of [[labels[0], 'Tháng 12'], [labels[1], 'Alice']]) {
     assert.doesNotMatch(label, /NaN/);
     const values = Array.from(label.matchAll(new RegExp(category + '的数据是(\\d+)[；。]', 'g')), match => Number(match[1]));
     assert.deepEqual(values, [7, 2, 0]);
   }
-  assert.match(labels[2], /12月的数据是46\.7；/);
-  assert.match(labels[2], /12月的数据是13\.3；/);
+  assert.match(labels[2], /Tháng 12的数据是46\.7；/);
+  assert.match(labels[2], /Tháng 12的数据是13\.3；/);
 });
 
 test('observability chart options expose meaningful series, labels, tooltips, and statistics', async (t) => {

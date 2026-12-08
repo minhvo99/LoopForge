@@ -21,9 +21,9 @@ test('project wizard creates a project, binds a repository, skips optional steps
     el.value = value;
     el.dispatchEvent(new app.window.Event('input', { bubbles: true }));
   };
-  assert.match(host().textContent, /基本信息/);
+  assert.match(host().textContent, /Thông tin cơ bản/);
   input('name', 'Web Console');
-  assert.match(host().querySelector('[data-pw-name-pill]').textContent, /已填写/);
+  assert.match(host().querySelector('[data-pw-name-pill]').textContent, /Đã điền/);
   host().querySelector('[data-pw-action="next"]').click();
   await settle(8);
   assert.equal(host().querySelector('.pw-dialog').dataset.pwStep, 'repos');
@@ -65,10 +65,10 @@ test('wizard validates names and repository URLs with actionable errors', async 
     openProjectWizard();
   `);
   await app.evaluate(`projectWizardNext()`);
-  assert.match(app.document.querySelector('#projectWizard [role="alert"]').textContent, /项目名称不能为空/);
+  assert.match(app.document.querySelector('#projectWizard [role="alert"]').textContent, /Tên dự án không được để trống/);
   app.evaluate(`projectWizard.step='repos';projectWizard.projectId='project-1';renderProjectWizard()`);
   await app.evaluate(`projectWizardAddRepo()`);
-  assert.match(app.document.querySelector('#projectWizard [role="alert"]').textContent, /请先粘贴 Git 仓库地址/);
+  assert.match(app.document.querySelector('#projectWizard [role="alert"]').textContent, /Vui lòng dán địa chỉ kho Git trước/);
 });
 
 test('without a TAPD integration the wizard goes from members straight to done', async (t) => {

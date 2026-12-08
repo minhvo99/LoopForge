@@ -70,7 +70,7 @@ test('credential wizard selects a provider, validates input, saves, and finishes
   await settle(3);
   wizard().querySelector('[data-wizard-next]').click();
   await settle(6);
-  assert.match(wizard().textContent, /已保存/);
+  assert.match(wizard().textContent, /Đã lưu/);
   wizard().querySelector('[data-wizard-done]').click();
   assert.ok(app.router.calls.some((call) => call.path === '/api/users/1/credentials'));
 });
@@ -88,7 +88,7 @@ test('English executor setup localizes each provider form and key guide', async 
     assert.equal(dialog.getAttribute('aria-label'), `Add ${name}`);
     assert.equal(dialog.querySelector('h3').textContent, `Add ${name}`);
     assert.equal(dialog.querySelector('[data-wizard-next]').textContent, 'Save executor');
-    assert.equal(dialog.querySelector('summary').textContent, 'How to get an API Key');
+    assert.equal(dialog.querySelector('summary').textContent, 'Cách lấy khóa');
     const copy = [dialog.textContent, ...Array.from(dialog.querySelectorAll('[placeholder]'), el => el.placeholder)];
     assert.doesNotMatch(copy.join('\n'), /\p{Script=Han}/u, name);
     if (key === 'codeBuddyApiKey') {
@@ -118,7 +118,7 @@ test('Antigravity shows the Base URL guidance for the selected protocol in setup
   assert.equal(wizardProtocol.value, 'gemini');
   baseURL(wizard, gemini, /留空直连官方服务.*\/v1beta/);
   enter(wizardProtocol, 'chat');
-  const wizardURL = baseURL(wizard, gateway, /OpenAI 兼容网关必填/);
+  const wizardURL = baseURL(wizard, gateway, /Cần có cổng tương thích OpenAI/);
   enter(wizardURL, 'https://proxy.example.test/gemini');
   enter(wizardProtocol, 'gemini');
   assert.equal(baseURL(wizard, gemini, /留空直连官方服务/).value, 'https://proxy.example.test/gemini');
@@ -127,12 +127,12 @@ test('Antigravity shows the Base URL guidance for the selected protocol in setup
   const row = app.document.querySelector('[data-credential-row="agentCli.agy"]');
   row.querySelector('.credential-row-main').click();
   const editProtocol = row.querySelector('select[name="protocol"]');
-  baseURL(row, gateway, /OpenAI 兼容网关必填/);
+  baseURL(row, gateway, /Cần có cổng tương thích OpenAI/);
   enter(editProtocol, 'gemini');
   assert.equal(baseURL(row, gemini, /留空直连官方服务/).value, 'https://proxy.example.test/v1');
   row.querySelector('[data-credential-act="cancel"]').click();
   assert.equal(editProtocol.value, 'chat');
-  baseURL(row, gateway, /OpenAI 兼容网关必填/);
+  baseURL(row, gateway, /Cần có cổng tương thích OpenAI/);
 });
 
 test('Claude Code credentials show and save the chosen auth method on setup and edit', async (t) => {
@@ -254,7 +254,7 @@ test('CodeBuddy wizard supports a custom Base URL alongside its network environm
   assert.equal(endpoint.required, false);
   assert.equal(endpoint.value, '');
   assert.equal(guideLink().getAttribute('href'), 'https://copilot.tencent.com/profile/');
-  assert.match(guideLink().textContent, /国内站/);
+  assert.match(guideLink().textContent, /Trung Quốc/);
   assert.equal(hintLink().getAttribute('href'), 'https://copilot.tencent.com/profile/');
 
   const secret = pane().querySelector('input[name="secret"]');
@@ -262,7 +262,7 @@ test('CodeBuddy wizard supports a custom Base URL alongside its network environm
   secret.dispatchEvent(new app.window.Event('input', { bubbles: true }));
   const hint = pane().querySelector('[data-credential-hint="secret"]');
   assert.equal(hint.className, 'is-warn');
-  assert.match(hint.textContent, /第三方/);
+  assert.match(hint.textContent, /bên thứ ba/);
   const next = app.document.querySelector('#credentialWizard [data-wizard-next]');
   assert.equal(next.disabled, false, 'the warning never blocks saving');
   assert.equal(endpoint.value, '');
@@ -325,7 +325,7 @@ test('CodeBuddy inline editor changes only the network environment and keeps the
   app.router.put('/api/users/1/credentials', { id: 1, username: 'tester', codeBuddyApiKeyConfigured: true });
   await app.evaluate(`renderPersonalSettings()`);
   const row = app.document.querySelector('[data-credential-row="codeBuddyApiKey"]');
-  assert.match(row.querySelector('.credential-row-who small').textContent, /网络环境iOA/);
+  assert.match(row.querySelector('.credential-row-who small').textContent, /MạngiOA/);
   row.querySelector('.credential-row-main').click();
   const select = row.querySelector('select[name="extra"]');
   const save = row.querySelector('[data-credential-act="save"]');
@@ -535,18 +535,18 @@ test('CodeBuddy inline editor rewrites an old china value to internal without re
   app.router.put('/api/users/1/credentials', { id: 1, username: 'tester', codeBuddyApiKeyConfigured: true, codeBuddyInternetEnvironment: 'internal' });
   await app.evaluate(`renderPersonalSettings()`);
   const row = () => app.document.querySelector('[data-credential-row="codeBuddyApiKey"]');
-  assert.match(row().querySelector('.credential-row-who small').textContent, /「china」无法识别/);
+  assert.match(row().querySelector('.credential-row-who small').textContent, /china.{1,2}Không nhận dạng được/);
   row().querySelector('.credential-row-main').click();
   const select = row().querySelector('select[name="extra"]');
   const save = row().querySelector('[data-credential-act="save"]');
   assert.equal(select.value, 'internal', 'the old value preselects what it meant');
   assert.equal(save.disabled, false, 'the stored text still needs rewriting, so saving is allowed as shown');
-  assert.match(row().querySelector('[data-credential-env-hint]').textContent, /「china」无法识别/);
+  assert.match(row().querySelector('[data-credential-env-hint]').textContent, /china"Không thể nhận dạng/);
   save.click();
   await settle(6);
   const saved = app.router.calls.find((call) => call.path === '/api/users/1/credentials');
   assert.deepEqual(saved.body, { codeBuddyApiKey: '', codeBuddyInternetEnvironment: 'internal' });
-  assert.match(row().querySelector('.credential-row-who small').textContent, /网络环境国内站/);
+  assert.match(row().querySelector('.credential-row-who small').textContent, /MạngTrung Quốc/);
 });
 
 test('credential panel filters, expands, validates, reveals secrets, and confirms deletion', async (t) => {
@@ -576,7 +576,7 @@ test('credential panel filters, expands, validates, reveals secrets, and confirm
   row.querySelector('[data-credential-act="undelete"]')?.click();
   await app.evaluate(`refreshGitTokenStatus({announce:true})`);
   app.evaluate(`revealCredentialRow('gitToken');repaintCredentialRow('gitToken');flashCredentialRow('gitToken')`);
-  assert.match(panel.textContent, /工蜂|校验/);
+  assert.match(panel.textContent, /Token hợp lệ|Xác minh/);
 });
 
 test('Git token verification rejects invalid tokens before save and accepts valid ones', async (t) => {

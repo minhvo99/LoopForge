@@ -1011,7 +1011,7 @@ function conversationHeadState(issue){
   if(issueTrackerClosed(issue)&&!issueMergedDelivery(issue))return{tone:'',label:st.label,hint:"Hạng mục công việc bên ngoài đã đóng"};
   if(deliveryLocked(issue)){
     const merged=issueMergedDelivery(issue);
-    return{tone:merged?'closed':'',label:st.label,hint:st.label==="Merged into base"?"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh tích hợp và chưa vào nhánh mặc định.":merged?"MR do cuộc trò chuyện gửi đã được hợp nhất và các yêu cầu đã được gửi":"Nhu cầu đã kết thúc, vui lòng mở lại nếu cần tiếp tục."};
+    return{tone:merged?'closed':'',label:st.label,hint:st.label==="Đã hợp nhất vào nhánh tích hợp"?"MR do cuộc trò chuyện gửi đã được hợp nhất vào nhánh tích hợp và chưa vào nhánh mặc định.":merged?"MR do cuộc trò chuyện gửi đã được hợp nhất và các yêu cầu đã được gửi":"Nhu cầu đã kết thúc, vui lòng mở lại nếu cần tiếp tục."};
   }
   const c=conversationIssueStage(issue);
   return{tone:c.ended?'':c.key,label:c.label,hint:c.hint};

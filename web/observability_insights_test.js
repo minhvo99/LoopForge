@@ -29,7 +29,7 @@ assert.match(ctx.costLabel(0,false),/未识别/);
 assert.equal(ctx.costLabel(0,true),'¥0.00');
 assert.equal(ctx.costLabel(.007,true),'¥0.00700');
 assert.equal(ctx.obsFormatTrendValue(12.5,'cost'),'¥12.50');
-assert.match(ctx.costLabel(0.5,false),/部分未识别/);
+assert.match(ctx.costLabel(0.5,false),/một phần chưa nhận diện được/);
 ctx.state.obsTrendGrain='day';ctx.state.obsPeriodKey='2026-10-08';
 ctx.state.analytics={runTraces:[
   {origin:'external',status:'succeeded',tokens:100,durationMs:5000,costKnown:false,finishedAt:'2026-10-08T01:00:00Z'},
@@ -70,8 +70,8 @@ assert.ok(ctx.obsPeriodChoices().includes('2026-10-08'));
 const usage={sessionUsage:{tokens:123,reportedReplies:1,missingReplies:2},collaborativeUsage:{tokens:50,reportedReplies:1}};
 assert.equal(ctx.obsActivityUsageCard(usage,false).value,'123');
 assert.equal(ctx.obsActivityUsageCard(usage,true).value,'50');
-assert.match(ctx.obsActivityUsageCard(usage,false).foot,/2 条回复未采集/);
-assert.equal(ctx.obsActivityUsageCard({sessionUsage:{missingReplies:1}},false).value,"Chưa thu thập");
+assert.match(ctx.obsActivityUsageCard(usage,false).foot,/2 câu trả lời chưa có số liệu/);
+assert.equal(ctx.obsActivityUsageCard({sessionUsage:{missingReplies:1}},false).value,"未采集");
 assert.equal(ctx.obsActivityUsageCard({sessionUsage:{}},false).value,'0');
 assert.equal(ctx.obsActivityUsageCard(null,false).value,'—');
 
@@ -94,9 +94,9 @@ assert.match(monthlyUsage,/Oct 2026 cost/);
 assert.match(monthlyUsage,/Oct 2026 workspaces/);
 assert.match(monthlyUsage,/0 this month/);
 ctx.lfT = zh => zh;
-assert.equal(ctx.obsPeriodRange('2026-10').label,'2026年10月');
-assert.match(ctx.obsActivityKpis(),/输入 0 \/ 输出 0/);
-assert.match(ctx.obsUsageKpis({period:true}),/10月运行/);
+assert.equal(ctx.obsPeriodRange('2026-10').label,"Tháng 10 năm 2026");
+assert.match(ctx.obsActivityKpis(),/Đầu vào 0 \/ Đầu ra 0/);
+assert.match(ctx.obsUsageKpis({period:true}),/Tháng 10运行/);
 
 // Unknown conversation costs must remain partial in totals and period views.
 ctx.state.obsTrendGrain='all';
@@ -130,7 +130,7 @@ assert.match(ctx.costLabel(0,false),/未识别/);
 const zhReport=ctx.buildObsReportHTML();
 assert.match(zhReport,/<html lang="zh-CN">/);
 assert.match(zhReport,/用量分析报告/);
-assert.match(zhReport,/交付明细/);
+assert.match(zhReport,/Chi tiết bàn giao/);
 
 // GitHub uses /pull/<n>; Gongfeng and GitLab MRs end in /-/merge_requests/<n> even when
 // the path contains a pull segment, so they must stay "!" references.

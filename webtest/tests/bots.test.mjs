@@ -93,7 +93,7 @@ test('bot editor validates, creates, selects a target, sends a test, and renders
       lastError:'network down',createdAt:'2026-10-20T10:00:00Z'}];
     renderBots();
   `);
-  assert.match(host().textContent, /发送失败/);
+  assert.match(host().textContent, /Gửi không thành công/);
   assert.match(host().textContent, /network down/);
   host().querySelector('[data-delivery-retry="delivery-1"]').click();
   await settle(4);
@@ -120,7 +120,7 @@ test('bot pure helpers enforce permissions, filtering, and status labels', async
   assert.equal(JSON.stringify(values.filtered), JSON.stringify(['研发群']));
   assert.equal(values.type, "Trò chuyện nhóm");
   assert.equal(values.failed, "Gửi không thành công");
-  assert.match(values.message, /回复失败/);
+  assert.match(values.message, /Trả lời không thành công/);
   assert.match(values.target, /Alice/);
   assert.equal(values.allowed, true);
 });
@@ -167,13 +167,13 @@ test('feishu bot is created read-only and confirms its enterprise', async (t) =>
   assert.equal(app.evaluate(`botUI.step`), 2);
   await settle(6);
   assert.match(host().textContent, /tenant-1/);
-  assert.match(host().textContent, /与平台查询一致/);
+  assert.match(host().textContent, /Phù hợp với truy vấn nền tảng/);
   host().querySelector('#botTenantConfirm').click();
   await settle(8);
   const confirm = app.router.calls.find(c => c.path === '/api/notification-bots/bot-fs/tenant/confirm').body;
   assert.equal(confirm.tenantKey, 'tenant-1');
   assert.equal(confirm.configVersion, 1);
-  assert.match(host().textContent, /企业已确认/);
+  assert.match(host().textContent, /Doanh nghiệp xác nhận/);
 });
 
 test('records offer confirm and resend for unknown deliveries', async (t) => {
@@ -192,8 +192,8 @@ test('records offer confirm and resend for unknown deliveries', async (t) => {
   await app.evaluate(`loadBotInteractions()`);
   await settle(4);
   const host = app.document.querySelector('#botsContent');
-  assert.match(host.textContent, /送达待核对/);
-  assert.match(host.textContent, /会话回复授权已过期/);
+  assert.match(host.textContent, /Đã giao để kiểm định/);
+  assert.match(host.textContent, /Ủy quyền trả lời phiên đã hết hạn/);
   assert.ok(host.querySelector('[data-interaction-confirm="i-unknown"]'));
   assert.ok(host.querySelector('[data-interaction-resend="i-unknown"]'));
   assert.equal(host.querySelector('[data-interaction-resend="i-expired"]'), null);
@@ -348,7 +348,7 @@ test('records hide manual actions for text removed by the retention cleanup', as
   await app.evaluate(`loadBotInteractions()`);
   await settle(4);
   const host = app.document.querySelector('#botsContent');
-  assert.match(host.textContent, /正文已按保留期清理/);
+  assert.match(host.textContent, /Văn bản đã được làm sạch theo thời gian lưu giữ/);
   assert.equal(host.querySelector('[data-interaction-resend="i-purged"]'), null);
   assert.ok(host.querySelector('[data-interaction-resend="i-live"]'));
   app.evaluate(`botUI.recordsTab='deliveries';botUI.deliveries=[{id:'d-purged',botId:'bot-r',status:'failed',eventType:'failed',targetName:'群',contentSource:'purged',createdAt:'2026-01-01T00:00:00Z'}];renderBots()`);

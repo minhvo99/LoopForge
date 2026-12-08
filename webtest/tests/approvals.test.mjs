@@ -39,13 +39,13 @@ test('approval helpers explain gates, failures, pauses, and contextual payloads'
   assert.match(result.reason, /确认后继续「发布」/);
   assert.match(result.sections, /检查截图|视觉差异|按钮颜色|截图 1/);
   assert.match(result.buttons, /退回上游「构建」/);
-  assert.match(result.context.reason, /人工补充上下文/);
+  assert.match(result.context.reason, /Ngữ cảnh được thêm thủ công/);
   assert.match(result.paused, /运行已暂停/);
   assert.doesNotMatch(result.recovery, /data-pass-node|data-approve/);
   assert.match(result.recovery, /重试当前节点/);
   assert.match(result.agentRecovery, /重试当前节点/);
   assert.match(result.agentRecovery, /去配置 CodeBuddy API Key/);
-  assert.match(result.callout, /等待人工确认/);
+  assert.match(result.callout, /Đang chờ phê duyệt của con người/);
   assert.match(result.retryPanel, /重试失败节点/);
   assert.equal(JSON.stringify(result.pausedNodes), JSON.stringify(['review']));
 });
@@ -142,7 +142,7 @@ test('approval list sends context and removes the approved run after refreshing'
   `);
   await app.evaluate(`renderApprovals(true)`);
   const card = app.document.querySelector('#approvalList .ap-card');
-  assert.match(card.textContent, /交付 LOOP/);
+  assert.match(card.textContent, /LOOP bàn giao/);
   assert.match(card.textContent, /为什么需要人工确认/);
   const draft = card.querySelector('[data-human-context]');
   draft.value = '验收通过，保留截图';
@@ -162,7 +162,7 @@ test('approval list sends context and removes the approved run after refreshing'
   assert.equal(call.method, 'POST');
   assert.equal(call.body.context, '验收通过，保留截图');
   assert.equal(app.document.querySelector('#approvalList .ap-card'), null);
-  assert.match(app.document.querySelector('#approvalList').textContent, /没有需要你拍板的需求/);
+  assert.match(app.document.querySelector('#approvalList').textContent, /Không cần bạn phải quyết định/);
 
   app.evaluate(`
     state.data.runs=[${JSON.stringify(run)}];

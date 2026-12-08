@@ -23,8 +23,8 @@ test('schedule helpers and job list describe timing, status, blockers, and proje
   assert.doesNotMatch(app.document.querySelector('#aiScheduleJobList').textContent, /Hourly dispatch|Hidden/);
   assert.doesNotMatch(text, /Hidden/);
   assert.equal(app.document.querySelector('#scheduleJobCount').textContent, "Đã bật");
-  assert.equal(app.evaluate(`scheduleIntervalLabel(172800)`), '每 2 天');
-  assert.equal(app.evaluate(`scheduleIntervalLabel(120)`), '每 2 分钟');
+  assert.equal(app.evaluate(`scheduleIntervalLabel(172800)`), 'Mỗi 2 ngày');
+  assert.equal(app.evaluate(`scheduleIntervalLabel(120)`), 'Mỗi 2 phút');
   assert.equal(app.evaluate(`scheduleJobTimingLabel({cron:'0 8 * * *'})`), '0 8 * * *');
   assert.equal(app.evaluate(`scheduleSourceLabel({source:'tapd'})`), "Chỉ đồng bộ hóa TAPD");
   assert.equal(JSON.stringify(app.evaluate(`scheduleIssueStatusValues({id:'old'})`)), JSON.stringify(['backlog', 'todo', 'in_progress', 'in_review', 'blocked']));
@@ -53,7 +53,7 @@ test('AI jobs with the same name fold into a collapsed group that keeps its expa
   let head = groups[0].querySelector('[data-schedule-group]');
   assert.equal(head.getAttribute('aria-expanded'), 'false');
   assert.match(head.textContent, /巡检.*3 个/s);
-  assert.match(head.textContent, /每小时、0 8 \* \* \* · 已启用 2\/3 · 1 个运行中 · 1 个失败/);
+  assert.match(head.textContent, /Hàng giờ、0 8 \* \* \* · Đã bật 2\/3 · 1 đang chạy · 1 thất bại/);
   assert.ok(groups[0].classList.contains('is-running'));
   assert.equal(groups[0].querySelector('.schedule-job-group-body').hidden, true);
 
@@ -86,7 +86,7 @@ test('collapsed AI groups show only subscriptions with an available newer versio
   app.evaluate(`sharedScheduleCatalog=[{id:'shared-check',version:3}];renderScheduleJobs()`);
   let head = list.querySelector('[data-schedule-group]');
   assert.equal(head.getAttribute('aria-expanded'), 'false');
-  assert.match(head.textContent, /2 个待升级/);
+  assert.match(head.textContent, /2 đang được nâng cấp/);
   head.click();
   assert.deepEqual([...list.querySelectorAll('.schedule-job-row > [data-shared-versions]')].map(b => b.dataset.sharedVersions), ['subscription-1', 'subscription-2']);
 
@@ -183,7 +183,7 @@ test('schedule form switches job kind and timing and sends validated assistant a
   assert.equal(calls[1].body.maxDispatch, 3);
   assert.equal(form.elements.timeoutMinutes.disabled, true);
   assert.equal(calls[1].body.timeoutMinutes, undefined);
-  assert.match(app.document.querySelector('#scheduleJobList').textContent, /每小时/);
+  assert.match(app.document.querySelector('#scheduleJobList').textContent, /Hàng giờ/);
 });
 
 test('an AI job is started and stopped from its row, not the editor', async (t) => {
@@ -203,7 +203,7 @@ test('an AI job is started and stopped from its row, not the editor', async (t) 
   let toggle = list.querySelector('[data-toggle-schedule="job-ai"]');
   assert.equal(toggle.getAttribute('role'), 'switch');
   assert.equal(toggle.checked, true);
-  assert.match(toggle.closest('label').textContent, /已启用/);
+  assert.match(toggle.closest('label').textContent, /Đã bật/);
   toggle.checked = false;
   toggle.dispatchEvent(new app.window.Event('change', { bubbles: true }));
   await settle(4);
@@ -212,7 +212,7 @@ test('an AI job is started and stopped from its row, not the editor', async (t) 
   assert.equal(app.evaluate('state.data.scheduleJobs[0].enabled'), false);
   toggle = list.querySelector('[data-toggle-schedule="job-ai"]');
   assert.equal(toggle.checked, false);
-  assert.match(toggle.closest('label').textContent, /已停用/);
+  assert.match(toggle.closest('label').textContent, /Vô hiệu hóa/);
   assert.ok(list.querySelector('.schedule-job-item.is-paused'));
 
   // A refused toggle snaps back.
@@ -249,15 +249,15 @@ test('AI job rows keep 立即运行 visible and move the rest into a ⋯ menu', 
   const list = app.document.querySelector('#aiScheduleJobList');
   const row = list.querySelector('.schedule-job-row');
   const visible = [...row.querySelectorAll(':scope > button')].map(b => b.textContent.trim());
-  assert.deepEqual(visible, [visible[0], "Chạy ngay"], 'only the row main and 立即运行 stay as row buttons');
-  assert.match(row.textContent, /同一会话/);
+  assert.deepEqual(visible, [visible[0], '立即运行'], 'only the row main and 立即运行 stay as row buttons');
+  assert.match(row.textContent, /Cùng phiên/);
   const trigger = row.querySelector('[data-schedule-menu="job-ai"]');
   const menu = row.querySelector('.schedule-row-menu');
   assert.equal(menu.hidden, true);
   trigger.click();
   assert.equal(menu.hidden, false);
   assert.equal(trigger.getAttribute('aria-expanded'), 'true');
-  assert.deepEqual([...menu.querySelectorAll('[role="menuitem"]')].map(b => b.textContent.trim()), ["Chỉnh sửa", "Lịch sử thực thi", "Xuất bản và chia sẻ", "Xóa"]);
+  assert.deepEqual([...menu.querySelectorAll('[role="menuitem"]')].map(b => b.textContent.trim()), ['编辑', '执行记录', 'Xuất bản và chia sẻ', '删除']);
   assert.equal(app.document.activeElement, menu.querySelector('[data-edit-schedule]'));
   menu.dispatchEvent(new app.window.KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
   assert.equal(app.document.activeElement, menu.querySelector('[data-schedule-history]'));
@@ -290,10 +290,10 @@ test('an AI job can keep running in one conversation', async (t) => {
   const form = app.document.querySelector('#scheduleJobForm');
   const hint = app.document.querySelector('#scheduleSessionHint');
   assert.equal(form.elements.sessionMode.value, '', 'new jobs open a conversation per execution');
-  assert.match(hint.textContent, /每次执行各开一个会话/);
+  assert.match(hint.textContent, /Một phiên được mở cho mỗi lần thực thi/);
   form.elements.sessionMode.value = 'fixed';
   form.elements.sessionMode.dispatchEvent(new app.window.Event('change'));
-  assert.match(hint.textContent, /首次执行时创建/);
+  assert.match(hint.textContent, /được tạo trong lần thực hiện đầu tiên/i);
 
   app.evaluate(`fillScheduleJobForm({id:'job-ai',projectId:'project-1',name:'巡检',skipDispatch:true,assistantPrompt:'x',intervalSec:3600,enabled:true,sessionMode:'fixed',fixedSessionId:'chat-pinned'})`);
   assert.equal(form.elements.sessionMode.value, 'fixed');
@@ -319,7 +319,7 @@ test('a job that opens a conversation per execution chooses how many to keep', a
   })()`);
   const form = app.document.querySelector('#scheduleJobForm');
   const field = app.document.querySelector('#scheduleSessionKeepField');
-  assert.deepEqual([...form.elements.sessionKeep.options].map(o => o.textContent), ["10 cuối cùng", "50 cuối cùng", "100 cuối cùng", "Không giới hạn"]);
+  assert.deepEqual([...form.elements.sessionKeep.options].map(o => o.textContent), ['最近 10 个', '最近 50 个', '最近 100 个', '不限']);
   assert.equal(form.elements.sessionKeep.value, '50', 'new jobs keep 50 by default');
   assert.equal(field.hidden, false);
   form.elements.sessionMode.value = 'fixed';
@@ -357,7 +357,7 @@ test('an AI job runs with the saver\'s key without asking whose key to use', asy
   const form = app.document.querySelector('#scheduleJobForm');
   assert.equal(form.elements.runAs, undefined, 'there is no run-as picker');
   assert.equal(app.document.querySelector('#scheduleRunAsHint'), null);
-  assert.match(app.document.querySelector('#scheduleModalHint').textContent, /保存人的身份/);
+  assert.match(app.document.querySelector('#scheduleModalHint').textContent, /đầy đủ quyền như trình tiết kiệm/);
   form.elements.name.value = 'Mine';
   form.elements.assistantPrompt.value = 'check';
   form.dispatchEvent(new app.window.Event('submit', { bubbles: true, cancelable: true }));
@@ -412,7 +412,7 @@ test('realign and delete schedule actions send the confirmed mutation requests',
   const reject = app.router.calls.find(c => c.method === 'POST' && c.path === '/api/runs/align-1/reject');
   assert.equal(reject.body.nodeId, 'confirm');
   assert.equal(reject.body.targetId, 'resolve');
-  assert.match(reject.body.context, /git merge origin\/master/);
+  assert.match(reject.body.context, /git merge Origin\/master/);
 
   const deletion = app.evaluate(`deleteScheduleJob('job-delete')`);
   app.document.querySelector('#confirmOkBtn').click();
@@ -511,8 +511,8 @@ test('AI schedule navigation separates existing tasks and preserves editor kind 
   assert.equal(form.elements.assistantPrompt.value, 'Review issues');
   assert.equal(form.elements.jobKind.value, 'assistant');
   assert.equal(app.document.querySelector('#scheduleModalTitle').textContent, "Nhiệm vụ theo lịch trình AI");
-  assert.match(app.document.querySelector('#scheduleModalHint').textContent, /完全权限/);
-  assert.match(app.document.querySelector('#scheduleModalHint').textContent, /保存人的身份/);
+  assert.match(app.document.querySelector('#scheduleModalHint').textContent, /đầy đủ quyền/);
+  assert.match(app.document.querySelector('#scheduleModalHint').textContent, /đầy đủ quyền như trình tiết kiệm/);
   assert.doesNotMatch(app.document.querySelector('#aiScheduleRuntimeHint').textContent, /不直接运行|不会派发/);
   assert.equal(app.document.querySelector('#scheduleJobList').hidden, true);
   app.evaluate('resetScheduleJobForm()');
@@ -552,7 +552,7 @@ test('AI schedule actions retain task ids, notifications, scheduler availability
   await app.evaluate('refreshAISchedules()');
   app.evaluate('state.data.schedulerEnabled=false;renderScheduleJobs()');
   assert.equal(app.document.querySelector('#aiScheduleJobList [data-run-schedule]').disabled, true);
-  assert.match(app.document.querySelector('#aiScheduleRuntimeHint').textContent, /本实例不执行/);
+  assert.match(app.document.querySelector('#aiScheduleRuntimeHint').textContent, /Phiên bản này không chạy các tác vụ theo lịch trình/);
   app.evaluate('state.data.schedulerEnabled=true;renderScheduleJobs()');
   app.document.querySelector('#aiScheduleJobList [data-edit-schedule]').click();
   await settle(4);
@@ -572,8 +572,8 @@ test('AI schedule actions retain task ids, notifications, scheduler availability
   app.document.querySelector('#aiScheduleJobList [data-delete-schedule]').click();
   app.document.querySelector('#confirmOkBtn').click();
   await settle(4);
-  assert.match(app.document.querySelector('#aiScheduleJobList').textContent, /还没有 AI 定时任务/);
-  assert.equal(app.document.querySelector('#aiScheduleCount').textContent, '0 个任务');
+  assert.match(app.document.querySelector('#aiScheduleJobList').textContent, /Không có nhiệm vụ theo lịch trình AI nào/);
+  assert.equal(app.document.querySelector('#aiScheduleCount').textContent, '0 nhiệm vụ');
 });
 
 test('project trigger config loads and updates the one saved configuration without a new action', async (t) => {
@@ -864,13 +864,13 @@ test('scheduled jobs show when they run next, and only while they are switched o
   const fresh = row('New AI job');
   assert.match(fresh.textContent, /尚未运行 · 下次执行：/, 'a never-run job says when its first run is');
   const nextEl = fresh.querySelector('.schedule-next-run');
-  assert.match(nextEl.textContent, /今天 \d{2}:\d{2} \(UTC|明天 \d{2}:\d{2} \(UTC|\d{2}-\d{2} \d{2}:\d{2} \(UTC/, 'the time and UTC offset are formatted cleanly');
+  assert.match(nextEl.textContent, /Hôm nay \d{2}:\d{2} \(UTC|明天 \d{2}:\d{2} \(UTC|\d{2}-\d{2} \d{2}:\d{2} \(UTC/, 'the time and UTC offset are formatted cleanly');
   assert.match(nextEl.getAttribute('title'), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(UTC([+-]\d+(:\d{2})?)?\)$/, 'the hover tooltip uses a readable timestamp instead of Date.toString()');
   assert.doesNotMatch(row('Stopped AI job').textContent, /下次执行/);
   assert.doesNotMatch(row('Busy AI job').textContent, /下次执行/);
   assert.match(app.document.querySelector('#aiScheduleTriggerList').textContent, /下次执行：/);
   assert.match(app.evaluate(`scheduleNextRunHTML({enabled:true,nextRunAt:'2020-01-01T00:00:00Z'})`), /即将执行/);
-  assert.match(app.evaluate(`scheduleNextRunHTML({enabled:true,nextRunAt:new Date(2026,11,1,12,9,26).toISOString()}, new Date(2026,11,1,11,9,0))`), /下次执行：今天 12:09 \(UTC/);
+  assert.match(app.evaluate(`scheduleNextRunHTML({enabled:true,nextRunAt:new Date(2026,11,1,12,9,26).toISOString()}, new Date(2026,11,1,11,9,0))`), /下次执行：Hôm nay 12:09 \(UTC/);
   assert.match(app.evaluate(`scheduleNextRunHTML({enabled:true,nextRunAt:new Date(2026,11,2,9,0,0).toISOString()}, new Date(2026,11,1,11,9,0))`), /下次执行：明天 09:00 \(UTC/);
   assert.match(app.evaluate(`scheduleNextRunHTML({enabled:true,nextRunAt:new Date(2026,11,5,9,0,0).toISOString()}, new Date(2026,11,1,11,9,0))`), /下次执行：12-05 09:00 \(UTC/);
   assert.match(app.evaluate(`scheduleNextRunHTML({enabled:true,nextRunAt:new Date(2027,0,1,9,0,0).toISOString()}, new Date(2026,11,1,11,9,0))`), /下次执行：2027-01-01 09:00 \(UTC/);
@@ -882,7 +882,7 @@ test('scheduled jobs show when they run next, and only while they are switched o
   const bar = app.document.querySelector('#scheduleLatestExecBar');
   const barText = bar.textContent;
   assert.equal(barText.match(/尚未运行/g)?.length, 1, '尚未运行 is only shown once in the badge');
-  assert.match(bar.querySelector('.schedule-next-run').textContent, /下次执行：(今天|明天|\d{2}-\d{2}) \d{2}:\d{2} \(UTC/);
+  assert.match(bar.querySelector('.schedule-next-run').textContent, /下次执行：(Hôm nay|明天|\d{2}-\d{2}) \d{2}:\d{2} \(UTC/);
   assert.match(bar.querySelector('.schedule-next-run').getAttribute('title'), /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2} \(UTC([+-]\d+(:\d{2})?)?\)$/);
 });
 

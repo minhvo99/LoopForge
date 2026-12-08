@@ -41,9 +41,9 @@ test('runner card offers the short authentication labels with a separate explana
   const select = app.document.querySelector('[data-runner-auth="runner-cb|codex"]');
   assert.deepEqual([...select.options].map(option=>option.textContent), ["Đăng nhập tài khoản", 'API Key']);
   app.document.querySelector('[data-runner-auth-help]').click();
-  assert.match(app.document.querySelector('#confirmMessage').textContent, /Claude Code、Codex 和 Antigravity.*已有登录.*native、Docker 沙箱/);
-  assert.match(app.document.querySelector('#confirmMessage').textContent, /当前发言人的 Key/);
-  assert.match(app.document.querySelector('#confirmMessage').textContent, /Gemini API Key 按 API 单独计费/);
+  assert.match(app.document.querySelector('#confirmMessage').textContent, /Claude Code, Codex và AntiGravity.*thông tin đăng nhập.*sandbox gốc và Docker/);
+  assert.match(app.document.querySelector('#confirmMessage').textContent, /khóa của người phát biểu hiện tại/);
+  assert.match(app.document.querySelector('#confirmMessage').textContent, /Khóa API Gemini của AntiGravity được tính phí riêng cho mỗi API/);
 });
 
 test('runner card indicates a missing CodeBuddy key on its single-line label', async (t) => {
@@ -76,9 +76,9 @@ test('Claude Code, Codex and Antigravity offer account login and API Key rows ex
   }
   const help = [...app.document.querySelectorAll('[data-runner-key-help]')];
   assert.deepEqual(help.map(button => button.dataset.runnerKeyHelp), ['codebuddy', 'cursor', 'zcode']);
-  const commonHelp = /支持 API Key.*订阅套餐.*计入对应的套餐额度.*个人配置/;
+  const commonHelp = /hỗ trợ khóa API.*đăng ký của nhà cung cấp.*hạn mức của gói.*Cài đặt cá nhân/;
   const providerHelp = {
-    zcode: /GLM Coding Plan.*订阅额度.*Start Plan.*无法通过 API Key 使用/,
+    zcode: /Gói mã hóa GLM.*hạn mức đăng ký.*Kế hoạch Bắt đầu.*đăng nhập vào ZCode/,
   };
   for (const button of help) {
     assert.equal(button.parentElement.firstElementChild.textContent, 'API Key');
@@ -110,7 +110,7 @@ test('testing a CLI sends its machine and provider and shows the result', async 
   finish({ ok: true });
   await settle();
   assert.equal(trigger().getAttribute('aria-busy'), 'false');
-  assert.match(app.document.querySelector('#toastContainer').textContent, /Codex 测试通过/);
+  assert.match(app.document.querySelector('#toastContainer').textContent, /Codex Đã vượt qua bài kiểm tra/);
 });
 
 test('Runner update checks first and applies after the user chooses to update', async t => {
@@ -154,7 +154,7 @@ test('CLI model editor keeps machine account and personal API Key catalogs indep
   const picker = action => app.document.querySelector(`.runner-model-editor [data-catalog-act="${action}"]`);
   const modelIDs = () => [...app.document.querySelectorAll('.runner-model-editor [data-catalog-field="id"]')].map(input => input.value);
   show('codex');
-  assert.match(app.document.querySelector('#confirmMessage').textContent, /这台机器的账号登录/);
+  assert.match(app.document.querySelector('#confirmMessage').textContent, /Dùng để đăng nhập tài khoản trên máy này/);
   assert.deepEqual(modelIDs(), []);
   picker('probe').click();
   await settle();
@@ -183,11 +183,11 @@ test('CLI model editor keeps machine account and personal API Key catalogs indep
   app.document.querySelector('#confirmCancelBtn').click();
 
   show('codebuddy');
-  assert.match(app.document.querySelector('#confirmMessage').textContent, /个人配置共用.*API Key/);
+  assert.match(app.document.querySelector('#confirmMessage').textContent, /Chia sẻ thư mục model với Cài đặt cá nhân.*Khóa API/);
   assert.deepEqual(modelIDs(), [model.id]);
   picker('probe').click();
   await settle();
-  assert.match(app.document.querySelector('.runner-model-editor').textContent, /来自官方服务/);
+  assert.match(app.document.querySelector('.runner-model-editor').textContent, /Từ dịch vụ chính thức/);
   assert.deepEqual(app.router.calls.find(c => c.path.endsWith('/cli-models/probe')).body, {engine:'codebuddy',apiKey:''});
   app.document.querySelector('#confirmCancelBtn').click();
 });
@@ -201,7 +201,7 @@ test('CLI update runs the Runner action for native updates and guides unsupporte
     [...app.document.querySelectorAll('.runner-runtime-menu button')].find(b => b.textContent.trim()==="Cập nhật").click();
   };
   update();
-  assert.match(app.document.querySelector('#confirmMessage').textContent,/原来的安装方式/);
+  assert.match(app.document.querySelector('#confirmMessage').textContent,/phương pháp cài đặt gốc/);
   assert.equal(app.router.calls.filter(c => c.path.endsWith('/maintenance')).length,0);
   app.document.querySelector('#confirmOkBtn').click();
   app.evaluate(`state.runners[0].runtimes[1].capabilities=['native_update'];renderRunnersView();followRunnerUpdate=async()=>{}`);

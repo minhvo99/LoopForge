@@ -9,7 +9,7 @@ function sopSandboxValue(wf){return wf?.autoSelectSandbox?SOP_AUTO_SANDBOX:wf?.s
 function sopAutoSandboxLabel(){return lfT("Để Agent lựa chọn",'Let Agent choose')}
 function sopSandboxLabel(sandbox){
   const name=sandbox?.name||sandbox?.id||'';
-  if(sandbox?.id==='generic-docker'&&(name==='Sandbox cách ly Docker'||name==='通用后端容器沙箱')){
+  if(sandbox?.id==='generic-docker'&&(name==='Sandbox cách ly Docker'||name==='Docker 隔离沙箱'||name==='通用后端容器沙箱')){
     return lfT(name,'Docker sandbox');
   }
   return name;

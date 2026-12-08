@@ -71,14 +71,14 @@ test('pushing an existing issue to TAPD from the detail page updates it and repo
   const $ = (s) => app.document.querySelector(s);
   app.evaluate(`pushIssueToTAPDFromDetail('missing')`);
   await settle(2);
-  assert.match($('#toastContainer').textContent, /未找到工作项/);
+  assert.match($('#toastContainer').textContent, /Không tìm thấy mục công việc/);
   await app.evaluate(`pushIssueToTAPDFromDetail('issue-1')`);
-  assert.match($('#toastContainer').textContent, /未配置 TAPD/);
+  assert.match($('#toastContainer').textContent, /không được cấu hình với TAPD/);
   app.evaluate(`Object.assign(state.data.projects[0],{tapdWorkspaceId:'ws',tapdIterationId:'it'});state.data.syncConfig={tapdMcpUrl:'https://tapd.example/mcp'}`);
   assert.equal(app.evaluate(`issueCanPushTAPD(state.data.issues[0])`), true);
   app.router.post('/api/sync/create', (call) => ({ status: 200, body: { ...app.evaluate(`state.data.issues[0]`), id: call.body.issueId, externalRef: { externalId: 'T-42' } } }));
   await app.evaluate(`pushIssueToTAPDFromDetail('issue-1')`);
-  assert.match($('#toastContainer').textContent, /已在 TAPD 创建需求 T-42/);
+  assert.match($('#toastContainer').textContent, /Yêu cầu được tạo trong TAPD T-42/);
   app.router.post('/api/sync/create', { error: 'tapd down' }, 502);
   await app.evaluate(`pushIssueToTAPDFromDetail('issue-1')`);
   assert.match($('#toastContainer').textContent, /tapd down/);

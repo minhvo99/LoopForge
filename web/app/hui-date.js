@@ -9,7 +9,7 @@
   const doc = typeof document !== 'undefined' ? document : null;
   const supported = !!(doc && typeof doc.createElement === 'function' && typeof MutationObserver === 'function');
   const instances = new WeakMap();
-  const WEEKDAYS_ZH = ["một", "hai", "ba", "bốn", "năm", "Sáu", "Ngày"];
+  const WEEKDAYS_ZH = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"];
   const WEEKDAYS_EN = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
   const MONTHS_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
   const t = (zh, en) => (typeof window.lfT === 'function' ? window.lfT(zh, en) : zh);
@@ -179,7 +179,7 @@
       next.setAttribute('aria-label', t("Tháng sau", 'Next month'));
       clear.textContent = t("Rõ ràng", 'Clear');
       todayButton.textContent = t("Hôm nay", 'Today');
-      title.textContent = isEn() ? (MONTHS_EN[m] + ' ' + y) : (y + " y " + (m + 1) + " Tháng");
+      title.textContent = isEn() ? (MONTHS_EN[m] + ' ' + y) : ("Tháng " + (m + 1) + " năm " + y);
       const { min, max } = bounds();
       prev.disabled = !!min && new Date(y, m, 0) < min;
       next.disabled = !!max && new Date(y, m + 1, 1) > max;

@@ -16,30 +16,30 @@ test('project credentials use placeholder hints on create, save write-only value
   assert.equal(create.hidden, false);
   assert.match(view.textContent, /沙箱/);
   assert.match(view.textContent, /环境变量/);
-  assert.match(panel.textContent, /当前项目还没有凭据/);
+  assert.match(panel.textContent, /Dự án hiện tại chưa có thông tin xác thực/);
   create.click();
 
   let form = panel.querySelector('form');
   assert.deepEqual([...form.querySelectorAll('[name=env]')].map(input => input.value), ['', '']);
   assert.deepEqual(
     [...form.querySelectorAll('[name=env]')].map(input => input.placeholder),
-    ["Ví dụ: SERVICE_USERNAME", "Ví dụ: SERVICE_PASSWORD"],
+    ["Ví dụ SERVICE_USERNAME", "Ví dụ SERVICE_PASSWORD"],
   );
-  assert.match(panel.textContent, /沙箱环境变量说明/);
+  assert.match(panel.textContent, /Hướng dẫn về biến môi trường sandbox/);
 
   chooseOption(form.elements.kind, 'aksk');
   form.querySelector('[data-add-variable]').click();
   assert.deepEqual([...form.querySelectorAll('[name=env]')].map(input => input.value), ['', '', '']);
   assert.deepEqual(
     [...form.querySelectorAll('[name=env]')].map(input => input.placeholder),
-    ["Ví dụ: ACCESS_KEY_ID", "Ví dụ: SECRET_ACCESS_KEY", "Ví dụ: SESSION_TOKEN"],
+    ["Ví dụ ACCESS_KEY_ID", "Ví dụ SECRET_ACCESS_KEY", "Ví dụ SESSION_TOKEN"],
   );
   form.querySelector('[data-remove-variable]').click();
   assert.equal(form.querySelectorAll('[name=env]').length, 2);
 
   chooseOption(form.elements.kind, 'token');
   assert.equal(form.elements.env.value, '');
-  assert.equal(form.elements.env.placeholder, "Ví dụ: SERVICE_API_TOKEN");
+  assert.equal(form.elements.env.placeholder, "Ví dụ SERVICE_API_TOKEN");
   form.elements.name.value = 'Artifact registry';
   form.elements.env.value = 'SERVICE_API_TOKEN';
   form.elements.env.dispatchEvent(new window.Event('input', { bubbles: true }));
@@ -92,7 +92,7 @@ test('project credentials use placeholder hints on create, save write-only value
   document.querySelector('#confirmOkBtn').click();
   await settle();
   assert.equal(router.calls.some(call => call.method === 'DELETE' && call.path === itemPath), true);
-  assert.match(panel.textContent, /当前项目还没有凭据/);
+  assert.match(panel.textContent, /Dự án hiện tại chưa có thông tin xác thực/);
 });
 
 test('LOOP credential selection shows project credentials and allows clearing a stale binding', async (t) => {

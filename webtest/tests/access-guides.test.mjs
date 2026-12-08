@@ -68,7 +68,7 @@ test('token management renders CLI-agnostic MCP prompt, standing setup card, and
   `);
   const body = app.document.querySelector('#accessBody');
   assert.match(body.textContent, /访问密钥已创建/);
-  assert.match(body.textContent, /我的访问密钥/);
+  assert.match(body.textContent, /Khóa truy cập của tôi/);
   assert.doesNotMatch(body.textContent, /Token/);
   assert.match(body.textContent, /连接 LoopForge 平台 MCP/);
   assert.match(body.querySelector('[data-copy-mcp-prompt]').textContent, /复制 MCP 接入提示词/);
@@ -110,7 +110,7 @@ test('token management renders CLI-agnostic MCP prompt, standing setup card, and
   assert.match(credential.url, /http/);
   assert.equal(credential.save.codeBuddyApiKey, 'ck_x');
   assert.equal(credential.clear.codexApiKeyClear, true);
-  assert.match(credential.badge, /有错误/);
+  assert.match(credential.badge, /Có lỗi/);
 
   app.evaluate(`
     state.data.users=[{...state.currentUser,id:1,gitHubCredentialConfigured:true,codeBuddyApiKeyConfigured:true}];
@@ -142,7 +142,7 @@ test('token management renders CLI-agnostic MCP prompt, standing setup card, and
   gitSecret.dispatchEvent(new app.window.Event('input', { bubbles: true }));
   gitRow.querySelector('[data-credential-act="save"]').click();
   await settle(6);
-  assert.match(gitRow.querySelector('[data-git-verify-line]').textContent, /未保存/);
+  assert.match(gitRow.querySelector('[data-git-verify-line]').textContent, /chưa lưu/);
   gitRow.querySelector('[data-credential-act="delete"]').click();
   gitRow.querySelector('[data-credential-act="confirm-delete"]').click();
   await settle(6);
@@ -151,16 +151,16 @@ test('token management renders CLI-agnostic MCP prompt, standing setup card, and
   assert.equal(app.evaluate(`state.data.users[0].gitTokenOAuth`), true);
 
   app.evaluate(`state.currentUser={isGuest:true,loginName:'guest'};renderUserProfilePopover()`);
-  assert.match(app.document.querySelector('#userProfilePopover').textContent, /访客身份/);
+  assert.match(app.document.querySelector('#userProfilePopover').textContent, /Chưa được xác thực/);
   await app.evaluate(`renderPersonalSettings()`);
-  assert.match(app.document.querySelector('#personalSettingsContent').textContent, /登录后即可管理自己的 Git Token 和 API Key/);
+  assert.match(app.document.querySelector('#personalSettingsContent').textContent, /Đăng nhập để quản lý token Git và khóa API của bạn/);
   app.evaluate(`switchView('guide')`);
-  assert.match(body.textContent, /请先登录/);
+  assert.match(body.textContent, /Đăng nhập trước/);
   app.evaluate(`openCommandPalette()`);
   const commandSearch = app.document.querySelector('#commandSearch');
   commandSearch.value = "Cấu hình dự án";
   app.evaluate(`renderCommandResults()`);
-  assert.match(app.document.querySelector('#commandResults').textContent, /项目配置/);
+  assert.match(app.document.querySelector('#commandResults').textContent, /Cấu hình dự án/);
   app.evaluate(`moveCommandSelection(1);closeCommandPalette()`);
   assert.equal(app.document.querySelector('#commandPalette').hidden, true);
 

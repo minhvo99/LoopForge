@@ -162,7 +162,7 @@ test('Chinese 执行机器 page keeps its Chinese copy', async (t) => {
   const limit = document.querySelector('.runner-platform-card .runner-run-limit label');
   assert.deepEqual([...limit.childNodes].filter(n => n.nodeType === 3).map(n => n.nodeValue), ['最多同时运行', '条']);
   assert.equal(document.querySelector('.runner-platform-card .runner-load').textContent, '运行中 0 · 已占 1 / 10');
-  assert.equal(document.querySelector('#runnerPoolStatus').textContent, '个人默认 · mac-mini');
+  assert.equal(document.querySelector('#runnerPoolStatus').textContent, 'Mặc định cá nhân · mac-mini');
   assert.match(document.querySelector('#runnersList').textContent, /还没有机器|mac-mini/);
-  assert.equal(app.evaluate(`runnerConcurrencyLabel({runLimit:3})`), '最多同时运行 3 条');
+  assert.equal(app.evaluate(`runnerConcurrencyLabel({runLimit:3})`), 'Hoạt động đồng thời tối đa 3 mục');
 });

@@ -209,7 +209,7 @@ function fireVisible(ctx) {
   }
   assert.equal(ctx.obsTrendOption(points, 'tokens', '', [null, null, null], opts).series.length, 1, 'all-null prev → no dashed line');
   const prevTip = ctx.obsTrendOption(points, 'tokens', '', prev, { ...opts, label: p => p.date }).tooltip.formatter([{ dataIndex: 1 }]);
-  assert.ok(prevTip.includes('上一周期 2026-05') && prevTip.includes('>40<'), 'tooltip shows previous-period value');
+  assert.ok(prevTip.includes('Kỳ trước 2026-05') && prevTip.includes('>40<'), 'tooltip shows previous-period value');
   assert.ok(!ctx.obsTrendOption(points, 'tokens', '', prev, opts).tooltip.formatter([{ dataIndex: 0 }]).includes("Kỳ trước"));
   same(ctx.obsTrendOption(points, 'tokens', '', null, opts).series[0].data, [100, 300, 200]);
   same(ctx.obsTrendOption(points, 'rate', '', null, opts).series[0].data, [100, 75, 100]);
@@ -304,9 +304,9 @@ function fireVisible(ctx) {
   same(ctx.obsDurationAxis(100 * 60000), { interval: 30 * 60000, max: 120 * 60000 });
   same(ctx.obsDurationAxis(0), {});
   const tip = stack.tooltip.formatter([{ dataIndex: 1 }]);
-  assert.ok(tip.includes("Tổng phương tiện ba giai đoạn") && tip.includes('>13m<'));
+  assert.ok(tip.includes("Tổng trung bình ba giai đoạn") && tip.includes('>13m<'));
   assert.ok(tip.includes("Thời gian thu thập (trung bình theo hạng mục)") && tip.includes('>10m<'), 'collected total comes from point.total');
-  assert.ok(tip.includes("Mẫu vật phẩm hoàn chỉnh") && tip.includes('>2<') && tip.includes('6m (1)'));
+  assert.ok(tip.includes("Số hạng mục hoàn thành") && tip.includes('>2<') && tip.includes('6m (1)'));
   const partial = stack.tooltip.formatter([{ dataIndex: 2 }]);
   assert.ok(partial.includes("Chưa thu thập"), 'missing phase is marked unrecorded');
   assert.ok(partial.includes('>0m<'), 'observed zero is not 待采集');
@@ -419,7 +419,7 @@ function fireVisible(ctx) {
   assert.ok(inserted && inserted.src.startsWith('/vendor/echarts/echarts.min.js?v=6.1.0'), 'loads same-origin echarts');
   assert.ok(slot.innerHTML.includes('obs-chart-line'), 'falls back to SVG trend');
   assert.ok(slot.classList.contains('is-fallback'));
-  assert.ok(head.querySelector('.obs-card-tools').innerHTML.includes("Biểu đồ đơn giản"));
+  assert.ok(head.querySelector('.obs-card-tools').innerHTML.includes("简版图表"));
   assert.equal(ctx.obsChartCount(), 0);
   const firstScript = inserted;
   ctx.obsMountCharts(card);
@@ -471,7 +471,7 @@ function fireVisible(ctx) {
   assert.equal(modal.hidden, true);
   assert.ok(!doc.body.classList.contains('obs-expand-open'));
   assert.ok(!card.classList.contains('is-expanded'));
-  assert.equal(btn.attrs['aria-label'], "Phóng to xem");
+  assert.equal(btn.attrs['aria-label'], "放大查看");
 }).then(() => {
   // ---------- CSV ----------
   const ctx = makeContext();
@@ -481,7 +481,7 @@ function fireVisible(ctx) {
   assert.ok(csv.includes('"1,2"'));
   assert.ok(csv.includes('a & b'));
   assert.ok(csv.includes('"""q"""'));
-  assert.match(ctx.obsCsvFileName("Sơ lược về LOOP"), /^SOP_一览-P-\d{4}-\d{2}-\d{2}\.csv$/);
+  assert.match(ctx.obsCsvFileName("Sơ lược về LOOP"), /^Sơ_lược_về_LOOP-P-\d{4}-\d{2}-\d{2}\.csv$/);
 }).then(() => {
   // ---------- 改版不丢统计：原表头全部仍在明细中 ----------
   const ctx = makeContext();
@@ -500,26 +500,26 @@ function fireVisible(ctx) {
   const tables = groups.flatMap(g => g.items).flatMap(i => i.tables || []);
   const has = headers => tables.some(t => headers.every((h, i) => t.headers[i] === h));
   const legacy = {
-    "Truy xuất nguồn gốc": ["TAPD / Yêu cầu", 'workflow_task_id', 'Run / Trace', "Trạng thái", "Thời lượng", 'Tokens', "Chi phí", "Công cụ", "Con người", "Lỗi vị trí"],
-    "Lần chạy cuối cùng": ["Yêu cầu/LOOP", "Trạng thái", "Thời lượng", 'Tokens', "Chi phí"],
-    "Xu hướng": ["Tháng", "Lượt chạy", "Yêu cầu", "Thành công", "Thất bại", 'Tokens', "Đầu vào / Đầu ra", "Chi phí", "Thời lượng chạy"],
-    "Sơ lược về LOOP": ['LOOP', "Lượt chạy", "Tỷ lệ thành công", "Tốc độ làm lại", "Tỷ lệ hủy", 'Tokens', "Đầu vào / Đầu ra", "Tỷ lệ token", "Chi phí", "Chia sẻ chi phí", "Thời gian chạy trung bình"],
-    "Cách sử dụng theo model": ["Mô hình", "Cuộc gọi", 'Tokens', "Đầu vào / Đầu ra", "Tỷ lệ token", "Chi phí", "Chia sẻ chi phí", "Tỷ lệ thành công", "Thời gian chạy trung bình"],
-    "Thành viên": ["Thành viên", "Lượt chạy", "Thành công", "Thất bại", 'Tokens', "Đầu vào / Đầu ra", "Chi phí", "Thời lượng chạy"],
-    "Mức sử dụng hàng ngày của mỗi thành viên": ["Ngày", "Thành viên", "Lượt chạy", 'Tokens', "Đầu vào / Đầu ra", "Chi phí", "Thời lượng chạy"],
-    "Các loại yêu cầu": ["Nguồn", "Chạy liên kết", "LOOP thành công", "Đã hoàn thành", 'Tokens', "Chi phí", "Số lần chạy trung bình"],
-    "Các kiểu phối hợp": ["Nhãn", "Chạy", "Thành công", "Đã hoàn thành", 'Tokens', "Chi phí"],
-    "So sánh phiên bản LOOP": ['LOOP', "Phiên bản", "Lượt chạy", "Tỷ lệ thành công", "Thời gian chạy trung bình", 'Tokens', "Chi phí", "Thông báo"],
-    "Chân dung sắp xếp LOOP": ['LOOP', "Bậc thang", "Các loại bước", "Nhãn", "Cách sử dụng"],
-    "Chất lượng bước": ["Bước", '节点状态', '已启动', "Làm lại", "Tốc độ thử lại", "Thời gian chạy trung bình", 'Tokens', "Lệnh gọi công cụ"],
-    "Lý do hỏng hóc": ["Bước", "Lỗi", "Đếm"],
-    "Bước chậm": ["Bước", "Trạng thái", '已启动', "Thời lượng trung bình", 'P95', "Tỷ lệ thành công", 'Tokens'],
+    '关联与追溯': ['TAPD / 需求', 'workflow_task_id', 'Run / Trace', '状态', '耗时', 'Tokens', '成本', '工具', '人工', '错误位置'],
+    '最近运行': ['需求 / 流程', '状态', '耗时', 'Tokens', '成本'],
+    '趋势': ['Tháng', '运行', '需求', '成功', '失败', 'Tokens', '输入 / 输出', '成本', '执行耗时'],
+    'LOOP 一览': ['LOOP', '运行', '成功率', '返工率', '取消率', 'Tokens', '输入 / 输出', 'Token 占比', '成本', '成本占比', '均执行'],
+    '各模型用量': ['模型', '调用', 'Tokens', '输入 / 输出', 'Token 占比', '成本', '成本占比', '成功率', '均执行'],
+    '成员汇总': ['成员', '运行', '成功', '失败', 'Tokens', '输入 / 输出', '成本', '执行耗时'],
+    '每人每日用量': ['日期', '成员', '运行', 'Tokens', '输入 / 输出', '成本', '执行耗时'],
+    '需求类型分布': ['来源', '关联执行', 'LOOP 成功', '完成需求', 'Tokens', '成本', '平均执行'],
+    '编排类型分布': ['统计标签', '执行', '成功', '完成需求', 'Tokens', '成本'],
+    'LOOP 版本对比': ['LOOP', '版本', '运行', '成功率', '均执行耗时', 'Tokens', '成本', '提示'],
+    'LOOP 编排画像': ['LOOP', '节点数', '节点类型构成', '统计标签', '使用频次'],
+    '节点质量明细': ['节点', '节点状态', '已启动', '返工', '重试率', '均执行耗时', 'Tokens', '工具调用'],
+    '失败原因': ['节点', '错误', '次数'],
+    '慢节点': ['节点', '状态', '已启动', '均耗时', 'P95', '成功率', 'Tokens'],
   };
   for (const [name, headers] of Object.entries(legacy)) assert.ok(has(headers), `detail keeps ${name}`);
-  const pendingNode = tables.find(t => t.title === "Chất lượng bước").rows[0];
+  const pendingNode = tables.find(t => t.title === '节点质量明细').rows[0];
   assert.deepEqual(Array.from(pendingNode.cells.slice(1, 3)), ['未启动 1', '0']);
-  assert.equal(tables.find(t => t.title === "Bước chậm").rows[0].cells[5], '—');
-  assert.equal(tables.find(t => t.title === "So sánh phiên bản LOOP").rows[0].cells[3], '—');
+  assert.equal(tables.find(t => t.title === '慢节点').rows[0].cells[5], '—');
+  assert.equal(tables.find(t => t.title === 'LOOP 版本对比').rows[0].cells[3], '—');
   const keys = groups.flatMap(g => g.items).map(i => i.key);
   for (const key of ['traces', 'recent', 'trend', 'sops', 'models', 'users', 'dist', 'nodes', 'fails', 'versions']) assert.ok(keys.includes(key), key);
   const delivery = ctx.obsDeliveryTableDef();
